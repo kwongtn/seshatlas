@@ -37,7 +37,7 @@ export interface Outcome {
 const bytesOf = (s: string) => Buffer.byteLength(s, 'utf8');
 
 /** Writes the ExportRecord of a disclosure; returns its id. */
-export function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): string {
+export /*@m11*/async function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): Promise<string> {
   const id = newId();
   await ctx.app.db.exec(ctx.app.db
     .insert(exportRecords)
@@ -53,7 +53,7 @@ export function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): string 
       bundle_hash: d.bundle_hash ?? `sha256:${sha256Hex(text)}`,
       bytes: bytesOf(text),
       prompt_ref: d.prompt_ref ?? null,
-      created_at: userNow(ctx.app, ctx.userId),
+      created_at: await userNow(ctx.app, ctx.userId),
     }));
   return id;
 }
@@ -73,9 +73,9 @@ export interface CallRecord {
   extra?: JsonObject;
 }
 
-export function recordCall(ctx: Ctx, c: CallRecord): void {
+export /*@m11*/async function recordCall(ctx: Ctx, c: CallRecord): Promise<void> {
   const ids = (c.target?.ids ?? []).slice(0, 50);
-  recordAudit(ctx.app, ctx.app.db, {
+  await recordAudit(ctx.app, ctx.app.db, {
     userId: ctx.userId,
     actor: `mcp:${ctx.p.clientId}`,
     action: 'mcp.tool_call',

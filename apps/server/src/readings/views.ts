@@ -61,7 +61,7 @@ export function attachmentView(a: AttachmentRow): AttachmentView {
 }
 
 /** Names of the live entities among `ids` (a trashed entity's name is not shown anywhere). */
-export function liveEntityNames(db: Exec, ids: readonly string[]): Map<string, string> {
+export /*@m11*/async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<Map<string, string>> {
   if (!ids.length) return new Map();
   // scope: names of entity ids of readings the caller already loaded
   return new Map(
@@ -159,7 +159,7 @@ export function followupView(f: typeof followups.$inferSelect): FollowUp {
   };
 }
 
-export function acceptedInterpretations(db: Exec, readingId: string): InterpretationRow[] {
+export /*@m11*/async function acceptedInterpretations(db: Exec, readingId: string): Promise<InterpretationRow[]> {
   return await db.rows(db
     .select()
     .from(interpretations)
@@ -168,7 +168,7 @@ export function acceptedInterpretations(db: Exec, readingId: string): Interpreta
 }
 
 /** Predictions of accepted, non-deleted interpretations (P10). */
-export function visiblePredictions(db: Exec, interpretationIds: string[]) {
+export /*@m11*/async function visiblePredictions(db: Exec, interpretationIds: string[]) {
   if (!interpretationIds.length) return [];
   return await db.rows(db
     .select()
@@ -182,14 +182,14 @@ export function visiblePredictions(db: Exec, interpretationIds: string[]) {
     .orderBy(asc(predictions.created_at), asc(predictions.id)));
 }
 
-export function readingDetail(
+export /*@m11*/async function readingDetail(
   app: AppContext,
   reading: Reading,
   chain: readonly string[],
   userId: string,
-): ReadingDetail {
+): Promise<ReadingDetail> {
   const db = app.db;
-  const names = personalNames(app, userId);
+  const names = await personalNames(app, userId);
   const spreadRow = reading.spread_ref
     ? app.packs.resolve('spread', reading.spread_ref)
     : undefined;
@@ -239,8 +239,8 @@ export function readingDetail(
       ),
     )
     .orderBy(asc(attachments.created_at), asc(attachments.id)));
-  const interps = acceptedInterpretations(db, reading.id);
-  const preds = visiblePredictions(
+  const interps = await acceptedInterpretations(db, reading.id);
+  const preds = await visiblePredictions(
     db,
     interps.map((i) => i.id),
   );
@@ -254,7 +254,7 @@ export function readingDetail(
       ?.n ?? 1;
   return {
     reading,
-    querent_name: liveEntityNames(db, querentId(reading)).values().next().value ?? null,
+    querent_name: (await liveEntityNames(db, querentId(reading))).values().next().value ?? null,
     deck: packLabel(app.packs, reading.deck_ref, chain, names),
     spread,
     placements: placementViews,
@@ -263,19 +263,19 @@ export function readingDetail(
     predictions: preds.map(predictionView),
     followups: fus.map(followupView),
     revision_count: Math.max(1, revisionCount),
-    ...readingMethodView(app, reading, userId),
-    method_pack: readingMethodPack(app, userId, reading, chain),
+    ...await readingMethodView(app, reading, userId),
+    method_pack: await readingMethodPack(app, userId, reading, chain),
   };
 }
 
 /** List rows for many readings at once (one query per related table, not per reading). */
-export function readingSummaries(
+export /*@m11*/async function readingSummaries(
   app: AppContext,
   list: Reading[],
   chain: readonly string[],
   snippets: ReadonlyMap<string, SnippetView> = new Map(),
   names: PersonalNames = NO_NAMES,
-): ReadingSummary[] {
+): Promise<ReadingSummary[]> {
   if (!list.length) return [];
   const db = app.db;
   const ids = list.map((r) => r.id);
@@ -328,7 +328,7 @@ export function readingSummaries(
     .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
     .orderBy(desc(followups.recorded_ms), desc(followups.id))))
     if (!outcomes.has(f.id)) outcomes.set(f.id, f.outcome);
-  const querentNames = liveEntityNames(db, list.flatMap(querentId));
+  const querentNames = await liveEntityNames(db, list.flatMap(querentId));
 
   return list.map((r) => {
     const photo = photos.get(r.id);

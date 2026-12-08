@@ -52,7 +52,7 @@ export function storyView(s: typeof entityStories.$inferSelect): EntityStoryView
   };
 }
 
-export function consentState(db: Exec, row: EntityRow): EntityConsentState {
+export /*@m11*/async function consentState(db: Exec, row: EntityRow): Promise<EntityConsentState> {
   const history = (await db.rows(db
     .select()
     .from(consentRecords)
@@ -78,7 +78,7 @@ export function consentState(db: Exec, row: EntityRow): EntityConsentState {
   };
 }
 
-function related(db: Exec, id: string): EntityDetail['related'] {
+/*@m11*/async function related(db: Exec, id: string): Promise<EntityDetail['related']> {
   const rows = await db.rows(db
     .select({
       source: entityLinks.entity_id,
@@ -101,7 +101,7 @@ function related(db: Exec, id: string): EntityDetail['related'] {
           .map((e) => [e.id, e])
       : [],
   );
-  const aliases = aliasesOf(db, [...live.keys()]);
+  const aliases = await aliasesOf(db, [...live.keys()]);
   return rows.flatMap((r) => {
     const e = live.get(other(r));
     if (!e) return [];
@@ -116,7 +116,7 @@ function related(db: Exec, id: string): EntityDetail['related'] {
   });
 }
 
-function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_system'] {
+/*@m11*/async function leftSystem(db: Exec, userId: string, id: string): Promise<EntityDetail['left_system']> {
   const exports = (await db.rows(db
     .select()
     .from(exportRecords)
@@ -166,21 +166,21 @@ export async function entityDetail(
     userId,
     row,
   );
-  const list = listReadings(
+  const list = await listReadings(
     app,
     userId,
     ReadingListQuery.parse({ entity_id: row.id, cursor: query.cursor, limit: query.limit }),
   );
-  const summaries = readingSummaries(
+  const summaries = await readingSummaries(
     app,
     list.items,
-    localeChain(app, userId),
+    await localeChain(app, userId),
     undefined,
-    personalNames(app, userId),
+    await personalNames(app, userId),
   );
   return {
-    entity: entityView(db, row, app.config.fieldKey),
-    consent: consentState(db, row),
+    entity: await entityView(db, row, app.config.fieldKey),
+    consent: await consentState(db, row),
     stories: (await db.rows(db
       .select()
       .from(entityStories)
@@ -199,10 +199,10 @@ export async function entityDetail(
       }),
       next_cursor: list.next_cursor,
     },
-    reading_count: readingCounts(db, [row.id]).get(row.id) ?? 0,
-    related: related(db, row.id),
+    reading_count: (await readingCounts(db, [row.id])).get(row.id) ?? 0,
+    related: await related(db, row.id),
     derived_charts,
     chart_states,
-    left_system: leftSystem(db, userId, row.id),
+    left_system: await leftSystem(db, userId, row.id),
   };
 }

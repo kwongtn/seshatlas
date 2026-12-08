@@ -19,8 +19,8 @@ import { answering, chosenGuides, currentGuides } from './registry.js';
 import { guideInput, guideSummary } from './views.js';
 
 /** Guide text follows the interface language (SPEC §6.10), never the card language. */
-const chainFor = (req: Req, locale?: string) =>
-  effectiveLocaleChain({ ui_locale: locale ?? settingsDoc(req.app, uid(req)).ui_locale });
+const chainFor = /*@m11*/async (req: Req, locale?: string) =>
+  effectiveLocaleChain({ ui_locale: locale ?? (await settingsDoc(req.app, uid(req))).ui_locale });
 
 // The tag changes with the pack's checksum (a replaced pack changes it); `no-cache` makes the browser ask every time
 // and the 304 keeps that cheap. A choice made in Settings must show at once, so there is no max-age.
@@ -33,9 +33,9 @@ function guideRow(req: Req, id: string, version: string) {
 }
 
 export const guideHandlers = {
-  'GET /api/guides': (_i, req) => {
-    const chain = chainFor(req);
-    const chosen = chosenGuides(req.app, uid(req));
+  'GET /api/guides': /*@m11*/async (_i, req) => {
+    const chain = await chainFor(req);
+    const chosen = await chosenGuides(req.app, uid(req));
     const all = currentGuides(req.app);
     const scopes = sortScopes(all.map((g) => g.scope));
     const items = scopes.flatMap((scope) => {
@@ -51,9 +51,9 @@ export const guideHandlers = {
     return { items, active, scopes };
   },
 
-  'GET /api/guides/scopes/:scope': ({ params, query }, req) => {
-    const chain = chainFor(req, query.locale);
-    const list = answering(req.app, uid(req), params.scope);
+  'GET /api/guides/scopes/:scope': /*@m11*/async ({ params, query }, req) => {
+    const chain = await chainFor(req, query.locale);
+    const list = await answering(req.app, uid(req), params.scope);
     const key = JSON.stringify([
       params.scope,
       chain,

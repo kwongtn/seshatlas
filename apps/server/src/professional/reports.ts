@@ -35,7 +35,7 @@ const view = (r: ReportRow): ReportView => ({
 });
 
 /** The caller's report; the same 404 for a foreign and an unknown id. */
-function ownReport(app: AppContext, userId: string, id: string): ReportRow {
+/*@m11*/async function ownReport(app: AppContext, userId: string, id: string): Promise<ReportRow> {
   // scope: by id; the owner is compared on the next line
   const row = await app.db.row(app.db.select().from(reports).where(eq(reports.id, id)));
   if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Report');
@@ -47,12 +47,12 @@ const invalid = (code: string, detail: string, pointer: string) =>
 
 export const reportHandlers = {
   // M9: scoped by uid
-  'POST /api/readings/:id/reports': ({ params, body }, req) => {
+  'POST /api/readings/:id/reports': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const row = ownReading(req, params.id, true);
+    const row = await ownReading(req, params.id, true);
     if (row.kind !== 'session') throw new AppError('REPORT_NOT_SESSION');
-    const reading = loadReading(app.db, row.id);
+    const reading = await loadReading(app.db, row.id);
     const session = reading?.session;
     if (!reading || !session) throw new AppError('REPORT_NOT_SESSION');
 
@@ -77,7 +77,7 @@ export const reportHandlers = {
         detail: 'The client of this session is missing, in the trash or not marked as a client',
       });
 
-    const detail = readingDetail(app, reading, localeChain(app, userId), userId);
+    const detail = await readingDetail(app, reading, await localeChain(app, userId), userId);
     // P10: `detail.interpretations` holds accepted, non-deleted interpretations of this reading and nothing else.
     const accepted = new Map(detail.interpretations.map((i) => [i.id, i]));
     const notAccepted = body.interpretation_ids.flatMap((id, i) => (accepted.has(id) ? [] : [i]));
@@ -93,7 +93,7 @@ export const reportHandlers = {
     if (!session.client_visible_summary && !picked.length)
       throw new AppError('REPORT_NOTHING_SELECTED');
 
-    const professional = settingsDoc(app, userId).professional;
+    const professional = (await settingsDoc(app, userId)).professional;
     const known = new Map((professional?.disclaimers ?? []).map((d) => [d.id, d]));
     const unknown = body.disclaimer_ids.findIndex((id) => !known.has(id));
     if (unknown >= 0)
@@ -115,7 +115,7 @@ export const reportHandlers = {
         image_ref: deck && imagesInReport(deck) ? (p.card?.image_url ?? null) : null,
       };
     });
-    const now = reqNow(req);
+    const now = await reqNow(req);
     const content = ReportContent.parse({
       title: `${client.name} · ${reading.occurred_at.slice(0, 10)}`,
       created_at: now,
@@ -164,7 +164,7 @@ export const reportHandlers = {
           deleted_at: null,
         }));
       // Counts and ids only, never text. `entity_ids` is what the client's audit timeline reads (section 8).
-      recordAudit(app, tx, {
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'report.create',
@@ -180,12 +180,12 @@ export const reportHandlers = {
         },
       });
     });
-    return view(ownReport(app, userId, id));
+    return view(await ownReport(app, userId, id));
   },
 
   // M9: scoped by uid
-  'GET /api/readings/:id/reports': ({ params }, req) => {
-    ownReading(req, params.id);
+  'GET /api/readings/:id/reports': /*@m11*/async ({ params }, req) => {
+    await ownReading(req, params.id);
     const items = await req.app.db.rows(req.app.db
       .select()
       .from(reports)
@@ -201,16 +201,16 @@ export const reportHandlers = {
   },
 
   // M9: scoped by uid
-  'GET /api/reports/:id': ({ params }, req) => view(ownReport(req.app, uid(req), params.id)),
+  'GET /api/reports/:id': /*@m11*/async ({ params }, req) => view(await ownReport(req.app, uid(req), params.id)),
 
   // M9: scoped by uid
-  'DELETE /api/reports/:id': ({ params }, req) => {
+  'DELETE /api/reports/:id': /*@m11*/async ({ params }, req) => {
     const userId = uid(req);
-    const row = ownReport(req.app, userId, params.id);
+    const row = await ownReport(req.app, userId, params.id);
     await req.app.db.tx(async (tx) => {
       // scope: by id after ownReport(app, userId, id)
       await tx.exec(tx.delete(reports).where(eq(reports.id, row.id)));
-      recordAudit(req.app, tx, {
+      await recordAudit(req.app, tx, {
         userId,
         actor: 'user',
         action: 'report.delete',

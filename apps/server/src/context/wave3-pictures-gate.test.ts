@@ -158,7 +158,7 @@ beforeAll(async () => {
   // The owner's page stores the snapshots first (computed WITH the place): no picture may serve one where the place may not leave.
   await c.ok(c.get(`/api/entities/${entityId}`));
   for (const id of Object.values(PROVIDER))
-    expect(stored(id), `a stored ${id} snapshot`).not.toHaveLength(0);
+    expect(await stored(id), `a stored ${id} snapshot`).not.toHaveLength(0);
   const charts = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   const payload = <T>(id: string) => charts.charts.find((x) => x.provider_id === id)?.payload as T;
   owner = {
@@ -196,7 +196,7 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
     )
   ).id;
 }
-const stored = (provider: string, id = entityId) =>
+const stored = /*@m11*/async (provider: string, id = entityId) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -329,8 +329,8 @@ async function configure(
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -405,22 +405,22 @@ describe.each(CASES)('the picture export, $name', (k) => {
         await configure(k);
         for (const header of HEADERS) {
           const where = `${kind} ${header}`;
-          const r0 = records().length;
-          const a0 = audits().length;
+          const r0 = (await records()).length;
+          const a0 = (await audits()).length;
           const want = answer(k, header, kind);
           const res = await send(kind, { header });
           if (want.status !== 200) {
             await problem(res, want.status, want.code, want.finding);
-            expect(records(), where).toHaveLength(r0);
-            expect(audits(), where).toHaveLength(a0);
+            expect(await records(), where).toHaveLength(r0);
+            expect(await audits(), where).toHaveLength(a0);
             continue;
           }
           expect(res.status, where).toBe(200);
           const svg = await res.text();
           // One record and one audit line, with the view, and none of the picture, the name, the date or the place.
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
-          const rec = records().at(-1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
+          const rec = (await records()).at(-1);
           expect(rec?.chart_ref, where).toEqual({
             kind: 'entity_chart',
             providers: [PROVIDER[kind]],
@@ -438,18 +438,18 @@ describe.each(CASES)('the picture export, $name', (k) => {
             redaction_profile: k.profile,
             bytes: Buffer.byteLength(svg, 'utf8'),
           });
-          expect(audits().at(-1)?.details, where).toMatchObject({
+          expect((await audits()).at(-1)?.details, where).toMatchObject({
             view: kind,
             providers: [PROVIDER[kind]],
           });
-          const held = JSON.stringify([rec, audits().at(-1)]);
+          const held = JSON.stringify([rec, (await audits()).at(-1)]);
           for (const secret of [...SECRETS, '1990-03-15', '<svg'])
             expect(held, `${where} ${secret}`).not.toContain(secret);
           // The preview is the same bytes and writes nothing.
           const preview = await send(kind, { header, preview: true });
           expect(await preview.text(), where).toBe(svg);
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
           // The label is the pseudonym and only when the header asks for it; the birth date and the place only with `full`.
           const words = allTexts(svg).join('\n');
           for (const secret of [NAME, 'Mara', 'Gatekeeper', '31.23', '121.47'])
@@ -598,7 +598,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
       property: undefined,
       birth: undefined,
     });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const kind of KINDS) {
       const res = await send(kind, {}, noBirth);
       expect(res.status, kind).toBe(422);
@@ -609,7 +609,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
       });
       expect(JSON.stringify(json), kind).not.toMatch(/Nobirth|Bea/);
     }
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     // The facing is a typed fact of the property: its ring is drawn without a birth, and the other four are refused for it.
     const house = await mk({ name: 'Hal Nobirth', birth: undefined });
     expect((await send('fengshui-facing', { preview: true }, house)).status).toBe(200);
@@ -621,7 +621,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
     await configure(OPEN_WITH_PLACE);
     await c.ok(c.patch('/api/settings/charts', { vedic: { ashtakavarga: null } }));
     try {
-      const r0 = records().length;
+      const r0 = (await records()).length;
       for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
         const json = await problem(
           await send('vedic-ashtakavarga', over),
@@ -631,7 +631,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
         );
         expect(json.errors?.[0]?.pointer).toBe('/body/chart');
       }
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
       expect((await send('vedic-south', { preview: true })).status).toBe(200);
     } finally {
       await c.ok(c.patch('/api/settings/charts', { vedic: { ashtakavarga: true } }));
@@ -656,7 +656,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
       name: 'Tim Notime',
       birth: { ...BORN, datetime: '1990-03-15T12:00:00+08:00', time_known: 'unknown' },
     });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const kind of ['western-counts', 'vedic-ashtakavarga', 'kp-sublords'] as const)
       await problem(
         await send(kind, {}, noTime),
@@ -665,7 +665,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
         'CHART_NOT_COMPUTABLE',
         'This chart needs the time of birth (exact or approximate); it is not computed from a guess.',
       );
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -673,13 +673,13 @@ describe('the Ashtakavarga is wholly the place: it is refused where the place ma
   it('refused CHART_NEEDS_PLACE at /body/chart with a fixed sentence, for the file, the preview, the PNG and the outlined text, and nothing is written', async () => {
     await configure(OPEN_NO_PLACE);
     // The owner's page stored the block with the Ascendant: the row is current by version and hash for the open settings, never for these.
-    const row = stored('vedic').find(
+    const row = (await stored('vedic')).find(
       (x) => (x.payload as VedicPayload).ashtakavarga?.status === 'ok',
     );
     expect(row, 'a stored snapshot with the block').toBeDefined();
     const before = JSON.stringify(row?.payload);
-    const r0 = records().length;
-    const a0 = audits().length;
+    const r0 = (await records()).length;
+    const a0 = (await audits()).length;
     for (const over of [
       {},
       { preview: true },
@@ -696,10 +696,10 @@ describe('the Ashtakavarga is wholly the place: it is refused where the place ma
       );
       expect(json.errors?.[0]?.pointer).toBe('/body/chart');
     }
-    expect(records()).toHaveLength(r0);
-    expect(audits()).toHaveLength(a0);
+    expect(await records()).toHaveLength(r0);
+    expect(await audits()).toHaveLength(a0);
     // Nothing was served from, or written to, the stored snapshot; the other Vedic pictures are not refused for it.
-    expect(JSON.stringify(stored('vedic').find((x) => x.id === row?.id)?.payload)).toBe(before);
+    expect(JSON.stringify((await stored('vedic')).find((x) => x.id === row?.id)?.payload)).toBe(before);
     expect((await send('vedic-dasha', { preview: true })).status).toBe(200);
     // The place open again: drawn, and a request that was refused did not poison the next one.
     await configure(OPEN_WITH_PLACE);
@@ -759,11 +759,11 @@ describe('the Ashtakavarga is wholly the place: it is refused where the place ma
     vi.spyOn(vedicProvider, 'compute').mockImplementation((input, opts) =>
       real(input, { ...opts, withhold_place: false }),
     );
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await send('vedic-ashtakavarga', { options: { density: 'glyphs' }, ...TODAY });
     expect(res.status).toBe(500);
     expect(((await res.json()) as { code: string }).code).toBe('INTERNAL');
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     vi.restoreAllMocks();
     clearChartCache();
   });
@@ -786,7 +786,7 @@ describe('KP: the planets and the parts are drawn without the place, the cusps a
     }
     // The stored cusps are in the owner page row and nowhere in the file.
     expect(
-      stored('kp').some((x) => (x.payload as KpPayload).cusps.status === 'ok'),
+      (await stored('kp')).some((x) => (x.payload as KpPayload).cusps.status === 'ok'),
       'a stored snapshot with the cusps',
     ).toBe(true);
     expect(await svgOf('kp-sublords')).not.toBe(open);
@@ -1006,11 +1006,11 @@ describe('the Western counts, the facing and the cycles read no place: the place
           ['stars', 'kp.sublords.cusp.1'],
         ] as const) {
           leak(layer(name, key));
-          const r0 = records().length;
+          const r0 = (await records()).length;
           const res = await send(kind);
           expect(res.status, `${kind} ${name} ${key}`).toBe(500);
           expect(((await res.json()) as { code: string }).code).toBe('INTERNAL');
-          expect(records(), `${kind} ${name} ${key}`).toHaveLength(r0);
+          expect(await records(), `${kind} ${name} ${key}`).toHaveLength(r0);
           vi.restoreAllMocks();
         }
       // The honest pictures pass it where the place may not leave.
@@ -1022,12 +1022,12 @@ describe('the Western counts, the facing and the cycles read no place: the place
 
 describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: the file is made from a chart computed afresh', () => {
   /** Rewrites the stored payload of a provider (the snapshot keeps its version and its input hash, so it is "current"). */
-  function rewrite(
+  /*@m11*/async function rewrite(
     provider: string,
     change: (payload: Record<string, unknown>) => unknown,
     id = entityId,
   ) {
-    for (const row of stored(provider, id))
+    for (const row of await stored(provider, id))
       await s.ctx.db.exec(s.ctx.db
         .update(contextSnapshots)
         .set({ payload: change(structuredClone(row.payload) as Record<string, unknown>) as never })
@@ -1037,20 +1037,20 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
   let originals: Record<string, unknown[]>;
   beforeAll(() => {
     originals = Object.fromEntries(
-      ['kp', 'feng-shui', 'mesoamerican'].map((id) => [id, stored(id).map((r) => r.payload)]),
+      ['kp', 'feng-shui', 'mesoamerican'].map((id) => [id, (await stored(id)).map((r) => r.payload)]),
     );
   });
-  afterEach(() => {
+  afterEach(/*@m11*/async () => {
     // Put the stored rows back as the owner page wrote them.
     for (const id of Object.keys(originals)) {
-      for (const [i, row] of stored(id).entries())
+      for (const [i, row] of (await stored(id)).entries())
         await s.ctx.db.exec(s.ctx.db
           .update(contextSnapshots)
           .set({ payload: structuredClone(originals[id]?.[i]) as never })
           .where(eq(contextSnapshots.id, row.id)));
     }
   });
-  const rows = (id: string) => JSON.stringify(stored(id).map((r) => r.payload));
+  const rows = /*@m11*/async (id: string) => JSON.stringify((await stored(id)).map((r) => r.payload));
 
   it('a stored KP payload without its table, or with three nakshatra names: the table is drawn whole, from a fresh computation, and the stored row is left as it was', async () => {
     await configure(OPEN_WITH_PLACE);
@@ -1062,11 +1062,11 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
         labels: { ...labelsOf(p), nakshatra: { k0: 'One', k1: 'Two', k2: 'Three' } },
       }),
     ]) {
-      rewrite('kp', stale);
-      const staleRows = rows('kp');
+      await rewrite('kp', stale);
+      const staleRows = await rows('kp');
       expect(staleRows).not.toBe(JSON.stringify(originals.kp));
       expect(await svgOf('kp-sublords', TODAY)).toBe(good);
-      expect(rows('kp')).toBe(staleRows);
+      expect(await rows('kp')).toBe(staleRows);
       expect(faceTexts(good).join('\n')).not.toMatch(/stored before/i);
     }
   });
@@ -1074,11 +1074,11 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
   it('a stored Feng Shui payload without its 24 mountain names: the ring is drawn with every name, from a fresh computation', async () => {
     await configure(OPEN_WITH_PLACE);
     const good = await svgOf('fengshui-facing', { ...TODAY, options: { density: 'full' } });
-    rewrite('feng-shui', (p) => ({ ...p, labels: { ...labelsOf(p), mountain: undefined } }));
-    const staleRows = rows('feng-shui');
+    await rewrite('feng-shui', (p) => ({ ...p, labels: { ...labelsOf(p), mountain: undefined } }));
+    const staleRows = await rows('feng-shui');
     expect(staleRows).not.toBe(JSON.stringify(originals['feng-shui']));
     expect(await svgOf('fengshui-facing', { ...TODAY, options: { density: 'full' } })).toBe(good);
-    expect(rows('feng-shui')).toBe(staleRows);
+    expect(await rows('feng-shui')).toBe(staleRows);
     // The other Feng Shui pictures are made from the stored payload as before: the compass does not read the mountain names.
     expect((await send('fengshui-mansions', { preview: true })).status).toBe(200);
   });
@@ -1086,14 +1086,14 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
   it('a stored Mesoamerican payload without the day signs and the Haab months: the table and the ring are drawn with their names, from a fresh computation', async () => {
     await configure(OPEN_WITH_PLACE);
     const good = await svgOf('mesoamerican-cycles', TODAY);
-    rewrite('mesoamerican', (p) => ({
+    await rewrite('mesoamerican', (p) => ({
       ...p,
       labels: { ...labelsOf(p), day_signs: undefined, haab_months: undefined },
     }));
-    const staleRows = rows('mesoamerican');
+    const staleRows = await rows('mesoamerican');
     expect(staleRows).not.toBe(JSON.stringify(originals.mesoamerican));
     expect(await svgOf('mesoamerican-cycles', TODAY)).toBe(good);
-    expect(rows('mesoamerican')).toBe(staleRows);
+    expect(await rows('mesoamerican')).toBe(staleRows);
     // The birth page needs no list of names and is drawn from the stored payload.
     expect((await send('mesoamerican-birth', { preview: true })).status).toBe(200);
   });
@@ -1141,8 +1141,8 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
       );
       // A person nobody has computed yet (the cache and the store hold nothing), so the provider is asked.
       const fresh = await mk({ name: `Fresh ${kind} ${en.length}` });
-      const r0 = records().length;
-      const a0 = audits().length;
+      const r0 = (await records()).length;
+      const a0 = (await audits()).length;
       expect(zh, kind).toMatch(/[\u4e00-\u9fff]/);
       for (const [language, detail] of [
         ['en', en],
@@ -1157,8 +1157,8 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
         );
         expect(json.errors?.[0]?.pointer, kind).toBe('/body/chart');
       }
-      expect(records(), kind).toHaveLength(r0);
-      expect(audits(), kind).toHaveLength(a0);
+      expect(await records(), kind).toHaveLength(r0);
+      expect(await audits(), kind).toHaveLength(a0);
       vi.restoreAllMocks();
       clearChartCache();
     }
@@ -1207,7 +1207,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for t
         const spies = [vedicProvider, kpProvider, fengShuiProvider, mesoamericanProvider].map((p) =>
           vi.spyOn(p, 'compute' as never),
         );
-        const r0 = records().length;
+        const r0 = (await records()).length;
         for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
           const json = await problem(
             await send(kind, over),
@@ -1219,7 +1219,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for t
           expect(json.errors?.[0]?.pointer).toBe('/body/chart');
         }
         for (const spy of spies) expect(spy).not.toHaveBeenCalled();
-        expect(records()).toHaveLength(r0);
+        expect(await records()).toHaveLength(r0);
         // The kinds of the other systems are not refused, and the built-in charts have no switch.
         for (const other of KINDS.filter((k) => PROVIDER[k] !== provider))
           expect((await send(other, { preview: true })).status, `${provider} off, ${other}`).toBe(
@@ -1255,9 +1255,9 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for t
 
   it('the file export has no picture for the provider id `kp`: it is not a kind, and the request schema refuses it', async () => {
     await configure(OPEN_WITH_PLACE);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     expect((await send('kp')).status).toBe(422);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -1312,7 +1312,7 @@ describe('PNG and outlined text', () => {
         }
     for (const kind of KINDS) {
       expect((await send(kind, { text_mode: undefined })).status).toBe(200);
-      expect(records().at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
+      expect((await records()).at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
     }
   });
 
@@ -1333,21 +1333,21 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the families `vedic`, `western` and `cycles`', () => {
-  const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = /*@m11*/async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
-  function forceStyles(styles: Record<string, string>) {
-    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+  /*@m11*/async function forceStyles(styles: Record<string, string>) {
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
     await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, userId())));
+      .where(eq(settings.user_id, await userId())));
   }
 
   it('each kind takes the style of ITS family; a style that is gone falls back to the default and says so, only for the kinds of that family', async () => {
     await configure(OPEN_WITH_PLACE);
     try {
       for (const family of ['vedic', 'western', 'cycles'] as const) {
-        forceStyles({ [family]: 'vanished-style' });
+        await forceStyles({ [family]: 'vanished-style' });
         for (const kind of KINDS) {
           const res = await send(kind);
           expect(res.status, kind).toBe(200);
@@ -1357,11 +1357,11 @@ describe('the style of the families `vedic`, `western` and `cycles`', () => {
           expect(res.headers.get('x-chart-style-fallback'), `${family} ${kind}`).toBe(
             FAMILY[kind] === family ? 'not_installed:vanished-style' : null,
           );
-          expect(records().at(-1)?.chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+          expect((await records()).at(-1)?.chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
         }
       }
     } finally {
-      forceStyles({});
+      await forceStyles({});
     }
     for (const kind of KINDS)
       expect(

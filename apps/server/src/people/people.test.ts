@@ -425,7 +425,7 @@ describe('changing an account', () => {
   it('disables: signs the account out at once, revokes its apps, tells the member', async () => {
     const s = await world();
     const { client, id } = await join(s);
-    const { id: clientId } = createLocalMcpToken(s.ctx, { user: 'bea' });
+    const { id: clientId } = await createLocalMcpToken(s.ctx, { user: 'bea' });
     await s.ctx.db.exec(s.ctx.db
       .insert(oauthGrants)
       .values({
@@ -621,7 +621,7 @@ describe('reset links', () => {
     const { client: old, id } = await join(s);
     const second = s.newClient();
     await second.login(BEA_PASS, 'bea');
-    const { id: clientId } = createLocalMcpToken(s.ctx, { user: 'bea' });
+    const { id: clientId } = await createLocalMcpToken(s.ctx, { user: 'bea' });
     expect(clientId).toBeTruthy();
     const link = await s.client.ok<ResetLink>(
       s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),

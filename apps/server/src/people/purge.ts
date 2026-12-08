@@ -85,7 +85,7 @@ export async function purgeAccount(
   const folder = mirrorFolderOf({ id: account.id, username: account.username });
 
   const purged = await app.db.tx(async (tx): Promise<AccountPurged> => {
-    const n = (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
+    const n = /*@m11*/async (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
       (await tx.row(tx.select({ n: count() }).from(t).where(eq(t.user_id, userId))))?.n ?? 0;
     const mine = await tx.rows(tx.select().from(readings).where(eq(readings.user_id, userId)));
     const people = await tx.rows(tx
@@ -96,9 +96,9 @@ export async function purgeAccount(
       readings: mine.length,
       entities: people.length,
       attachments: files.size,
-      reports: n(reports),
-      cases: n(rectificationCases),
-      apps: n(oauthClients),
+      reports: await n(reports),
+      cases: await n(rectificationCases),
+      apps: await n(oauthClients),
     };
     // Authorization requests this account opened have no foreign key. An app nobody approved that only this account looked at
     // goes too: its name was shown on this account's consent page.
@@ -107,24 +107,24 @@ export async function purgeAccount(
       .from(oauthRequests)
       .where(eq(oauthRequests.user_id, userId)));
     await tx.exec(tx.delete(oauthRequests).where(eq(oauthRequests.user_id, userId)));
-    const askedByOthers = (client: string) =>
+    const askedByOthers = /*@m11*/async (client: string) =>
       // scope: a request of any account keeps the app; only one nobody else asked about goes
       await tx.row(tx
         .select({ id: oauthRequests.id })
         .from(oauthRequests)
         .where(eq(oauthRequests.client_id, client)));
     for (const { client } of new Map(asked.map((r) => [r.client, r])).values())
-      if (!askedByOthers(client))
+      if (!await askedByOthers(client))
         // scope: an app with no owner (nobody approved it) whose last request was this account's
         await tx.exec(tx.delete(oauthClients)
           .where(and(eq(oauthClients.id, client), isNull(oauthClients.user_id))));
     await tx.exec(tx.delete(oauthClients).where(eq(oauthClients.user_id, userId))); // its grants, tokens, codes, requests and usage with it
     await tx.exec(tx.delete(rectificationCases).where(eq(rectificationCases.user_id, userId))); // revisions with them
-    for (const r of mine) deleteReadingRows(tx, r, { trashedOnly: false, sweepTags: false });
+    for (const r of mine) await deleteReadingRows(tx, r, { trashedOnly: false, sweepTags: false });
     await tx.exec(tx.delete(reports).where(eq(reports.user_id, userId)));
     for (const p of people) {
-      dropEntityIndex(tx, p.seq);
-      deleteSnapshots(tx, { type: 'entity', id: p.id });
+      await dropEntityIndex(tx, p.seq);
+      await deleteSnapshots(tx, { type: 'entity', id: p.id });
     }
     await tx.exec(tx.delete(attachments).where(eq(attachments.user_id, userId)));
     await tx.exec(tx.delete(entities).where(eq(entities.user_id, userId))); // aliases, stories, links, consents, mentions with them
@@ -139,7 +139,7 @@ export async function purgeAccount(
     // Sessions, settings, tags, overlays, annotations, prompts, pseudonym counters and identities go by their foreign keys.
     await tx.exec(tx.delete(users).where(eq(users.id, userId)));
     if (o.by)
-      writeAudit(tx, app, {
+      await writeAudit(tx, app, {
         userId: o.by,
         action: 'account.purged',
         targetId: userId,
@@ -152,7 +152,7 @@ export async function purgeAccount(
   // After any export already writing this folder (it swaps its finished tree in last): else the person's journal would come back.
   await inQueue(() => removeMirrorOf(app, account.id, folder));
   clearChartCache(); // computed charts kept in memory hold birth data (ADR-0047)
-  checkpointWal(app);
+  await checkpointWal(app);
   app.log.info({ user: userId, ...purged }, 'account purged');
   return purged;
 }

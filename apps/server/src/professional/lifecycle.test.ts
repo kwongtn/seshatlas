@@ -182,7 +182,7 @@ describe('GET /api/entities/:id/audit', () => {
     const other = await client('Audit Other', 12, '2026-10-01T09:00:00+08:00');
     const r = await reading({ querent: { type: 'entity', id: cl.id } });
     const user = owner();
-    const rec = (id: string, ids: string[], destination: string, at: string, readingId?: string) =>
+    const rec = /*@m11*/async (id: string, ids: string[], destination: string, at: string, readingId?: string) =>
       await db().exec(db()
         .insert(exportRecords)
         .values({
@@ -200,7 +200,7 @@ describe('GET /api/entities/:id/audit', () => {
           chart_ref: null,
           created_at: at,
         }));
-    const event = (
+    const event = /*@m11*/async (
       action: string,
       at: string,
       target: string | null,
@@ -219,26 +219,26 @@ describe('GET /api/entities/:id/audit', () => {
           details,
           created_at: at,
         }));
-    rec(newId(), [cl.id, other.id], 'clipboard', stamp(2), r.reading.id);
-    rec(newId(), [cl.id], 'mcp:app-1', stamp(3));
-    rec(newId(), [other.id], 'clipboard', stamp(4)); // another client's export: not here
+    await rec(newId(), [cl.id, other.id], 'clipboard', stamp(2), r.reading.id);
+    await rec(newId(), [cl.id], 'mcp:app-1', stamp(3));
+    await rec(newId(), [other.id], 'clipboard', stamp(4)); // another client's export: not here
     await c.ok(c.post(`/api/entities/${cl.id}/consent`, { llm_export: true }), 201);
     const consent = await db().row(db()
       .select()
       .from(consentRecords)
       .where(eq(consentRecords.entity_id, cl.id)));
     const reportId = newId();
-    event('report.create', stamp(6), reportId, { entity_ids: [cl.id], reading_id: r.reading.id });
-    event('report.delete', stamp(7), reportId, { entity_ids: [cl.id], reading_id: r.reading.id });
-    event('entity.subject_export', stamp(8), cl.id, { readings: 1 });
-    event('retention.due', stamp(9), null, { count: 2, entity_ids: [cl.id, other.id] });
-    event('retention.due', stamp(10), null, { count: 1, entity_ids: [other.id] }); // not this client
-    event('report.create', stamp(11), newId(), { entity_ids: [other.id] });
+    await event('report.create', stamp(6), reportId, { entity_ids: [cl.id], reading_id: r.reading.id });
+    await event('report.delete', stamp(7), reportId, { entity_ids: [cl.id], reading_id: r.reading.id });
+    await event('entity.subject_export', stamp(8), cl.id, { readings: 1 });
+    await event('retention.due', stamp(9), null, { count: 2, entity_ids: [cl.id, other.id] });
+    await event('retention.due', stamp(10), null, { count: 1, entity_ids: [other.id] }); // not this client
+    await event('report.create', stamp(11), newId(), { entity_ids: [other.id] });
     const eve = newId();
     await db().exec(db()
       .insert(users)
       .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
-    event('entity.subject_export', stamp(12), cl.id, {}, eve); // someone else's row naming this id
+    await event('entity.subject_export', stamp(12), cl.id, {}, eve); // someone else's row naming this id
 
     const page = await c.ok<ClientAuditPage>(c.get(`/api/entities/${cl.id}/audit`));
     expect(page.next_cursor).toBeNull();

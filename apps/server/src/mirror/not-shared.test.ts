@@ -113,7 +113,7 @@ const credits = (layoutUse: 'shared' | 'personal') => [
 type Loose = { manifest: Record<string, unknown>; data: Record<string, unknown> };
 
 /** One installed pack's `loaded` form, rewritten in the database (the way a later build, or a future schema, could leave it). */
-function rewriteLoaded(t: TestServer, ref: string, edit: (loaded: Loose) => void) {
+/*@m11*/async function rewriteLoaded(t: TestServer, ref: string, edit: (loaded: Loose) => void) {
   const row = t.ctx.packs.byRef(ref);
   if (!row) throw new Error(`${ref} is not installed`);
   const loaded = structuredClone(row.loaded) as unknown as Loose;
@@ -121,7 +121,7 @@ function rewriteLoaded(t: TestServer, ref: string, edit: (loaded: Loose) => void
   sqliteClient(t.ctx.db)
     .prepare('UPDATE packs SET loaded = ? WHERE pack_id = ? AND version = ?')
     .run(JSON.stringify(loaded), row.pack_id, row.version);
-  t.ctx.packs.reload();
+  await t.ctx.packs.reload();
 }
 
 const NOT_SHARED = [
@@ -176,10 +176,10 @@ beforeAll(async () => {
   );
   // The method schema has no `export_policy` today, so `share_pack: false` on a diagram pack is written straight into the stored form;
   // a pack that no longer parses (a later build, a damaged row) is made by emptying its diagram file.
-  rewriteLoaded(s, 'diagram-off@1.0.0', (l) => {
+  await rewriteLoaded(s, 'diagram-off@1.0.0', (l) => {
     l.manifest.export_policy = { share_pack: false };
   });
-  rewriteLoaded(s, 'diagram-broken@1.0.0', (l) => {
+  await rewriteLoaded(s, 'diagram-broken@1.0.0', (l) => {
     l.data['./diagram.yaml'] = { nope: true };
   });
   const c = s.client;

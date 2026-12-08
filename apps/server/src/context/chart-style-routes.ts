@@ -163,7 +163,7 @@ export const chartStyleHandlers = {
     const { app } = req;
     const row = styleRow(app, query.style);
     if (!row) throw notFound('Chart style');
-    const s = settingsDoc(app, uid(req));
+    const s = await settingsDoc(app, uid(req));
     const language = query.language ?? chartLanguageFor(chartLanguageChoice(s.charts), s.ui_locale);
     const style = resolveRow(row, language);
     if (!style)

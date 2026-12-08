@@ -27,7 +27,7 @@ async function withDataDir<T>(opts: DataOpts, fn: (lib: Lib, app: App) => Promis
   try {
     return await fn(lib, app);
   } finally {
-    lib.closeDataDir(app);
+    await lib.closeDataDir(app);
   }
 }
 
@@ -101,7 +101,7 @@ export function addUsersCommands(cli: Command): void {
     .option(...DATA_DIR)
     .action((opts: DataOpts) =>
       withDataDir(opts, async (lib, app) => {
-        const rows = lib.listAccounts(app);
+        const rows = await lib.listAccounts(app);
         const when = (ms: number | null) => (ms === null ? 'never' : new Date(ms).toISOString());
         const width = Math.max(8, ...rows.map((r) => r.username.length));
         say(`${'USERNAME'.padEnd(width)}  ROLE    STATUS    LAST LOGIN`);
@@ -119,7 +119,7 @@ export function addUsersCommands(cli: Command): void {
     .option(...DATA_DIR)
     .action((username: string, opts: DataOpts) =>
       withDataDir(opts, async (lib, app) => {
-        const gone = lib.disableAccount(app, username);
+        const gone = await lib.disableAccount(app, username);
         say(
           `disabled ${username.toLowerCase()}: ${gone.sessions} sessions and ${gone.tokens} app tokens ended`,
         );
@@ -133,7 +133,7 @@ export function addUsersCommands(cli: Command): void {
     .option(...DATA_DIR)
     .action((username: string, opts: DataOpts) =>
       withDataDir(opts, async (lib, app) => {
-        lib.enableAccount(app, username);
+        await lib.enableAccount(app, username);
         say(`enabled ${username.toLowerCase()}`);
       }),
     );

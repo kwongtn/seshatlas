@@ -50,13 +50,13 @@ export type ReadingRow = typeof readings.$inferSelect;
 const querentKey = (q: Reading['querent']) => (q.type === 'entity' ? q.id : q.type);
 const packId = (ref: string | null) => (ref ? ref.slice(0, ref.lastIndexOf('@')) : null);
 
-export function readingRow(db: Exec, id: string): ReadingRow | undefined {
+export /*@m11*/async function readingRow(db: Exec, id: string): Promise<ReadingRow | undefined> {
   // scope: by-id helper; every caller compares row.user_id (ownReading, liveReading, queue, bundle)
   return await db.row(db.select().from(readings).where(eq(readings.id, id)));
 }
 
 /** The stored reading as the API returns it; lists skip the snapshots (they never show them). */
-export function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Reading {
+export /*@m11*/async function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Promise<Reading> {
   const ps = await db.rows(db
     .select()
     .from(placements)
@@ -132,9 +132,9 @@ export function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Read
   };
 }
 
-export function loadReading(db: Exec, id: string): Reading | undefined {
-  const row = readingRow(db, id);
-  return row ? toReading(db, row) : undefined;
+export /*@m11*/async function loadReading(db: Exec, id: string): Promise<Reading | undefined> {
+  const row = await readingRow(db, id);
+  return row ? await toReading(db, row) : undefined;
 }
 
 export function coreOf(r: Pick<Reading, keyof ReadingCore>): ReadingCore {
@@ -178,7 +178,7 @@ export function entityRefs(r: Pick<Reading, 'querent' | 'reader' | 'mentions'>):
 }
 
 /** Names and aliases of the live entities among `ids` (search finds a reading by them). */
-function liveEntityNames(db: Exec, ids: readonly string[]): string[] {
+/*@m11*/async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<string[]> {
   if (!ids.length) return [];
   // scope: names of entity ids of a reading the caller already loaded
   const rows = await db.rows(db
@@ -202,16 +202,16 @@ function liveEntityNames(db: Exec, ids: readonly string[]): string[] {
 }
 
 /** Rewrites the reading's FTS row. P10: only accepted, non-deleted interpretation bodies. */
-export function reindexReading(app: AppContext, db: Exec, readingId: string): void {
-  const row = readingRow(db, readingId);
+export /*@m11*/async function reindexReading(app: AppContext, db: Exec, readingId: string): Promise<void> {
+  const row = await readingRow(db, readingId);
   if (!row) return;
   await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`);
-  const r = toReading(db, row, false);
-  const names = liveEntityNames(db, entityRefs(r)).join('\n');
-  const own = personalNames(app, row.user_id);
+  const r = await toReading(db, row, false);
+  const names = (await liveEntityNames(db, entityRefs(r))).join('\n');
+  const own = await personalNames(app, row.user_id);
   const cards = [
     ...r.placements.flatMap((p) => cardNames(app, p.deck_override ?? r.deck_ref, p.card_ref, own)),
-    castSearchText(app, row.user_id, r),
+    await castSearchText(app, row.user_id, r),
   ]
     .filter(Boolean)
     .join('\n');
@@ -245,7 +245,7 @@ interface WriteBase {
   deleted_at: string | null;
 }
 
-function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPlacement[]): void {
+/*@m11*/async function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPlacement[]): Promise<void> {
   const values = {
     ...base,
     kind: draft.kind,
@@ -311,7 +311,7 @@ function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPla
   }
 }
 
-function insertRevision(
+/*@m11*/async function insertRevision(
   db: Exec,
   readingId: string,
   revision: number,
@@ -353,7 +353,7 @@ function placementPublic(p: StoredPlacement): Reading['placements'][number] {
   return rest;
 }
 
-function assertFreshIds(db: Exec, ids: string[], pointer: (i: number) => string): void {
+/*@m11*/async function assertFreshIds(db: Exec, ids: string[], pointer: (i: number) => string): Promise<void> {
   if (!ids.length) return;
   const clash = await db.rows(db
     .select({ id: placements.id })
@@ -376,12 +376,12 @@ const MENTIONS_MAX = 100;
  * in the text (SPEC §9). A new reference must name a live entity of the user; one the reading already
  * had may point at a trashed entity (trashing an entity does not lock its readings).
  */
-function referencedMentions(
+/*@m11*/async function referencedMentions(
   app: AppContext,
   userId: string,
   draft: ReadingDraft,
   current?: Reading,
-): string[] {
+): Promise<string[]> {
   const had = new Set(current ? entityRefs(current) : []);
   const refs: [string, string][] = [
     ...(draft.querent.type === 'entity' ? [[draft.querent.id, '/body/querent/id']] : []),
@@ -390,7 +390,7 @@ function referencedMentions(
   ] as [string, string][];
   const fresh = refs.filter(([id]) => !had.has(id));
   const missing = new Set(
-    missingEntities(
+    await missingEntities(
       app.db,
       userId,
       fresh.map(([id]) => id),
@@ -407,7 +407,7 @@ function referencedMentions(
         })),
     });
   const texts = [draft.question, draft.context_notes, ...draft.placements.map((p) => p.note ?? '')];
-  const parsed = parseMentions(texts, mentionTargets(app.db, userId));
+  const parsed = parseMentions(texts, await mentionTargets(app.db, userId));
   const mentions = [...new Set([...draft.mentions, ...parsed])];
   if (mentions.length > MENTIONS_MAX)
     throw new AppError('VALIDATION_FAILED', {
@@ -427,12 +427,12 @@ function referencedMentions(
  * only when the kind becomes `session` or the querent changes: a purged client leaves an anonymous querent behind,
  * and that session stays editable. Runs after `referencedMentions`, so an unknown entity answers REFERENCE_INVALID.
  */
-function assertSessionClient(
+/*@m11*/async function assertSessionClient(
   app: AppContext,
   userId: string,
   draft: ReadingDraft,
   current?: Reading,
-): void {
+): Promise<void> {
   if (draft.kind !== 'session') return;
   if (current?.kind === 'session' && querentKey(current.querent) === querentKey(draft.querent))
     return;
@@ -468,25 +468,25 @@ export async function createReading(
 ): Promise<string> {
   const draft = {
     ...input,
-    mentions: referencedMentions(app, userId, input),
-    method_pack: methodPackToStore(app, userId, input),
+    mentions: await referencedMentions(app, userId, input),
+    method_pack: await methodPackToStore(app, userId, input),
   };
-  assertSessionClient(app, userId, draft);
-  const derived = checkReading(app, draft);
+  await assertSessionClient(app, userId, draft);
+  const derived = await checkReading(app, draft);
   const id = newId();
   const { snapshots } = await freshSnapshots(
     app,
     providerInput(draft),
-    providerOptions(app, userId),
+    await providerOptions(app, userId),
     [],
     false,
     undefined,
-    userNow(app, userId),
+    await userNow(app, userId),
   );
-  const now = serverNow(app, draft.tz);
+  const now = await serverNow(app, draft.tz);
   const given = draft.placements.flatMap((p) => (p.id ? [p.id] : []));
   return await app.db.tx(async (tx) => {
-    assertFreshIds(
+    await assertFreshIds(
       tx,
       given,
       (i) => `/body/placements/${draft.placements.findIndex((p) => p.id === given[i])}/id`,
@@ -496,15 +496,15 @@ export async function createReading(
       draft.placements.map((p) => p.id ?? newId()),
       derived,
     );
-    writeRows(
+    await writeRows(
       tx,
       { id, user_id: userId, revision: 1, created_at: now, updated_at: now, deleted_at: null },
       draft,
       ps,
     );
-    insertRevision(tx, id, 1, coreOf({ ...draft, placements: ps.map(placementPublic) }), null, now);
-    writeSnapshots(tx, { type: 'reading', id }, snapshots);
-    reindexReading(app, tx, id);
+    await insertRevision(tx, id, 1, coreOf({ ...draft, placements: ps.map(placementPublic) }), null, now);
+    await writeSnapshots(tx, { type: 'reading', id }, snapshots);
+    await reindexReading(app, tx, id);
     return id;
   });
 }
@@ -523,10 +523,10 @@ export async function patchReading(
   if (!merged.success) throw appErrorFromZod(merged.error, 'body');
   const draft = {
     ...merged.data,
-    mentions: referencedMentions(app, userId, merged.data, current),
-    method_pack: methodPackToStore(app, userId, merged.data, current),
+    mentions: await referencedMentions(app, userId, merged.data, current),
+    method_pack: await methodPackToStore(app, userId, merged.data, current),
   };
-  assertSessionClient(app, userId, draft, current);
+  await assertSessionClient(app, userId, draft, current);
   const known = new Set(current.placements.map((p) => p.id));
   const unknown = draft.placements.flatMap((p, i) => (p.id && !known.has(p.id) ? [i] : []));
   if (unknown.length)
@@ -537,7 +537,7 @@ export async function patchReading(
         pointer: `/body/placements/${i}/id`,
       })),
     });
-  const derived = checkReading(app, draft);
+  const derived = await checkReading(app, draft);
   const ps = storedPlacements(
     draft,
     draft.placements.map((p) => p.id ?? newId()),
@@ -549,19 +549,19 @@ export async function patchReading(
   const context = await freshSnapshots(
     app,
     providerInput(draft),
-    providerOptions(app, userId),
-    storedSnapshots(app, app.db, owner),
+    await providerOptions(app, userId),
+    await storedSnapshots(app, app.db, owner),
     false,
     undefined,
-    userNow(app, userId),
+    await userNow(app, userId),
   );
-  const now = serverNow(app, draft.tz);
+  const now = await serverNow(app, draft.tz);
   await app.db.tx(async (tx) => {
     // Re-check inside the transaction: a concurrent PATCH may have won.
-    const row = readingRow(tx, current.id);
+    const row = await readingRow(tx, current.id);
     if (!row || row.revision !== current.revision) throw new AppError('REVISION_CONFLICT');
     const revision = changed ? current.revision + 1 : current.revision;
-    writeRows(
+    await writeRows(
       tx,
       {
         id: current.id,
@@ -574,9 +574,9 @@ export async function patchReading(
       draft,
       ps,
     );
-    if (changed) insertRevision(tx, current.id, revision, after, patch.reason ?? null, now);
-    if (context.changed) writeSnapshots(tx, owner, context.snapshots);
-    reindexReading(app, tx, current.id);
+    if (changed) await insertRevision(tx, current.id, revision, after, patch.reason ?? null, now);
+    if (context.changed) await writeSnapshots(tx, owner, context.snapshots);
+    await reindexReading(app, tx, current.id);
   });
 }
 
@@ -584,7 +584,7 @@ export async function patchReading(
  * Recomputes `orientation_key` and `canonical` of every placement drawn from `deckRef` (after the pack
  * was replaced). Derived caches only: no Revision (P3). Returns the number of placements changed.
  */
-export function rederivePlacements(app: AppContext, deckRef: string): number {
+export /*@m11*/async function rederivePlacements(app: AppContext, deckRef: string): Promise<number> {
   // scope: global derived-cache refresh after a deck replace: every user's placements, by design
   const rows = await app.db.rawRows<{
     id: string;
@@ -606,7 +606,7 @@ export function rederivePlacements(app: AppContext, deckRef: string): number {
       await tx.exec(tx.update(placements).set(d).where(eq(placements.id, p.id)));
       touched.add(p.reading_id);
     }
-    for (const id of touched) reindexReading(app, tx, id);
+    for (const id of touched) await reindexReading(app, tx, id);
   });
   if (touched.size)
     app.log.info({ deck: deckRef, readings: touched.size }, 'orientation keys re-derived');
@@ -627,7 +627,7 @@ export async function reindexMethodReadings(app: AppContext, method: string): Pr
   // About 1.3 ms a reading: 13 s for 10,000 on the one thread, so work in slices and let other requests in between.
   for (let i = 0; i < ids.length; i += 250) {
     await app.db.tx(async (tx) => {
-      for (const { id } of ids.slice(i, i + 250)) reindexReading(app, tx, id);
+      for (const { id } of ids.slice(i, i + 250)) await reindexReading(app, tx, id);
     });
     await new Promise((resolve) => setImmediate(resolve));
   }

@@ -37,7 +37,7 @@ const events = (action: string): ({ actor: string } & Record<string, unknown>)[]
 describe('nightly backup and mirror', () => {
   test('waits for the slot, runs both jobs once, and not again that day', async () => {
     const sch = make();
-    sch.start();
+    await sch.start();
     await sch.tick();
     expect(await backups()).toEqual([]); // setting up in the evening does not back up at once
 
@@ -73,7 +73,7 @@ describe('nightly backup and mirror', () => {
 
   test('a restart neither repeats a slot nor forgets a missed one', async () => {
     const first = make();
-    first.start();
+    await first.start();
     s.advance(until0330);
     await first.tick();
     expect(events('backup.created')).toHaveLength(1);
@@ -81,14 +81,14 @@ describe('nightly backup and mirror', () => {
 
     s.advance(HOUR); // restarted later the same day: slot already answered
     const second = make();
-    second.start();
+    await second.start();
     await second.tick();
     expect(events('backup.created')).toHaveLength(1);
     second.stop();
 
     s.advance(3 * 24 * HOUR); // the server was down for three nights
     const third = new Scheduler(s.ctx, { graceMs: 60_000 });
-    third.start();
+    await third.start();
     await third.tick();
     expect(events('backup.created')).toHaveLength(1); // boot grace: not during startup
     s.advance(61_000);
@@ -100,7 +100,7 @@ describe('nightly backup and mirror', () => {
 
   test('off means off; switching on or moving the time never fires a slot the change itself made', async () => {
     const sch = make();
-    sch.start();
+    await sch.start();
     await putSettings({ backup_enabled: false });
     await sch.tick();
     s.advance(until0330);
@@ -129,7 +129,7 @@ describe('nightly backup and mirror', () => {
 
   test('a failed backup is audited once per slot (no retry storm); the mirror still runs; the next night recovers', async () => {
     const sch = make();
-    sch.start();
+    await sch.start();
     await rm(s.ctx.paths.backups, { recursive: true, force: true });
     await writeFile(s.ctx.paths.backups, 'blocked');
     s.advance(until0330);
@@ -155,7 +155,7 @@ describe('nightly backup and mirror', () => {
 
   test('a failed mirror export is recorded and does not stop the backup', async () => {
     const sch = make();
-    sch.start();
+    await sch.start();
     await rm(s.ctx.paths.mirror, { recursive: true, force: true });
     await writeFile(s.ctx.paths.mirror, 'not a mirror'); // exportMirror refuses to replace it
     s.advance(until0330);
@@ -169,7 +169,7 @@ describe('nightly backup and mirror', () => {
     const bare = await testServer();
     try {
       const sch = new Scheduler(bare.ctx, { graceMs: 0 });
-      sch.start();
+      await sch.start();
       bare.advance(until0330 * 2);
       await sch.tick();
       expect(await readdir(bare.ctx.paths.backups).catch(() => [])).toEqual([]);
@@ -178,7 +178,7 @@ describe('nightly backup and mirror', () => {
     }
 
     const sch = make();
-    sch.start();
+    await sch.start();
     s.advance(until0330);
     const manual = s.client.post('/api/backups/run');
     await sch.tick(); // same instant: the manual run holds the lock, the scheduled one steps aside
@@ -194,8 +194,8 @@ describe('nightly backup and mirror', () => {
     });
     const clear = vi.fn();
     const sch = new Scheduler(s.ctx, { graceMs: 0, tickMs: 30_000, timers: { set, clear } });
-    sch.start();
-    sch.start(); // idempotent
+    await sch.start();
+    await sch.start(); // idempotent
     expect(set).toHaveBeenCalledTimes(1);
     expect(set).toHaveBeenLastCalledWith(expect.any(Function), 30_000);
     s.advance(until0330);
@@ -241,7 +241,7 @@ describe('monthly retention', () => {
     const id = await clientDue();
     const before = entityCount();
     const sch = make();
-    sch.start();
+    await sch.start();
     await sch.tick();
     expect(events('retention.due')).toEqual([]); // October's slot was before we started
 
@@ -274,7 +274,7 @@ describe('monthly retention', () => {
     await sch.tick();
     sch.stop();
     const again = make();
-    again.start();
+    await again.start();
     await again.tick();
     s.advance(24 * HOUR); // 2 Nov: a backup night, not a retention month
     await again.tick();
@@ -291,7 +291,7 @@ describe('monthly retention', () => {
 
   test('a month with nobody due leaves no row, and the backup is untouched', async () => {
     const sch = make();
-    sch.start();
+    await sch.start();
     s.advance(until0330);
     await sch.tick();
     expect(events('retention.due')).toEqual([]);
@@ -301,7 +301,7 @@ describe('monthly retention', () => {
   test('follows the backup switch: no backups, no retention check', async () => {
     await clientDue('Retention Sol');
     const sch = make();
-    sch.start();
+    await sch.start();
     await putSettings({ backup_enabled: false });
     await sch.tick();
     s.advance(until0330);
@@ -312,14 +312,14 @@ describe('monthly retention', () => {
   test('a server that was down on the 1st still records it once when it comes back', async () => {
     await clientDue('Retention Tess');
     const first = make();
-    first.start();
+    await first.start();
     s.advance(until0330);
     await first.tick();
     expect(events('retention.due')).toHaveLength(1);
     first.stop();
     s.advance(35 * 24 * HOUR); // down for over a month: December's slot passed unseen
     const second = new Scheduler(s.ctx, { graceMs: 60_000 });
-    second.start();
+    await second.start();
     s.advance(61_000);
     await second.tick();
     await second.tick();

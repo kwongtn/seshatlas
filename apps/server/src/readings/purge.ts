@@ -44,11 +44,11 @@ export type ReadingPurged = {
 };
 
 /** What a purge will remove: the counts for the audit line and the stored files to look at afterwards. */
-export function readingPurgePlan(
+export /*@m11*/async function readingPurgePlan(
   db: Exec,
   row: ReadingRow,
-): { purged: ReadingPurged; files: { sha: string; ext: string }[] } {
-  const n = (
+): Promise<{ purged: ReadingPurged; files: { sha: string; ext: string }[] }> {
+  const n = /*@m11*/async (
     table: typeof revisions | typeof interpretations | typeof predictions | typeof followups,
   ) => (await db.row(db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id))))?.n ?? 0;
   const owned = ownedBy(db, row.id);
@@ -59,10 +59,10 @@ export function readingPurgePlan(
     .where(owned));
   return {
     purged: {
-      revisions: n(revisions),
-      interpretations: n(interpretations),
-      predictions: n(predictions),
-      followups: n(followups),
+      revisions: await n(revisions),
+      interpretations: await n(interpretations),
+      predictions: await n(predictions),
+      followups: await n(followups),
       attachments: files.length,
     },
     files,
@@ -73,15 +73,15 @@ export function readingPurgePlan(
  * The deletes of a purge, in the caller's transaction. `trashedOnly` keeps the reading's own row unless it is in the trash (the
  * route's belt and braces); `sweepTags` drops the tag names no other reading uses (an account purge deletes every tag instead).
  */
-export function deleteReadingRows(
+export /*@m11*/async function deleteReadingRows(
   tx: Exec,
   row: ReadingRow,
   o: { trashedOnly: boolean; sweepTags: boolean } = { trashedOnly: true, sweepTags: true },
-): void {
-  dropReadingIndex(tx, row.seq);
+): Promise<void> {
+  await dropReadingIndex(tx, row.seq);
   // scope: owned: attachments of the reading the caller already proved to be theirs
   await tx.exec(tx.delete(attachments).where(ownedBy(tx, row.id)));
-  deleteSnapshots(tx, { type: 'reading', id: row.id });
+  await deleteSnapshots(tx, { type: 'reading', id: row.id });
   // Tag names are journal text too: drop the ones no other reading uses (mirror, backups).
   if (o.sweepTags)
     await tx.rawExec(sql`DELETE FROM tags WHERE user_id = ${row.user_id}
@@ -103,9 +103,9 @@ export async function purgeReading(
   row: ReadingRow,
   now: string,
 ): Promise<{ id: string; purged: ReadingPurged }> {
-  const { purged, files } = readingPurgePlan(app.db, row);
+  const { purged, files } = await readingPurgePlan(app.db, row);
   await app.db.tx(async (tx) => {
-    deleteReadingRows(tx, row);
+    await deleteReadingRows(tx, row);
     await tx.exec(tx.insert(tombstones)
       .values({
         id: newId(),
@@ -127,6 +127,6 @@ export async function purgeReading(
       }));
   });
   await removeUnreferencedFiles(app, files);
-  checkpointWal(app);
+  await checkpointWal(app);
   return { id: row.id, purged };
 }

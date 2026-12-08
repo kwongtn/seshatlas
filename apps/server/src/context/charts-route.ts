@@ -17,8 +17,8 @@ export async function entityCharts(
   query: z.output<typeof EntityChartsQuery>,
 ): Promise<EntityCharts | Response> {
   const { app } = req;
-  const s = chartSource(app, uid(req));
-  const as_of = query.as_of ?? todayOf(app, s.tz);
+  const s = await chartSource(app, uid(req));
+  const as_of = query.as_of ?? await todayOf(app, s.tz);
   const as_of_at = noonOf(as_of, s.tz);
   const when = { at: as_of_at, tz: s.tz };
   const packs = chartPackStatuses(app, s.charts, s.method_packs?.active);
@@ -29,7 +29,7 @@ export async function entityCharts(
   const headers = { etag, 'cache-control': 'private, no-cache' };
   if (etagMatches(req.c.req.header('if-none-match'), etag))
     return new Response(null, { status: 304, headers });
-  const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(s));
+  const stored = await storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(s));
   const entries = await chartsAsOf(app, s, row, when, { stored });
   const body: EntityCharts = {
     entity_id: row.id,

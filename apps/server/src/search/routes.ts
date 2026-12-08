@@ -35,7 +35,7 @@ function listQuery(q: Partial<ListQuery>): ListQuery {
   return { sort: 'occurred_desc', deleted: 'exclude', limit: 30, ...q };
 }
 
-function tagCounts(app: AppContext, userId: string, contains?: string) {
+/*@m11*/async function tagCounts(app: AppContext, userId: string, contains?: string) {
   const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
   return await app.db.rows(app.db
     .select({
@@ -99,7 +99,7 @@ function cardHits(
   return out;
 }
 
-function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
+/*@m11*/async function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
   const { app } = req;
   const isRef = cardParam.includes('/');
   const matches = (c: DeckCard) =>
@@ -113,7 +113,7 @@ function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
     const d = app.packs.resolve('deck', parseCardRef(cardParam).deck_id);
     if (d) candidates.push(d);
   } else {
-    const preferred = settingsDoc(app, uid(req)).default_deck_id;
+    const preferred = (await settingsDoc(app, uid(req))).default_deck_id;
     const p = preferred ? app.packs.resolve('deck', preferred) : undefined;
     if (p) candidates.push(p);
     candidates.push(...latestDecks(app));
@@ -126,34 +126,34 @@ function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
 }
 
 export const searchHandlers = {
-  'GET /api/search': ({ query }, req) => {
+  'GET /api/search': /*@m11*/async ({ query }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const chain = localeChain(app, userId);
-    const names = personalNames(app, userId);
-    const res = listReadings(
+    const chain = await localeChain(app, userId);
+    const names = await personalNames(app, userId);
+    const res = await listReadings(
       app,
       userId,
       listQuery({ q: query.q, sort: 'relevance', limit: query.limit }),
     );
     return {
       readings: {
-        items: readingSummaries(app, res.items, chain, res.snippets, names),
+        items: await readingSummaries(app, res.items, chain, res.snippets, names),
         next_cursor: res.next_cursor,
       },
       cards: cardHits(app, query.q, chain, 10, names),
-      tags: tagCounts(app, userId, query.q).slice(0, 10),
+      tags: (await tagCounts(app, userId, query.q)).slice(0, 10),
     };
   },
 
-  'GET /api/tags': (_i, req) => tagCounts(req.app, uid(req)),
+  'GET /api/tags': /*@m11*/async (_i, req) => await tagCounts(req.app, uid(req)),
 
-  'GET /api/cards/:card': ({ params, query }, req) => {
+  'GET /api/cards/:card': /*@m11*/async ({ params, query }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const chain = localeChain(app, userId);
-    const { deck, card } = findCard(req, params.card, query.deck);
-    const names = personalNames(app, userId);
+    const chain = await localeChain(app, userId);
+    const { deck, card } = await findCard(req, params.card, query.deck);
+    const names = await personalNames(app, userId);
     const view = cardView(deck, card, chain, names);
     const model = orientationModelFor(deck.loaded.manifest, card);
     const byCard = card.canonical
@@ -168,7 +168,7 @@ export const searchHandlers = {
     const counts = new Map(counted.map((c) => [c.key, c.n]));
     const keys = [...new Set([...orientationKeys(model), ...counts.keys()])];
     const filter = card.canonical ? { canonical: [card.canonical] } : { card_ref: [view.card_ref] };
-    const page = listReadings(
+    const page = await listReadings(
       app,
       userId,
       listQuery({ ...filter, cursor: query.cursor, limit: query.limit }),
@@ -185,7 +185,7 @@ export const searchHandlers = {
         name: deck.pack_id,
         installed: true,
       },
-      meaning: meaningFor(app, userId, deck, {
+      meaning: await meaningFor(app, userId, deck, {
         cardKey: card.key,
         orientationKey: query.orientation ?? 'upright',
         localeChain: chain,
@@ -196,7 +196,7 @@ export const searchHandlers = {
         count: counts.get(key) ?? 0,
       })),
       readings: {
-        items: readingSummaries(app, page.items, chain, undefined, names),
+        items: await readingSummaries(app, page.items, chain, undefined, names),
         next_cursor: page.next_cursor,
       },
       total,
@@ -204,7 +204,7 @@ export const searchHandlers = {
     return out;
   },
 
-  'GET /api/calendar': ({ query }, req) => {
+  'GET /api/calendar': /*@m11*/async ({ query }, req) => {
     const userId = uid(req);
     const kinds = query.kind;
     // occurred_at carries the offset of its own tz (enforced on write), so its date part is the local day.

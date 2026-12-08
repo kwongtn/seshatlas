@@ -31,7 +31,7 @@ const waiting = (userId: string) =>
     isNull(readings.deleted_at),
   );
 
-export function pendingCount(app: AppContext, userId: string): number {
+export /*@m11*/async function pendingCount(app: AppContext, userId: string): Promise<number> {
   return (
     (await app.db.row(app.db
       .select({ n: count() })
@@ -41,8 +41,8 @@ export function pendingCount(app: AppContext, userId: string): number {
   );
 }
 
-function view(app: AppContext, row: Row): PendingItem | undefined {
-  const reading = loadReading(app.db, row.reading_id);
+/*@m11*/async function view(app: AppContext, row: Row): Promise<PendingItem | undefined> {
+  const reading = await loadReading(app.db, row.reading_id);
   if (!reading || reading.deleted_at !== null) return undefined;
   const clientId = row.author.type === 'llm' ? row.author.client_id : null;
   // scope: client of the caller's own pending interpretation (author.client_id)
@@ -92,7 +92,7 @@ function decode<T>(raw: string): T {
   }
 }
 
-function pendingRow(app: AppContext, userId: string, id: string): Row {
+/*@m11*/async function pendingRow(app: AppContext, userId: string, id: string): Promise<Row> {
   const r = (await app.db.row(app.db
     .select({ i: interpretations })
     .from(interpretations)
@@ -112,9 +112,9 @@ function pendingRow(app: AppContext, userId: string, id: string): Row {
 }
 
 export const queueHandlers = {
-  'GET /api/pending/count': (_i, req) => ({ count: pendingCount(req.app, uid(req)) }),
+  'GET /api/pending/count': /*@m11*/async (_i, req) => ({ count: await pendingCount(req.app, uid(req)) }),
 
-  'GET /api/pending': ({ query }, req) => {
+  'GET /api/pending': /*@m11*/async ({ query }, req) => {
     const { app } = req;
     const userId = uid(req);
     const cur = query.cursor ? decode<{ t: string; id: string }>(query.cursor) : undefined;
@@ -139,19 +139,19 @@ export const queueHandlers = {
     const page = rows.slice(0, query.limit);
     const last = page.at(-1);
     return {
-      items: page.flatMap((r) => view(app, r) ?? []),
+      items: page.flatMap((r) => await view(app, r) ?? []),
       next_cursor:
         rows.length > query.limit && last ? encode({ t: last.created_at, id: last.id }) : null,
     };
   },
 
-  'POST /api/interpretations/:id/accept': ({ params, body }, req) => {
+  'POST /api/interpretations/:id/accept': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const row = pendingRow(app, userId, params.id);
-    const reading = loadReading(app.db, row.reading_id);
+    const row = await pendingRow(app, userId, params.id);
+    const reading = await loadReading(app.db, row.reading_id);
     if (!reading) throw new AppError('NOT_FOUND');
-    const now = reqNow(req);
+    const now = await reqNow(req);
     // An edited text may carry its own trailer; otherwise the one the person saw in the queue stands.
     let set: Partial<Row> = {};
     let structured = row.structured;
@@ -172,8 +172,8 @@ export const queueHandlers = {
         .where(and(eq(interpretations.id, row.id), eq(interpretations.status, 'pending'))))).changes;
       if (claimed !== 1) throw new AppError('INTERPRETATION_NOT_PENDING');
       if (preds.length) await tx.exec(tx.insert(predictions).values(preds));
-      reindexReading(app, tx, row.reading_id);
-      recordAudit(app, tx, {
+      await reindexReading(app, tx, row.reading_id);
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'interpretation.accepted',
@@ -197,18 +197,18 @@ export const queueHandlers = {
     };
   },
 
-  'POST /api/interpretations/:id/reject': ({ params }, req) => {
+  'POST /api/interpretations/:id/reject': /*@m11*/async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const row = pendingRow(app, userId, params.id);
-    const now = reqNow(req);
+    const row = await pendingRow(app, userId, params.id);
+    const now = await reqNow(req);
     await app.db.tx(async (tx) => {
       const claimed = (await tx.exec(tx
         .update(interpretations)
         .set({ status: 'rejected', status_changed_at: now, updated_at: now })
         .where(and(eq(interpretations.id, row.id), eq(interpretations.status, 'pending'))))).changes;
       if (claimed !== 1) throw new AppError('INTERPRETATION_NOT_PENDING');
-      recordAudit(app, tx, {
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'interpretation.rejected',
@@ -220,7 +220,7 @@ export const queueHandlers = {
     return { id: row.id, status: 'rejected' as const, status_changed_at: now };
   },
 
-  'GET /api/audit-events': ({ query }, req) => {
+  'GET /api/audit-events': /*@m11*/async ({ query }, req) => {
     const { app } = req;
     const userId = uid(req);
     const cur = query.cursor ? decode<{ t: string; id: string }>(query.cursor) : undefined;

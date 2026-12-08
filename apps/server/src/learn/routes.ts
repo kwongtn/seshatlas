@@ -162,7 +162,7 @@ function bodyBlocks(bodies: readonly BackendBody[], jd0: number, spanDays: numbe
 
 async function skyWindow(body: SkyWindowRequest, req: Req): Promise<Response> {
   const app = req.app;
-  const s = chartSource(app, uid(req));
+  const s = await chartSource(app, uid(req));
   const tz = body.tz ?? s.tz;
   const exact = body.exact === true;
   const axis = exact ? 'time' : (body.axis ?? 'time');
@@ -393,7 +393,7 @@ function birthOf(b: LearnFlowBody['birth']): EntityBirth {
 
 async function flow(body: LearnFlowBody, req: Req): Promise<Response> {
   const app = req.app;
-  const s = chartSource(app, uid(req));
+  const s = await chartSource(app, uid(req));
   // The person's own settings and school decide the options; the request may only say which zone the instants are read on.
   const opts = {
     ...chartOptionsFor(app, body.chart, s),

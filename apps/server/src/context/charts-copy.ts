@@ -30,8 +30,8 @@ export async function copyEntityChart(
 ): Promise<EntityChartCopy> {
   const { app } = req;
   const userId = uid(req);
-  const s = settingsDoc(app, userId);
-  const entity = redactableEntities(app.db, [row.id], false).get(row.id);
+  const s = await settingsDoc(app, userId);
+  const entity = (await redactableEntities(app.db, [row.id], false)).get(row.id);
   if (!entity) throw new AppError('NOT_FOUND');
   const resolution = resolveProfile(s.redaction_defaults.clipboard, null, [entity]);
   if (!resolution.ok)
@@ -48,9 +48,9 @@ export async function copyEntityChart(
       errors: [{ code: 'CHARTS_WITHHELD', detail: row.id }],
     });
 
-  const src = chartSource(app, userId);
-  const as_of = body.as_of ?? todayOf(app, src.tz);
-  const stored = storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(src));
+  const src = await chartSource(app, userId);
+  const as_of = body.as_of ?? await todayOf(app, src.tz);
+  const stored = await storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(src));
   const entries = await chartsAsOf(
     app,
     src,
@@ -71,7 +71,7 @@ export async function copyEntityChart(
       ],
     });
 
-  const now = reqNow(req);
+  const now = await reqNow(req);
   const record = {
     id: newId(),
     user_id: userId,

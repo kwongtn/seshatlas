@@ -17,7 +17,7 @@ import { reqNow } from '../time.js';
 import { assertDiskRoom, assertQuota, attachmentPath, thumbPath, withFileLock } from './files.js';
 import { MAX_PIXELS, reencode, THUMB_EDGE } from './image.js';
 
-function ownAttachment(req: Req, id: string, includeDeleted = false) {
+/*@m11*/async function ownAttachment(req: Req, id: string, includeDeleted = false) {
   const row = await req.app.db.row(req.app.db
     .select()
     .from(attachments)
@@ -27,22 +27,22 @@ function ownAttachment(req: Req, id: string, includeDeleted = false) {
 }
 
 /** The reading's `attachments` list changed: a non-core edit in place (SPEC §5.2). */
-function touch(db: Exec, readingId: string, now: string) {
+/*@m11*/async function touch(db: Exec, readingId: string, now: string) {
   // scope: by id; every caller ran ownReading or ownAttachment first
   await db.exec(db.update(readings).set({ updated_at: now }).where(eq(readings.id, readingId)));
 }
 
 // A trashed reading is read-only (as for PATCH): its photos can be deleted or restored again once the
 // reading is restored. Restoring the reading brings back exactly the photos it had when trashed.
-function setDeleted(req: Req, id: string, deleted: boolean) {
-  const a = ownAttachment(req, id, true);
-  ownReading(req, a.owner_id, true);
-  const now = reqNow(req);
+/*@m11*/async function setDeleted(req: Req, id: string, deleted: boolean) {
+  const a = await ownAttachment(req, id, true);
+  await ownReading(req, a.owner_id, true);
+  const now = await reqNow(req);
   const deleted_at = deleted ? now : null;
   await req.app.db.tx(async (tx) => {
     // scope: by id after ownAttachment(req, id, true)
     await tx.exec(tx.update(attachments).set({ deleted_at }).where(eq(attachments.id, id)));
-    touch(tx, a.owner_id, now);
+    await touch(tx, a.owner_id, now);
   });
   return { id, deleted_at };
 }
@@ -69,7 +69,7 @@ function served(req: Req, etag: string, type: string, name: string) {
 export const attachmentHandlers = {
   'POST /api/readings/:id/attachments': async ({ params, body }, req) => {
     const { app } = req;
-    ownReading(req, params.id, true);
+    await ownReading(req, params.id, true);
     if (body.file.size > LIMITS.attachment_bytes) throw new AppError('PAYLOAD_TOO_LARGE');
     await assertDiskRoom(app);
     const keep = body.keep_metadata === true;
@@ -78,10 +78,10 @@ export const attachmentHandlers = {
       keep,
     );
     // shortcut: two uploads in flight can both pass and overrun the limit by one photo; upgrade when a limit must be hard
-    assertQuota(app, uid(req), data.byteLength);
+    await assertQuota(app, uid(req), data.byteLength);
     const sha = sha256Hex(data);
     const path = attachmentPath(app, sha, 'webp');
-    const now = reqNow(req);
+    const now = await reqNow(req);
     const row = {
       id: newId(),
       user_id: uid(req),
@@ -101,18 +101,18 @@ export const attachmentHandlers = {
     } as const;
     await withFileLock(sha, async () => {
       await writeAtomic(path, data); // content-addressed: same bytes, one file; always written so a photo another account holds takes the same time (T14)
-      ownReading(req, params.id, true); // still live after the await; nothing yields from here to the insert
+      await ownReading(req, params.id, true); // still live after the await; nothing yields from here to the insert
       await app.db.tx(async (tx) => {
         // scope: row is built above with user_id: uid(req)
         await tx.exec(tx.insert(attachments).values(row));
-        touch(tx, params.id, now);
+        await touch(tx, params.id, now);
       });
     });
     return attachmentView(row);
   },
 
-  'GET /api/attachments/:id': ({ params }, req) => {
-    const a = ownAttachment(req, params.id);
+  'GET /api/attachments/:id': /*@m11*/async ({ params }, req) => {
+    const a = await ownAttachment(req, params.id);
     const { headers, notModified } = served(
       req,
       `"${a.sha256}"`,
@@ -123,7 +123,7 @@ export const attachmentHandlers = {
   },
 
   'GET /api/attachments/:id/thumb': async ({ params }, req) => {
-    const a = ownAttachment(req, params.id);
+    const a = await ownAttachment(req, params.id);
     const { headers, notModified } = served(
       req,
       `"${a.sha256}-thumb"`,
@@ -146,6 +146,6 @@ export const attachmentHandlers = {
     return fileResponse(path, headers);
   },
 
-  'DELETE /api/attachments/:id': ({ params }, req) => setDeleted(req, params.id, true),
-  'POST /api/attachments/:id/restore': ({ params }, req) => setDeleted(req, params.id, false),
+  'DELETE /api/attachments/:id': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, true),
+  'POST /api/attachments/:id/restore': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, false),
 } satisfies Partial<Handlers>;

@@ -246,9 +246,9 @@ export interface ParsedReading {
 }
 
 /** Refuses unless the database has no user and no readings (built-in packs are fine). */
-function assertEmpty(db: Exec): void {
-  const n = (t: typeof users | typeof readings) => (await db.row(db.select({ n: count() }).from(t)))?.n ?? 0;
-  if (n(users) > 0 || n(readings) > 0)
+/*@m11*/async function assertEmpty(db: Exec): Promise<void> {
+  const n = /*@m11*/async (t: typeof users | typeof readings) => (await db.row(db.select({ n: count() }).from(t)))?.n ?? 0;
+  if (await n(users) > 0 || await n(readings) > 0)
     throw new MirrorError(
       'The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory.',
     );
@@ -264,7 +264,7 @@ export interface MirrorImportOptions {
 }
 
 /** The folded username of the new account, or why `--as` cannot have it. */
-function newUsername(app: AppContext, raw: string): string {
+/*@m11*/async function newUsername(app: AppContext, raw: string): Promise<string> {
   const name = foldUsername(raw);
   if (!isUsername(name)) throw new MirrorError(`--as: the username must be ${USERNAME_RULE}.`);
   if (await app.db.row(app.db.select({ id: users.id }).from(users).where(eq(users.username_key, name))))
@@ -273,13 +273,13 @@ function newUsername(app: AppContext, raw: string): string {
 }
 
 /** Everything `--as` can refuse before a file is copied: the mirror's account must be new here, and there must be room for it. */
-function assertNewAccount(app: AppContext, db: Exec, userId: string): void {
+/*@m11*/async function assertNewAccount(app: AppContext, db: Exec, userId: string): Promise<void> {
   if (await db.row(db.select({ id: users.id }).from(users).where(eq(users.id, userId))))
     throw new MirrorError(
       'This mirror belongs to an account that already exists in this database (the same user id). Nothing was imported.',
     );
   try {
-    assertRoom(app, db);
+    await assertRoom(app, db);
   } catch {
     throw new MirrorError(
       `SESHATLAS_MAX_USERS is ${app.config.maxUsers}: this instance has no room for another account. Raise it for this command and try again.`,
@@ -340,12 +340,12 @@ export async function importMirror(
   dir: string,
   opts: MirrorImportOptions = {},
 ): Promise<MirrorImportResult> {
-  if (opts.as !== undefined && !hasAnyUser(app.db))
+  if (opts.as !== undefined && !await hasAnyUser(app.db))
     throw new MirrorError(
       '--as adds a mirror to a database that already has accounts; this one has none. Import without --as.',
     );
-  const as = opts.as === undefined ? undefined : newUsername(app, opts.as);
-  if (as === undefined) assertEmpty(app.db);
+  const as = opts.as === undefined ? undefined : await newUsername(app, opts.as);
+  if (as === undefined) await assertEmpty(app.db);
   const index = check(IndexFile, await yamlFile(dir, 'index.yaml'), 'index.yaml');
   const prefs = check(SettingsFile, await yamlFile(dir, 'settings.yaml'), 'settings.yaml');
   const records = check(RecordsFile, await yamlFile(dir, 'records.yaml'), 'records.yaml');
@@ -430,7 +430,7 @@ export async function importMirror(
   if (as !== undefined) {
     if (!user)
       throw new MirrorError('--as needs the mirror of an account: settings.yaml has no user');
-    assertNewAccount(app, app.db, user.id);
+    await assertNewAccount(app, app.db, user.id);
     assertOnlyOwnRecords(app.db, parsed, known, records.attachments);
   }
   if (
@@ -518,7 +518,7 @@ export async function importMirror(
     // provider version and input hash are still current; a missing or stale one is recomputed.
     const opts = { late_zi_next_day: prefs.settings?.data.late_zi_next_day ?? false };
     const snapshots = new Map<string, ContextSnapshot[]>();
-    const stamp = serverNow(app, prefs.settings?.data.tz); // a snapshot computed now carries the person's zone
+    const stamp = await serverNow(app, prefs.settings?.data.tz); // a snapshot computed now carries the person's zone
     for (const r of parsed) {
       const f = r.front;
       const input = { occurred_at: f.occurred_at, tz: f.tz, location: f.location ?? null };
@@ -554,12 +554,12 @@ export async function importMirror(
         ).snapshots,
       );
     }
-    writeRows(app, index, prefs, records, parsed, people, snapshots, cases, as, installed);
+    await writeRows(app, index, prefs, records, parsed, people, snapshots, cases, as, installed);
   } catch (e) {
     for (const path of created) await rm(path, { force: true });
     throw (as !== undefined && idCollision(e)) || e;
   }
-  app.packs.reload();
+  await app.packs.reload();
   const result = {
     readings: parsed.length,
     entities: people.length,
@@ -629,7 +629,7 @@ async function parseEntities(
   return out;
 }
 
-function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
+/*@m11*/async function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): Promise<void> {
   for (const { front: e, stories, consents } of people) {
     const created = e.created_at ?? e.updated_at ?? '';
     const pseudonym = pseudonymOf(e);
@@ -673,20 +673,20 @@ function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
           note: l.note ?? null,
           position,
         }));
-  for (const { front: e } of people) reindexEntity(tx, e.id);
+  for (const { front: e } of people) await reindexEntity(tx, e.id);
 }
 
 /**
  * One reading row and the rows that hang off it alone (placements, tags, mentions, snapshots, revisions), in the caller's
  * transaction. The rows that point at each other across readings (interpretations onwards) are the functions below.
  */
-export function insertReading(
+export /*@m11*/async function insertReading(
   app: AppContext,
   tx: Exec,
   userId: string,
   r: ParsedReading,
   snapshots: readonly ContextSnapshot[],
-): void {
+): Promise<void> {
   const f = r.front;
   const deckRef = f.deck_ref ?? null;
   const spreadRef = f.spread_ref ?? null;
@@ -750,14 +750,14 @@ export function insertReading(
   });
   for (const [position, entity_id] of (f.mentions ?? []).entries())
     await tx.exec(tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }));
-  writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots);
+  await writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots);
   for (const v of r.revisions) await tx.exec(tx.insert(revisions).values(v));
 }
 
-export function insertInterpretations(
+export /*@m11*/async function insertInterpretations(
   tx: Exec,
   rows: readonly ParsedReading['interpretations'][number][],
-): void {
+): Promise<void> {
   for (const i of rows)
     await tx.exec(tx.insert(interpretations)
       .values({
@@ -767,35 +767,35 @@ export function insertInterpretations(
       }));
 }
 
-export function insertPredictions(
+export /*@m11*/async function insertPredictions(
   tx: Exec,
   rows: readonly ParsedReading['predictions'][number][],
-): void {
+): Promise<void> {
   for (const p of rows)
     await tx.exec(tx.insert(predictions)
       .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) }));
 }
 
-export function insertFollowups(
+export /*@m11*/async function insertFollowups(
   tx: Exec,
   rows: readonly ParsedReading['followups'][number][],
-): void {
+): Promise<void> {
   for (const fu of rows)
     await tx.exec(tx.insert(followups)
       .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) }));
 }
 
-export function insertAttachments(
+export /*@m11*/async function insertAttachments(
   tx: Exec,
   userId: string,
   rows: readonly ParsedReading['attachments'][number][],
-): void {
+): Promise<void> {
   for (const a of rows)
     await tx.exec(tx.insert(attachments)
       .values({ ...a, user_id: userId }));
 }
 
-function writeRows(
+/*@m11*/async function writeRows(
   app: AppContext,
   index: z.output<typeof IndexFile>,
   prefs: z.output<typeof SettingsFile>,
@@ -807,12 +807,12 @@ function writeRows(
   /** The new account's username (import --as), else undefined: an import into an empty database. */
   as: string | undefined,
   installedPacks: readonly string[],
-): void {
+): Promise<void> {
   await app.db.tx(async (tx) => {
     const userId = prefs.user?.id ?? '';
     if (as === undefined)
-      assertEmpty(tx); // again: setup may have run while files were read
-    else if (prefs.user) assertNewAccount(app, tx, userId);
+      await assertEmpty(tx); // again: setup may have run while files were read
+    else if (prefs.user) await assertNewAccount(app, tx, userId);
     if (prefs.user)
       await tx.exec(tx.insert(users)
         .values({
@@ -834,7 +834,7 @@ function writeRows(
     // The nightly schedule and the default zone and language are the instance's (MU.1): the first account's settings seed them.
     if (as === undefined && prefs.user && prefs.settings) {
       const d = prefs.settings.data;
-      saveInstance(app, {
+      await saveInstance(app, {
         backup_enabled: d.backup_enabled,
         backup_time: d.backup_time,
         backup_keep: d.backup_keep,
@@ -860,34 +860,34 @@ function writeRows(
     for (const c of prefs.pseudonym_counters ?? [])
       await tx.exec(tx.insert(pseudonymCounters)
         .values({ user_id: userId, ...c }));
-    writeEntities(tx, userId, people);
+    await writeEntities(tx, userId, people);
     for (const e of people)
-      writeSnapshots(
+      await writeSnapshots(
         tx,
         { type: 'entity', id: e.front.id },
         snapshots.get(`entity:${e.front.id}`) ?? [],
       );
-    writeCases(tx, userId, cases); // after the entities: a case points at one
+    await writeCases(tx, userId, cases); // after the entities: a case points at one
 
     for (const r of parsed)
-      insertReading(app, tx, userId, r, snapshots.get(`reading:${r.front.id}`) ?? []);
+      await insertReading(app, tx, userId, r, snapshots.get(`reading:${r.front.id}`) ?? []);
     // Rows that reference each other go in dependency order across all readings.
     for (const e of [...parsed.flatMap((r) => r.exports), ...records.export_records])
       await tx.exec(tx.insert(exportRecords)
         .values({ ...e, user_id: userId }));
-    insertInterpretations(
+    await insertInterpretations(
       tx,
       parsed.flatMap((r) => r.interpretations),
     );
-    insertPredictions(
+    await insertPredictions(
       tx,
       parsed.flatMap((r) => r.predictions),
     );
-    insertFollowups(
+    await insertFollowups(
       tx,
       parsed.flatMap((r) => r.followups),
     );
-    insertAttachments(tx, userId, [
+    await insertAttachments(tx, userId, [
       ...parsed.flatMap((r) => r.attachments),
       ...records.attachments,
     ]);
@@ -909,6 +909,6 @@ function writeRows(
         .set({ source: p.source, enabled: p.enabled, installed_at: p.installed_at })
         .where(and(eq(packs.pack_id, p.ref.slice(0, at)), eq(packs.version, p.ref.slice(at + 1)))));
     }
-    for (const r of parsed) reindexReading(app, tx, r.front.id);
+    for (const r of parsed) await reindexReading(app, tx, r.front.id);
   });
 }

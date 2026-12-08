@@ -87,10 +87,10 @@ const caseFor = (entity_id: string | null) =>
   );
 const adopt = (id: string, o: object = {}) => c.post(`${BASE}/${id}/adopt`, adoptBody(o));
 const undo = (id: string) => c.post(`${BASE}/${id}/adopt/undo`);
-const birthOf = (id: string) => entityRow(db(), id)?.birth ?? null;
-const rawCase = (id: string) =>
+const birthOf = /*@m11*/async (id: string) => (await entityRow(db(), id))?.birth ?? null;
+const rawCase = /*@m11*/async (id: string) =>
   await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
-const revisionsOf = (id: string) =>
+const revisionsOf = /*@m11*/async (id: string) =>
   await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)
@@ -115,7 +115,7 @@ describe('adopt', () => {
     const p = await person();
     const k = await caseFor(p.id);
     const res = await c.ok<AdoptResult>(adopt(k.id));
-    const tz = instanceTz(s.ctx);
+    const tz = await instanceTz(s.ctx);
     expect(res.birth).toEqual({
       datetime: toOffsetTimestamp(W.start + HOUR, tz),
       tz,
@@ -124,17 +124,17 @@ describe('adopt', () => {
       source: `rectified (MRE case ${k.id}, window ${W.start}-${W.end}, ${toOffsetTimestamp(s.ctx.clock(), tz).slice(0, 10)})`,
       reliability: 'C',
     });
-    expect(birthOf(p.id)).toEqual(res.birth);
+    expect(await birthOf(p.id)).toEqual(res.birth);
     expect(res.entity_id).toBe(p.id);
     expect(res.case).toMatchObject({ status: 'adopted', id: k.id });
     // A later edit of the same birth through the entity route keeps the grade when the form sends it back.
     const sent = { ...res.birth, source: 'edited' };
     const edited = await c.ok<EntityView>(c.patch(`/api/entities/${p.id}`, { birth: sent }));
     expect(edited.birth).toMatchObject({ reliability: 'C', source: 'edited' });
-    const rev = revisionsOf(k.id).find((r) => r.revision === res.restore_revision);
+    const rev = (await revisionsOf(k.id)).find((r) => r.revision === res.restore_revision);
     expect(rev).toMatchObject({ reason: 'adopt' });
     expect(rev?.snapshot.previous_birth).toBeNull();
-    expect(rawCase(k.id)?.status).toBe('adopted');
+    expect((await rawCase(k.id))?.status).toBe('adopted');
   });
 
   it('writes tz and location only when ticked, otherwise keeps the previous ones', async () => {
@@ -186,9 +186,9 @@ describe('adopt', () => {
       'VALIDATION_FAILED',
       'BIRTH_TIME_OUTSIDE_WINDOW',
     );
-    expect(birthOf(p.id)).toBeNull();
-    expect(rawCase(k.id)?.status).toBe('open');
-    expect(revisionsOf(k.id)).toEqual([]);
+    expect(await birthOf(p.id)).toBeNull();
+    expect((await rawCase(k.id))?.status).toBe('open');
+    expect(await revisionsOf(k.id)).toEqual([]);
   });
 
   it('never replaces a documented value without the typed confirm', async () => {
@@ -201,15 +201,15 @@ describe('adopt', () => {
       'VALIDATION_FAILED',
       'CONFIRM_MISMATCH',
     );
-    expect(birthOf(p.id)).toMatchObject({ time_known: 'exact', source: 'birth certificate' });
-    expect(rawCase(k.id)?.status).toBe('open');
-    expect(revisionsOf(k.id)).toEqual([]);
+    expect(await birthOf(p.id)).toMatchObject({ time_known: 'exact', source: 'birth certificate' });
+    expect((await rawCase(k.id))?.status).toBe('open');
+    expect(await revisionsOf(k.id)).toEqual([]);
 
     const done = await c.ok<AdoptResult>(
       adopt(k.id, { confirm_replace: ` ${shortId(p.id).toUpperCase()} ` }),
     );
     expect(done.birth.time_known).toBe('approximate');
-    const rev = revisionsOf(k.id).find((r) => r.reason === 'adopt');
+    const rev = (await revisionsOf(k.id)).find((r) => r.reason === 'adopt');
     expect(rev?.snapshot.previous_birth).toMatchObject({ time_known: 'exact' });
     const row = (await db().rows(db()
       .select()
@@ -226,7 +226,7 @@ describe('adopt', () => {
 
   it('treats a grade of AA or A as documented, and its own C grade as not', async () => {
     const graded = await person({ ...DOCUMENTED, time_known: 'approximate', reliability: 'AA' });
-    expect(birthOf(graded.id)?.reliability).toBe('AA'); // storedBirth keeps the grade
+    expect((await birthOf(graded.id))?.reliability).toBe('AA'); // storedBirth keeps the grade
     await problem(await adopt((await caseFor(graded.id)).id), 409, 'ADOPT_REPLACES_DOCUMENTED');
 
     const p = await person();
@@ -234,8 +234,8 @@ describe('adopt', () => {
     await c.ok(adopt(first.id));
     const second = await caseFor(p.id);
     await c.ok(adopt(second.id, { birth_time: stamp(W.start + 2 * 60_000) })); // no confirm needed
-    expect(birthOf(p.id)?.datetime).toBe(
-      toOffsetTimestamp(W.start + 2 * 60_000, instanceTz(s.ctx)),
+    expect((await birthOf(p.id))?.datetime).toBe(
+      toOffsetTimestamp(W.start + 2 * 60_000, await instanceTz(s.ctx)),
     );
   });
 
@@ -261,7 +261,7 @@ describe('adopt', () => {
       'REFERENCE_INVALID',
       'PLACE_UNKNOWN',
     );
-    expect(birthOf(p.id)).toBeNull();
+    expect(await birthOf(p.id)).toBeNull();
   });
 
   it('is all or nothing: a failure after the birth was written leaves no trace', async () => {
@@ -271,9 +271,9 @@ describe('adopt', () => {
       throw new Error('disk full');
     });
     expect((await adopt(k.id)).status).toBe(500);
-    expect(birthOf(p.id)).toBeNull();
-    expect(rawCase(k.id)?.status).toBe('open');
-    expect(revisionsOf(k.id)).toEqual([]);
+    expect(await birthOf(p.id)).toBeNull();
+    expect((await rawCase(k.id))?.status).toBe('open');
+    expect(await revisionsOf(k.id)).toEqual([]);
     await c.ok(adopt(k.id)); // and the case can still be adopted
   });
 
@@ -302,17 +302,17 @@ describe('adopt undo', () => {
       time_known: 'exact',
     });
     for (const p of [solar, lunar]) {
-      const before = entityRow(db(), p.id);
+      const before = await entityRow(db(), p.id);
       const k = await caseFor(p.id);
       await c.ok(adopt(k.id, p === lunar ? { confirm_replace: shortId(p.id) } : {}));
-      expect(birthOf(p.id)?.reliability).toBe('C');
+      expect((await birthOf(p.id))?.reliability).toBe('C');
       const back = await c.ok<{ case: CaseView; entity_id: string; birth: EntityBirth | null }>(
         undo(k.id),
       );
       expect(back.case.status).toBe('open');
       expect(back.birth).toEqual(before?.birth);
-      expect(entityRow(db(), p.id)?.birth).toEqual(before?.birth);
-      expect(entityRow(db(), p.id)?.birth_lunar).toEqual(before?.birth_lunar);
+      expect((await entityRow(db(), p.id))?.birth).toEqual(before?.birth);
+      expect((await entityRow(db(), p.id))?.birth_lunar).toEqual(before?.birth_lunar);
       await problem(await undo(k.id), 422, 'VALIDATION_FAILED', 'NOTHING_TO_UNDO');
     }
   });
@@ -321,14 +321,14 @@ describe('adopt undo', () => {
     const p = await person();
     const k = await caseFor(p.id);
     await c.ok(adopt(k.id));
-    const one = birthOf(p.id);
+    const one = await birthOf(p.id);
     await c.ok(undo(k.id));
-    expect(birthOf(p.id)).toBeNull();
+    expect(await birthOf(p.id)).toBeNull();
     await c.ok(adopt(k.id, { birth_time: stamp(W.start + 2 * 60_000) }));
     await c.ok(adopt(k.id, { birth_time: stamp(W.start + 4 * 60_000) }));
     const back = await c.ok<{ birth: EntityBirth | null }>(undo(k.id));
     expect(back.birth?.time_known).toBe('approximate'); // the second adoption's previous value is the first one's
-    expect(back.birth?.datetime).toBe(toOffsetTimestamp(W.start + 2 * 60_000, instanceTz(s.ctx)));
+    expect(back.birth?.datetime).toBe(toOffsetTimestamp(W.start + 2 * 60_000, await instanceTz(s.ctx)));
     expect(one?.reliability).toBe('C');
   });
 
@@ -348,7 +348,7 @@ describe('ownership', () => {
       .where(eq(rectificationCases.id, k.id)));
     await problem(await adopt(k.id), 404, 'NOT_FOUND');
     await problem(await undo(k.id), 404, 'NOT_FOUND');
-    expect(birthOf(p.id)).toBeNull();
+    expect(await birthOf(p.id)).toBeNull();
 
     const mine = await caseFor(p.id);
     await c.ok(c.delete(`${BASE}/${mine.id}`));

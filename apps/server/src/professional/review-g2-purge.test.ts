@@ -112,9 +112,9 @@ async function scene(name: string, who: string) {
 const db = () => s.ctx.db;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });
-const stored = (id: string) =>
+const stored = /*@m11*/async (id: string) =>
   (await db().row(db().select({ c: entities.client }).from(entities).where(eq(entities.id, id))))?.c;
-const frozen = (id: string) =>
+const frozen = /*@m11*/async (id: string) =>
   (await db().row(db().select({ c: reports.content }).from(reports).where(eq(reports.id, id))))?.c;
 
 /** Every value of every table, as text. */
@@ -139,20 +139,20 @@ describe('G1: purging a person scrubs the M9 text of other clients', () => {
     );
     // the preview counts the report it will rewrite (nothing is written by a preview)
     expect(dry.changes.reports).toBe(1);
-    expect(JSON.stringify(frozen(a.report.id))).toContain(NAME_A);
+    expect(JSON.stringify(await frozen(a.report.id))).toContain(NAME_A);
 
     const done = await c.ok<EntityPurgeResult>(purge(a.mom, 'placeholder', ALL));
     const p = done.replaced_with;
     expect(done.changed.reports).toBe(1);
 
     // intake notes and referral source of the OTHER client: rewritten; contact (ciphertext) and the rest untouched
-    const k = stored(a.client.id);
+    const k = await stored(a.client.id);
     expect(k?.intake_notes).toBe(`Her mother ${p} is ill`);
     expect(k?.referral_source).toBe(`Sent by ${p}`);
     expect(k?.contact?.startsWith('enc:v1:')).toBe(true);
     expect(k?.purge_after_months).toBe(12);
     // the frozen report of the other client: title (the client's own name stays), summary and interpretation
-    const r = frozen(a.report.id);
+    const r = await frozen(a.report.id);
     expect(r?.summary).toBe(`We talked about ${p}`);
     expect(r?.interpretations[0]?.body).toBe(`Look after ${p} too`);
     expect(r?.client.name).toBe('Yara Client A');
@@ -175,8 +175,8 @@ describe('G1: purging a person scrubs the M9 text of other clients', () => {
     expect(dry.changes.reports).toBeUndefined();
     const done = await c.ok<EntityPurgeResult>(purge(b.mom, 'anonymous', NONE));
     expect(done.changed.reports).toBeUndefined();
-    expect(stored(b.client.id)?.intake_notes).toBe(`Her mother ${NAME_B} is ill`);
-    expect(frozen(b.report.id)?.summary).toBe(`We talked about ${NAME_B}`);
+    expect((await stored(b.client.id))?.intake_notes).toBe(`Her mother ${NAME_B} is ill`);
+    expect((await frozen(b.report.id))?.summary).toBe(`We talked about ${NAME_B}`);
     expect(await db().rows(db().select().from(reports).where(eq(reports.id, b.report.id)))).toHaveLength(1);
   }, 60_000);
 });

@@ -20,11 +20,11 @@ const revisions = rectificationCaseRevisions;
 /** Idempotent: trashing a trashed case keeps its first time, restoring a live one changes nothing (and neither is audited twice). */
 async function setTrashed(req: Req, id: string, trashed: boolean) {
   const row = await ownCase(req, id);
-  const deleted_at = trashed ? (row.deleted_at ?? reqNow(req)) : null;
+  const deleted_at = trashed ? (row.deleted_at ?? await reqNow(req)) : null;
   if (deleted_at !== row.deleted_at) {
     // scope: by id after ownCase(req, id)
     await req.app.db.exec(req.app.db.update(cases).set({ deleted_at }).where(eq(cases.id, row.id)));
-    audit(req.app, {
+    await audit(req.app, {
       userId: row.user_id,
       actor: 'user',
       action: trashed ? 'rectify.case.delete' : 'rectify.case.restore',
@@ -56,7 +56,7 @@ export const caseTrashHandlers = {
       });
     if (body.confirm.trim().toLowerCase() !== shortId(row.id))
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-    const now = reqNow(req);
+    const now = await reqNow(req);
     const purged = await app.db.tx(async (tx) => {
       const n =
         (await tx.row(tx.select({ n: count() }).from(revisions).where(eq(revisions.case_id, row.id))))?.n ??

@@ -27,10 +27,10 @@ export async function entityTiming(
   query: z.output<typeof EntityTimingQuery>,
 ): Promise<Response> {
   const { app } = req;
-  const s = chartSource(app, uid(req));
+  const s = await chartSource(app, uid(req));
   // Off: the same answer as a path that does not exist, before the entity is looked at (so it says nothing about the entity either).
   if (!timingEnabled(s.charts)) throw new AppError('NOT_FOUND');
-  const row = ownEntity(req, id);
+  const row = await ownEntity(req, id);
   const opts: ProviderOptions = {
     ...timingOptionsFor(app, s),
     technique: query.technique,

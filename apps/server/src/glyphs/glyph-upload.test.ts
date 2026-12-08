@@ -77,7 +77,7 @@ const validate = (bytes: Uint8Array, c = admin) => post(c, '/api/glyph-sets/vali
 const install = (bytes: Uint8Array, fields: Record<string, string> = { ack: 'true' }, c = admin) =>
   post(c, '/api/glyph-sets', bytes, fields);
 
-const audit = () =>
+const audit = /*@m11*/async () =>
   (await s.ctx.db.rows(s.ctx.db
     .select()
     .from(auditEvents)))
@@ -98,7 +98,7 @@ beforeAll(async () => {
   member = await s.addUser({ name: 'Bea' });
 }, 60_000);
 afterAll(() => s.close());
-beforeEach(() => {
+beforeEach(/*@m11*/async () => {
   rmSync(root(), { recursive: true, force: true });
   await s.ctx.db.exec(s.ctx.db.delete(auditEvents));
   lines.length = 0;
@@ -122,7 +122,7 @@ describe('who may use the routes', () => {
       expect(res.status).toBe(403);
       expect(((await res.json()) as Problem).code).toBe('ADMIN_ONLY');
       expect(onDisk()).toEqual([]);
-      expect(audit()).toEqual([]);
+      expect(await audit()).toEqual([]);
     },
   );
 
@@ -165,7 +165,7 @@ describe('POST /api/glyph-sets/validate', () => {
     });
     expect(r.bytes).toBeGreaterThan(0);
     expect(onDisk()).toEqual([]);
-    expect(audit()).toEqual([]);
+    expect(await audit()).toEqual([]);
   });
 
   it('answers 200 with typed findings for a refused zip, never echoing the content or the name', async () => {
@@ -207,7 +207,7 @@ describe('POST /api/glyph-sets: the acknowledgement', () => {
     expect(p.code).toBe('VALIDATION_FAILED');
     expect(p.errors?.map((e) => e.pointer)).toContain('/body/ack');
     expect(onDisk()).toEqual([]);
-    expect(audit()).toEqual([]);
+    expect(await audit()).toEqual([]);
   });
 });
 
@@ -292,7 +292,7 @@ describe('POST /api/glyph-sets: the zip is hostile', () => {
       expect(text).not.toContain(CANARY);
       expect(lines.join('\n')).not.toContain(CANARY);
       expect(onDisk()).toEqual([]);
-      expect(audit()).toEqual([]);
+      expect(await audit()).toEqual([]);
     },
   );
 
@@ -410,7 +410,7 @@ describe('POST /api/glyph-sets: the install', () => {
   it('writes one audit event: the set id, the licence, the sha256 of the zip and acknowledged, and nothing else', async () => {
     const z = zip(good());
     await install(z);
-    const rows = audit();
+    const rows = await audit();
     expect(rows).toHaveLength(1);
     const [row] = rows;
     expect([row?.action, row?.target_type, row?.target_id, row?.actor]).toEqual([
@@ -443,7 +443,7 @@ describe('POST /api/glyph-sets: the install', () => {
     }
     expect(await (await admin.get('/api/glyph-sets/mine/tzolkin-imix')).text()).toBe(svg(0));
     expect(onDisk()).toEqual(['mine']);
-    expect(audit().map((r) => r.action)).toEqual(['glyph_set.install']);
+    expect((await audit()).map((r) => r.action)).toEqual(['glyph_set.install']);
   });
 
   it('replaces the set when replace=true: the new pictures, one folder, a replace audit event', async () => {
@@ -454,11 +454,11 @@ describe('POST /api/glyph-sets: the install', () => {
     expect(await res.json()).toEqual({ id: 'mine', replaced: true });
     expect(await (await admin.get('/api/glyph-sets/mine/tzolkin-imix')).text()).toBe(svg(100));
     expect(onDisk()).toEqual(['mine']);
-    const actions = audit()
+    const actions = (await audit())
       .map((r) => r.action)
       .sort();
     expect(actions).toEqual(['glyph_set.install', 'glyph_set.replace']);
-    expect(audit().find((r) => r.action === 'glyph_set.replace')?.details).toMatchObject({
+    expect((await audit()).find((r) => r.action === 'glyph_set.replace')?.details).toMatchObject({
       sha256: createHash('sha256').update(z).digest('hex'),
       acknowledged: true,
     });
@@ -479,7 +479,7 @@ describe('DELETE /api/glyph-sets/:id', () => {
     expect(await listed()).toEqual([]);
     expect(onDisk()).toEqual([]);
     expect((await admin.get('/api/glyph-sets/mine/tzolkin-imix')).status).toBe(404);
-    const del = audit().find((r) => r.action === 'glyph_set.delete');
+    const del = (await audit()).find((r) => r.action === 'glyph_set.delete');
     expect([del?.target_id, del?.details]).toEqual(['mine', { set_id: 'mine' }]);
   });
 
@@ -488,7 +488,7 @@ describe('DELETE /api/glyph-sets/:id', () => {
     expect(res.status).toBe(422);
     expect(((await res.json()) as Problem).errors?.[0]?.code).toBe('GLYPH_SET_BUILTIN');
     expect((await admin.delete('/api/glyph-sets/nothing-here')).status).toBe(404);
-    expect(audit()).toEqual([]);
+    expect(await audit()).toEqual([]);
   });
 
   it('cleans up a folder that fails its checks (it is not listed, but it is there)', async () => {

@@ -50,7 +50,7 @@ const OFF = { enabled: false, year_boundary: null, target: null, school: null };
 
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { feng_shui: { enabled } }));
-const storedOf = (id: string) =>
+const storedOf = /*@m11*/async (id: string) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -61,7 +61,7 @@ const storedOf = (id: string) =>
         eq(contextSnapshots.provider_id, 'feng-shui'),
       ),
     ));
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   s = await testServer();
@@ -132,7 +132,7 @@ async function probe() {
     entity_id: entityId,
     as_of: AS_OF,
   });
-  const r0 = records().length;
+  const r0 = (await records()).length;
   const copy = await c.post(`/api/entities/${entityId}/charts/copy`, {
     provider_id: 'feng-shui',
     language: 'en',
@@ -141,7 +141,7 @@ async function probe() {
   const copied = copy.status === 201 ? await copy.json() : null;
   const copyBody =
     copy.status === 201 ? null : ((await copy.json()) as { errors?: { code: string }[] });
-  const written = records().length - r0;
+  const written = (await records()).length - r0;
   const file = await c.post(`/api/entities/${entityId}/charts/export`, {
     chart: 'feng-shui',
     format: 'svg',
@@ -207,8 +207,8 @@ describe('off (the default): nothing of the system is anywhere', () => {
     expect(p.copy.body?.errors?.map((e) => e.code)).toEqual(['CHART_NOT_COMPUTABLE']);
     expect(p.file).toBe(422);
     expect(p.mirror).not.toMatch(TRACE); // no `derived_charts` entry of it
-    expect(storedOf(entityId)).toHaveLength(0);
-    expect(storedOf(houseId)).toHaveLength(0);
+    expect(await storedOf(entityId)).toHaveLength(0);
+    expect(await storedOf(houseId)).toHaveLength(0);
   });
 
   it('the settings view says off, shows no default for the target and no option row for it', async () => {
@@ -259,17 +259,17 @@ describe('switching on, then off again', () => {
     expect(p.copy).toMatchObject({ status: 201, written: 1 });
     expect(p.file).toBe(422); // the provider id is not a picture kind (the pictures are `fengshui-mansions` and `fengshui-plate`), switch or no switch
     expect(p.mirror).toMatch(/provider_id: ['"]?feng-shui/);
-    expect(storedOf(entityId)).toHaveLength(1); // the entity page wrote the snapshots
-    expect(storedOf(houseId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1); // the entity page wrote the snapshots
+    expect(await storedOf(houseId)).toHaveLength(1);
   });
 
   it('off again with the snapshot still in its row: filtered at read everywhere, not deleted', async () => {
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
     await setSwitch(null); // null clears the key: the same as never set
     const compute = vi.spyOn(fengShuiProvider, 'compute');
     const p = await probe().finally(() => compute.mockRestore());
     expect(compute, 'not computed while it is off, a stored row or not').not.toHaveBeenCalled();
-    expect(storedOf(entityId), 'the row stays until the next write of the snapshots').toHaveLength(
+    expect(await storedOf(entityId), 'the row stays until the next write of the snapshots').toHaveLength(
       1,
     );
     expect(p.charts.charts.map((x) => x.provider_id)).toEqual(BUILTIN);
@@ -283,15 +283,15 @@ describe('switching on, then off again', () => {
     expect(p.copy).toMatchObject({ status: 422, written: 0 });
     expect(p.file).toBe(422);
     expect(p.mirror, 'the mirror carries no part of a system that is off').not.toMatch(TRACE);
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
   });
 
   it('on again: the stored snapshot is current and is read, nothing is recomputed from nothing', async () => {
-    const before = storedOf(entityId)[0]?.id;
+    const before = (await storedOf(entityId))[0]?.id;
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(page.derived_charts.find((x) => x.provider_id === 'feng-shui')?.id).toBe(before);
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
   });
 
   it('an entry written while it is off drops the stale row for good (the next write of the snapshots)', async () => {
@@ -303,7 +303,7 @@ describe('switching on, then off again', () => {
       }),
     );
     await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
-    expect(storedOf(entityId)).toHaveLength(0);
+    expect(await storedOf(entityId)).toHaveLength(0);
     // a facing edited while it is off changes no other snapshot, so no write happens: the row stays, and it is not read
     await c.ok(
       c.patch(`/api/entities/${houseId}`, { property: { facing_degrees: 45, period: 9 } }),
@@ -313,7 +313,7 @@ describe('switching on, then off again', () => {
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(page.derived_charts.map((x) => x.provider_id)).toContain('feng-shui'); // computed on the next read
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
     // the stale row of the house is not served: its hash no longer matches, so the chart is recomputed from the new facing
     const house = await c.ok<EntityDetail>(c.get(`/api/entities/${houseId}`));
     const mine = house.derived_charts.find((x) => x.provider_id === 'feng-shui');

@@ -106,15 +106,15 @@ describe('two accounts', () => {
 
   it('let each account change its own passphrase with its own current one', async () => {
     const bea = await two();
-    const adaHash = () => await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')));
-    const before = adaHash()?.passphrase_hash;
+    const adaHash = /*@m11*/async () => await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')));
+    const before = (await adaHash())?.passphrase_hash;
     await bea.ok(
       bea.post('/api/session/passphrase', {
         current: BEA,
         passphrase: 'bea has another passphrase',
       }),
     );
-    expect(adaHash()?.passphrase_hash).toBe(before);
+    expect((await adaHash())?.passphrase_hash).toBe(before);
     const c = s.newClient();
     await c.ok(c.login('bea has another passphrase', 'bea'));
   });
@@ -305,7 +305,7 @@ describe('setup (ADR-0014) is unchanged on a fresh instance', () => {
   it('the development user is the admin "dev"', async () => {
     await createUser(s.ctx, { name: 'Dev', username: 'dev', passphrase: PASSPHRASE, tz: 'UTC' });
     expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({ username: 'dev', role: 'admin' });
-    expect(() => checkUsername(s.ctx.db, 'dev')).toThrow(/already uses/);
+    expect(() => await checkUsername(s.ctx.db, 'dev')).toThrow(/already uses/);
     const c = s.newClient();
     expect(await c.ok<SessionInfo>(c.login())).toMatchObject({ user: { username: 'dev' } });
   });

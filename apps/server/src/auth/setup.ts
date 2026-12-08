@@ -27,8 +27,8 @@ export function setupCodeRequired(req: Req): boolean {
 }
 
 /** At boot: while nobody has set up, hold a setup code and print a generated one once. */
-export function prepareSetup(app: AppContext): void {
-  if (hasPassphrase(app.db)) {
+export /*@m11*/async function prepareSetup(app: AppContext): Promise<void> {
+  if (await hasPassphrase(app.db)) {
     app.setupCode = null;
     return;
   }

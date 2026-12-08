@@ -97,12 +97,12 @@ describe('the instance row of an upgrade', () => {
       const db = sqliteClient(srv.ctx.db);
       db.prepare('DELETE FROM instance_settings').run();
       db.prepare('UPDATE settings SET mcp_enabled = 1').run();
-      bootAccounts(srv.ctx);
-      expect(storedInstanceMcp(srv.ctx)).toBe(true);
+      await bootAccounts(srv.ctx);
+      expect(await storedInstanceMcp(srv.ctx)).toBe(true);
       // the administrator turns the instance off; a restart does not turn it back on
       await srv.client.ok(srv.client.put('/api/mcp/enabled', { enabled: false }));
-      bootAccounts(srv.ctx);
-      expect(storedInstanceMcp(srv.ctx)).toBe(false);
+      await bootAccounts(srv.ctx);
+      expect(await storedInstanceMcp(srv.ctx)).toBe(false);
     } finally {
       await srv.close();
     }

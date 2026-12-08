@@ -240,7 +240,7 @@ describe('a bearer token and its account', () => {
 
   it('is refused at once once the account is disabled, even while the token row is still valid, and works again when it is back', async () => {
     const w = await world({ SESHATLAS_MCP_ENABLED: 'true' });
-    expect(verifyBearer(w.srv.ctx, w.tb.token, resource)?.userId).toBe(w.b.userId);
+    expect((await verifyBearer(w.srv.ctx, w.tb.token, resource))?.userId).toBe(w.b.userId);
     expect((await callTool(w.srv.app, w.tb.token, 'list_decks')).status).toBe(200);
     setStatus(w, w.b.userId, 'disabled');
     // the row is untouched ...
@@ -252,11 +252,11 @@ describe('a bearer token and its account', () => {
       ),
     ).toHaveLength(1);
     // ... and the bearer is refused: a 401 challenge, never a tool result; A's token is not touched
-    expect(verifyBearer(w.srv.ctx, w.tb.token, resource)).toBeUndefined();
+    expect(await verifyBearer(w.srv.ctx, w.tb.token, resource)).toBeUndefined();
     expect((await reach(w, w.tb.token)).status).toBe(401);
     expect((await reach(w, w.ta.token)).status).toBe(200);
     setStatus(w, w.b.userId, 'active');
-    expect(verifyBearer(w.srv.ctx, w.tb.token, resource)?.userId).toBe(w.b.userId);
+    expect((await verifyBearer(w.srv.ctx, w.tb.token, resource))?.userId).toBe(w.b.userId);
   });
 
   it("is refused at once after revokeAccess (what disable and reset call): the personal token, the OAuth app and its refresh token, only that account's", async () => {
@@ -264,10 +264,10 @@ describe('a bearer token and its account', () => {
     const app = await connect(w.srv, w.b, { name: 'Bea app' });
     const mine = await connect(w.srv, w.a, { name: 'Ada app' });
     for (const t of [w.tb.token, app.access_token])
-      expect(verifyBearer(w.srv.ctx, t, resource)?.userId).toBe(w.b.userId);
-    await w.srv.ctx.db.tx(async (tx) => revokeAccess(w.srv.ctx, tx, w.b.userId));
+      expect((await verifyBearer(w.srv.ctx, t, resource))?.userId).toBe(w.b.userId);
+    await w.srv.ctx.db.tx(async (tx) => await revokeAccess(w.srv.ctx, tx, w.b.userId));
     for (const t of [w.tb.token, app.access_token]) {
-      expect(verifyBearer(w.srv.ctx, t, resource)).toBeUndefined();
+      expect(await verifyBearer(w.srv.ctx, t, resource)).toBeUndefined();
       expect((await reach(w, t)).status).toBe(401);
     }
     // the refresh token is dead too: no new pair can be minted from it
@@ -276,7 +276,7 @@ describe('a bearer token and its account', () => {
     expect(((await again.json()) as { error: string }).error).toBe('invalid_grant');
     // A is untouched
     for (const t of [w.ta.token, mine.access_token])
-      expect(verifyBearer(w.srv.ctx, t, resource)?.userId).toBe(w.aId);
+      expect((await verifyBearer(w.srv.ctx, t, resource))?.userId).toBe(w.aId);
   });
 
   it('cannot mint new tokens from a refresh token once the account is disabled, even before anything is revoked', async () => {
@@ -296,9 +296,9 @@ describe('a bearer token and its account', () => {
     const db = sqliteClient(w.srv.ctx.db);
     db.prepare('UPDATE oauth_tokens SET revoked_ms = 1 WHERE user_id = ?').run(w.b.userId);
     db.prepare('UPDATE oauth_grants SET revoked_ms = 1 WHERE user_id = ?').run(w.b.userId);
-    expect(verifyBearer(w.srv.ctx, w.tb.token, resource)).toBeUndefined();
+    expect(await verifyBearer(w.srv.ctx, w.tb.token, resource)).toBeUndefined();
     expect((await reach(w, w.tb.token)).status).toBe(401);
-    expect(verifyBearer(w.srv.ctx, w.ta.token, resource)?.userId).toBe(w.aId);
+    expect((await verifyBearer(w.srv.ctx, w.ta.token, resource))?.userId).toBe(w.aId);
   });
 });
 

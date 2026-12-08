@@ -111,7 +111,7 @@ interface Plan {
   cases: CasePurgePlan;
 }
 
-function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeScrub): Plan {
+/*@m11*/async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeScrub): Promise<Plan> {
   const { app } = req;
   const db = app.db;
   const id = row.id;
@@ -176,7 +176,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     reindexReadings: new Set(),
     reindexEntities: new Set(),
     files: [],
-    cases: planCasePurge(db, user, id, fix),
+    cases: await planCasePurge(db, user, id, fix),
   };
   const mine = db.select({ id: readings.id }).from(readings).where(eq(readings.user_id, user));
   const touched = new Set<string>();
@@ -402,7 +402,7 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
   out.changes.readings = touched.size;
   out.reindexReadings = new Set([...touched, ...reindex]);
 
-  const n = (t: typeof entityStories | typeof consentRecords) =>
+  const n = /*@m11*/async (t: typeof entityStories | typeof consentRecords) =>
     (await db.row(db.select({ n: count() }).from(t).where(eq(t.entity_id, id))))?.n ?? 0;
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, id));
   // scope: owner_id is the entity ownEntity returned for the caller
@@ -411,13 +411,13 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
     .from(attachments)
     .where(owned));
   out.removed = {
-    stories: n(entityStories),
+    stories: await n(entityStories),
     links:
       (await db.row(db
         .select({ n: count() })
         .from(entityLinks)
         .where(or(eq(entityLinks.entity_id, id), eq(entityLinks.target_id, id)))))?.n ?? 0,
-    consent_records: n(consentRecords),
+    consent_records: await n(consentRecords),
     reports:
       (await db.row(db
         .select({ n: count() })
@@ -434,10 +434,10 @@ function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeS
   return out;
 }
 
-export function previewPurge(req: Req, id: string, scrub: PurgeScrub): EntityPurgePreview {
-  const row = ownEntity(req, id);
+export /*@m11*/async function previewPurge(req: Req, id: string, scrub: PurgeScrub): Promise<EntityPurgePreview> {
+  const row = await ownEntity(req, id);
   if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
-  const p = plan(req, row, 'placeholder', scrub);
+  const p = await plan(req, row, 'placeholder', scrub);
   return {
     id: row.id,
     placeholder: placeholderFor(req.app.secret, row.id),
@@ -452,12 +452,12 @@ export async function purgeEntity(
   body: { confirm: string; replace_with: PurgeReplacement; scrub: PurgeScrub },
 ): Promise<EntityPurgeResult> {
   const { app } = req;
-  const row = ownEntity(req, id);
+  const row = await ownEntity(req, id);
   if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
   if (body.confirm.trim().toLowerCase() !== shortId(row.id))
     throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-  const p = plan(req, row, body.replace_with, body.scrub);
-  const now = reqNow(req);
+  const p = await plan(req, row, body.replace_with, body.scrub);
+  const now = await reqNow(req);
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, row.id));
   await app.db.tx(async (tx) => {
     // scope: by id; plan() selected these rows with user_id above
@@ -513,20 +513,20 @@ export async function purgeEntity(
       WHERE user_id = ${row.user_id}
         AND EXISTS (SELECT 1 FROM json_each(export_records.entity_ids) j WHERE j.value = ${row.id})`);
     await tx.exec(tx.delete(readingMentions).where(eq(readingMentions.entity_id, row.id)));
-    deleteSnapshots(tx, { type: 'entity', id: row.id });
+    await deleteSnapshots(tx, { type: 'entity', id: row.id });
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)
     // scope: owner_id is the entity ownEntity returned for the caller
     await tx.exec(tx.delete(attachments).where(owned));
     await tx.exec(tx.delete(reports)
       .where(and(eq(reports.entity_id, row.id), eq(reports.user_id, row.user_id))));
-    applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
+    await applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
     await tx.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
     // scope: by id of the entity ownEntity returned for the caller
     await tx.exec(tx.delete(entities)
       .where(and(eq(entities.id, row.id), isNotNull(entities.deleted_at))));
-    for (const e of p.reindexEntities) reindexEntity(tx, e);
-    for (const readingId of p.reindexReadings) reindexReading(app, tx, readingId);
+    for (const e of p.reindexEntities) await reindexEntity(tx, e);
+    for (const readingId of p.reindexReadings) await reindexReading(app, tx, readingId);
     await tx.exec(tx.insert(tombstones)
       .values({
         id: newId(),

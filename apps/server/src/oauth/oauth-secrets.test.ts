@@ -108,7 +108,7 @@ describe('confidential clients', () => {
     const ok = await redeem(g, { client_id: undefined }, basic(c.client_id, secret));
     expect(ok.status).toBe(200);
     expect(
-      verifyBearer(srv.ctx, ((await ok.json()) as { access_token: string }).access_token, RESOURCE)
+      (await verifyBearer(srv.ctx, ((await ok.json()) as { access_token: string }).access_token, RESOURCE))
         ?.clientId,
     ).toBe(c.client_id);
   });
@@ -239,7 +239,7 @@ describe('confidential clients', () => {
       body: `token=${first.refresh_token}`,
     });
     await expectOAuthError(bad, 401, 'invalid_client');
-    expect(verifyBearer(srv.ctx, first.access_token, RESOURCE)).toBeDefined();
+    expect(await verifyBearer(srv.ctx, first.access_token, RESOURCE)).toBeDefined();
     expect(
       (
         await refresh(

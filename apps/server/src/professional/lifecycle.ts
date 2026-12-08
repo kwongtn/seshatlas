@@ -11,14 +11,14 @@ import { subjectExport } from './subject-export.js';
 
 export const lifecycleHandlers = {
   // M9: scoped by uid
-  'GET /api/clients/retention': (_i, req) => retentionOf(req.app, uid(req)),
+  'GET /api/clients/retention': /*@m11*/async (_i, req) => await retentionOf(req.app, uid(req)),
   // M9: scoped by uid
   'GET /api/entities/:id/subject-export': ({ params }, req) => subjectExport(req, params.id),
   // M9: scoped by uid
-  'GET /api/entities/:id/audit': ({ params, query }, req) => {
+  'GET /api/entities/:id/audit': /*@m11*/async ({ params, query }, req) => {
     // Trashed clients keep their history until they are purged. 404 for a foreign or missing id comes first.
-    const row = ownEntity(req, params.id);
+    const row = await ownEntity(req, params.id);
     if (!row.is_client) throw new AppError('NOT_A_CLIENT');
-    return clientAuditPage(req.app, uid(req), row.id, query);
+    return await clientAuditPage(req.app, uid(req), row.id, query);
   },
 } satisfies Partial<Handlers>;

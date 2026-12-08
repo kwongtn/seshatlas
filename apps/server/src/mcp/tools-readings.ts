@@ -53,21 +53,21 @@ import {
 const json = (data: unknown) => JSON.stringify(data, null, 2);
 const MAX_PENDING_PER_CLIENT = 100;
 
-function liveReading(ctx: Ctx, id: string): Reading {
-  const row = readingRow(ctx.app.db, id);
+/*@m11*/async function liveReading(ctx: Ctx, id: string): Promise<Reading> {
+  const row = await readingRow(ctx.app.db, id);
   if (!row || row.user_id !== ctx.userId || row.deleted_at !== null) throw notFound('Reading');
-  return toReading(ctx.app.db, row, false);
+  return await toReading(ctx.app.db, row, false);
 }
 
 /** The name of a querent or reader entity as the profile allows; null when trashed or unknown. */
-function entityLabel(ctx: Ctx, red: Redactor, id: string): string | null {
-  const e = redactableEntities(ctx.app.db, [id], false).get(id);
+/*@m11*/async function entityLabel(ctx: Ctx, red: Redactor, id: string): Promise<string | null> {
+  const e = (await redactableEntities(ctx.app.db, [id], false)).get(id);
   return e && !e.deleted ? red.entityName(e) : null;
 }
 
-function party(ctx: Ctx, red: Redactor, p: Reading['querent'] | Reading['reader']) {
+/*@m11*/async function party(ctx: Ctx, red: Redactor, p: Reading['querent'] | Reading['reader']) {
   if (p.type !== 'entity') return { type: p.type };
-  return { type: 'entity', id: p.id, name: entityLabel(ctx, red, p.id) };
+  return { type: 'entity', id: p.id, name: await entityLabel(ctx, red, p.id) };
 }
 
 const cursorOf = (m: number, id: string) => Buffer.from(`${m}|${id}`).toString('base64url');
@@ -78,7 +78,7 @@ function readCursor(raw: string): [number, string] {
   return [Number(m), id];
 }
 
-export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
+export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Promise<Outcome> {
   const { app } = ctx;
   const q = a.query?.trim() || undefined;
   const filter = defined({
@@ -93,7 +93,7 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
     to: a.to,
     has_followup: a.has_followup,
   }) as Partial<ReadingFilter>;
-  const own = personalNames(app, ctx.userId);
+  const own = await personalNames(app, ctx.userId);
   const where = filterConditions(ctx.userId, filter);
   const hidden = hiddenSql(ctx.hidden);
   if (hidden) where.push(hidden);
@@ -128,9 +128,9 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
     );
     for (const row of rows) {
       lastScanned = { ms: row.ms, id: row.id };
-      const r = loadReading(app.db, row.id);
+      const r = await loadReading(app.db, row.id);
       if (!r) continue;
-      const g = profileFor(ctx, entityRefs(r));
+      const g = await profileFor(ctx, entityRefs(r));
       if (!g.ok) continue; // the consent gate: such a reading cannot leave
       const profile = strictestProfile(ctx.p.redaction, g.profile);
       const rd = red(profile);
@@ -151,7 +151,7 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
               r.placements
                 .flatMap((p) => cardNames(app, p.deck_override ?? r.deck_ref, p.card_ref, own))
                 .join(' '),
-              ...acceptedInterpretations(app.db, r.id).map((i) => i.body_markdown),
+              ...(await acceptedInterpretations(app.db, r.id)).map((i) => i.body_markdown),
             ].join('\n'),
           )
           .toLowerCase();
@@ -166,7 +166,7 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
     }
   }
   const page = kept.slice(0, a.limit);
-  const summaries = readingSummaries(
+  const summaries = await readingSummaries(
     app,
     page.map((k) => k.r),
     ctx.chain,
@@ -184,7 +184,7 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
       tz: s.tz,
       question: rd.text(s.question),
       question_category: redactNullable(rd.text, s.question_category),
-      querent: party(ctx, rd, s.querent),
+      querent: await party(ctx, rd, s.querent),
       deck: s.deck?.name ?? null,
       spread: s.spread?.name ?? null,
       cards: s.cards.map((c) => ({
@@ -223,13 +223,13 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
   } as Outcome;
 }
 
-export function getReading(ctx: Ctx, a: Args<'get_reading'>): Outcome {
+export /*@m11*/async function getReading(ctx: Ctx, a: Args<'get_reading'>): Promise<Outcome> {
   const { app } = ctx;
-  const reading = liveReading(ctx, a.reading_id);
-  const profile = strictestProfile(ctx.p.redaction, gateReading(ctx, reading));
+  const reading = await liveReading(ctx, a.reading_id);
+  const profile = strictestProfile(ctx.p.redaction, await gateReading(ctx, reading));
   const red = ctx.redactor(profile);
   const text = (s: string) => red.text(s);
-  const detail = readingDetail(app, reading, ctx.chain, ctx.userId);
+  const detail = await readingDetail(app, reading, ctx.chain, ctx.userId);
   const include = new Set(a.include ?? []);
   const out: Record<string, unknown> = {
     id: reading.id,
@@ -244,9 +244,9 @@ export function getReading(ctx: Ctx, a: Args<'get_reading'>): Outcome {
     question_category: redactNullable(text, reading.question_category),
     context_notes: text(reading.context_notes),
     tags: reading.tags.map(text),
-    querent: party(ctx, red, reading.querent),
-    reader: party(ctx, red, reading.reader),
-    mentions: reading.mentions.map((id) => ({ id, name: entityLabel(ctx, red, id) })),
+    querent: await party(ctx, red, reading.querent),
+    reader: await party(ctx, red, reading.reader),
+    mentions: reading.mentions.map((id) => ({ id, name: await entityLabel(ctx, red, id) })),
     deck: detail.deck ? { ref: detail.deck.ref, name: detail.deck.name } : null,
     spread: detail.spread ? { ref: detail.spread.ref, name: detail.spread.name } : null,
     placements: detail.placements.map((p) => ({
@@ -308,7 +308,7 @@ export function getReading(ctx: Ctx, a: Args<'get_reading'>): Outcome {
   if (include.has('snapshots'))
     out.snapshots = red.coarsenDates
       ? []
-      : storedSnapshots(app, app.db, { type: 'reading', id: reading.id }).map((s) => ({
+      : (await storedSnapshots(app, app.db, { type: 'reading', id: reading.id })).map((s) => ({
           provider_id: s.provider_id,
           provider_version: s.provider_version,
           as_of: red.date(s.as_of),
@@ -328,8 +328,8 @@ export function getReading(ctx: Ctx, a: Args<'get_reading'>): Outcome {
 }
 
 export async function getContextBundle(ctx: Ctx, a: Args<'get_context_bundle'>): Promise<Outcome> {
-  const reading = liveReading(ctx, a.reading_id);
-  gateReading(ctx, reading);
+  const reading = await liveReading(ctx, a.reading_id);
+  await gateReading(ctx, reading);
   if (a.variant === 'history')
     throw new ToolError(
       'INVALID_ARGUMENT',
@@ -407,15 +407,15 @@ export function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>):
     ctx.app,
     { cursor: a.cursor, limit: a.limit, maxPages: 10 },
     (at) =>
-      openLoops(ctx.req, {
+      await openLoops(ctx.req, {
         limit: SCAN,
         ...(a.until ? { until: a.until } : {}),
         ...(at ? { cursor: at } : {}),
       } as never) as { items: OpenLoop[]; next_cursor: string | null },
     (it) => {
-      const r = loadReading(ctx.app.db, it.reading.id);
+      const r = await loadReading(ctx.app.db, it.reading.id);
       if (!r || readingHidden(ctx, r)) return undefined;
-      const g = profileFor(ctx, entityRefs(r));
+      const g = await profileFor(ctx, entityRefs(r));
       if (!g.ok) return undefined;
       return { it, r, profile: strictestProfile(ctx.p.redaction, g.profile) };
     },
@@ -458,12 +458,12 @@ export function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>):
 }
 
 /** P10: the only write. The interpretation is `pending`; no Prediction, no check-in, no index entry. */
-export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outcome {
+export /*@m11*/async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Promise<Outcome> {
   const { app } = ctx;
-  const reading = liveReading(ctx, a.reading_id);
+  const reading = await liveReading(ctx, a.reading_id);
   // Same gate as every read: a reading the client may not see, or that names someone who has not
   // consented to LLM export, is not something it can answer.
-  gateReading(ctx, reading);
+  await gateReading(ctx, reading);
   const waiting =
     (await app.db.row(app.db
       .select({ n: count() })
@@ -504,7 +504,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
         ),
       )
       .orderBy(desc(exportRecords.created_at)));
-  const now = userNow(app, ctx.userId);
+  const now = await userNow(app, ctx.userId);
   const invented = inventedCards(app, reading, structured);
   const id = newId();
   await app.db.exec(app.db

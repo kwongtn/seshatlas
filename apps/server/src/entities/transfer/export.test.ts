@@ -704,7 +704,7 @@ describe('what the export refuses or counts', () => {
       querent: { type: 'entity', id: host },
       question: 'About Quentin Brisbane',
     });
-    const setCast = (cast: Record<string, unknown>) =>
+    const setCast = /*@m11*/async (cast: Record<string, unknown>) =>
       await s.ctx.db.exec(s.ctx.db.update(readings).set({ cast }).where(eq(readings.id, mine)));
     const skipped = async (name: string) => {
       const res = await post(host, { related: { [q]: { mode: 'placeholder', name } } });
@@ -718,12 +718,12 @@ describe('what the export refuses or counts', () => {
       };
     };
     // A cast field the scrub does not walk (only `note` is prose) still holds the name: found, counted, not hidden.
-    setCast({ note: 'fine', extra: 'Quentin Brisbane, twice: Quentin Brisbane' });
+    await setCast({ note: 'fine', extra: 'Quentin Brisbane, twice: Quentin Brisbane' });
     const left = await skipped('Stand-in Q');
     expect(left.text).toContain('Quentin Brisbane');
     expect(left.count).toBe('2');
     // Nothing left: zero. A stand-in that contains the name itself does not count against itself.
-    setCast({ note: 'fine' });
+    await setCast({ note: 'fine' });
     expect((await skipped('Stand-in Q')).count).toBe('0');
     const same = await skipped('Quentin Brisbane (friend)');
     expect(same.text).toContain('Quentin Brisbane (friend)');

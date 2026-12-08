@@ -85,9 +85,9 @@ afterAll(async () => {
 });
 
 const create = (c: TestClient, body: object) => c.ok<CaseView>(c.post(BASE, body), 201);
-const rawCase = (s: TestServer, id: string) =>
+const rawCase = /*@m11*/async (s: TestServer, id: string) =>
   await s.ctx.db.row(s.ctx.db.select().from(rectificationCases).where(eq(rectificationCases.id, id)));
-const rectifyAudit = (s: TestServer) =>
+const rectifyAudit = /*@m11*/async (s: TestServer) =>
   (await s.ctx.db.rows(s.ctx.db
     .select()
     .from(auditEvents)))
@@ -125,8 +125,8 @@ describe('the 22 routes', () => {
       .update(rectificationCases)
       .set({ user_id: EVE })
       .where(eq(rectificationCases.id, mine.id)));
-    const before = rawCase(s, mine.id);
-    const audits = rectifyAudit(s).length;
+    const before = await rawCase(s, mine.id);
+    const audits = (await rectifyAudit(s)).length;
 
     const bodies: Partial<Record<RouteKey, unknown>> = {
       'PATCH /api/rectify/cases/:id': { title: 'Taken' },
@@ -155,7 +155,7 @@ describe('the 22 routes', () => {
       });
     }
 
-    expect(rawCase(s, mine.id)).toEqual(before);
+    expect(await rawCase(s, mine.id)).toEqual(before);
     expect(
       await s.ctx.db.rows(s.ctx.db
         .select()
@@ -163,7 +163,7 @@ describe('the 22 routes', () => {
         .where(eq(rectificationCaseRevisions.case_id, mine.id))),
     ).toHaveLength(1);
     expect(await s.ctx.db.rows(s.ctx.db.select().from(tombstones))).toEqual([]);
-    expect(rectifyAudit(s)).toHaveLength(audits);
+    expect(await rectifyAudit(s)).toHaveLength(audits);
     // and the five that name no case show a person nothing of it
     for (const q of ['', '?deleted=only'])
       expect((await c.ok<{ items: unknown[] }>(c.get(`${BASE}${q}`))).items).toEqual([]);
@@ -179,8 +179,8 @@ describe('the 22 routes', () => {
     const c = s.client;
     const mine = await create(c, { title: 'Mine', answers: { weekday: weekday(2) } });
     await c.ok(c.delete(`${BASE}/${mine.id}`)); // in the trash, so purge and restore reach their own checks too
-    const before = rawCase(s, mine.id);
-    const audits = rectifyAudit(s).length;
+    const before = await rawCase(s, mine.id);
+    const audits = (await rectifyAudit(s)).length;
     const writes = mre.filter((e) => e.spec.csrf);
     expect(writes.length).toBeGreaterThanOrEqual(13);
     expect(mre.filter((e) => !e.spec.csrf).every((e) => e.method === 'GET')).toBe(true);
@@ -204,8 +204,8 @@ describe('the 22 routes', () => {
         });
       }
     }
-    expect(rawCase(s, mine.id)).toEqual(before);
-    expect(rectifyAudit(s)).toHaveLength(audits);
+    expect(await rawCase(s, mine.id)).toEqual(before);
+    expect(await rectifyAudit(s)).toHaveLength(audits);
   });
 });
 
@@ -356,7 +356,7 @@ describe('what a log line or an audit row holds', () => {
 
     const logged = lines.join('') + JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     expect(lines.length).toBeGreaterThan(10);
-    expect(rectifyAudit(s).length).toBeGreaterThanOrEqual(7);
+    expect((await rectifyAudit(s)).length).toBeGreaterThanOrEqual(7);
     for (const secret of [MARK, PLACE.tz, hash, '1990-05-17'])
       expect(logged, secret).not.toContain(secret);
   }, 60_000);

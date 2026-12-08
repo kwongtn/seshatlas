@@ -90,7 +90,7 @@ describe('mirror import', () => {
       const name = (await readdir(folder)).find((f) => f.endsWith('.md')) as string;
       return join(folder, name);
     };
-    const snapshotsOf = (t: TestServer, id: string) =>
+    const snapshotsOf = /*@m11*/async (t: TestServer, id: string) =>
       (await t.ctx.db.rows(t.ctx.db
         .select()
         .from(contextSnapshots)))
@@ -107,7 +107,7 @@ describe('mirror import', () => {
       );
       const dir = join(out, name);
       await exportMirror(one.ctx, dir);
-      const rows = snapshotsOf(one, r.reading.id);
+      const rows = await snapshotsOf(one, r.reading.id);
       await one.close();
       return { dir, id: r.reading.id, rows };
     }
@@ -123,7 +123,7 @@ describe('mirror import', () => {
       const t = await testServer();
       try {
         await importMirror(t.ctx, dir);
-        expect(snapshotsOf(t, id)).toEqual(rows);
+        expect(await snapshotsOf(t, id)).toEqual(rows);
       } finally {
         await t.close();
       }
@@ -134,7 +134,7 @@ describe('mirror import', () => {
       const u = await testServer();
       try {
         await importMirror(u.ctx, dir);
-        const [lunar, newMoon] = snapshotsOf(u, id);
+        const [lunar, newMoon] = await snapshotsOf(u, id);
         expect(lunar).toEqual(rows[0]);
         expect(newMoon?.id).not.toBe(moon?.id);
         expect(newMoon?.input_hash).toBe(moon?.input_hash);
@@ -148,7 +148,7 @@ describe('mirror import', () => {
       const v = await testServer();
       try {
         await importMirror(v.ctx, dir);
-        const fresh = snapshotsOf(v, id);
+        const fresh = await snapshotsOf(v, id);
         expect(fresh.map((x) => x.input_hash)).toEqual(rows.map((x) => x.input_hash));
         expect(fresh.map((x) => x.payload)).toEqual(rows.map((x) => x.payload));
         expect(fresh.map((x) => x.id)).not.toEqual(rows.map((x) => x.id));
@@ -186,7 +186,7 @@ describe('mirror import', () => {
   });
 
   describe('carried entity charts (ADR-0026)', () => {
-    const chartsOf = (t: TestServer, id: string) =>
+    const chartsOf = /*@m11*/async (t: TestServer, id: string) =>
       (await t.ctx.db.rows(t.ctx.db
         .select()
         .from(contextSnapshots)))
@@ -208,7 +208,7 @@ describe('mirror import', () => {
       );
       const dir = join(out, name);
       await exportMirror(one.ctx, dir);
-      const rows = chartsOf(one, e.id);
+      const rows = await chartsOf(one, e.id);
       await one.close();
       return { dir, id: e.id, rows, file: join(dir, 'entities/born-exact.md') };
     }
@@ -222,7 +222,7 @@ describe('mirror import', () => {
       const t = await testServer();
       try {
         await importMirror(t.ctx, dir);
-        expect(chartsOf(t, id)).toEqual(rows);
+        expect(await chartsOf(t, id)).toEqual(rows);
       } finally {
         await t.close();
       }
@@ -236,7 +236,7 @@ describe('mirror import', () => {
       const u = await testServer();
       try {
         await importMirror(u.ctx, dir);
-        const [lunar, newMoon] = chartsOf(u, id);
+        const [lunar, newMoon] = await chartsOf(u, id);
         expect(lunar).toEqual(rows[0]);
         expect(newMoon?.id).not.toBe(moon?.id);
         expect(newMoon?.payload).toEqual(moon?.payload);
@@ -248,7 +248,7 @@ describe('mirror import', () => {
       const v = await testServer();
       try {
         await importMirror(v.ctx, dir);
-        const fresh = chartsOf(v, id);
+        const fresh = await chartsOf(v, id);
         expect(fresh.map((x) => x.payload)).toEqual(rows.map((x) => x.payload));
         expect(fresh.map((x) => x.id)).not.toEqual(rows.map((x) => x.id));
       } finally {

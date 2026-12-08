@@ -287,7 +287,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     expect(own?.pack.school).toBe('alt-school');
     // the pack goes away behind the person's back (a restored mirror, a removed folder): the built-in stands in
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'hebrew-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('SCHOOL_UNKNOWN', 'school_unknown'));
     const view = await c.ok<{
       packs: { adapter: string; fallback: object | null; choice: { status: string } | null }[];
@@ -310,7 +310,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     const before = await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'hebrew-default')));
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'hebrew-default')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
         refusal('CHART_DATA_INVALID', 'chart_data_invalid'),
@@ -325,7 +325,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       ]);
     } finally {
       for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
-      s.ctx.packs.reload();
+      await s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');
   });

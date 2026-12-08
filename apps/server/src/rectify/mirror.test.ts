@@ -51,18 +51,18 @@ let one = '';
 let three = '';
 
 const day = (weekday: number) => ({ state: 'answered', value: { kind: 'weekday', weekday } });
-const casesOf = (s: TestServer) =>
+const casesOf = /*@m11*/async (s: TestServer) =>
   await s.ctx.db.rows(s.ctx.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id)));
-const versionsOf = (s: TestServer) =>
+const versionsOf = /*@m11*/async (s: TestServer) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(rectificationCaseRevisions)
     .orderBy(asc(rectificationCaseRevisions.id)));
-const saveVersion = (s: TestServer, id: string, reason: 'leave' | 'manual' | 'adopt', extra = {}) =>
+const saveVersion = /*@m11*/async (s: TestServer, id: string, reason: 'leave' | 'manual' | 'adopt', extra = {}) =>
   await s.ctx.db.tx(async (tx) => {
-    const row = caseRow(tx, id);
+    const row = await caseRow(tx, id);
     if (!row) throw new Error('no such case');
-    return writeRevision(s.ctx, tx, row, reason, extra);
+    return await writeRevision(s.ctx, tx, row, reason, extra);
   });
 
 /** Every file of a tree, path -> text; index.yaml without its exported_at line. */
@@ -135,9 +135,9 @@ beforeAll(async () => {
       },
     }),
   );
-  saveVersion(a, one, 'manual');
+  await saveVersion(a, one, 'manual');
   a.advance(1500);
-  saveVersion(a, one, 'leave');
+  await saveVersion(a, one, 'leave');
 
   // Case 2: nothing but a title.
   a.advance(1500);
@@ -158,7 +158,7 @@ beforeAll(async () => {
       },
     }),
   );
-  saveVersion(a, three, 'adopt', {
+  await saveVersion(a, three, 'adopt', {
     previous_birth: { datetime: '1990-01-01T10:00:00', tz: 'Asia/Kuala_Lumpur' },
   });
   await a.ctx.db.exec(a.ctx.db
@@ -221,10 +221,10 @@ describe('MRE cases in the mirror', () => {
     expect(result).toMatchObject({ cases: 3, warnings: [], entities: 1 });
 
     // Rows are equal field by field (key order aside); only the cache is not carried.
-    expect(casesOf(b)).toEqual(casesOf(a).map((r) => ({ ...r, summary: null })));
-    expect(versionsOf(b)).toEqual(versionsOf(a));
-    expect(versionsOf(b)).toHaveLength(3);
-    const history = casesOf(b).find((r) => r.title === TITLE)?.answers.weekday?.history;
+    expect(await casesOf(b)).toEqual((await casesOf(a)).map((r) => ({ ...r, summary: null })));
+    expect(await versionsOf(b)).toEqual(await versionsOf(a));
+    expect(await versionsOf(b)).toHaveLength(3);
+    const history = (await casesOf(b)).find((r) => r.title === TITLE)?.answers.weekday?.history;
     expect(history?.map((h) => (h.value?.kind === 'weekday' ? h.value.weekday : null))).toEqual([
       5, 3,
     ]);
@@ -255,7 +255,7 @@ describe('MRE cases in the mirror', () => {
       for (const w of r.warnings)
         expect(w).toMatch(/^case [0-9a-z]{8}: its person is not in the mirror/);
       expect(r.warnings.join()).not.toContain('Quokka');
-      expect(casesOf(c).map((x) => x.entity_id)).toEqual([null, null, null]);
+      expect((await casesOf(c)).map((x) => x.entity_id)).toEqual([null, null, null]);
     } finally {
       await c.close();
     }
@@ -297,7 +297,7 @@ describe('MRE cases in the mirror', () => {
         expect([name, err?.message]).toEqual([name, expect.stringContaining(file)]);
         expect([name, err?.message]).toEqual([name, expect.stringMatching(message)]);
         expect(err?.message).not.toContain(TITLE);
-        expect(casesOf(c)).toEqual([]);
+        expect(await casesOf(c)).toEqual([]);
       } finally {
         await c.close();
       }
@@ -328,16 +328,16 @@ describe('MRE cases in the mirror', () => {
     const t = await testServer();
     try {
       await expect(importMirror(t.ctx, join(out, 'p-after'))).rejects.toThrow(/was purged/);
-      expect(casesOf(t)).toEqual([]);
+      expect(await casesOf(t)).toEqual([]);
     } finally {
       await t.close();
     }
   });
 
   it('puts no case text in an audit row or a log line', async () => {
-    const audit = (s: TestServer) => JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
+    const audit = /*@m11*/async (s: TestServer) => JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     for (const secret of ['Zebra', 'Quokka', '八字', 'indented', 'marriage'])
-      for (const text of [audit(a), audit(b), lines.join('')])
+      for (const text of [await audit(a), await audit(b), lines.join('')])
         expect([secret, text.includes(secret)]).toEqual([secret, false]);
   });
 });
@@ -348,7 +348,7 @@ describe('MRE cases in the backup', () => {
     const dir = join(out, 'restored');
     await mkdir(dir);
     await run('tar', ['-xzf', r.path, '-C', dir]);
-    const restored = createContext(
+    const restored = await createContext(
       loadConfig({
         SESHATLAS_ENV: 'test',
         SESHATLAS_DATA_DIR: dir,
@@ -360,15 +360,15 @@ describe('MRE cases in the backup', () => {
     try {
       expect(
         await restored.db.rows(restored.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id))),
-      ).toEqual(casesOf(a));
+      ).toEqual(await casesOf(a));
       expect(
         await restored.db.rows(restored.db
           .select()
           .from(rectificationCaseRevisions)
           .orderBy(asc(rectificationCaseRevisions.id))),
-      ).toEqual(versionsOf(a));
+      ).toEqual(await versionsOf(a));
       // The cache travels in a backup (it is the same database), unlike the mirror.
-      expect(casesOf(a).some((x) => x.summary !== null)).toBe(true);
+      expect((await casesOf(a)).some((x) => x.summary !== null)).toBe(true);
     } finally {
       sqliteClient(restored.db).close();
     }

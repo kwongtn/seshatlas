@@ -7,20 +7,20 @@ import { exportTransfer } from './export.js';
 import { relatedOf, travellingAttachments, travellingInterpretations } from './related.js';
 
 export const transferExportHandlers = {
-  'GET /api/entities/:id/transfer/related': ({ params }, req) => {
-    const root = ownEntity(req, params.id);
+  'GET /api/entities/:id/transfer/related': /*@m11*/async ({ params }, req) => {
+    const root = await ownEntity(req, params.id);
     const { app } = req;
-    const { entities, readings, sessionsExcluded } = relatedOf(app, uid(req), root, true);
+    const { entities, readings, sessionsExcluded } = await relatedOf(app, uid(req), root, true);
     const ids = readings.map((r) => r.id);
-    const interpretations = travellingInterpretations(app, ids).map((i) => i.id);
+    const interpretations = (await travellingInterpretations(app, ids)).map((i) => i.id);
     return {
       entities,
       readings: ids.length,
       sessions_excluded: sessionsExcluded,
-      attachments: travellingAttachments(app, uid(req), ids, interpretations).length,
+      attachments: (await travellingAttachments(app, uid(req), ids, interpretations)).length,
     };
   },
 
-  'POST /api/entities/:id/transfer/export': ({ params, body }, req) =>
-    exportTransfer(req, ownEntity(req, params.id), body),
+  'POST /api/entities/:id/transfer/export': async ({ params, body }, req) =>
+    exportTransfer(req, await ownEntity(req, params.id), body),
 } satisfies Partial<Handlers>;

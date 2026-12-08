@@ -211,7 +211,7 @@ describe('access', () => {
 // ADR-0114: `rectification-soft` is gone. A person who chose it keeps working on the default, and a case that recorded it is stale, not broken.
 describe('the retired soft pack', () => {
   // The stored settings an older version left behind: the choice is checked when it is made, so this reaches the table the way it was left.
-  const leaveChoice = () => {
+  const leaveChoice = /*@m11*/async () => {
     const row = await s.ctx.db.row(s.ctx.db.select().from(settings));
     if (!row) throw new Error('no settings row');
     await s.ctx.db.exec(s.ctx.db
@@ -221,7 +221,7 @@ describe('the retired soft pack', () => {
   };
 
   it('a saved choice of it falls back to the default for new cases, for the pack route and for the capabilities', async () => {
-    leaveChoice();
+    await leaveChoice();
     const view = await pack();
     expect(view.pack?.ref).toBe(DEFAULT_REF);
     expect(view.installed).toEqual([
@@ -235,7 +235,7 @@ describe('the retired soft pack', () => {
   });
 
   it('settings that still name it save unchanged, and it cannot be chosen anew', async () => {
-    leaveChoice();
+    await leaveChoice();
     const cur = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
     expect((cur.method_packs as { active: Record<string, string> }).active.rectification).toBe(
       RETIRED,

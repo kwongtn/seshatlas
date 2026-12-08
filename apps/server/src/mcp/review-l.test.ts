@@ -118,7 +118,7 @@ describe('get_card by canonical key', () => {
     sqliteClient(srv.ctx.db)
       .prepare("UPDATE packs SET enabled = 0 WHERE pack_id = 'petit-lenormand-36'")
       .run();
-    srv.ctx.packs.reload();
+    await srv.ctx.packs.reload();
     try {
       expect(failure(await call(full, 'get_card', { canonical: 'lenormand:28' })).error).toBe(
         'NOT_FOUND',
@@ -131,7 +131,7 @@ describe('get_card by canonical key', () => {
       sqliteClient(srv.ctx.db)
         .prepare("UPDATE packs SET enabled = 1 WHERE pack_id = 'petit-lenormand-36'")
         .run();
-      srv.ctx.packs.reload();
+      await srv.ctx.packs.reload();
     }
     expect(personId).toBeTruthy();
   });

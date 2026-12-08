@@ -191,8 +191,8 @@ async function configure(
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -263,21 +263,21 @@ describe.each(CASES)('a diagram pack picture, $name', (k) => {
         await configure(k);
         for (const header of HEADERS) {
           const where = `${pack.id} ${header}`;
-          const r0 = records().length;
-          const a0 = audits().length;
+          const r0 = (await records()).length;
+          const a0 = (await audits()).length;
           const want = answer(k, header);
           const res = await send(pack.kind, { header });
           if (want.status !== 200) {
             await problem(res, want.status, want.code, want.finding);
-            expect(records(), where).toHaveLength(r0);
-            expect(audits(), where).toHaveLength(a0);
+            expect(await records(), where).toHaveLength(r0);
+            expect(await audits(), where).toHaveLength(a0);
             continue;
           }
           expect(res.status, where).toBe(200);
           const svg = await res.text();
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
-          const rec = records().at(-1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
+          const rec = (await records()).at(-1);
           const d = installedDiagram(s.ctx, pack.id);
           expect(rec?.chart_ref, where).toEqual({
             kind: 'entity_chart',
@@ -298,7 +298,7 @@ describe.each(CASES)('a diagram pack picture, $name', (k) => {
             redaction_profile: k.profile,
             bytes: Buffer.byteLength(svg, 'utf8'),
           });
-          expect(audits().at(-1)?.details, where).toMatchObject({
+          expect((await audits()).at(-1)?.details, where).toMatchObject({
             view: pack.kind,
             providers: [pack.provider],
             pack: { id: pack.id, version: '1.0.0', hash: d?.hash },
@@ -306,7 +306,7 @@ describe.each(CASES)('a diagram pack picture, $name', (k) => {
           // The round trip: the stored record parses with the record schema.
           expect(() => ExportRecord.parse({ ...rec, entity_ids: rec?.entity_ids })).not.toThrow();
           // (The ids and the checksum are random or hashed hex: a digit run of a secret can occur in them by chance.)
-          const held = JSON.stringify([rec?.chart_ref, audits().at(-1)?.details])
+          const held = JSON.stringify([rec?.chart_ref, (await audits()).at(-1)?.details])
             .replaceAll(/sha256:[0-9a-f]{64}/g, '')
             .replaceAll(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '');
           for (const secret of [...SECRETS, '<svg', 'orientation'])
@@ -314,8 +314,8 @@ describe.each(CASES)('a diagram pack picture, $name', (k) => {
           // The preview is the same bytes and writes nothing.
           const preview = await send(pack.kind, { header, preview: true });
           expect(await preview.text(), where).toBe(svg);
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
           // The label is the pseudonym and only when the header asks for it; birth and place only with `full`; never the name.
           const words = allTexts(svg).join('\n');
           for (const secret of [NAME, 'Mara', 'Gatekeeper', 'Mara G', '31.23', '121.47'])
@@ -339,14 +339,14 @@ describe.each(CASES)('a diagram pack picture, $name', (k) => {
 describe('the order of the gates: consent, the chart gate, then the pack', () => {
   it('a closed chart gate answers before the pack is looked at: nothing is said about a pack the file may not carry', async () => {
     await configure(CLOSED_CHART);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const kind of [
       EXAMPLE_PACKS[0].kind,
       'pack:nobody/nothing', // not installed
       'pack:diagram-eight-sectors/other-kind', // installed id, not its kind
     ])
       await problem(await send(kind), 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('the header `full` gate answers before the pack too', async () => {
@@ -475,7 +475,7 @@ describe('the credit line cannot be switched off', () => {
     const kept = credit.attribution;
     // The loader refuses such an attribution (only ASCII, or what both outlined sets draw), so reach the compiled pack in memory.
     credit.attribution = 'Layout by the Seshatlas project ☃ CC0';
-    const r0 = records().length;
+    const r0 = (await records()).length;
     try {
       for (const over of [{ text_mode: undefined }, { format: 'png', text_mode: undefined }]) {
         const json = await problem(
@@ -486,7 +486,7 @@ describe('the credit line cannot be switched off', () => {
         );
         expect(json.errors?.[0]?.pointer, JSON.stringify(over)).toBe('/body/text_mode');
       }
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
       const live2 = await send(pack.kind, { preview: true });
       expect(live2.status).toBe(200);
       expect(await live2.text()).toContain('☃');
@@ -550,7 +550,7 @@ describe('the options of a pack are the words it declares, and density', () => {
 
   it('an option or a value the pack does not declare is refused with a finding and nothing written', async () => {
     await configure(OPEN_WITH_PLACE);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const pack of [{ orientation: 'east_up' }, { colour: 'red' }]) {
       const json = await problem(
         await send(eight.kind, { options: { pack } }),
@@ -569,7 +569,7 @@ describe('the options of a pack are the words it declares, and density', () => {
       'VALIDATION_FAILED',
       'CHART_OPTION_NOT_FOR_CHART',
     );
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('only density and the pack words are request options of a pack picture; the options of a built-in picture are refused for it, and `pack` for a built-in one', async () => {
@@ -602,14 +602,14 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
     if (!d) throw new Error(`${id} is not installed`);
     return join(s.ctx.paths.data, d.row.dir);
   };
-  const flip = (id: string, enabled: boolean) => {
+  const flip = /*@m11*/async (id: string, enabled: boolean) => {
     await s.ctx.db.exec(s.ctx.db.update(packs).set({ enabled }).where(eq(packs.pack_id, id)));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
   };
 
   it('not_installed: an id that is not there, or a kind name the installed pack does not draw', async () => {
     await configure(OPEN_WITH_PLACE);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const kind of [
       'pack:nobody/nothing',
       'pack:diagram-eight-sectors/another-kind',
@@ -626,7 +626,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
       );
       expect(json.errors?.[0]?.pointer, kind).toBe('/body/chart');
     }
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('disabled, invalid and incompatible: each its own reason, each written nowhere, and the pack that is fine is drawn all the same', async () => {
@@ -643,11 +643,11 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
           : text,
       ),
     );
-    flip('diagram-off', false);
+    await flip('diagram-off', false);
     rmSync(join(paths('diagram-broken'), 'diagram.yaml'));
-    s.ctx.packs.reload();
-    const r0 = records().length;
-    const a0 = audits().length;
+    await s.ctx.packs.reload();
+    const r0 = (await records()).length;
+    const a0 = (await audits()).length;
     for (const [id, reason] of [
       ['diagram-off', 'disabled'],
       ['diagram-broken', 'invalid'],
@@ -665,13 +665,13 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
         expect(json.detail, `${id} ${JSON.stringify(over)}`).toBe(reason);
         expect(res.headers.get('content-type')).toMatch(/json/);
       }
-    expect(records()).toHaveLength(r0);
-    expect(audits()).toHaveLength(a0);
+    expect(await records()).toHaveLength(r0);
+    expect(await audits()).toHaveLength(a0);
     // The pack that is fine is not affected, and a built-in picture is not either.
     expect((await send(e.kind, { preview: true })).status).toBe(200);
     expect((await send('fengshui-mansions', { preview: true })).status).toBe(200);
     // Turned on again, the disabled pack draws.
-    flip('diagram-off', true);
+    await flip('diagram-off', true);
     expect((await send(mine('diagram-off'), { preview: true })).status).toBe(200);
   });
 
@@ -683,7 +683,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
     // Reach the compiled pack in memory (the loader would refuse this one): its literal tables are gone, so a `lookup` has nothing to read.
     const kept = d.pack.tables;
     d.pack.tables = {};
-    const r0 = records().length;
+    const r0 = (await records()).length;
     try {
       const json = await problem(
         await send(pack.kind),
@@ -692,7 +692,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
         'EXPORT_SCENE_REFUSED',
       );
       expect(json.errors?.[0]?.pointer).toBe('/body/chart');
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     } finally {
       d.pack.tables = kept;
     }
@@ -728,7 +728,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
       }),
       201,
     );
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const json = await problem(
       await send(EXAMPLE_PACKS[0].kind, {}, bare.id),
       422,
@@ -737,7 +737,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
     );
     expect(json.errors?.[0]?.pointer).toBe('/body/chart');
     expect(JSON.stringify(json)).not.toMatch(/Nogender|Gus/);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -756,7 +756,7 @@ describe('the file name, the style family, the slot and the budget', () => {
         );
         for (const secret of ['mara', 'gatekeeper', 'orchid', '1990', '0315', 'pudong', '3123'])
           expect(disposition.toLowerCase(), secret).not.toContain(secret);
-        expect(records().at(-1)?.chart_ref, `${pack.id} ${format}`).toMatchObject({
+        expect((await records()).at(-1)?.chart_ref, `${pack.id} ${format}`).toMatchObject({
           format,
           view: pack.kind,
           text_mode: 'outlined',
@@ -767,7 +767,7 @@ describe('the file name, the style family, the slot and the budget', () => {
   it('the pack is coloured by the style the person chose for its family (cycles), and one that is gone falls back to the default and says so', async () => {
     await configure(OPEN_WITH_PLACE);
     const userId = (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
-    const force = (chart_styles: Record<string, string>) => {
+    const force = /*@m11*/async (chart_styles: Record<string, string>) => {
       const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId)));
       await s.ctx.db.exec(s.ctx.db
         .update(settings)
@@ -777,7 +777,7 @@ describe('the file name, the style family, the slot and the budget', () => {
     const pack = EXAMPLE_PACKS[0];
     try {
       const base = await (await send(pack.kind, { preview: true })).text();
-      force({ cycles: 'chart-style-print' });
+      await force({ cycles: 'chart-style-print' });
       const res = await send(pack.kind);
       expect(res.status).toBe(200);
       expect(res.headers.get('x-chart-style')).toBe('chart-style-print@1.0.0');
@@ -786,20 +786,20 @@ describe('the file name, the style family, the slot and the budget', () => {
         'style chart-style-print@1.0.0; diagram diagram-eight-sectors@1.0.0',
       );
       expect(styled).not.toBe(base);
-      expect(records().at(-1)?.chart_ref?.style).toBe('chart-style-print@1.0.0');
-      force({ cycles: 'vanished-style' });
+      expect((await records()).at(-1)?.chart_ref?.style).toBe('chart-style-print@1.0.0');
+      await force({ cycles: 'vanished-style' });
       const gone = await send(pack.kind);
       expect(gone.headers.get('x-chart-style')).toBe('chart-style-default@1.0.0');
       expect(gone.headers.get('x-chart-style-fallback')).toBe('not_installed:vanished-style');
     } finally {
-      force({});
+      await force({});
     }
   });
 
   it('one export at a time and the 10 second budget hold for a pack kind, and the slot is free again after every outcome', async () => {
     await configure(OPEN_WITH_PLACE);
     const pack = EXAMPLE_PACKS[0];
-    const r0 = records().length;
+    const r0 = (await records()).length;
     exportLimits.budget_ms = -1;
     await problem(await send(pack.kind), 503, 'SERVICE_UNAVAILABLE', 'EXPORT_TIMEOUT');
     exportLimits.budget_ms = DEFAULT_LIMITS.budget_ms;
@@ -814,7 +814,7 @@ describe('the file name, the style family, the slot and the budget', () => {
     exportLimits.max_bytes = 500;
     await problem(await send(pack.kind), 422, 'VALIDATION_FAILED', 'EXPORT_TOO_LARGE');
     exportLimits.max_bytes = DEFAULT_LIMITS.max_bytes;
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     expect((await send(pack.kind)).status).toBe(200);
     expect(exportLimits.busy).toBe(false);
   });

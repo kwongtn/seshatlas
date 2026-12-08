@@ -323,7 +323,7 @@ describe('a pack of the person that declares its own lot sets and sect rules', (
     expect((await patch({ lots: true, lot_set: 'mine' })).status).toBe(200);
     // The pack goes away behind the person's back (disabled): the built-in serves, and it has no lot set `mine`.
     await f.s.ctx.db.exec(f.s.ctx.db.update(packs).set({ enabled: false }).where(eq(packs.pack_id, 'my-western')));
-    f.s.ctx.packs.reload();
+    await f.s.ctx.packs.reload();
     const d = await f.c.ok<{
       charts: { provider_id: string; status: string; reason: string | null }[];
     }>(f.c.get(`/api/entities/${f.entityId}/charts`));
@@ -571,7 +571,7 @@ describe('a pack of the person that declares its own star sets', () => {
     expect((await patch({ fixed_stars: true, star_set: 'mine-stars' })).status).toBe(200);
     // The pack goes away behind the person's back (disabled): the built-in serves, and it has no star set `mine-stars`.
     await f.s.ctx.db.exec(f.s.ctx.db.update(packs).set({ enabled: false }).where(eq(packs.pack_id, 'my-stars')));
-    f.s.ctx.packs.reload();
+    await f.s.ctx.packs.reload();
     const d = await f.c.ok<{
       charts: { provider_id: string; status: string; reason: string | null }[];
     }>(f.c.get(`/api/entities/${f.entityId}/charts`));

@@ -34,7 +34,7 @@ it('uses each person’s own clients, own policy and own zone, and never another
   const bea1 = await client(bea, 'Bea One', 2); // due after two months
   await client(bea, 'Bea Long', 36); // not due
   s.advance(70 * 24 * 3_600_000);
-  expect(runRetention(s.ctx, 'manual')).toBe(2);
+  expect(await runRetention(s.ctx, 'manual')).toBe(2);
   const rows = sqliteClient(s.ctx.db)
     .prepare(
       "SELECT user_id, created_at, details FROM audit_events WHERE action = 'retention.due' ORDER BY id",

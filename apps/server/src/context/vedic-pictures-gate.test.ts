@@ -66,7 +66,7 @@ beforeAll(async () => {
   ).id;
   // The owner's page stores a snapshot computed WITH the place: no picture may serve it where the place may not leave.
   await c.ok(c.get(`/api/entities/${entityId}`));
-  const row = storedVedic()[0];
+  const row = (await storedVedic())[0];
   expect(row, 'a stored snapshot of the owner page').toBeDefined();
   expect(JSON.stringify(row?.payload)).toContain('"lagna":{"status":"ok"');
 }, 60_000);
@@ -205,10 +205,10 @@ async function configure(
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
-const storedVedic = () =>
+const storedVedic = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -284,22 +284,22 @@ describe.each(CASES)('the picture export, $name', (k) => {
         await configure(k);
         for (const header of HEADERS) {
           const where = `${kind} ${header}`;
-          const r0 = records().length;
-          const a0 = audits().length;
+          const r0 = (await records()).length;
+          const a0 = (await audits()).length;
           const want = answer(k, kind, header);
           const res = await send(kind, { header });
           if (want.status !== 200) {
             await problem(res, want.status, want.code, want.finding);
-            expect(records(), where).toHaveLength(r0);
-            expect(audits(), where).toHaveLength(a0);
+            expect(await records(), where).toHaveLength(r0);
+            expect(await audits(), where).toHaveLength(a0);
             continue;
           }
           expect(res.status, where).toBe(200);
           const svg = await res.text();
           // One record and one audit line, with the view, and none of the picture, the name, the date or the place.
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
-          const rec = records().at(-1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
+          const rec = (await records()).at(-1);
           expect(rec?.chart_ref, where).toEqual({
             kind: 'entity_chart',
             providers: ['vedic'],
@@ -317,18 +317,18 @@ describe.each(CASES)('the picture export, $name', (k) => {
             redaction_profile: k.profile,
             bytes: Buffer.byteLength(svg, 'utf8'),
           });
-          expect(audits().at(-1)?.details, where).toMatchObject({
+          expect((await audits()).at(-1)?.details, where).toMatchObject({
             view: kind,
             providers: ['vedic'],
           });
-          const held = JSON.stringify([rec, audits().at(-1)]);
+          const held = JSON.stringify([rec, (await audits()).at(-1)]);
           for (const secret of ['Mara', 'Gatekeeper', '1990', 'Ayodhya', '26.79', '82.19', '<svg'])
             expect(held, `${where} ${secret}`).not.toContain(secret);
           // The preview is the same bytes and writes nothing.
           const preview = await send(kind, { header, preview: true });
           expect(await preview.text(), where).toBe(svg);
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
           // The file never carries the name; the label is the pseudonym and only when the header asks for it; birth and place only with `full`.
           const words = allTexts(svg).join('\n');
           for (const secret of [NAME, 'Mara', 'Gatekeeper', 'Mara G', '26.79', '82.19'])
@@ -368,7 +368,7 @@ describe.each(CASES)('the picture export, $name', (k) => {
 
 describe('the place withheld: South is drawn without the Ascendant, nothing replaces it; North is refused with the fixed sentence', () => {
   it('South without the place is the South with it minus the Ascendant mark, though a snapshot with the place is stored', async () => {
-    expect(storedVedic().length, 'the stored snapshot with the place is there').toBeGreaterThan(0);
+    expect((await storedVedic()).length, 'the stored snapshot with the place is there').toBeGreaterThan(0);
     await configure(OPEN_WITH_PLACE);
     const withPlace = await (await send('vedic-south', { options: { density: 'full' } })).text();
     await configure(OPEN_NO_PLACE);
@@ -387,7 +387,7 @@ describe('the place withheld: South is drawn without the Ascendant, nothing repl
   it('North without the place is refused CHART_NEEDS_PLACE at /body/chart with a sentence that is fixed, for the preview too', async () => {
     await configure(OPEN_NO_PLACE);
     for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const json = await problem(
         await send('vedic-north', over),
         422,
@@ -396,7 +396,7 @@ describe('the place withheld: South is drawn without the Ascendant, nothing repl
         NEEDS_PLACE,
       );
       expect(json.errors?.[0]?.pointer).toBe('/body/chart');
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     }
   });
 
@@ -411,7 +411,7 @@ describe('the place withheld: South is drawn without the Ascendant, nothing repl
       }),
       201,
     );
-    const r0 = records().length;
+    const r0 = (await records()).length;
     await problem(
       await send('vedic-north', {}, bare.id),
       422,
@@ -419,7 +419,7 @@ describe('the place withheld: South is drawn without the Ascendant, nothing repl
       'CHART_NEEDS_PLACE',
       NEEDS_PLACE,
     );
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     const south = await send('vedic-south', {}, bare.id);
     expect(south.status).toBe(200);
     const svg = await south.text();
@@ -429,7 +429,7 @@ describe('the place withheld: South is drawn without the Ascendant, nothing repl
         .filter((t) => ABBREVIATIONS.includes(t))
         .sort(),
     ).toEqual([...ABBREVIATIONS].sort());
-    expect(records()).toHaveLength(r0 + 1);
+    expect(await records()).toHaveLength(r0 + 1);
   });
 
   it('two people who differ only in their birth place give the same South file where the place may not leave', async () => {
@@ -483,7 +483,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for b
     await c.ok(c.patch('/api/settings/charts', { vedic: { enabled: false } }));
     try {
       const compute = vi.spyOn(vedicProvider, 'compute');
-      const r0 = records().length;
+      const r0 = (await records()).length;
       for (const kind of KINDS)
         for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
           const json = await problem(
@@ -496,9 +496,9 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for b
           expect(json.errors?.[0]?.pointer).toBe('/body/chart');
         }
       expect(compute).not.toHaveBeenCalled();
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
       // The stored snapshot is still in its row, and still not read.
-      expect(storedVedic().length).toBeGreaterThan(0);
+      expect((await storedVedic()).length).toBeGreaterThan(0);
       expect((await send('vedic-south', {}, entityId)).status).toBe(422);
       // The built-in charts have no switch.
       const western = await c.post(`/api/entities/${entityId}/charts/export`, {
@@ -575,7 +575,7 @@ describe('PNG and outlined text', () => {
     // The outlined file of a record says so.
     const res = await send('vedic-north', { text_mode: undefined });
     expect(res.status).toBe(200);
-    expect(records().at(-1)?.chart_ref).toMatchObject({
+    expect((await records()).at(-1)?.chart_ref).toMatchObject({
       view: 'vedic-north',
       text_mode: 'outlined',
     });
@@ -701,7 +701,7 @@ describe('the fail-closed backstop (`sceneCarriesPlace`)', () => {
       real(i, { ...o, withhold_place: false }),
     );
     try {
-      const r0 = records().length;
+      const r0 = (await records()).length;
       // North at the density with no Ascendant mark: only the rule for the whole North chart sees it. South with the mark: the generic one.
       for (const [kind, density] of [
         ['vedic-north', 'glyphs'],
@@ -712,7 +712,7 @@ describe('the fail-closed backstop (`sceneCarriesPlace`)', () => {
         expect(res.status, `${kind} ${density}`).toBe(500);
         expect(((await res.json()) as { code: string }).code).toBe('INTERNAL');
       }
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     } finally {
       vi.restoreAllMocks();
       clearChartCache();

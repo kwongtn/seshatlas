@@ -23,7 +23,7 @@ type Payload = {
   pack: { hash: string };
 };
 
-const stored = () =>
+const stored = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -60,11 +60,11 @@ describe('the Dreamspell block and the stored snapshots', () => {
     expect(p.dreamspell).toMatchObject({ count: 'dreamspell', kin: expect.any(Number) });
     expect(p.pack.hash).toMatch(/^[0-9a-f]{16}$/);
     expect(p.pack.hash).not.toBe('2f01c9f8571479f7'); // the hash of the four files, as it was before the file
-    expect(stored()).toHaveLength(1);
+    expect(await stored()).toHaveLength(1);
   });
 
   it('a snapshot stored before the file (old pack hash, no key, another input hash) is recomputed, and the key arrives', async () => {
-    const row = stored()[0];
+    const row = (await stored())[0];
     if (!row) throw new Error('no stored snapshot');
     const { dreamspell: _gone, ...rest } = row.payload as unknown as Payload;
     const { dreamspell: _labels, ...labels } = rest.labels as Record<string, unknown>;
@@ -75,13 +75,13 @@ describe('the Dreamspell block and the stored snapshots', () => {
         payload: { ...rest, labels, pack: { ...rest.pack, hash: '2f01c9f8571479f7' } } as never,
       })
       .where(eq(contextSnapshots.id, row.id)));
-    expect(stored()[0]?.payload).not.toHaveProperty('dreamspell');
+    expect((await stored())[0]?.payload).not.toHaveProperty('dreamspell');
     const m = await read();
     const p = m?.payload as unknown as Payload;
     expect(p.dreamspell?.kin, 'computed again from the birth date').toEqual(expect.any(Number));
     expect(p.pack.hash).not.toBe('2f01c9f8571479f7');
-    expect(stored()).toHaveLength(1);
-    const after = stored()[0];
+    expect(await stored()).toHaveLength(1);
+    const after = (await stored())[0];
     expect(after?.input_hash).not.toBe('made-before-the-dreamspell-file');
     expect((after?.payload as unknown as Payload | undefined)?.dreamspell?.kin).toBe(
       p.dreamspell?.kin,
@@ -89,7 +89,7 @@ describe('the Dreamspell block and the stored snapshots', () => {
   });
 
   it('a stored payload that is still current but lacks the key (a user pack of before) is served as stored, not recomputed', async () => {
-    const row = stored()[0];
+    const row = (await stored())[0];
     if (!row) throw new Error('no stored snapshot');
     const { dreamspell: _gone, ...rest } = row.payload as unknown as Payload;
     await s.ctx.db.exec(s.ctx.db

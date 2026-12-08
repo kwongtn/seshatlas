@@ -70,9 +70,9 @@ const importZip = (
 const list = async (c = admin) => (await c.ok<DiagramPackList>(c.get('/api/chart-diagrams'))).items;
 const review = async (bytes: Uint8Array) =>
   (await admin.ok<DiagramImportReview>(validate(bytes))) as DiagramImportReview;
-const rows = () => await s.ctx.db.rows(s.ctx.db.select().from(packs));
-const audits = () => await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
-const diagramAudits = () => audits().filter((a) => a.action.startsWith('pack.'));
+const rows = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(packs));
+const audits = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
+const diagramAudits = /*@m11*/async () => (await audits()).filter((a) => a.action.startsWith('pack.'));
 const install = async (id: keyof typeof DIRS) => {
   const res = await importZip(zip(await source(id)));
   expect(res.status, await res.clone().text()).toBe(201);
@@ -90,7 +90,7 @@ async function putKinds(c: TestClient, kinds: string[] | undefined, status = 200
   expect(res.status, await res.clone().text()).toBe(status);
   return res;
 }
-const reload = () => s.ctx.packs.reload();
+const reload = async () => await s.ctx.packs.reload();
 
 beforeAll(async () => {
   s = await testServer();
@@ -118,7 +118,7 @@ describe('who may use the routes', () => {
       expect(res.status).toBe(403);
       expect(((await res.json()) as Problem).code).toBe('ADMIN_ONLY');
     }
-    expect(rows().filter((r) => r.pack_id.startsWith('diagram-'))).toEqual([]);
+    expect((await rows()).filter((r) => r.pack_id.startsWith('diagram-'))).toEqual([]);
   });
 
   it('with nothing installed the list is empty and a ref is a plain 404', async () => {
@@ -132,7 +132,7 @@ describe('the review of a zip', () => {
   it.each([SECTORS, CENTRES, NUMERALS] as const)(
     '%s: the credits, the options and the sentence, and nothing is written',
     async (id) => {
-      const before = { packs: rows().length, audit: audits().length };
+      const before = { packs: (await rows()).length, audit: (await audits()).length };
       const r = await review(zip(await source(id)));
       expect(r).toMatchObject({
         ok: true,
@@ -159,7 +159,7 @@ describe('the review of a zip', () => {
         author: 'The Seshatlas project',
         use: 'shared',
       });
-      expect({ packs: rows().length, audit: audits().length }).toEqual(before);
+      expect({ packs: (await rows()).length, audit: (await audits()).length }).toEqual(before);
     },
   );
 
@@ -298,7 +298,7 @@ describe('every refusal, once, with a hostile zip', () => {
     '%s: a review with a finding and no summary; the import is 422 and installs nothing',
     async (_n, make, message) => {
       const bytes = zip(make(await source(SECTORS)));
-      const before = { packs: rows().length, audit: audits().length };
+      const before = { packs: (await rows()).length, audit: (await audits()).length };
       const res = await validate(bytes);
       expect(res.status).toBe(200);
       const body = await res.text();
@@ -321,7 +321,7 @@ describe('every refusal, once, with a hostile zip', () => {
       const err = (await imp.json()) as Problem;
       expect(err.code).toBe('PACK_INVALID');
       expect(JSON.stringify(err)).not.toContain(CANARY);
-      expect({ packs: rows().length, audit: audits().length }).toEqual(before);
+      expect({ packs: (await rows()).length, audit: (await audits()).length }).toEqual(before);
       expect(await list(bea)).toEqual([]);
     },
   );
@@ -339,8 +339,8 @@ describe('the import', () => {
     ]);
     for (const ack of ['false', 'yes', '1', ''])
       expect((await importZip(bytes, { ack })).status, ack).toBe(422);
-    expect(rows().filter((r) => r.pack_id === SECTORS)).toEqual([]);
-    expect(diagramAudits()).toEqual([]);
+    expect((await rows()).filter((r) => r.pack_id === SECTORS)).toEqual([]);
+    expect(await diagramAudits()).toEqual([]);
   });
 
   it('a pack that is not a diagram pack needs no acknowledgement', async () => {
@@ -349,18 +349,18 @@ describe('the import', () => {
     );
     const res = await importZip(zip(deck), {});
     expect(res.status).toBe(201);
-    const last = diagramAudits().at(-1);
+    const last = (await diagramAudits()).at(-1);
     expect(last?.details).toMatchObject({ kind: 'deck', source: 'import' });
     expect(last?.details).not.toHaveProperty('acknowledged');
   });
 
   it('installs the three reference packs; the audit event holds the acknowledgement and nothing else of the pack', async () => {
     for (const id of [SECTORS, CENTRES, NUMERALS] as const) {
-      const before = diagramAudits().length;
+      const before = (await diagramAudits()).length;
       await install(id);
-      const event = diagramAudits().slice(before);
+      const event = (await diagramAudits()).slice(before);
       expect(event).toHaveLength(1);
-      const row = rows().find((r) => r.pack_id === id);
+      const row = (await rows()).find((r) => r.pack_id === id);
       const a = event[0];
       expect(a).toMatchObject({
         action: 'pack.import',
@@ -409,7 +409,7 @@ describe('the import', () => {
   });
 
   it('serves the pack files as text with the checksum, by id or by pinned ref, to any account', async () => {
-    const row = rows().find((r) => r.pack_id === NUMERALS);
+    const row = (await rows()).find((r) => r.pack_id === NUMERALS);
     for (const ref of [NUMERALS, `${NUMERALS}%401.0.0`]) {
       const f = await bea.ok<DiagramPackFiles>(bea.get(`/api/chart-diagrams/${ref}`));
       expect(f.hash).toBe(row?.checksum);
@@ -429,16 +429,16 @@ describe('the import', () => {
   });
 
   it('an identical second import is a conflict-free 409 and writes no second event', async () => {
-    const before = diagramAudits().length;
+    const before = (await diagramAudits()).length;
     const res = await importZip(zip(await source(SECTORS)));
     expect(res.status).toBe(409);
     expect(((await res.json()) as Problem).code).toBe('PACK_ALREADY_INSTALLED');
-    expect(diagramAudits()).toHaveLength(before);
+    expect(await diagramAudits()).toHaveLength(before);
   });
 
   it('refuses on_conflict=rename for a diagram pack (its kind ids carry its id) and installs nothing', async () => {
     const files = edited(await source(SECTORS), 'diagram.yaml', (t) => `${t}\n# changed\n`);
-    const before = { packs: rows().length, audit: audits().length };
+    const before = { packs: (await rows()).length, audit: (await audits()).length };
     const res = await importZip(zip(files), { ack: 'true', on_conflict: 'rename' });
     expect(res.status).toBe(422);
     const err = (await res.json()) as Problem;
@@ -446,7 +446,7 @@ describe('the import', () => {
     expect(err.errors).toEqual([
       expect.objectContaining({ code: 'DIAGRAM_PACK_RENAME', pointer: '/body/on_conflict' }),
     ]);
-    expect({ packs: rows().length, audit: audits().length }).toEqual(before);
+    expect({ packs: (await rows()).length, audit: (await audits()).length }).toEqual(before);
   });
 
   it('a different file under the same id and version is a PACK_CONFLICT until the importer says replace, and a replace keeps the acknowledgement', async () => {
@@ -456,18 +456,18 @@ describe('the import', () => {
     expect(((await res.json()) as Problem).code).toBe('PACK_CONFLICT');
     const ok = await importZip(zip(files), { ack: 'true', on_conflict: 'replace' });
     expect(ok.status, await ok.clone().text()).toBe(201);
-    const a = diagramAudits().at(-1);
+    const a = (await diagramAudits()).at(-1);
     expect(a?.action).toBe('pack.replace');
     expect(DiagramAck.parse(a?.details).hash).toBe(
-      rows().find((r) => r.pack_id === SECTORS)?.checksum,
+      (await rows()).find((r) => r.pack_id === SECTORS)?.checksum,
     );
     expect((await importZip(zip(files), { on_conflict: 'replace' })).status).toBe(422);
   });
 });
 
 describe('the gate of the import, on its own', () => {
-  it('asks again for the acknowledgement and reviews the pack again, whatever the reader said', () => {
-    const good = rows().find((r) => r.pack_id === SECTORS)?.loaded as LoadedMethod;
+  it('asks again for the acknowledgement and reviews the pack again, whatever the reader said', /*@m11*/async () => {
+    const good = (await rows()).find((r) => r.pack_id === SECTORS)?.loaded as LoadedMethod;
     const bad = structuredClone(good);
     bad.data['./diagram.yaml'] = { ...(bad.data['./diagram.yaml'] as object), nodes: 'not a list' };
     const code = (fn: () => unknown) => {
@@ -556,12 +556,12 @@ describe('the person chooses; installing adds nothing', () => {
   });
 
   it('a disabled, an invalid and an incompatible pack are each refused with their own reason; one already chosen stays', async () => {
-    const set = (pack: string, patch: Partial<typeof packs.$inferInsert>) => {
+    const set = /*@m11*/async (pack: string, patch: Partial<typeof packs.$inferInsert>) => {
       await s.ctx.db.exec(s.ctx.db.update(packs).set(patch).where(eq(packs.pack_id, pack)));
       reload();
     };
     // disabled
-    set(CENTRES, { enabled: false });
+    await set(CENTRES, { enabled: false });
     expect(resolveDiagramKind(s.ctx, KIND[CENTRES], () => '1')).toEqual({
       ok: false,
       reason: 'disabled',
@@ -578,7 +578,7 @@ describe('the person chooses; installing adds nothing', () => {
     await putKinds(cy, [KIND[CENTRES]]);
     // ... but adding it to another account is not
     await putKinds(admin, [KIND[CENTRES]], 422);
-    set(CENTRES, { enabled: true });
+    await set(CENTRES, { enabled: true });
     await putKinds(admin, [KIND[CENTRES]]);
     await putKinds(admin, []);
     // incompatible: the build's provider version is not the one the pack was written for
@@ -595,12 +595,12 @@ describe('the person chooses; installing adds nothing', () => {
       name: 'nine-centres',
     });
     // invalid: the stored form no longer parses clean
-    const row = rows().find((r) => r.pack_id === CENTRES);
+    const row = (await rows()).find((r) => r.pack_id === CENTRES);
     const loaded = structuredClone(row?.loaded) as {
       data: Record<string, Record<string, unknown>>;
     };
     loaded.data['./diagram.yaml'] = { ...loaded.data['./diagram.yaml'], kind: 'Not A Kind' };
-    set(CENTRES, { loaded: loaded as never });
+    await set(CENTRES, { loaded: loaded as never });
     expect(resolveDiagramKind(s.ctx, KIND[CENTRES], () => '1')).toEqual({
       ok: false,
       reason: 'invalid',
@@ -609,7 +609,7 @@ describe('the person chooses; installing adds nothing', () => {
     expect(err.errors?.[0]).toMatchObject({ detail: 'invalid' });
     expect((await list(bea)).map((p) => p.id)).not.toContain(CENTRES);
     // put the row back for the tests that follow
-    set(CENTRES, { loaded: row?.loaded as never });
+    await set(CENTRES, { loaded: row?.loaded as never });
     expect(resolveDiagramKind(s.ctx, KIND[CENTRES], () => '1').ok).toBe(true);
   });
 
@@ -634,7 +634,7 @@ describe('the person chooses; installing adds nothing', () => {
     );
     const res = await importZip(zip(files), {});
     expect(res.status, await res.clone().text()).toBe(201);
-    expect(rows().some((r) => r.pack_id === 'not-a-diagram')).toBe(true);
+    expect((await rows()).some((r) => r.pack_id === 'not-a-diagram')).toBe(true);
     expect((await list(bea)).map((p) => p.id)).not.toContain('not-a-diagram');
     expect((await bea.get('/api/chart-diagrams/not-a-diagram')).status).toBe(404);
     expect(resolveDiagramKind(s.ctx, 'pack:not-a-diagram/long-count-numerals', () => '1')).toEqual({
@@ -643,12 +643,12 @@ describe('the person chooses; installing adds nothing', () => {
     });
   });
 
-  it('installedDiagrams lists the enabled newest version of each id that parses clean', () => {
+  it('installedDiagrams lists the enabled newest version of each id that parses clean', /*@m11*/async () => {
     const ids = installedDiagrams(s.ctx).map((d) => `${d.id}@${d.version}`);
     expect(ids).toEqual([`${SECTORS}@1.0.1`, `${CENTRES}@1.0.0`]);
     const d = installedDiagrams(s.ctx)[0];
     expect(d?.hash).toBe(
-      rows().find((r) => r.pack_id === SECTORS && r.version === '1.0.1')?.checksum,
+      (await rows()).find((r) => r.pack_id === SECTORS && r.version === '1.0.1')?.checksum,
     );
     expect(d?.pack.kind).toBe('eight-sectors');
   });

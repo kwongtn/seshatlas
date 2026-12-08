@@ -45,7 +45,7 @@ describe('the backup is the instance’s', () => {
   it('writes its audit rows to no account, manual or scheduled', async () => {
     await runBackup(s.ctx, 'manual');
     const sch = new Scheduler(s.ctx, { graceMs: 0 });
-    sch.start();
+    await sch.start();
     s.advance(24 * 3_600_000);
     await sch.tick();
     sch.stop();
@@ -89,7 +89,7 @@ describe('per-person loops', () => {
   it('retention visits every active account, writes each its own row, and skips a disabled one', async () => {
     await s.addUser({ name: 'Bea' });
     await s.addUser({ name: 'Cy', status: 'disabled' });
-    expect(runRetention(s.ctx, 'manual')).toBe(2);
+    expect(await runRetention(s.ctx, 'manual')).toBe(2);
     const [ada, bea] = ids();
     expect(events('retention.due').map((r) => r.user_id)).toEqual([ada, bea]);
   });
@@ -98,7 +98,7 @@ describe('per-person loops', () => {
     const bea = await s.addUser({ name: 'Bea' });
     const cy = await s.addUser({ name: 'Cy' });
     failFor.id = bea.userId;
-    expect(() => runRetention(s.ctx, 'schedule', 7)).toThrow('retention broke');
+    expect(() => await runRetention(s.ctx, 'schedule', 7)).toThrow('retention broke');
     expect(events('retention.failed').map((r) => r.user_id)).toEqual([bea.userId]);
     expect(events('retention.due').map((r) => r.user_id)).toEqual([ids()[0], cy.userId]);
   });
@@ -156,7 +156,7 @@ describe('per-person loops', () => {
     await s.client.ok(s.client.put('/api/instance-settings', { default_tz: 'Europe/Paris' }));
     const bea = await s.addUser({ name: 'Bea', tz: 'America/New_York' });
     const sch = new Scheduler(s.ctx, { graceMs: 0 });
-    sch.start();
+    await sch.start();
     s.advance(24 * 3_600_000);
     await sch.tick();
     sch.stop();

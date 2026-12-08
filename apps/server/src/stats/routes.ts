@@ -38,13 +38,13 @@ interface ReadingRow {
 const json = <T>(s: string | null): T | null => (s === null ? null : (JSON.parse(s) as T));
 
 /** Every live reading matching the filter, as core's statistics take it. */
-export function statsReadings(
+export /*@m11*/async function statsReadings(
   app: AppContext,
   userId: string,
   q: Query,
   /** Extra WHERE conditions on `r` = readings (MCP: readings naming entities the client may not see). */
   extra: SQL[] = [],
-): StatsReading[] {
+): Promise<StatsReading[]> {
   // A looser SQL pre-filter is fine: core applies the filter again (`selectReadings`).
   const where = sql.join(
     [
@@ -79,7 +79,7 @@ export function statsReadings(
     const [ref = '', cardKey = ''] = key.split('\0');
     const deck = deckOf(ref);
     const card = deck?.loaded.manifest.cards.find((c) => c.key === cardKey);
-    return deck && card ? statsCard(app, userId, deck, card.key, card) : null;
+    return deck && card ? await statsCard(app, userId, deck, card.key, card) : null;
   });
   const cellsOf = cached((key: string) => gridCells(app, key));
   const byReading = new Map(rows.map((r) => [r.id, r]));
@@ -189,14 +189,14 @@ function cached<T>(f: (key: string) => T): (key: string) => T {
 }
 
 /** Deck data plus the resolved `correspondences.element` (base meanings, overlays, personal). */
-function statsCard(
+/*@m11*/async function statsCard(
   app: AppContext,
   userId: string,
   deck: Installed<LoadedDeck>,
   cardKey: string,
   card: LoadedDeck['manifest']['cards'][number],
-): StatsCard {
-  const resolved = meaningFor(app, userId, deck, {
+): Promise<StatsCard> {
+  const resolved = await meaningFor(app, userId, deck, {
     cardKey,
     orientationKey: 'upright',
     localeChain: [],
@@ -224,7 +224,7 @@ function gridCells(app: AppContext, spreadRef: string) {
 }
 
 export const statsHandlers = {
-  'GET /api/stats': ({ query }, req) => {
+  'GET /api/stats': /*@m11*/async ({ query }, req) => {
     const filter: StatsFilter = {
       method: query.method,
       deck: query.deck,
@@ -237,7 +237,7 @@ export const statsHandlers = {
     const defined = Object.fromEntries(
       Object.entries(filter).filter(([, v]) => v !== undefined),
     ) as StatsFilter;
-    return computeStats(statsReadings(req.app, uid(req), query), defined, {
+    return computeStats(await statsReadings(req.app, uid(req), query), defined, {
       granularity: query.granularity,
     });
   },

@@ -631,10 +631,10 @@ describe('the per-client cap', () => {
     const bystander = await tokenFor(srv, { scopes: ['interpretations:write'], name: 'Quiet' });
     // 99 pending + rejected + accepted ones: only the pending count.
     for (let i = 0; i < 99; i++)
-      insertInterpretation(srv, { reading_id: target, client_id: capped.id });
+      await insertInterpretation(srv, { reading_id: target, client_id: capped.id });
     for (const status of ['rejected', 'accepted'] as const)
       for (let i = 0; i < 5; i++)
-        insertInterpretation(srv, { reading_id: target, client_id: capped.id, status });
+        await insertInterpretation(srv, { reading_id: target, client_id: capped.id, status });
     const hundredth = await addPending(srv, capped.token, target, 'The 100th.');
     expect(hundredth.isError).toBe(false);
     const over = await addPending(srv, capped.token, target, 'The 101st.');

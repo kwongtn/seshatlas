@@ -399,14 +399,14 @@ describe('retention dates (attack list 7)', () => {
       .where(eqId(e.id)));
     const owner = (await s.ctx.db.row(s.ctx.db.select({ u: entities.user_id }).from(entities).where(eqId(e.id))))
       ?.u as string;
-    const due = (ms: number) =>
-      retentionOf(s.ctx, owner, ms).due.find((r) => r.entity_id === e.id)?.due_on;
-    const upcoming = (ms: number) =>
-      retentionOf(s.ctx, owner, ms).upcoming.find((r) => r.entity_id === e.id)?.due_on;
+    const due = /*@m11*/async (ms: number) =>
+      (await retentionOf(s.ctx, owner, ms)).due.find((r) => r.entity_id === e.id)?.due_on;
+    const upcoming = /*@m11*/async (ms: number) =>
+      (await retentionOf(s.ctx, owner, ms)).upcoming.find((r) => r.entity_id === e.id)?.due_on;
     // 23:30 on 31 October in Kuala Lumpur (15:30 UTC): not yet; 00:30 on 1 November there (16:30 UTC, still 31 October in UTC): due
-    expect(due(Date.parse('2026-10-31T15:30:00Z'))).toBeUndefined();
-    expect(upcoming(Date.parse('2026-10-31T15:30:00Z'))).toBe('2026-11-01');
-    expect(due(Date.parse('2026-10-31T16:30:00Z'))).toBe('2026-11-01');
+    expect(await due(Date.parse('2026-10-31T15:30:00Z'))).toBeUndefined();
+    expect(await upcoming(Date.parse('2026-10-31T15:30:00Z'))).toBe('2026-11-01');
+    expect(await due(Date.parse('2026-10-31T16:30:00Z'))).toBe('2026-11-01');
     // looking never changes anything
     expect(
       (await s.ctx.db.row(s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(e.id))))?.c

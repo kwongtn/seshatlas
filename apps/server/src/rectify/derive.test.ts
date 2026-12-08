@@ -196,7 +196,7 @@ describe('a search on the server', () => {
       await new Promise((r) => setTimeout(r, 50));
     }
     // the audit row (and with it the summary decision) is written in the same step that makes the job final
-    await vi.waitFor(() =>
+    await vi.waitFor(/*@m11*/async () =>
       expect(
         await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'rectify.derive'))),
       ).toHaveLength(1),

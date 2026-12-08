@@ -9,11 +9,11 @@ import { sqliteClient } from '../db/sqlite.js';
 describe('seshatctl mcp token', () => {
   it('creates a working, revocable token that is stored hashed', async () => {
     const srv = await testServer();
-    expect(() => createLocalMcpToken(srv.ctx)).toThrow(/Set up/); // nobody to own it yet
+    expect(() => await createLocalMcpToken(srv.ctx)).toThrow(/Set up/); // nobody to own it yet
     await srv.client.setup();
     // The test clock starts on 2026-10-31 and the HTTP layer checks the token against the real clock: 30 days ran out on 2026-11-30
     // ("Token has expired"). 365 is the most the command allows; it lasts until 2027-10-31.
-    const { token, id } = createLocalMcpToken(srv.ctx, { name: 'CLI token', days: 365 });
+    const { token, id } = await createLocalMcpToken(srv.ctx, { name: 'CLI token', days: 365 });
     expect(token).toMatch(/^slp_[A-Za-z0-9_-]{43}$/);
     const ok = await callTool(srv.app, token, 'get_policy');
     expect(ok.status).toBe(200);
@@ -30,22 +30,22 @@ describe('seshatctl mcp token', () => {
     expect(stored).not.toContain(token);
     await srv.client.ok(srv.client.post(`/api/connected-apps/${id}/revoke`));
     expect((await callTool(srv.app, token, 'get_policy')).status).toBe(401);
-    expect(() => createLocalMcpToken(srv.ctx, { days: 0 })).toThrow(/--days/);
+    expect(() => await createLocalMcpToken(srv.ctx, { days: 0 })).toThrow(/--days/);
     await srv.close();
   });
 
   it('grants exactly the scopes the owner names, and refuses a typo instead of dropping it', async () => {
     const srv = await testServer();
     await srv.client.setup();
-    const { id } = createLocalMcpToken(srv.ctx, { scopes: 'readings:read, stats:read' });
+    const { id } = await createLocalMcpToken(srv.ctx, { scopes: 'readings:read, stats:read' });
     const apps = await srv.client.ok<{ id: string; scopes: string[] }[]>(
       srv.client.get('/api/connected-apps'),
     );
     expect(apps.find((a) => a.id === id)?.scopes).toEqual(['readings:read', 'stats:read']);
-    expect(() => createLocalMcpToken(srv.ctx, { scopes: 'readings:raed' })).toThrow(
+    expect(() => await createLocalMcpToken(srv.ctx, { scopes: 'readings:raed' })).toThrow(
       /unknown scope readings:raed/,
     );
-    expect(() => createLocalMcpToken(srv.ctx, { scopes: ' ' })).toThrow(/at least one scope/);
+    expect(() => await createLocalMcpToken(srv.ctx, { scopes: ' ' })).toThrow(/at least one scope/);
     await srv.close();
   });
 });

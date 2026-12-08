@@ -170,7 +170,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
 
     // the pack goes away behind the person's back (a restored mirror, a removed folder): the built-in stands in
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'mesoamerican-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     const st = await chart(person.id);
     expect(st).toMatchObject(refusal('OPTION_INVALID', 'option_invalid'));
     const view = await c.ok<{ packs: { adapter: string; fallback: object | null }[] }>(
@@ -209,7 +209,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     await c.ok(c.patch('/api/settings/charts', { mesoamerican: { aztec_alignment: 'zz-extra' } }));
     expect(await chart(person.id)).toMatchObject({ status: 'ok' });
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'mesoamerican-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('OPTION_INVALID', 'option_invalid'));
     await c.ok(c.patch('/api/settings/charts', { mesoamerican: { aztec_alignment: null } }));
     await putActive({});
@@ -221,7 +221,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     await c.ok(c.patch('/api/settings/charts', { mesoamerican: { school: 'alt-school' } }));
     expect(await chart(person.id)).toMatchObject({ status: 'ok' });
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'mesoamerican-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('SCHOOL_UNKNOWN', 'school_unknown'));
     const view = await c.ok<{ packs: { adapter: string; choice: { status: string } | null }[] }>(
       c.get('/api/settings/charts'),
@@ -241,7 +241,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       .where(eq(packs.pack_id, 'mesoamerican-default')));
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'mesoamerican-default')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
         refusal('CHART_DATA_INVALID', 'chart_data_invalid'),
@@ -256,7 +256,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       ]);
     } finally {
       for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
-      s.ctx.packs.reload();
+      await s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');
   });

@@ -223,8 +223,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = () =>
   c.post(`/api/entities/${entityId}/charts/copy`, {
@@ -293,8 +293,8 @@ describe.each(CASES)(
 
     it('the copy on the entity page leaves with an ExportRecord of its own (no view), or not at all', async () => {
       await configure(k);
-      const r0 = records().length;
-      const a0 = copyAudits().length;
+      const r0 = (await records()).length;
+      const a0 = (await copyAudits()).length;
       const res = await copy();
       if (!k.chart) {
         expect(res.status).toBe(409);
@@ -302,15 +302,15 @@ describe.each(CASES)(
         expect(body.code).toBe('CONSENT_REQUIRED');
         expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
         for (const m of PRESENT) expect(JSON.stringify(body)).not.toContain(m);
-        expect(records()).toHaveLength(r0);
-        expect(copyAudits()).toHaveLength(a0);
+        expect(await records()).toHaveLength(r0);
+        expect(await copyAudits()).toHaveLength(a0);
         return;
       }
       const out = await c.ok<EntityChartCopy>(Promise.resolve(res), 201);
       check(out.content, 'copy');
       expect(out.content.trim().endsWith(FOOTER)).toBe(true);
-      expect(records()).toHaveLength(r0 + 1);
-      expect(copyAudits()).toHaveLength(a0 + 1);
+      expect(await records()).toHaveLength(r0 + 1);
+      expect(await copyAudits()).toHaveLength(a0 + 1);
       expect(out.export_record.chart_ref).toEqual({
         kind: 'entity_chart',
         providers: ['human-design'],
@@ -326,8 +326,8 @@ describe.each(CASES)(
       });
       // Neither the record nor the audit line holds the text, the instant, the name or the place.
       const held = JSON.stringify([
-        records().filter((x) => x.entity_ids.includes(entityId)),
-        copyAudits(),
+        (await records()).filter((x) => x.entity_ids.includes(entityId)),
+        await copyAudits(),
       ]);
       for (const secret of [...PRESENT, '1992-12-09', 'Mara', ...PLACE])
         expect(held).not.toContain(secret);
@@ -335,7 +335,7 @@ describe.each(CASES)(
 
     it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
       await configure(k);
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const res = await c.post(`/api/entities/${entityId}/charts/export`, {
         chart: 'human-design',
         format: 'svg',
@@ -350,7 +350,7 @@ describe.each(CASES)(
       const raw = await res.text();
       for (const m of PRESENT) expect(raw).not.toContain(m);
       expect(raw).not.toContain(FOOTER);
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     });
 
     it('MCP get_entity_chart returns what the gate allows, and records what left', async () => {

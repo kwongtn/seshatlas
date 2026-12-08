@@ -10,7 +10,7 @@ import { dump, importOk, importZip, transferZip } from './testing.js';
 let s: TestServer;
 let c: TestClient;
 
-const row = (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
+const row = /*@m11*/async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const make = async (body: Record<string, unknown>) =>
   (await c.ok<{ id: string }>(c.post('/api/entities', { type: 'person', ...body }), 201)).id;
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
@@ -40,7 +40,7 @@ describe('import', () => {
       ],
     });
     await importOk(c, zip, {}, false);
-    expect(row(i)?.spellings).toEqual({ latin: 'Brought Wun', hebrew: 'שלום' });
+    expect((await row(i))?.spellings).toEqual({ latin: 'Brought Wun', hebrew: 'שלום' });
   });
 
   it('an entry with none is created with none', async () => {
@@ -51,7 +51,7 @@ describe('import', () => {
       {},
       false,
     );
-    expect(row(i)?.spellings).toBeNull();
+    expect((await row(i))?.spellings).toBeNull();
   });
 
   it('refuses a file with a spelling that breaks the rules, or a key it does not know', async () => {
@@ -73,7 +73,7 @@ describe('import', () => {
       expect(res.status, JSON.stringify(spellings).slice(0, 40)).toBe(422);
       expect(((await res.json()) as { code: string }).code).toBe('TRANSFER_INVALID');
     }
-    expect(row(i)).toBeUndefined();
+    expect(await row(i)).toBeUndefined();
   });
 
   it('a placeholder stub never carries them, whatever a hostile file puts in it', async () => {
@@ -92,7 +92,7 @@ describe('import', () => {
       ],
     });
     await importOk(c, zip, {}, false);
-    const text = JSON.stringify(dump(s));
+    const text = JSON.stringify(await dump(s));
     expect(text).not.toContain('Vexilbrook');
     expect(text).not.toContain('ווקסיל');
     const made = await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.name, 'Stand In Person')));
@@ -124,10 +124,10 @@ describe('a merge', () => {
       { field: 'spellings', mine: 'latin Old Persson', theirs: 'latin Olde Person, hebrew אולד' },
     ]);
     await importOk(c, zip, { decisions: { [i]: merge(target) } }, false);
-    expect(row(target)?.spellings).toEqual({ latin: 'Old Persson', hebrew: 'אולד' });
-    const frozen = row(target);
+    expect((await row(target))?.spellings).toEqual({ latin: 'Old Persson', hebrew: 'אולד' });
+    const frozen = await row(target);
     await importOk(c, zip, { decisions: { [i]: merge(target) } }, false);
-    expect(row(target)).toEqual(frozen);
+    expect(await row(target)).toEqual(frozen);
   });
 
   it('prefer theirs takes the file’s spellings, but a file without any never erases', async () => {
@@ -137,9 +137,9 @@ describe('a merge', () => {
       entities: [{ id: i, name: 'Newer Person', front: { spellings: { latin: 'Neuer Person' } } }],
     });
     await importOk(c, withSpelling, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    expect(row(target)?.spellings).toEqual({ latin: 'Neuer Person', hebrew: 'חדש' });
+    expect((await row(target))?.spellings).toEqual({ latin: 'Neuer Person', hebrew: 'חדש' });
     const without = transferZip({ root: i, entities: [{ id: i, name: 'Newer Person' }] });
     await importOk(c, without, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    expect(row(target)?.spellings).toEqual({ latin: 'Neuer Person', hebrew: 'חדש' });
+    expect((await row(target))?.spellings).toEqual({ latin: 'Neuer Person', hebrew: 'חדש' });
   });
 });

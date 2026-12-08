@@ -63,9 +63,9 @@ export function syntheticReq(app: AppContext, userId: string): Req {
   };
 }
 
-export function makeCtx(app: AppContext, p: Principal): Ctx {
+export /*@m11*/async function makeCtx(app: AppContext, p: Principal): Promise<Ctx> {
   const userId = p.userId;
-  const settings = settingsDoc(app, userId);
+  const settings = await settingsDoc(app, userId);
   const hidden = p.canSeeClients
     ? []
     : (await app.db.rows(app.db
@@ -74,14 +74,14 @@ export function makeCtx(app: AppContext, p: Principal): Ctx {
         .where(and(eq(entities.user_id, userId), eq(entities.is_client, true)))))
         .map((e) => e.id);
   let all: RedactableEntity[] | undefined;
-  const everyone = () => {
+  const everyone = /*@m11*/async () => {
     if (!all) {
       const ids = (await app.db.rows(app.db
         .select({ id: entities.id })
         .from(entities)
         .where(eq(entities.user_id, userId))))
         .map((e) => e.id);
-      all = [...redactableEntities(app.db, ids, false).values()];
+      all = [...(await redactableEntities(app.db, ids, false)).values()];
     }
     return all;
   };
@@ -92,7 +92,7 @@ export function makeCtx(app: AppContext, p: Principal): Ctx {
     hidden,
     chain: settings.locale_chain,
     redactor: (profile) =>
-      createRedactor(profile, everyone(), {
+      createRedactor(profile, await everyone(), {
         keep_birth_data: settings.redaction_options.keep_birth_data,
         keep_locations: settings.redaction_options.keep_locations,
         coarsen_dates: settings.redaction_options.coarsen_dates,
@@ -113,19 +113,19 @@ export function readingHidden(
  * The profile for content about `entityIds`: the client's setting raised by each entity's consent, or
  * a refusal when an entity may not leave at all (SPEC §9 consent gate).
  */
-export function profileFor(
+export /*@m11*/async function profileFor(
   ctx: Ctx,
   entityIds: readonly string[],
-): { ok: true; profile: RedactionProfile } | { ok: false } {
-  const found = [...redactableEntities(ctx.app.db, [...new Set(entityIds)], false).values()];
+): Promise<{ ok: true; profile: RedactionProfile } | { ok: false }> {
+  const found = [...(await redactableEntities(ctx.app.db, [...new Set(entityIds)], false)).values()];
   const r = resolveProfile('none', ctx.p.redaction, found);
   return r.ok ? { ok: true, profile: r.profile } : { ok: false };
 }
 
 /** A reading a client may read: visible, past the consent gate. Throws the tool error otherwise. */
-export function gateReading(ctx: Ctx, r: Reading): RedactionProfile {
+export /*@m11*/async function gateReading(ctx: Ctx, r: Reading): Promise<RedactionProfile> {
   if (readingHidden(ctx, r)) throw notFound('Reading');
-  const g = profileFor(ctx, entityRefs(r));
+  const g = await profileFor(ctx, entityRefs(r));
   if (!g.ok)
     throw new ToolError(
       'CONSENT_REQUIRED',
@@ -158,7 +158,7 @@ export function toolFromApp(e: unknown): ToolError {
 }
 
 /** Entities whose data may not leave at all (clients without consent), trashed ones included. */
-export function blockedByConsent(ctx: Ctx): string[] {
+export /*@m11*/async function blockedByConsent(ctx: Ctx): Promise<string[]> {
   return (await ctx.app.db.rows(ctx.app.db
     .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
     .from(entities)

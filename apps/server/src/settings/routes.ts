@@ -37,17 +37,17 @@ function icsUrl(req: Req, feedId: string | null): string | null {
 }
 
 /** True when exactly one account exists, whatever its status. */
-const soleAccount = (app: AppContext) =>
+const soleAccount = /*@m11*/async (app: AppContext) =>
   ((await app.db.row(app.db.select({ n: count() }).from(users)))?.n ?? 0) === 1;
 
-function row(req: Req) {
-  const r = loadSettings(req.app, uid(req));
+/*@m11*/async function row(req: Req) {
+  const r = await loadSettings(req.app, uid(req));
   if (!r) throw notFound('Settings');
   return r;
 }
 
-function setFeed(req: Req, feedId: string | null) {
-  const updated_at = reqNow(req);
+/*@m11*/async function setFeed(req: Req, feedId: string | null) {
+  const updated_at = await reqNow(req);
   await req.app.db.exec(req.app.db
     .update(settings)
     .set({ ics_feed_id: feedId, updated_at })
@@ -207,16 +207,16 @@ function keepAbsentGroups(sent: unknown, body: SettingsDoc, stored: SettingsDoc)
 }
 
 export const settingsHandlers = {
-  'GET /api/settings': (_i, req) => {
-    const r = row(req);
-    return settingsView(req.app, r, icsUrl(req, r.ics_feed_id));
+  'GET /api/settings': /*@m11*/async (_i, req) => {
+    const r = await row(req);
+    return await settingsView(req.app, r, icsUrl(req, r.ics_feed_id));
   },
 
-  'PUT /api/settings': ({ body: sent }, req) => {
-    const r = row(req);
+  'PUT /api/settings': /*@m11*/async ({ body: sent }, req) => {
+    const r = await row(req);
     // `backup_*` are the instance's (MU.1): the stored copy may be stale, so compare with the instance's values. A field the
     // body leaves out keeps the instance value; a changed one is an admin's to change.
-    const inst = instanceDoc(req.app);
+    const inst = await instanceDoc(req.app);
     const stored = {
       ...(r.data as SettingsDoc),
       ...Object.fromEntries(BACKUP_FIELDS.map((k) => [k, inst[k]])),
@@ -241,7 +241,7 @@ export const settingsHandlers = {
       '/body/charts',
     );
     if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
-    const updated_at = serverNow(req.app, body.tz);
+    const updated_at = await serverNow(req.app, body.tz);
     await req.app.db.exec(req.app.db
       .update(settings)
       .set({ data: body, updated_at })
@@ -249,27 +249,27 @@ export const settingsHandlers = {
     // A one-person instance keeps one zone: the sole account's zone is also what the nightly slot and server stamps use.
     const patch = {
       ...Object.fromEntries(changed.map((k) => [k, body[k]])),
-      ...(body.tz !== r.data.tz && soleAccount(req.app) ? { default_tz: body.tz } : {}),
+      ...(body.tz !== r.data.tz && await soleAccount(req.app) ? { default_tz: body.tz } : {}),
     };
-    if (Object.keys(patch).length) saveInstance(req.app, patch);
-    return settingsView(req.app, { ...r, data: body, updated_at }, icsUrl(req, r.ics_feed_id));
+    if (Object.keys(patch).length) await saveInstance(req.app, patch);
+    return await settingsView(req.app, { ...r, data: body, updated_at }, icsUrl(req, r.ics_feed_id));
   },
 
-  'GET /api/settings/charts': (_i, req) => {
-    const d = row(req).data;
+  'GET /api/settings/charts': /*@m11*/async (_i, req) => {
+    const d = (await row(req)).data;
     return chartsView(req.app, d.charts, d.method_packs?.active);
   },
 
   // Only the keys sent change (ADR-0047, 0054); null clears one. A school, preset or body that the chart-data pack in
   // use does not declare is a 422 with a fixed sentence. A changed option changes the providers' cache keys, so the
   // stored charts are recomputed the next time they are read; nothing is deleted here.
-  'PATCH /api/settings/charts': ({ body }, req) => {
-    const r = row(req);
+  'PATCH /api/settings/charts': /*@m11*/async ({ body }, req) => {
+    const r = await row(req);
     const active = r.data.method_packs?.active;
     const problems = chartChoiceProblems(req.app, body, active, '/body');
     if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
     const charts = mergeCharts(r.data.charts, body);
-    const updated_at = serverNow(req.app, r.data.tz);
+    const updated_at = await serverNow(req.app, r.data.tz);
     await req.app.db.exec(req.app.db
       .update(settings)
       .set({ data: { ...r.data, charts }, updated_at })
@@ -277,13 +277,13 @@ export const settingsHandlers = {
     return chartsView(req.app, charts, active);
   },
 
-  'POST /api/settings/ics-feed': (_i, req) => {
-    row(req);
-    return setFeed(req, randomHex(16));
+  'POST /api/settings/ics-feed': /*@m11*/async (_i, req) => {
+    await row(req);
+    return await setFeed(req, randomHex(16));
   },
 
-  'DELETE /api/settings/ics-feed': (_i, req) => {
-    row(req);
-    return setFeed(req, null);
+  'DELETE /api/settings/ics-feed': /*@m11*/async (_i, req) => {
+    await row(req);
+    return await setFeed(req, null);
   },
 } satisfies Partial<Handlers>;

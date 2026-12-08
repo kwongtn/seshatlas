@@ -43,7 +43,7 @@ describe('the one-account layout', () => {
   });
 
   it('keeps the instance rows (a backup line, an old tombstone) in the one person’s mirror, and drops them from the second account on', async () => {
-    audit(s.ctx, {
+    await audit(s.ctx, {
       userId: null,
       actor: 'system',
       action: 'backup.created',

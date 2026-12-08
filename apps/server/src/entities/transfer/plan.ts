@@ -127,7 +127,7 @@ interface Held {
  * Who holds any id of a reading's subtree: this account, or another. Asks every account on purpose (an id is global), and the
  * answer decides only whether the subtree comes in under new ids; the report never says which it was.
  */
-function holders(db: Exec, userId: string, s: SubtreeIds): Held {
+/*@m11*/async function holders(db: Exec, userId: string, s: SubtreeIds): Promise<Held> {
   const users = new Set<string>();
   const parents = new Set<string>();
   // scope: asks whether the id is held by ANY account, which decides remapping; the answer is never shown
@@ -165,11 +165,11 @@ function holders(db: Exec, userId: string, s: SubtreeIds): Held {
   return { mine: users.has(userId), other: [...users].some((u) => u !== userId) };
 }
 
-function heldIds(
+/*@m11*/async function heldIds(
   db: Exec,
   table: typeof entityStories | typeof consentRecords,
   ids: readonly string[],
-): Set<string> {
+): Promise<Set<string>> {
   const out = new Set<string>();
   for (const part of chunks(ids))
     for (const r of await db.rows(db.select({ id: table.id }).from(table).where(inArray(table.id, part))))
@@ -177,7 +177,7 @@ function heldIds(
   return out;
 }
 
-function stateOf(db: Exec, row: EntityRow): MergeState {
+/*@m11*/async function stateOf(db: Exec, row: EntityRow): Promise<MergeState> {
   const stories = await db.rows(db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)));
   const links = await db.rows(db
     .select()
@@ -195,7 +195,7 @@ function stateOf(db: Exec, row: EntityRow): MergeState {
     property: row.property,
     privacy_class: row.privacy_class,
     is_client: row.is_client,
-    aliases: aliasesOf(db, [row.id]).get(row.id) ?? [],
+    aliases: (await aliasesOf(db, [row.id])).get(row.id) ?? [],
     stories: stories.map((s) => ({
       id: s.id,
       date: s.date,
@@ -211,14 +211,14 @@ function stateOf(db: Exec, row: EntityRow): MergeState {
 
 const EMPTY_COUNTS = { stories_added: 0, aliases_added: 0, links_added: 0, links_dropped: 0 };
 
-export function plan(
+export /*@m11*/async function plan(
   app: AppContext,
   userId: string,
   zip: TransferZip,
   options: ParsedOptions,
   dryRun: boolean,
   zipSha256: string,
-): Plan {
+): Promise<Plan> {
   const db = app.db;
   const incoming = zip.entities;
   const zipIds = new Set(incoming.map((e) => e.id));
@@ -229,7 +229,7 @@ export function plan(
   const own = await db.rows(db.select().from(entities).where(eq(entities.user_id, userId)));
   const pseudonymKeys = new Set(own.map((r) => r.pseudonym_key));
   const live = own.filter((r) => r.deleted_at === null);
-  const liveAliases = aliasesOf(
+  const liveAliases = await aliasesOf(
     db,
     live.map((r) => r.id),
   );
@@ -241,7 +241,7 @@ export function plan(
       .from(tombstones)
       .where(and(eq(tombstones.user_id, userId), inArray(tombstones.record_id, part)))))
       purgedHere.add(`${t.type}:${t.id}`);
-  const professional = settingsDoc(app, userId).professional?.enabled === true;
+  const professional = (await settingsDoc(app, userId)).professional?.enabled === true;
   const citable = new Set(
     (await db.rows(db
       .select({ v: consentTexts.version, h: consentTexts.text_hash })
@@ -292,7 +292,7 @@ export function plan(
   const decided: Decided[] = incoming.map((e) => {
     const issues: Issue[] = [];
     if (e.role === 'placeholder') issues.push(issue('PLACEHOLDER_STUB', 'info'));
-    const row = entityRow(db, e.id);
+    const row = await entityRow(db, e.id);
     const mine = row !== undefined && row.user_id === userId;
     const purged = purgedHere.has(`entity:${e.id}`);
     const given = options.decisions[e.id];
@@ -367,12 +367,12 @@ export function plan(
 
   // ---- one pass over the entries: creates and merges ----
   const states = new Map<string, MergeState>();
-  const storyHeld = heldIds(
+  const storyHeld = await heldIds(
     db,
     entityStories,
     incoming.flatMap((e) => e.stories.map((s) => s.id)),
   );
-  const consentHeld = heldIds(
+  const consentHeld = await heldIds(
     db,
     consentRecords,
     incoming.flatMap((e) => e.consents.map((c) => c.id)),
@@ -389,7 +389,7 @@ export function plan(
 
     if (d.action === 'merge' && d.target) {
       const target = d.target;
-      const state = states.get(target.id) ?? stateOf(db, target);
+      const state = states.get(target.id) ?? await stateOf(db, target);
       const mapped = mapLinks(e, target.id);
       const result = mergeInto(state, {
         incoming: e,
@@ -547,7 +547,7 @@ export function plan(
         sessions++;
         continue;
       }
-      const held = holders(db, userId, subtreeIds(r));
+      const held = await holders(db, userId, subtreeIds(r));
       if (held.mine || purgedHere.has(`reading:${r.front.id}`)) {
         alreadyHere++;
         continue;
@@ -614,7 +614,7 @@ export function plan(
   if (packMissing > 0) topIssues.push(issue('PACK_MISSING', 'warning', { count: packMissing }));
   if (attachmentBytes > 0)
     try {
-      assertQuota(app, userId, attachmentBytes);
+      await assertQuota(app, userId, attachmentBytes);
     } catch (e) {
       if ((e as { code?: string }).code !== 'QUOTA_EXCEEDED') throw e;
       topIssues.push(issue('QUOTA_EXCEEDED', 'blocking'));

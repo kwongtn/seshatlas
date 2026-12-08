@@ -612,7 +612,7 @@ describe('chart-data packs for the three adapters', () => {
     expect(chart(ok, 'ziwei')?.notes ?? []).toEqual([]);
 
     await s.ctx.db.exec(s.ctx.db.update(packs).set({ enabled: false }).where(eq(packs.pack_id, 'ziwei-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     const off = await charts(e.id);
     expect(off.packs?.[0]).toEqual({
       adapter: 'ziwei',
@@ -638,7 +638,7 @@ describe('chart-data packs for the three adapters', () => {
     expect((await view()).packs[0]?.fallback).toEqual({ reason: 'disabled', wanted: 'ziwei-alt' });
 
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'ziwei-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     expect((await view()).packs[0]?.fallback).toEqual({
       reason: 'not_installed',
       wanted: 'ziwei-alt',
@@ -658,7 +658,7 @@ describe('chart-data packs for the three adapters', () => {
     await patchOk({ ziwei: { school: 'plain' } });
     // the pack goes away behind the person's back (a restored mirror, a removed folder)
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'ziwei-alt')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     const st = await view();
     expect(st.packs[0]).toMatchObject({
       wanted: 'ziwei-alt',

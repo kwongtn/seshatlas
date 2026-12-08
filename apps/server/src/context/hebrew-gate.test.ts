@@ -53,7 +53,7 @@ const ownerText = async () => {
   const d = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   return d.charts.find((x) => x.provider_id === 'hebrew')?.rendered_text?.en ?? '';
 };
-const storedHebrew = () =>
+const storedHebrew = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -231,8 +231,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = () =>
   c.post(`/api/entities/${entityId}/charts/copy`, {
@@ -278,7 +278,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
     await setDay(day);
     // The entity page stores a snapshot computed WITH the place: an egress must not serve it where the place may not leave.
     await c.ok(c.get(`/api/entities/${entityId}`));
-    const row = storedHebrew().find(
+    const row = (await storedHebrew()).find(
       (x) => (x.payload as { options: { day_begins: string } }).options.day_begins === day,
     );
     expect(row, 'a stored snapshot of the owner page').toBeDefined();
@@ -328,8 +328,8 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
 
     it('the copy on the entity page leaves with an ExportRecord of its own, or not at all', async () => {
       await configure(k);
-      const r0 = records().length;
-      const a0 = copyAudits().length;
+      const r0 = (await records()).length;
+      const a0 = (await copyAudits()).length;
       const res = await copy();
       if (!k.chart) {
         expect(res.status).toBe(409);
@@ -338,15 +338,15 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
         expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
         expect(JSON.stringify(body)).not.toContain(marks.midnight.date);
         expect(JSON.stringify(body)).not.toContain(marks.sunset.date);
-        expect(records()).toHaveLength(r0);
-        expect(copyAudits()).toHaveLength(a0);
+        expect(await records()).toHaveLength(r0);
+        expect(await copyAudits()).toHaveLength(a0);
         return;
       }
       const out = await c.ok<EntityChartCopy>(Promise.resolve(res), 201);
       check(out.content, 'copy');
       expect(out.content.trim().endsWith(FOOTER)).toBe(true);
-      expect(records()).toHaveLength(r0 + 1);
-      expect(copyAudits()).toHaveLength(a0 + 1);
+      expect(await records()).toHaveLength(r0 + 1);
+      expect(await copyAudits()).toHaveLength(a0 + 1);
       expect(out.export_record.chart_ref).toEqual({
         kind: 'entity_chart',
         providers: ['hebrew'],
@@ -361,8 +361,8 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
       });
       // Neither the record nor the audit line holds the text, the date, the name or the place.
       const held = JSON.stringify([
-        records().filter((x) => x.entity_ids.includes(entityId)),
-        copyAudits(),
+        (await records()).filter((x) => x.entity_ids.includes(entityId)),
+        await copyAudits(),
       ]);
       for (const secret of [
         marks.midnight.date,
@@ -376,7 +376,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
 
     it('the file export has no kind named for the provider: `chart: hebrew` is refused by the request schema (the picture is the kind `hebrew-year`), nothing written, whatever the profile', async () => {
       await configure(k);
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const res = await c.post(`/api/entities/${entityId}/charts/export`, {
         chart: 'hebrew',
         format: 'svg',
@@ -392,12 +392,12 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
       expect(raw).not.toContain(marks.midnight.date);
       expect(raw).not.toContain(marks.sunset.date);
       expect(raw).not.toContain(FOOTER);
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     });
 
     it('the picture `hebrew-year` takes the same gates: refused with the chart gate closed, and under sunset a closed place gate draws the typed state, never the stored sunset date', async () => {
       await configure(k);
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const res = await c.post(`/api/entities/${entityId}/charts/export`, {
         chart: 'hebrew-year',
         format: 'svg',
@@ -414,7 +414,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
         expect(raw).toContain('CHARTS_WITHHELD');
         expect(raw).not.toContain(marks.midnight.date);
         expect(raw).not.toContain(marks.sunset.date);
-        expect(records()).toHaveLength(r0);
+        expect(await records()).toHaveLength(r0);
         return;
       }
       expect(res.status).toBe(200);
@@ -424,7 +424,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
         faces.some((t) => t?.startsWith(NOT_SHOWN)),
         'typed state',
       ).toBe(day === 'sunset' && !k.place);
-      expect(records()).toHaveLength(r0 + 1);
+      expect(await records()).toHaveLength(r0 + 1);
     });
 
     it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {

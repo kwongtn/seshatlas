@@ -31,13 +31,13 @@ export function guidesOfScope(app: AppContext, scope: string): ServerGuide[] {
 }
 
 /** The person's `guide_packs.active`, as stored. */
-export function chosenGuides(app: AppContext, userId: string | null): Record<string, string> {
-  return settingsDoc(app, userId).guide_packs?.active ?? {};
+export /*@m11*/async function chosenGuides(app: AppContext, userId: string | null): Promise<Record<string, string>> {
+  return (await settingsDoc(app, userId)).guide_packs?.active ?? {};
 }
 
 /** The guides that answer for a scope, in order: the active guide, then the built-in guide. */
-export function answering(app: AppContext, userId: string | null, scope: string): ServerGuide[] {
-  return answeringGuides(guidesOfScope(app, scope), chosenGuides(app, userId)[scope]);
+export /*@m11*/async function answering(app: AppContext, userId: string | null, scope: string): Promise<ServerGuide[]> {
+  return answeringGuides(guidesOfScope(app, scope), (await chosenGuides(app, userId))[scope]);
 }
 
 /** Every scope with at least one enabled guide, built-in scopes first. */

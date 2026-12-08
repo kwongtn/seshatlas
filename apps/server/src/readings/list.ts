@@ -132,14 +132,14 @@ export interface ListResult {
 }
 
 /** SnippetView fields of a reading, in the order the contract lists them. */
-function snippetFields(
+/*@m11*/async function snippetFields(
   app: AppContext,
   userId: string,
   r: Reading,
   bodies: string,
   entityNames: string,
   own: PersonalNames,
-): [SnippetView['field'], string][] {
+): Promise<[SnippetView['field'], string][]> {
   return [
     ['question', r.question],
     ['context_notes', r.context_notes],
@@ -151,16 +151,16 @@ function snippetFields(
         ...r.placements.flatMap((p) =>
           cardNames(app, p.deck_override ?? r.deck_ref, p.card_ref, own).slice(0, 2),
         ),
-        ...castSearchText(app, userId, r).split('\n').filter(Boolean),
+        ...(await castSearchText(app, userId, r)).split('\n').filter(Boolean),
       ].join(', '),
     ],
     ['entities', entityNames.split('\n').join(', ')],
   ];
 }
 
-export function listReadings(app: AppContext, userId: string, q: ListQuery): ListResult {
+export /*@m11*/async function listReadings(app: AppContext, userId: string, q: ListQuery): Promise<ListResult> {
   const { cursor, limit, sort, ...filter } = q;
-  const own = personalNames(app, userId);
+  const own = await personalNames(app, userId);
   const hash = filterHash(filter);
   const c = cursor ? decodeCursor(cursor, sort, hash) : undefined;
   const where = filterConditions(userId, filter);
@@ -205,7 +205,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
               page.map((r) => r.id),
             ),
           )))
-          .map((row) => [row.id, toReading(app.db, row, false)])
+          .map((row) => [row.id, await toReading(app.db, row, false)])
       : [],
   );
   const items = page.flatMap((r) => byId.get(r.id) ?? []);
@@ -216,7 +216,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
       const row = await app.db.rawRow<{ b: string | null; e: string | null }>(
         sql`SELECT interpretations AS b, entities AS e FROM readings_fts WHERE rowid = (SELECT seq FROM readings WHERE id = ${r.id})`,
       );
-      const s = snippet(filter.q, snippetFields(app, userId, r, row?.b ?? '', row?.e ?? '', own));
+      const s = snippet(filter.q, await snippetFields(app, userId, r, row?.b ?? '', row?.e ?? '', own));
       if (s) snippets.set(r.id, s);
     }
   return { items, next_cursor: next ? encodeCursor(next) : null, snippets };

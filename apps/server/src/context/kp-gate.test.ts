@@ -87,7 +87,7 @@ const ownerText = async () => {
   const d = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   return d.charts.find((x) => x.provider_id === 'kp')?.rendered_text?.en ?? '';
 };
-const storedKp = () =>
+const storedKp = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -264,8 +264,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (language = 'en') =>
   c.post(`/api/entities/${entityId}/charts/copy`, { provider_id: 'kp', language, as_of: AS_OF });
@@ -300,9 +300,9 @@ function expected(k: Case, whole = true) {
   return { present: [...FREE, ...pack, ...WITHHELD], absent: [...PLACED, ...RAW_PLACED] };
 }
 
-it('is in PLACE_GATED, and the owner page stored a snapshot computed WITH the place (the thing the bundle must not serve)', () => {
+it('is in PLACE_GATED, and the owner page stored a snapshot computed WITH the place (the thing the bundle must not serve)', /*@m11*/async () => {
   expect(PLACE_GATED).toContain('kp');
-  const row = storedKp()[0];
+  const row = (await storedKp())[0];
   expect(row, 'a stored snapshot of the owner page').toBeDefined();
   const raw = JSON.stringify(row?.payload);
   for (const m of RAW_PLACED) expect(raw).toContain(m);
@@ -357,8 +357,8 @@ describe.each(CASES)('$name', (k) => {
 
   it('the copy on the entity page leaves with an ExportRecord of its own (no view), or not at all', async () => {
     await configure(k);
-    const r0 = records().length;
-    const a0 = copyAudits().length;
+    const r0 = (await records()).length;
+    const a0 = (await copyAudits()).length;
     const res = await copy();
     if (!k.chart) {
       expect(res.status).toBe(409);
@@ -366,14 +366,14 @@ describe.each(CASES)('$name', (k) => {
       expect(body.code).toBe('CONSENT_REQUIRED');
       expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
       for (const m of [...FREE, ...PLACED]) expect(JSON.stringify(body)).not.toContain(m);
-      expect(records()).toHaveLength(r0);
-      expect(copyAudits()).toHaveLength(a0);
+      expect(await records()).toHaveLength(r0);
+      expect(await copyAudits()).toHaveLength(a0);
       return;
     }
     const out = await c.ok<EntityChartCopy>(Promise.resolve(res), 201);
     check(out.content, 'copy');
-    expect(records()).toHaveLength(r0 + 1);
-    expect(copyAudits()).toHaveLength(a0 + 1);
+    expect(await records()).toHaveLength(r0 + 1);
+    expect(await copyAudits()).toHaveLength(a0 + 1);
     expect(out.export_record.chart_ref).toEqual({
       kind: 'entity_chart',
       providers: ['kp'],
@@ -389,8 +389,8 @@ describe.each(CASES)('$name', (k) => {
     });
     // Neither the record nor the audit line holds the text, the instants, the name or the place.
     const held = JSON.stringify([
-      records().filter((x) => x.entity_ids.includes(entityId)),
-      copyAudits(),
+      (await records()).filter((x) => x.entity_ids.includes(entityId)),
+      await copyAudits(),
     ]);
     for (const secret of [...FREE, ...PLACED, '1990-01-15', 'Mara', '26.7922', '82.1998'])
       expect(held).not.toContain(secret);
@@ -398,7 +398,7 @@ describe.each(CASES)('$name', (k) => {
 
   it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
     await configure(k);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await c.post(`/api/entities/${entityId}/charts/export`, {
       chart: 'kp',
       format: 'svg',
@@ -413,7 +413,7 @@ describe.each(CASES)('$name', (k) => {
     const raw = await res.text();
     for (const m of [...FREE, ...PLACED]) expect(raw).not.toContain(m);
     expect(raw).not.toContain(FOOTER);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {

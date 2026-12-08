@@ -86,7 +86,7 @@ interface Problem {
 const codes = (p: { body: Problem }) => (p.body.errors ?? []).map((e) => e.code);
 
 /** Rows in every table: the routes must leave them as they were. */
-function rowCounts(): Record<string, number> {
+/*@m11*/async function rowCounts(): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   for (const [name, t] of Object.entries(schema))
     if (is(t, SQLiteTable)) out[name] = (await s.ctx.db.row(s.ctx.db.select({ n: count() }).from(t)))?.n ?? -1;
@@ -185,7 +185,7 @@ describe('access: session, method, CSRF, cache headers', () => {
   });
 
   it('needs no stored person and leaves no row anywhere', async () => {
-    const before = rowCounts();
+    const before = await rowCounts();
     await window({ from: T0, span_s: 7200, series: ['bodies', 'houses'], place: LONDON });
     await c.ok(
       c.post(FLOW, {
@@ -195,7 +195,7 @@ describe('access: session, method, CSRF, cache headers', () => {
         at: [T0],
       }),
     );
-    expect(rowCounts()).toEqual(before);
+    expect(await rowCounts()).toEqual(before);
     expect(tablesHolding('1987-06-05')).toEqual([]);
   });
 });
@@ -865,7 +865,7 @@ describe('options come from the person, and may be overridden only from the enum
     });
     expect(wa.options).toMatchObject({ house_system: 'placidus', lilith: 'none' });
     // and the handler asks for the session's own user
-    const opts = chartOptionsFor(s.ctx, 'western-astrology', chartSource(s.ctx, 'user-b'));
+    const opts = chartOptionsFor(s.ctx, 'western-astrology', await chartSource(s.ctx, 'user-b'));
     expect(opts.house_system).toBe('whole-sign');
   });
 });
@@ -886,8 +886,8 @@ describe('flow: the items are what the providers return, through the route', () 
     calendar: 'solar' as const,
     location: { lat: 3.139, lon: 101.6869 },
   };
-  const owner = () =>
-    chartSource(s.ctx, (await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1)))?.id ?? null);
+  const owner = /*@m11*/async () =>
+    await chartSource(s.ctx, (await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1)))?.id ?? null);
   const instants = [
     '2024-02-10T20:15:00+08:00',
     '2025-03-01T00:30:00+08:00',
@@ -899,7 +899,7 @@ describe('flow: the items are what the providers return, through the route', () 
       await c.ok(c.post(FLOW, { chart: 'ziwei', birth, gender: 'female', at: instants })),
     );
     if (!('flow' in res) || res.chart !== 'ziwei') throw new Error('flow');
-    const o = owner();
+    const o = await owner();
     expect(res.flow.items.map((i) => i.at)).toEqual(instants);
     for (const [n, at] of instants.entries()) {
       const want = await ziweiFacts(
@@ -935,7 +935,7 @@ describe('flow: the items are what the providers return, through the route', () 
       }
     }
     expect(res.flow.slice_tables.roles).toHaveLength(12);
-    expect(res.flow.options.as_of_tz).toBe(owner().tz);
+    expect(res.flow.options.as_of_tz).toBe((await owner()).tz);
   });
 
   it('八字: liu_nian and the 大运 equal baziFacts; a date-only birth works (noon, no hour pillar); as_of_tz reads the clock in that zone', async () => {
@@ -951,7 +951,7 @@ describe('flow: the items are what the providers return, through the route', () 
       ),
     );
     if (!('flow' in res) || res.chart !== 'bazi') throw new Error('flow');
-    const o = owner();
+    const o = await owner();
     for (const [n, at] of instants.entries()) {
       const want = baziFacts(
         { occurred_at: at, tz: o.tz, birth: person, gender: 'female' },
@@ -1020,9 +1020,9 @@ describe('flow: the items are what the providers return, through the route', () 
     );
     if (!('axis' in got)) throw new Error('axis');
     const want = await ziweiAxis(
-      { tz: owner().tz, birth: person, gender: 'female' },
+      { tz: (await owner()).tz, birth: person, gender: 'female' },
       { layer: 'decadal' },
-      chartOptionsFor(s.ctx, 'ziwei', owner()),
+      chartOptionsFor(s.ctx, 'ziwei', await owner()),
     );
     expect(got.axis).toEqual(JSON.parse(JSON.stringify(want)));
     const bad = await problem(
@@ -1041,7 +1041,7 @@ describe('flow: the items are what the providers return, through the route', () 
       { length: 64 },
       (_, i) => `${1960 + i}-0${1 + (i % 9)}-1${i % 9}T1${i % 10}:30:00+08:00`,
     );
-    const o = owner();
+    const o = await owner();
     const { result, max, ms } = await loopLag(() =>
       c.post(FLOW, { chart: 'ziwei', birth, gender: 'female', at }),
     );

@@ -65,7 +65,7 @@ async function upload(cl: TestClient, reading: string, n: number) {
   ).id;
 }
 /** A's rows under every id of A's, as plain data: what must be the same after anything B does. */
-const aRows = () => {
+const aRows = /*@m11*/async () => {
   const db = s.ctx.db;
   return JSON.stringify([
     await db.rows(db.select().from(entities).where(eq(entities.id, A.entity))),
@@ -143,7 +143,7 @@ afterAll(() => s.close());
 
 describe('an id another account holds', () => {
   it('a story, a consent record, a reading and every row under it are never overwritten and never attached to', async () => {
-    const before = aRows();
+    const before = await aRows();
     const report = await importOk(b, aZip);
     // not "already here": the reading is imported, as it would be if its id were free
     expect(report.readings).toEqual({ in_zip: 1, to_import: 1, already_here: 0, unresolved: 0 });
@@ -154,7 +154,7 @@ describe('an id another account holds', () => {
       readings_imported: 1,
       attachments_added: 1,
     });
-    expect(aRows()).toBe(before);
+    expect(await aRows()).toBe(before);
 
     const db = s.ctx.db;
     const mine = await db.rows(db.select().from(entities).where(eq(entities.user_id, b.userId)));
@@ -216,10 +216,10 @@ describe('an id another account holds', () => {
         },
       ],
     });
-    const before = aRows();
+    const before = await aRows();
     const report = await importOk(b, zip, {}, false);
     expect(report.committed).toMatchObject({ readings_imported: 1 });
-    expect(aRows()).toBe(before);
+    expect(await aRows()).toBe(before);
     const db = s.ctx.db;
     // the reading is B's under a new id (the file's id was free, the children were not)
     const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
@@ -276,7 +276,7 @@ describe('merge into another account’s entry', () => {
       root: i,
       entities: [{ id: i, name: 'Anna Source', summary: 'overwritten?' }],
     });
-    const before = aRows();
+    const before = await aRows();
     const foreign = await importOk(b, zip, {
       decisions: { [i]: { action: 'merge', into: A.entity, prefer: 'theirs' } },
     });
@@ -293,7 +293,7 @@ describe('merge into another account’s entry', () => {
       false,
     );
     expect(res.status).toBe(422);
-    expect(aRows()).toBe(before);
+    expect(await aRows()).toBe(before);
   });
 });
 

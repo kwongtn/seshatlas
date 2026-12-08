@@ -39,8 +39,8 @@ const copy = (id: string, body: Record<string, unknown> = {}) =>
     as_of: AS_OF,
     ...body,
   });
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copies = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copies = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 
 async function setProfile(
@@ -76,14 +76,14 @@ describe('copying a chart records it', () => {
   it('writes one ExportRecord and one audit entry per copy, and shows it on the entity page', async () => {
     await setProfile('none');
     const alex = await person();
-    const r0 = records().length;
-    const a0 = copies().length;
+    const r0 = (await records()).length;
+    const a0 = (await copies()).length;
 
     const out = await c.ok<EntityChartCopy>(copy(alex.id), 201);
     expect(out.content).toContain(FACT);
     expect(out.content.trim().endsWith('This is a calculation, not an interpretation.')).toBe(true);
-    expect(records()).toHaveLength(r0 + 1);
-    expect(copies()).toHaveLength(a0 + 1);
+    expect(await records()).toHaveLength(r0 + 1);
+    expect(await copies()).toHaveLength(a0 + 1);
     expect(out.export_record).toMatchObject({
       reading_id: null,
       entity_ids: [alex.id],
@@ -99,7 +99,7 @@ describe('copying a chart records it', () => {
       201,
     );
     expect(en.export_record.chart_ref).toMatchObject({ providers: ['bazi'], language: 'en' });
-    expect(records()).toHaveLength(r0 + 2);
+    expect(await records()).toHaveLength(r0 + 2);
 
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${alex.id}`));
     const chartRefs = page.left_system.exports.flatMap((e) => (e.chart_ref ? [e.chart_ref] : []));
@@ -109,12 +109,12 @@ describe('copying a chart records it', () => {
   it('the display route records nothing, and the ETag path still works', async () => {
     await setProfile('none');
     const alex = await person({ name: 'Display Only' });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await c.get(`/api/entities/${alex.id}/charts?as_of=${AS_OF}`);
     expect(res.status).toBe(200);
     await c.get(`/api/entities/${alex.id}`);
-    expect(records()).toHaveLength(r0);
-    expect(copies().filter((a) => a.target_id === alex.id)).toHaveLength(0);
+    expect(await records()).toHaveLength(r0);
+    expect((await copies()).filter((a) => a.target_id === alex.id)).toHaveLength(0);
   });
 
   it('holds neither the text nor the birth data nor the name', async () => {
@@ -122,8 +122,8 @@ describe('copying a chart records it', () => {
     const alex = await person({ name: 'Zelda Ramsbottom' });
     const out = await c.ok<EntityChartCopy>(copy(alex.id, { language: 'zh-TW' }), 201);
     const rows = JSON.stringify([
-      records().filter((r) => r.entity_ids.includes(alex.id)),
-      copies().filter((a) => a.target_id === alex.id),
+      (await records()).filter((r) => r.entity_ids.includes(alex.id)),
+      (await copies()).filter((a) => a.target_id === alex.id),
     ]);
     for (const secret of ['Zelda', FACT, '2000-08-16', '04:00', '"2000"', out.content.slice(0, 40)])
       expect(rows).not.toContain(secret);
@@ -134,11 +134,11 @@ describe('copying a chart records it', () => {
 
 describe('the gates', () => {
   const expectRefused = async (id: string, code: string, finding: string) => {
-    const r0 = records().length;
-    const a0 = copies().length;
+    const r0 = (await records()).length;
+    const a0 = (await copies()).length;
     await problem(await copy(id), 409, code, finding);
-    expect(records()).toHaveLength(r0);
-    expect(copies()).toHaveLength(a0);
+    expect(await records()).toHaveLength(r0);
+    expect(await copies()).toHaveLength(a0);
   };
 
   it('profile none: allowed', async () => {
@@ -183,9 +183,9 @@ describe('the gates', () => {
   it('a chart that cannot be calculated is a 422 and writes nothing', async () => {
     await setProfile('none');
     const e = await person({ name: 'No Gender', gender: undefined });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     await problem(await copy(e.id), 422, 'VALIDATION_FAILED', 'CHART_NOT_COMPUTABLE');
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('needs the CSRF token, a valid body, and an entity of this user that is not in the trash', async () => {
@@ -212,8 +212,8 @@ describe('the gates', () => {
       .insert(users)
       .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
     await s.ctx.db.exec(s.ctx.db.update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)));
-    const r0 = records().length;
+    const r0 = (await records()).length;
     await problem(await copy(mine.id), 404, 'NOT_FOUND');
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });

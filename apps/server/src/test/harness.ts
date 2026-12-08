@@ -166,18 +166,18 @@ export async function testServer(
     SESHATLAS_MCP_ENABLED: 'true',
     ...env,
   });
-  const ctx = createContext(config, {
+  const ctx = await createContext(config, {
     clock: () => now,
     argon: { memoryCost: 1024, timeCost: 1, parallelism: 1 },
     log: o.log ?? createLogger('silent'),
   });
   await installBuiltins(ctx);
-  bootAccounts(ctx);
-  prepareSetup(ctx);
+  await bootAccounts(ctx);
+  await prepareSetup(ctx);
   const app = createApp(ctx);
   let added = 0;
   let sessionCount = 0;
-  const insertSession = (userId: string, n: number) => {
+  const insertSession = /*@m11*/async (userId: string, n: number) => {
     // A fixed literal, not a random token (the randomness guard scans tests): the cookie only has to be unguessable
     // to the other test client, and the row stores its SHA-256 as `startSession` does.
     const token = sha256Hex(`test-session:${dir}:${n}`);
@@ -206,17 +206,17 @@ export async function testServer(
     newClient: () => new TestClient(app),
     addUser: async (o = {}) => {
       // Setup claims an account that has no passphrase, so a row inserted before `setup()` would be taken over by it.
-      if (!hasPassphrase(ctx.db))
+      if (!await hasPassphrase(ctx.db))
         throw new Error('addUser() needs the first account: call client.setup() first');
       added += 1;
       const tz = o.tz ?? 'Asia/Kuala_Lumpur';
       const name = o.name ?? `User ${added + 1}`;
       const hash = await hashPassphrase(o.passphrase ?? PASSPHRASE, ctx.argon);
       const userId = newId();
-      const now = serverNow(ctx, tz);
+      const now = await serverNow(ctx, tz);
       const defaultDeck = ctx.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
       await ctx.db.tx(async (tx) => {
-        const username = o.username ?? freeUsername(tx, slugUsername(name));
+        const username = o.username ?? await freeUsername(tx, slugUsername(name));
         await tx.exec(tx.insert(users)
           .values({
             id: userId,
@@ -236,14 +236,14 @@ export async function testServer(
             updated_at: now,
           }));
       });
-      const token = insertSession(userId, added);
+      const token = await insertSession(userId, added);
       const client = new TestClient(app) as TestClient & { userId: string };
       client.userId = userId;
       client.cookies.set(cookieNames(false).session, token);
       await client.get('/api/session'); // picks up the CSRF token of this session
       return client;
     },
-    addSession: (userId) => insertSession(userId, ++sessionCount + 1000),
+    addSession: (userId) => await insertSession(userId, ++sessionCount + 1000),
     close: async () => {
       await ctx.db.close();
       await rm(dir, { recursive: true, force: true });

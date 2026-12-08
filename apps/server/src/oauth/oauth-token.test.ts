@@ -37,7 +37,7 @@ const tokens = async (res: Response) => {
   expect(res.status).toBe(200);
   return (await res.json()) as Tokens;
 };
-const valid = (access: string) => verifyBearer(srv.ctx, access, RESOURCE) !== undefined;
+const valid = /*@m11*/async (access: string) => await verifyBearer(srv.ctx, access, RESOURCE) !== undefined;
 const count = (sql: string, ...args: unknown[]) =>
   (dbAll<{ n: number }>(srv, sql, ...args)[0] as { n: number }).n;
 const actions = () =>
@@ -83,9 +83,9 @@ describe('authorization code: single use, lifetime, binding', () => {
     // Attack: authorization code replay; the legitimate client's tokens must die too (RFC 9700 section 4.5).
     const g = await grantCode(srv, owner());
     const first = await tokens(await exchange(srv.app, g));
-    expect(valid(first.access_token)).toBe(true);
+    expect(await valid(first.access_token)).toBe(true);
     await expectOAuthError(exchange(srv.app, g), 400, 'invalid_grant');
-    expect(verifyBearer(srv.ctx, first.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, first.access_token, RESOURCE)).toBeUndefined();
     await expectOAuthError(
       refresh(srv.app, g.client_id, first.refresh_token),
       400,
@@ -162,7 +162,7 @@ describe('authorization code: single use, lifetime, binding', () => {
     for (const resource of [`${RESOURCE}/`, undefined]) {
       const g = await grantCode(srv, owner());
       const t = await tokens(await exchange(srv.app, g, { resource }));
-      expect(valid(t.access_token)).toBe(true);
+      expect(await valid(t.access_token)).toBe(true);
     }
   });
 
@@ -205,18 +205,18 @@ describe('refresh tokens', () => {
     const t1 = await tokens(await refresh(srv.app, g.client_id, g.refresh_token));
     const t2 = await tokens(await refresh(srv.app, g.client_id, t1.refresh_token));
     expect(new Set([g.refresh_token, t1.refresh_token, t2.refresh_token]).size).toBe(3);
-    expect(valid(t2.access_token)).toBe(true);
+    expect(await valid(t2.access_token)).toBe(true);
   });
 
   it('a replayed rotated token fails and revokes the whole grant', async () => {
     // Attack: a stolen refresh token used after the real client already rotated it (RFC 9700 section 4.14).
     const g = await connect(srv, owner());
     const t1 = await tokens(await refresh(srv.app, g.client_id, g.refresh_token));
-    expect(valid(t1.access_token)).toBe(true);
+    expect(await valid(t1.access_token)).toBe(true);
     await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 400, 'invalid_grant');
     // The newest pair is dead too, and so is the very first access token.
-    expect(verifyBearer(srv.ctx, t1.access_token, RESOURCE)).toBeUndefined();
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, t1.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     await expectOAuthError(refresh(srv.app, g.client_id, t1.refresh_token), 400, 'invalid_grant');
     expect(actions()).toContain('oauth.refresh_reuse');
   });
@@ -259,7 +259,7 @@ describe('refresh tokens', () => {
       await refresh(srv.app, g.client_id, g.refresh_token, { scope: 'packs:read' }),
     );
     expect(narrow.scope).toBe('packs:read');
-    expect(verifyBearer(srv.ctx, narrow.access_token, RESOURCE)?.scopes).toEqual(['packs:read']);
+    expect((await verifyBearer(srv.ctx, narrow.access_token, RESOURCE))?.scopes).toEqual(['packs:read']);
     // Narrowing sticks: the new refresh token cannot get back the scope that was dropped.
     await expectOAuthError(
       refresh(srv.app, g.client_id, narrow.refresh_token, { scope: 'packs:read readings:read' }),
@@ -268,7 +268,7 @@ describe('refresh tokens', () => {
     );
     const again = await tokens(await refresh(srv.app, g.client_id, narrow.refresh_token));
     expect(again.scope).toBe('packs:read');
-    expect(verifyBearer(srv.ctx, again.access_token, RESOURCE)?.scopes).toEqual(['packs:read']);
+    expect((await verifyBearer(srv.ctx, again.access_token, RESOURCE))?.scopes).toEqual(['packs:read']);
   });
 
   it('a refresh with resource of another audience is invalid_target', async () => {
@@ -287,8 +287,8 @@ describe('refresh tokens', () => {
     // Attack: presenting an access token as a refresh token, or a refresh token as a bearer.
     const g = await connect(srv, owner());
     await expectOAuthError(refresh(srv.app, g.client_id, g.access_token), 400, 'invalid_grant');
-    expect(verifyBearer(srv.ctx, g.refresh_token, RESOURCE)).toBeUndefined();
-    expect(valid(g.access_token)).toBe(true); // the failed attempt revoked nothing
+    expect(await verifyBearer(srv.ctx, g.refresh_token, RESOURCE)).toBeUndefined();
+    expect(await valid(g.access_token)).toBe(true); // the failed attempt revoked nothing
     await expectOAuthError(refresh(srv.app, g.client_id, 'slr_made-up'), 400, 'invalid_grant');
   });
 });
@@ -330,8 +330,8 @@ describe('audience binding', () => {
       return t;
     };
     // Control: the same row with the right resource is accepted (the helper builds valid rows).
-    expect(verifyBearer(srv.ctx, insert(RESOURCE), RESOURCE)?.scopes).toEqual(['packs:read']);
-    expect(verifyBearer(srv.ctx, insert(`${RESOURCE}/`), RESOURCE)).toBeDefined();
+    expect((await verifyBearer(srv.ctx, insert(RESOURCE), RESOURCE))?.scopes).toEqual(['packs:read']);
+    expect(await verifyBearer(srv.ctx, insert(`${RESOURCE}/`), RESOURCE)).toBeDefined();
     for (const resource of [
       'http://localhost/other',
       'http://evil.example/mcp',
@@ -341,18 +341,18 @@ describe('audience binding', () => {
       '',
       null,
     ])
-      expect(verifyBearer(srv.ctx, insert(resource), RESOURCE), String(resource)).toBeUndefined();
+      expect(await verifyBearer(srv.ctx, insert(resource), RESOURCE), String(resource)).toBeUndefined();
     // The server also asks for its own audience: a good token is no good for another one, or for none.
     const good = insert(RESOURCE);
-    expect(verifyBearer(srv.ctx, good, 'http://evil.example/mcp')).toBeUndefined();
-    expect(verifyBearer(srv.ctx, good, 'http://localhost/other')).toBeUndefined();
-    expect(verifyBearer(srv.ctx, good, null)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, good, 'http://evil.example/mcp')).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, good, 'http://localhost/other')).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, good, null)).toBeUndefined();
     // Other ways a row is not a live access token.
-    expect(verifyBearer(srv.ctx, insert(RESOURCE, { kind: 'refresh' }), RESOURCE)).toBeUndefined();
-    expect(verifyBearer(srv.ctx, insert(RESOURCE, { expires: now }), RESOURCE)).toBeUndefined();
-    expect(verifyBearer(srv.ctx, insert(RESOURCE, { revoked: now }), RESOURCE)).toBeUndefined();
-    expect(verifyBearer(srv.ctx, `sla_${'a'.repeat(300)}`, RESOURCE)).toBeUndefined();
-    expect(verifyBearer(srv.ctx, '', RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, insert(RESOURCE, { kind: 'refresh' }), RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, insert(RESOURCE, { expires: now }), RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, insert(RESOURCE, { revoked: now }), RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, `sla_${'a'.repeat(300)}`, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, '', RESOURCE)).toBeUndefined();
   });
 });
 
@@ -361,12 +361,12 @@ describe('revoking a client, deleting a client', () => {
     // Attack: a compromised app keeps working after the owner revoked it.
     const g = await connect(srv, owner());
     const waiting = await grantCode(srv, owner(), { client_id: g.client_id });
-    expect(valid(g.access_token)).toBe(true);
+    expect(await valid(g.access_token)).toBe(true);
     const app = await owner().ok<{ status: string; active_tokens: number }>(
       owner().post(`/api/connected-apps/${g.client_id}/revoke`),
     );
     expect(app).toMatchObject({ status: 'revoked', active_tokens: 0 });
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 401, 'invalid_client');
     await expectOAuthError(exchange(srv.app, waiting), 401, 'invalid_client');
     await expectErrorPage(
@@ -386,15 +386,15 @@ describe('revoking a client, deleting a client', () => {
     const a = await connect(srv, owner(), { name: 'A' });
     const b = await connect(srv, owner(), { name: 'B' });
     await owner().ok(owner().post(`/api/connected-apps/${a.client_id}/revoke`));
-    expect(valid(a.access_token)).toBe(false);
-    expect(valid(b.access_token)).toBe(true);
+    expect(await valid(a.access_token)).toBe(false);
+    expect(await valid(b.access_token)).toBe(true);
   });
 
   it('deleting an app makes its client_id unknown (401 invalid_client) and removes its tokens', async () => {
     // Attack: a deleted app's tokens or client id still accepted.
     const g = await connect(srv, owner());
     await owner().ok(owner().delete(`/api/connected-apps/${g.client_id}`));
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 401, 'invalid_client');
     await expectOAuthError(exchange(srv.app, g), 401, 'invalid_client');
     for (const t of ['oauth_tokens', 'oauth_grants', 'oauth_codes', 'oauth_requests'])
@@ -436,14 +436,14 @@ describe('/oauth/revoke (RFC 7009)', () => {
     const res = await revoke({ client_id: g.client_id, token: g.access_token });
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     await tokens(await refresh(srv.app, g.client_id, g.refresh_token));
   });
 
   it('revoking a refresh token kills the whole grant', async () => {
     const g = await connect(srv, owner());
     expect((await revoke({ client_id: g.client_id, token: g.refresh_token })).status).toBe(200);
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 400, 'invalid_grant');
   });
 
@@ -453,7 +453,7 @@ describe('/oauth/revoke (RFC 7009)', () => {
     const b = await connect(srv, owner(), { name: 'B' });
     expect((await revoke({ client_id: b.client_id, token: a.access_token })).status).toBe(200);
     expect((await revoke({ client_id: b.client_id, token: a.refresh_token })).status).toBe(200);
-    expect(valid(a.access_token)).toBe(true);
+    expect(await valid(a.access_token)).toBe(true);
     await tokens(await refresh(srv.app, a.client_id, a.refresh_token));
     expect((await revoke({ client_id: b.client_id, token: 'slr_unknown' })).status).toBe(200);
   });
@@ -471,7 +471,7 @@ describe('/oauth/revoke (RFC 7009)', () => {
       400,
       'invalid_request',
     );
-    expect(valid(g.access_token)).toBe(true);
+    expect(await valid(g.access_token)).toBe(true);
   });
 });
 

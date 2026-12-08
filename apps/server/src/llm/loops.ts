@@ -13,7 +13,7 @@ import { icsToken } from '../settings/routes.js';
 const WEEK_MS = 7 * 86_400_000;
 
 /** Open predictions with a check-in, from accepted interpretations of live readings. */
-function openPredictions(req: Req, userId: string, extra: SQL[] = [], limit?: number) {
+/*@m11*/async function openPredictions(req: Req, userId: string, extra: SQL[] = [], limit?: number) {
   const q = req.app.db
     .select({
       p: predictions,
@@ -41,7 +41,7 @@ function openPredictions(req: Req, userId: string, extra: SQL[] = [], limit?: nu
   return limit === undefined ? await req.app.db.rows(q) : await req.app.db.rows(q.limit(limit));
 }
 
-export function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
+export /*@m11*/async function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
   const userId = uid(req);
   const until = q.until ? epochMs(q.until) : req.app.clock() + WEEK_MS;
   const extra: SQL[] = [lte(predictions.check_in_ms, until)];
@@ -53,7 +53,7 @@ export function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
       sql`(${predictions.check_in_ms} > ${Number(ms)} OR (${predictions.check_in_ms} = ${Number(ms)} AND ${predictions.id} > ${id}))`,
     );
   }
-  const rows = openPredictions(req, userId, extra, q.limit + 1);
+  const rows = await openPredictions(req, userId, extra, q.limit + 1);
   const page = rows.slice(0, q.limit);
   const last = page.at(-1);
   return {
@@ -109,7 +109,7 @@ const utc = (ms: number) =>
  * The check-in feed, and since M9 the sessions. Event text stays generic on purpose: calendar apps sync to
  * third parties, so the journal's words stay home (P7); the event links back to the reading.
  */
-export function checkinsFeed(req: Req, token: string): Response {
+export /*@m11*/async function checkinsFeed(req: Req, token: string): Promise<Response> {
   // scope: feed-token lookup before the user is known; the owner found by it scopes every later read
   // A disabled account has no live secret: its calendar link answers like an unknown one until it is enabled again (MU.6).
   const rows = await req.app.db.rows(req.app.db
@@ -129,7 +129,7 @@ export function checkinsFeed(req: Req, token: string): Response {
     'METHOD:PUBLISH',
     'X-WR-CALNAME:Seshatlas check-ins',
   ];
-  for (const { p } of openPredictions(req, owner.user_id)) {
+  for (const { p } of await openPredictions(req, owner.user_id)) {
     const start = p.check_in_ms ?? 0;
     lines.push(
       'BEGIN:VEVENT',

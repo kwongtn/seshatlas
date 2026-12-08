@@ -72,8 +72,8 @@ async function prepared<T>(fn: () => T | Promise<T>): Promise<T> {
 }
 
 /** The one gate (section 8): operator AND person. The finding code tells the web who switched it off. */
-function gate(app: AppContext, userId: string): void {
-  const c = computeAvailable(app, userId);
+/*@m11*/async function gate(app: AppContext, userId: string): Promise<void> {
+  const c = await computeAvailable(app, userId);
   if (c.available) return;
   throw new AppError('COMPUTE_DISABLED', {
     errors: [
@@ -91,10 +91,10 @@ function gate(app: AppContext, userId: string): void {
  * The pack the case was made with (a case keeps it); a case with none, or one that recorded a retired built-in (ADR-0114: the question ids
  * are the same in the active pack), uses the active one. Never a silent swap for another pack otherwise.
  */
-function packOf(app: AppContext, userId: string, row: CaseRow): QuestionPack {
+/*@m11*/async function packOf(app: AppContext, userId: string, row: CaseRow): Promise<QuestionPack> {
   const recorded = row.packs.rectification;
   const ref =
-    recorded && !isRetiredRef(recorded.ref) ? recorded.ref : activePackRef(app, userId)?.ref;
+    recorded && !isRetiredRef(recorded.ref) ? recorded.ref : (await activePackRef(app, userId))?.ref;
   const pack = ref ? loadQuestionPack(app, ref) : null;
   if (!pack)
     throw invalid(finding('PACK_UNAVAILABLE', 'The question pack of this case is not installed'));
@@ -114,12 +114,12 @@ const busy = (code: string, detail: string, retryAfterS: number): AppError => {
  * the wall date, so a range on that text counts the day exactly while the zone is constant.
  * shortcut: a scan on `audit_events` by user and action (the table has no index for them); add one by the schema lock only if it grows.
  */
-function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): void {
+/*@m11*/async function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): Promise<void> {
   const { per_user: q } = app.config.compute;
   const running = jobs.running(userId);
   if (running >= q.concurrent)
     throw busy('PER_USER_CONCURRENT', 'You already have a search running', RETRY_S);
-  const now = userNow(app, userId);
+  const now = await userNow(app, userId);
   const today = now.slice(0, 10);
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
   const used =
@@ -190,8 +190,8 @@ function softPart(
 const countedSettings = (row: CaseRow, ids: readonly string[] | undefined): CaseRow['settings'] =>
   ids ? { ...row.settings, soft: { enabled: ids.length > 0, techniques: [...ids] } } : row.settings;
 
-function view(app: AppContext, rec: JobRecord): JobView {
-  const tz = userTz(app, rec.userId);
+/*@m11*/async function view(app: AppContext, rec: JobRecord): Promise<JobView> {
+  const tz = await userTz(app, rec.userId);
   return {
     id: rec.id,
     case_id: rec.caseId,
@@ -210,10 +210,10 @@ function view(app: AppContext, rec: JobRecord): JobView {
  * case has not changed since it started, the small summary cache. The cache is the person's recomputable convenience; an edit that
  * happened meanwhile leaves it unwritten, so it never describes answers the case no longer holds. Never throws.
  */
-function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: JobRecord): void {
+/*@m11*/async function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: JobRecord): Promise<void> {
   try {
     const ms = Math.max(0, (rec.finishedMs ?? rec.startedMs) - rec.startedMs);
-    audit(app, {
+    await audit(app, {
       userId: rec.userId,
       actor: 'user',
       action: ACTION,
@@ -241,7 +241,7 @@ function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: 
     );
     const r = rec.result;
     if (stage !== 'hard' || !r) return;
-    const now = caseRow(app.db, rec.caseId);
+    const now = await caseRow(app.db, rec.caseId);
     if (!now || now.deleted_at !== null) return;
     if (
       JSON.stringify([now.answers, now.settings, now.packs]) !==
@@ -258,7 +258,7 @@ function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: 
       stage: 'hard',
       runner: 'server',
       capabilities: r.capabilities_used,
-      computed_at: userNow(app, rec.userId),
+      computed_at: await userNow(app, rec.userId),
       measure: r.measure_after,
       best,
       conflicts: Math.min(r.conflicts.length, 20),
@@ -313,8 +313,8 @@ export const deriveHandlers = {
   'GET /api/rectify/cases/:id/estimate': async ({ params, query }, req) => {
     const userId = uid(req);
     const row = await ownCase(req, params.id, { live: true });
-    gate(req.app, userId);
-    const pack = packOf(req.app, userId, row);
+    await gate(req.app, userId);
+    const pack = await packOf(req.app, userId, row);
     return prepared(() =>
       serverEstimate({
         settings: row.settings,
@@ -330,11 +330,11 @@ export const deriveHandlers = {
     const { app } = req;
     const userId = uid(req);
     const row = await ownCase(req, params.id, { live: true });
-    gate(app, userId);
-    const pack = packOf(app, userId, row);
+    await gate(app, userId);
+    const pack = await packOf(app, userId, row);
     const soft = softPart(pack, row, body);
     const jobs = jobsOf(app);
-    checkQuotas(app, userId, jobs);
+    await checkQuotas(app, userId, jobs);
     const estimate = await prepared(() =>
       serverEstimate({
         settings: countedSettings(row, soft.technique_ids),
@@ -362,9 +362,9 @@ export const deriveHandlers = {
       }),
     );
     // The awaits above let a second request of this person past the first check: take the count again, with no await before `start`.
-    checkQuotas(app, userId, jobs);
+    await checkQuotas(app, userId, jobs);
     const { rec, finished } = jobs.start({ userId, caseId: row.id, input, estimate });
-    const settled = finished.then((r) => settle(app, row, body.stage, r));
+    const settled = finished.then(/*@m11*/async (r) => await settle(app, row, body.stage, r));
     if (estimate.point_ms < ESTIMATE_THRESHOLDS.server_inline_ms) {
       // Small: answer now. A search that outruns its estimate is handed back as a job instead of holding the request.
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -378,17 +378,17 @@ export const deriveHandlers = {
       if (rec.state === 'done' && rec.result) return { mode: 'inline', result: rec.result };
     }
     // A search that failed inside the worker is also a job view: `state: failed` with its code, one error path for the web.
-    return { mode: 'job', job: view(app, rec) };
+    return { mode: 'job', job: await view(app, rec) };
   },
 
   // A job of another person or case is NOT_FOUND. Reading and cancelling work whatever the compute switches say, and on a trashed case.
   'GET /api/rectify/cases/:id/derive/:job': async ({ params }, req) => {
     const row = await ownCase(req, params.id);
-    return view(req.app, jobsOf(req.app).get(uid(req), row.id, params.job));
+    return await view(req.app, jobsOf(req.app).get(uid(req), row.id, params.job));
   },
 
   'DELETE /api/rectify/cases/:id/derive/:job': async ({ params }, req) => {
     const row = await ownCase(req, params.id);
-    return view(req.app, await jobsOf(req.app).cancel(uid(req), row.id, params.job));
+    return await view(req.app, await jobsOf(req.app).cancel(uid(req), row.id, params.job));
   },
 } satisfies Partial<Handlers>;

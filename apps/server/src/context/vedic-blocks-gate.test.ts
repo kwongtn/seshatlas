@@ -202,8 +202,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords));
-const copyAudits = () =>
+const records = /*@m11*/async () => await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords));
+const copyAudits = /*@m11*/async () =>
   await f.s.ctx.db.rows(f.s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (language = 'en') =>
   f.c.post(`/api/entities/${f.entityId}/charts/copy`, {
@@ -228,7 +228,7 @@ const variables = () =>
       template_draft: { blocks: [f.blockId] },
     }),
   );
-const storedVedic = () =>
+const storedVedic = /*@m11*/async () =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -275,7 +275,7 @@ describe('the probe, with all three blocks on, whole on the owner page', () => {
   it('stores a snapshot with the place and the blocks (the one that no closed place gate may serve)', async () => {
     // The entity page writes it; read the raw row, not the page.
     await f.c.ok(f.c.get(`/api/entities/${f.entityId}`));
-    const row = storedVedic().find((x) => 'ashtakavarga' in (x.payload as object));
+    const row = (await storedVedic()).find((x) => 'ashtakavarga' in (x.payload as object));
     expect(row, 'a stored snapshot with the blocks').toBeDefined();
     const p = row?.payload as VedicPayload;
     expect(p.ashtakavarga?.status).toBe('ok');
@@ -320,8 +320,8 @@ describe.each(CASES)('$name', (k) => {
 
   it('the copy on the entity page leaves with an ExportRecord of its own (no view), or not at all', async () => {
     await configure(k);
-    const r0 = records().length;
-    const a0 = copyAudits().length;
+    const r0 = (await records()).length;
+    const a0 = (await copyAudits()).length;
     const res = await copy();
     if (!k.chart) {
       expect(res.status).toBe(409);
@@ -330,14 +330,14 @@ describe.each(CASES)('$name', (k) => {
       expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
       for (const m of [...ANY_BLOCK, ...FREE, ...PLACED])
         expect(hit(JSON.stringify(body), m), String(m)).toBe(false);
-      expect(records()).toHaveLength(r0);
-      expect(copyAudits()).toHaveLength(a0);
+      expect(await records()).toHaveLength(r0);
+      expect(await copyAudits()).toHaveLength(a0);
       return;
     }
     const out = await f.c.ok<EntityChartCopy>(Promise.resolve(res), 201);
     check(out.content, 'copy');
-    expect(records()).toHaveLength(r0 + 1);
-    expect(copyAudits()).toHaveLength(a0 + 1);
+    expect(await records()).toHaveLength(r0 + 1);
+    expect(await copyAudits()).toHaveLength(a0 + 1);
     expect(out.export_record.chart_ref).toEqual({
       kind: 'entity_chart',
       providers: ['vedic'],
@@ -347,8 +347,8 @@ describe.each(CASES)('$name', (k) => {
     expect(out.export_record.chart_ref).not.toHaveProperty('view');
     // Neither the record nor the audit line holds a cell of a block, the name or the place.
     const held = JSON.stringify([
-      records().filter((x) => x.entity_ids.includes(f.entityId)),
-      copyAudits(),
+      (await records()).filter((x) => x.entity_ids.includes(f.entityId)),
+      await copyAudits(),
     ]);
     for (const secret of [...ANY_BLOCK, ...FREE, ...PLACED, 'Mara', '26.7922', '82.1998'])
       expect(hit(held, secret), String(secret)).toBe(false);
@@ -356,7 +356,7 @@ describe.each(CASES)('$name', (k) => {
 
   it('the file export has no picture of it: refused by the request schema, nothing written, whatever the profile', async () => {
     await configure(k);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await f.c.post(`/api/entities/${f.entityId}/charts/export`, {
       chart: 'vedic',
       format: 'svg',
@@ -371,7 +371,7 @@ describe.each(CASES)('$name', (k) => {
     const raw = await res.text();
     for (const m of [...ANY_BLOCK, ...FREE, ...PLACED]) expect(hit(raw, m), String(m)).toBe(false);
     expect(raw).not.toContain(FOOTER);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {
@@ -410,7 +410,7 @@ describe('the place gate does not touch the owner, and the stored snapshot is no
 
   it('the bundle `charts` section of a closed place gate has no Ascendant cell and no points row although the stored snapshot has them', async () => {
     await f.c.ok(f.c.get(`/api/entities/${f.entityId}`)); // the stored snapshot, made WITH the place and the blocks
-    const stored = JSON.stringify(storedVedic().map((x) => x.payload));
+    const stored = JSON.stringify((await storedVedic()).map((x) => x.payload));
     expect(stored).toContain('"ashtakavarga":{"status":"ok"');
     await configure(OPEN_NO_PLACE);
     const r = await bundle({ charts: true });

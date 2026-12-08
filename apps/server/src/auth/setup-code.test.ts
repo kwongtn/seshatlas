@@ -61,7 +61,7 @@ describe('setup code', () => {
     s = await testServer({ SESHATLAS_ENV: 'production', SESHATLAS_SESSION_SECRET: 'x'.repeat(32) });
     s.ctx.log = createLogger('info', { write: (l: string) => lines.push(l) });
     s.ctx.setupCode = null; // the harness already booted once, silently
-    prepareSetup(s.ctx);
+    await prepareSetup(s.ctx);
     const printed = s.ctx.setupCode ?? '';
     expect(lines.join('')).toContain(printed);
     const info = await s.client.ok<{ setup_code_required: boolean }>(s.client.get('/api/session'));
@@ -70,7 +70,7 @@ describe('setup code', () => {
     expect((await s.client.post('/api/setup', { ...body, setup_code: printed })).status).toBe(201);
     // Once a user exists, boot neither generates nor prints a code.
     lines.length = 0;
-    prepareSetup(s.ctx);
+    await prepareSetup(s.ctx);
     expect(s.ctx.setupCode).toBeNull();
     expect(lines.join('')).toBe('');
   });

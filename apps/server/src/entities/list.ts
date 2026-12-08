@@ -40,11 +40,11 @@ function decodeCursor(raw: string, hash: string): Cursor {
   return c;
 }
 
-export function listEntities(
+export /*@m11*/async function listEntities(
   app: AppContext,
   userId: string,
   query: ListQuery,
-): { items: EntitySummary[]; next_cursor: string | null } {
+): Promise<{ items: EntitySummary[]; next_cursor: string | null }> {
   const { cursor, limit, ...filter } = query;
   const hash = sha256Hex(JSON.stringify(Object.entries(filter).sort())).slice(0, 16);
   const where: SQL[] = [
@@ -80,8 +80,8 @@ export function listEntities(
       : [],
   );
   const page = ids.flatMap((id) => byId.get(id) ?? []);
-  const aliases = aliasesOf(app.db, ids);
-  const readingsOf = readingCounts(app.db, ids);
+  const aliases = await aliasesOf(app.db, ids);
+  const readingsOf = await readingCounts(app.db, ids);
   const stories = new Map(
     ids.length
       ? (await app.db.rows(app.db
@@ -121,18 +121,18 @@ export function listEntities(
  * `@` autocomplete: live entities whose folded name or alias starts with (first) or contains the
  * folded query; without a query, the most recently updated.
  */
-export function suggestEntities(
+export /*@m11*/async function suggestEntities(
   app: AppContext,
   userId: string,
   query: z.output<typeof EntitySuggestQuery>,
-): EntitySuggestion[] {
+): Promise<EntitySuggestion[]> {
   const q = foldName(query.q ?? '');
   const rows = await app.db.rows(app.db
     .select({ id: entities.id, type: entities.type, updated_at: entities.updated_at })
     .from(entities)
     .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))));
   const meta = new Map(rows.map((r) => [r.id, r]));
-  const scored = mentionTargets(app.db, userId).flatMap((t) => {
+  const scored = (await mentionTargets(app.db, userId)).flatMap((t) => {
     const keys = [t.name, ...t.aliases].map(foldName);
     const rank = !q
       ? 2

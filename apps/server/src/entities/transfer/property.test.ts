@@ -10,7 +10,7 @@ import { dump, importOk, importZip, transferZip } from './testing.js';
 let s: TestServer;
 let c: TestClient;
 
-const row = (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
+const row = /*@m11*/async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const make = async (body: Record<string, unknown>) =>
   (await c.ok<{ id: string }>(c.post('/api/entities', body), 201)).id;
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
@@ -41,7 +41,7 @@ describe('import', () => {
       ],
     });
     await importOk(c, zip, {}, false);
-    expect(row(i)).toMatchObject({
+    expect(await row(i)).toMatchObject({
       type: 'property',
       property: { facing_degrees: 123.456, period: 8 },
     });
@@ -67,7 +67,7 @@ describe('import', () => {
       expect(res.status, JSON.stringify(property)).toBe(422);
       expect(((await res.json()) as { code: string }).code).toBe('TRANSFER_INVALID');
     }
-    expect(row(i)).toBeUndefined();
+    expect(await row(i)).toBeUndefined();
   });
 
   it('a placeholder stub never carries them, whatever a hostile file puts in it', async () => {
@@ -87,7 +87,7 @@ describe('import', () => {
       ],
     });
     await importOk(c, zip, {}, false);
-    expect(JSON.stringify(dump(s))).not.toContain('287.654');
+    expect(JSON.stringify(await dump(s))).not.toContain('287.654');
     const made = await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.name, 'Stand In House')));
     expect(made).toBeDefined();
     expect(made?.property).toBeNull();
@@ -119,10 +119,10 @@ describe('a merge', () => {
       { field: 'property', mine: 'facing 200', theirs: 'facing 100, period 5' },
     ]);
     await importOk(c, zip, { decisions: { [i]: merge(target) } }, false);
-    expect(row(target)?.property).toEqual({ facing_degrees: 200, period: 5 });
-    const frozen = row(target);
+    expect((await row(target))?.property).toEqual({ facing_degrees: 200, period: 5 });
+    const frozen = await row(target);
     await importOk(c, zip, { decisions: { [i]: merge(target) } }, false);
-    expect(row(target)).toEqual(frozen);
+    expect(await row(target)).toEqual(frozen);
   });
 
   it('prefer theirs takes the file’s facts, but a file without any never erases', async () => {
@@ -139,12 +139,12 @@ describe('a merge', () => {
       ],
     });
     await importOk(c, withFacts, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    expect(row(target)?.property).toEqual({ facing_degrees: 20, period: 2 });
+    expect((await row(target))?.property).toEqual({ facing_degrees: 20, period: 2 });
     const without = transferZip({
       root: i,
       entities: [{ id: i, type: 'property', name: 'Newer House' }],
     });
     await importOk(c, without, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    expect(row(target)?.property).toEqual({ facing_degrees: 20, period: 2 });
+    expect((await row(target))?.property).toEqual({ facing_degrees: 20, period: 2 });
   });
 });

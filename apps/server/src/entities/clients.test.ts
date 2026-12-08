@@ -50,7 +50,7 @@ const person = (cl: TestClient, body: Record<string, unknown>) =>
   cl.ok<EntityView>(cl.post('/api/entities', { type: 'person', ...body }), 201);
 const entityOf = async (cl: TestClient, id: string) =>
   (await cl.ok<EntityDetail>(cl.get(`/api/entities/${id}`))).entity;
-const storedClient = (srv: TestServer, id: string) =>
+const storedClient = /*@m11*/async (srv: TestServer, id: string) =>
   (await srv.ctx.db.row(srv.ctx.db.select({ client: entities.client }).from(entities).where(eq(entities.id, id))))
     ?.client;
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -76,7 +76,7 @@ describe('client fields', () => {
       referral_source: REFERRAL,
       purge_after_months: 24,
     });
-    const stored = storedClient(s, e.id);
+    const stored = await storedClient(s, e.id);
     expect(stored?.contact).toMatch(/^enc:v1:/);
     expect(JSON.stringify(stored)).not.toContain('zq-contact');
     expect((await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`))).entity.client).toEqual(
@@ -101,7 +101,7 @@ describe('client fields', () => {
       is_client: true,
       client: { contact: CONTACT, intake_notes: INTAKE },
     });
-    const before = storedClient(s, e.id)?.contact;
+    const before = (await storedClient(s, e.id))?.contact;
     const a = await c.ok<EntityView>(
       c.patch(`/api/entities/${e.id}`, { client: { referral_source: REFERRAL } }),
     );
@@ -110,7 +110,7 @@ describe('client fields', () => {
       intake_notes: INTAKE,
       referral_source: REFERRAL,
     });
-    expect(storedClient(s, e.id)?.contact).toBe(before); // untouched ciphertext
+    expect((await storedClient(s, e.id))?.contact).toBe(before); // untouched ciphertext
     const b = await c.ok<EntityView>(
       c.patch(`/api/entities/${e.id}`, { client: { contact: null, intake_notes: 'new notes' } }),
     );
@@ -122,10 +122,10 @@ describe('client fields', () => {
     });
     // a patch that does not mention `client` leaves it alone
     await c.ok(c.patch(`/api/entities/${e.id}`, { summary: 'hello' }));
-    expect(storedClient(s, e.id)?.referral_source).toBe(REFERRAL);
+    expect((await storedClient(s, e.id))?.referral_source).toBe(REFERRAL);
     const gone = await c.ok<EntityView>(c.patch(`/api/entities/${e.id}`, { client: null }));
     expect(gone.client).toBeNull();
-    expect(storedClient(s, e.id)).toBeNull();
+    expect(await storedClient(s, e.id)).toBeNull();
   });
 
   it('refuses client details for a person who is not a client (422 CLIENT_REQUIRED)', async () => {
@@ -151,7 +151,7 @@ describe('client fields', () => {
       422,
       'CLIENT_REQUIRED',
     );
-    expect(storedClient(s, e.id) ?? null).toBeNull();
+    expect(await storedClient(s, e.id) ?? null).toBeNull();
   });
 
   it('will not drop the client flag while details remain (409 CLIENT_DATA_PRESENT)', async () => {
@@ -226,7 +226,7 @@ describe('client fields', () => {
       is_client: true,
       client: { contact: CONTACT, intake_notes: INTAKE },
     });
-    const good = storedClient(s, e.id);
+    const good = await storedClient(s, e.id);
     if (!good) throw new Error('no client');
     // damaged value
     const tampered = { ...good, contact: `${good.contact?.slice(0, -4)}AAAA` };
@@ -240,7 +240,7 @@ describe('client fields', () => {
     expect(JSON.stringify(damaged)).not.toContain('zq-contact');
     // a form that shows the locked contact as empty sends only the other keys: the stored value stays
     await c.ok(c.patch(`/api/entities/${e.id}`, { client: { intake_notes: 'edited' } }));
-    expect(storedClient(s, e.id)?.contact).toBe(tampered.contact);
+    expect((await storedClient(s, e.id))?.contact).toBe(tampered.contact);
     // no key at all
     const k = await person(bare.client, { name: 'Nora NoKey', is_client: true });
     await bare.ctx.db.exec(bare.ctx.db
@@ -280,7 +280,7 @@ describe('client fields', () => {
     );
     const list = await c.get('/api/entities?deleted=exclude');
     expect(await list.text()).not.toContain('Eve’s Client');
-    expect(storedClient(s, e.id)?.intake_notes).toBe(INTAKE); // the foreign patch wrote nothing
+    expect((await storedClient(s, e.id))?.intake_notes).toBe(INTAKE); // the foreign patch wrote nothing
   });
 });
 

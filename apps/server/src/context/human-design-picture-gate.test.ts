@@ -73,7 +73,7 @@ beforeAll(async () => {
   entityId = await mk({ name: NAME, pseudonym: PSEUDONYM, aliases: ['Mara G'] });
   // The owner's page stores the snapshot first (computed with the place on the entity): no picture may serve it where it may not leave.
   await c.ok(c.get(`/api/entities/${entityId}`));
-  expect(stored(), 'a stored Human Design snapshot').not.toHaveLength(0);
+  expect(await stored(), 'a stored Human Design snapshot').not.toHaveLength(0);
   const charts = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   owner = charts.charts.find((x) => x.provider_id === 'human-design')
     ?.payload as HumanDesignPayload;
@@ -107,7 +107,7 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
     )
   ).id;
 }
-const stored = (id = entityId) =>
+const stored = /*@m11*/async (id = entityId) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -240,8 +240,8 @@ async function configure(
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -306,21 +306,21 @@ describe.each(CASES)('the picture export, $name', (k) => {
     await configure(k);
     for (const header of HEADERS) {
       const where = `${KIND} ${header}`;
-      const r0 = records().length;
-      const a0 = audits().length;
+      const r0 = (await records()).length;
+      const a0 = (await audits()).length;
       const want = answer(k, header);
       const res = await send({ header });
       if (want.status !== 200) {
         await problem(res, want.status, want.code, want.finding);
-        expect(records(), where).toHaveLength(r0);
-        expect(audits(), where).toHaveLength(a0);
+        expect(await records(), where).toHaveLength(r0);
+        expect(await audits(), where).toHaveLength(a0);
         continue;
       }
       expect(res.status, where).toBe(200);
       const svg = await res.text();
-      expect(records(), where).toHaveLength(r0 + 1);
-      expect(audits(), where).toHaveLength(a0 + 1);
-      const rec = records().at(-1);
+      expect(await records(), where).toHaveLength(r0 + 1);
+      expect(await audits(), where).toHaveLength(a0 + 1);
+      const rec = (await records()).at(-1);
       expect(rec?.chart_ref, where).toEqual({
         kind: 'entity_chart',
         providers: ['human-design'],
@@ -338,17 +338,17 @@ describe.each(CASES)('the picture export, $name', (k) => {
         redaction_profile: k.profile,
         bytes: Buffer.byteLength(svg, 'utf8'),
       });
-      expect(audits().at(-1)?.details, where).toMatchObject({
+      expect((await audits()).at(-1)?.details, where).toMatchObject({
         view: KIND,
         providers: ['human-design'],
       });
-      const held = JSON.stringify([rec, audits().at(-1)]);
+      const held = JSON.stringify([rec, (await audits()).at(-1)]);
       for (const secret of [...SECRETS, '1992-12-09', '<svg'])
         expect(held, `${where} ${secret}`).not.toContain(secret);
       // The preview is the same bytes and writes nothing.
       const preview = await send({ header, preview: true });
       expect(await preview.text(), where).toBe(svg);
-      expect(records(), where).toHaveLength(r0 + 1);
+      expect(await records(), where).toHaveLength(r0 + 1);
       // The label is the pseudonym and only when the header asks for it; the birth date and the place only with `full`.
       const words = allTexts(svg).join('\n');
       for (const secret of [NAME, 'Mara', 'Gatekeeper', '31.23', '121.47'])
@@ -496,7 +496,7 @@ describe('a chart that cannot be drawn is refused as cannot be drawn, the same a
   it('a person with no birth: CHART_NOT_COMPUTABLE with the provider sentence, nothing is written and nothing of the person is said', async () => {
     await configure(OPEN_WITH_PLACE);
     const noBirth = await mk({ name: 'Bea Nobirth', birth: undefined });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await send({}, noBirth);
     expect(res.status).toBe(422);
     const json = (await res.json()) as { errors?: { code: string; pointer?: string }[] };
@@ -505,12 +505,12 @@ describe('a chart that cannot be drawn is refused as cannot be drawn, the same a
       pointer: '/body/chart',
     });
     expect(JSON.stringify(json)).not.toMatch(/Nobirth|Bea/);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it("a birth time that is not known (a date alone, or unknown) is the provider's own refusal BIRTH_TIME_UNKNOWN, never a picture from a guess", async () => {
     await configure(OPEN_WITH_PLACE);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const time_known of ['date_only', 'unknown']) {
       const noTime = await mk({
         name: `Tim Notime ${time_known}`,
@@ -533,7 +533,7 @@ describe('a chart that cannot be drawn is refused as cannot be drawn, the same a
         NEEDS_TIME,
       );
     }
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -562,7 +562,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed', () =
     await c.ok(c.patch('/api/settings/charts', { human_design: { enabled: false } }));
     try {
       const spy = vi.spyOn(humanDesignProvider, 'compute' as never);
-      const r0 = records().length;
+      const r0 = (await records()).length;
       for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
         const json = await problem(
           await send(over),
@@ -574,7 +574,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed', () =
         expect(json.errors?.[0]?.pointer).toBe('/body/chart');
       }
       expect(spy).not.toHaveBeenCalled();
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
       // the built-in charts have no switch
       expect((await send({ chart: 'western', preview: true })).status).toBe(200);
     } finally {
@@ -595,9 +595,9 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed', () =
 
   it('the file export has no picture for the provider id `human-design`: it is not a kind, and the request schema refuses it', async () => {
     await configure(OPEN_WITH_PLACE);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     expect((await send({ chart: 'human-design' })).status).toBe(422);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -632,8 +632,8 @@ describe('a chart of another chart-data pack is not drawn: the typed refusal of 
     try {
       await c.ok(putActive({ 'human-design': 'human-design-alt' }));
       clearChartCache();
-      const r0 = records().length;
-      const a0 = audits().length;
+      const r0 = (await records()).length;
+      const a0 = (await audits()).length;
       // The sentence follows the language of the request (en by default), never the stock "cannot be calculated".
       expect(humanDesignCentresWords('en').standardOnly).toBe(STANDARD_ONLY);
       for (const language of ['zh-CN', 'zh-TW'])
@@ -655,8 +655,8 @@ describe('a chart of another chart-data pack is not drawn: the typed refusal of 
         );
         expect(json.errors?.[0]?.pointer).toBe('/body/chart');
       }
-      expect(records()).toHaveLength(r0);
-      expect(audits()).toHaveLength(a0);
+      expect(await records()).toHaveLength(r0);
+      expect(await audits()).toHaveLength(a0);
     } finally {
       await c.ok(putActive({}));
       clearChartCache();
@@ -725,7 +725,7 @@ describe('PNG and outlined text', () => {
         expect(await (await send({ ...over, preview: true })).text(), where).toBe(svg);
       }
     expect((await send({ text_mode: undefined })).status).toBe(200);
-    expect(records().at(-1)?.chart_ref).toMatchObject({ view: KIND, text_mode: 'outlined' });
+    expect((await records()).at(-1)?.chart_ref).toMatchObject({ view: KIND, text_mode: 'outlined' });
   });
 
   it('a saved file name carries no name, no date of birth and no place, SVG or PNG', async () => {

@@ -36,7 +36,7 @@ afterAll(async () => {
 });
 
 /** The stored Feng Shui snapshot rows of an entity, straight from the table. */
-const stored = (srv: TestServer, id: string) =>
+const stored = /*@m11*/async (srv: TestServer, id: string) =>
   await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)
@@ -65,7 +65,7 @@ describe('a PATCH of `property` refreshes the stored chart at once', () => {
   it('replaces the stored snapshot (new facing, new period, new hash) before any read, and removes it when the facts are cleared', async () => {
     const e = await make({ type: 'property', property: { facing_degrees: 165, period: 9 } });
     await read(e.id); // the page stores the snapshot
-    const before = stored(a, e.id);
+    const before = await stored(a, e.id);
     expect(before).toHaveLength(1);
     expect(flying(before[0])).toMatchObject({
       status: 'ok',
@@ -74,7 +74,7 @@ describe('a PATCH of `property` refreshes the stored chart at once', () => {
     });
 
     await c.ok(c.patch(`/api/entities/${e.id}`, { property: { facing_degrees: 45, period: 8 } }));
-    const after = stored(a, e.id); // no GET in between
+    const after = await stored(a, e.id); // no GET in between
     expect(after).toHaveLength(1);
     expect(flying(after[0])).toMatchObject({
       status: 'ok',
@@ -86,10 +86,10 @@ describe('a PATCH of `property` refreshes the stored chart at once', () => {
     // a patch of a field that is not a chart input leaves the stored chart as it is
     const kept = after[0]?.id;
     await c.ok(c.patch(`/api/entities/${e.id}`, { summary: 'a note' }));
-    expect(stored(a, e.id)[0]?.id).toBe(kept);
+    expect((await stored(a, e.id))[0]?.id).toBe(kept);
 
     await c.ok(c.patch(`/api/entities/${e.id}`, { property: null }));
-    expect(stored(a, e.id), 'a cleared facing leaves no stale chart').toHaveLength(0);
+    expect(await stored(a, e.id), 'a cleared facing leaves no stale chart').toHaveLength(0);
     const page = await read(e.id);
     expect(page.chart_states.find((x) => x.provider_id === 'feng-shui')).toMatchObject({
       status: 'not_computable',
@@ -105,13 +105,13 @@ describe('a PATCH of `property` refreshes the stored chart at once', () => {
       birth: { ...BORN, datetime: '2005-06-15T12:00:00+08:00', time_known: 'date_only' },
     });
     await read(e.id);
-    expect(flying(stored(a, e.id)[0])).toMatchObject({ period: { number: 8 } });
+    expect(flying((await stored(a, e.id))[0])).toMatchObject({ period: { number: 8 } });
     await c.ok(
       c.patch(`/api/entities/${e.id}`, {
         birth: { ...BORN, datetime: '2024-06-15T12:00:00+08:00', time_known: 'date_only' },
       }),
     );
-    expect(flying(stored(a, e.id)[0])).toMatchObject({ period: { number: 9 } });
+    expect(flying((await stored(a, e.id))[0])).toMatchObject({ period: { number: 9 } });
   });
 });
 
@@ -130,7 +130,7 @@ describe('a mirror round trip keeps the carried chart of a property (the import 
     });
     await read(prop.id);
     await read(person.id);
-    const [p0, q0] = [stored(a, prop.id), stored(a, person.id)];
+    const [p0, q0] = [await stored(a, prop.id), await stored(a, person.id)];
     expect(p0).toHaveLength(1);
     expect(q0).toHaveLength(1);
 
@@ -143,7 +143,7 @@ describe('a mirror round trip keeps the carried chart of a property (the import 
       [prop.id, p0],
       [person.id, q0],
     ] as const) {
-      const now = stored(b, id);
+      const now = await stored(b, id);
       expect(now, id).toHaveLength(1);
       // the same id: the carried snapshot equalled the recomputation, so it was kept and not replaced
       expect(now[0]?.id).toBe(was[0]?.id);
@@ -151,7 +151,7 @@ describe('a mirror round trip keeps the carried chart of a property (the import 
       expect(now[0]?.payload).toEqual(was[0]?.payload);
       expect(now[0]?.rendered_text).toEqual(was[0]?.rendered_text);
     }
-    expect(flying(stored(b, prop.id)[0])).toMatchObject({
+    expect(flying((await stored(b, prop.id))[0])).toMatchObject({
       facing: { degrees: 123.456 },
       period: { number: 8 },
     });
@@ -181,7 +181,7 @@ describe('a mirror round trip keeps the carried chart of a property (the import 
     const t = await testServer();
     try {
       await importMirror(t.ctx, dir);
-      const row = stored(t, prop.id)[0];
+      const row = (await stored(t, prop.id))[0];
       const text = JSON.stringify(row?.rendered_text);
       expect(text).toContain('Facing: 200.0 degrees');
       expect(text).not.toContain('111.0');
@@ -208,8 +208,8 @@ describe('an entity transfer writes the chart of a brought property and of a mer
       ],
     });
     await importOk(c, zip, {}, false);
-    expect(stored(a, i)).toHaveLength(1);
-    expect(flying(stored(a, i)[0])).toMatchObject({
+    expect(await stored(a, i)).toHaveLength(1);
+    expect(flying((await stored(a, i))[0])).toMatchObject({
       status: 'ok',
       facing: { degrees: 287.5 },
       period: { number: 6 },
@@ -225,7 +225,7 @@ describe('an entity transfer writes the chart of a brought property and of a mer
       })
     ).id;
     await read(target);
-    expect(flying(stored(a, target)[0])).toMatchObject({ facing: { degrees: 200 } });
+    expect(flying((await stored(a, target))[0])).toMatchObject({ facing: { degrees: 200 } });
     const i = newId();
     const zip = transferZip({
       root: i,
@@ -239,7 +239,7 @@ describe('an entity transfer writes the chart of a brought property and of a mer
       ],
     });
     await importOk(c, zip, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    const row = stored(a, target);
+    const row = await stored(a, target);
     expect(row).toHaveLength(1);
     expect(flying(row[0])).toMatchObject({ facing: { degrees: 100 }, period: { number: 9 } });
   });

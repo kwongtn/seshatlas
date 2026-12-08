@@ -183,7 +183,7 @@ function orientationKeys(model: OrientationModel): string[] {
   return ['upright'];
 }
 
-export function getCard(ctx: Ctx, a: Args<'get_card'>): Outcome {
+export /*@m11*/async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Outcome> {
   const { app } = ctx;
   let deckRef: string;
   let cardKey: string;
@@ -192,7 +192,7 @@ export function getCard(ctx: Ctx, a: Args<'get_card'>): Outcome {
     deckRef = parsed.deck_id;
     cardKey = parsed.card_key;
   } else {
-    const defaultDeck = settingsDoc(app, ctx.userId).default_deck_id;
+    const defaultDeck = (await settingsDoc(app, ctx.userId)).default_deck_id;
     // Installed and in use only: a disabled deck or an older version must neither answer nor hide the live one.
     const decks = app.packs.ofKind('deck').filter((d) => d.enabled && app.packs.isLatest(d));
     const lookup = (list: typeof decks) =>
@@ -227,7 +227,7 @@ export function getCard(ctx: Ctx, a: Args<'get_card'>): Outcome {
     keys.map((k) => [
       k,
       redactMeaning(
-        meaningFor(app, ctx.userId, deck, {
+        await meaningFor(app, ctx.userId, deck, {
           cardKey,
           orientationKey: k,
           localeChain: chain,
@@ -245,7 +245,7 @@ export function getCard(ctx: Ctx, a: Args<'get_card'>): Outcome {
     canonical: card.canonical ?? null,
     // Pack text with the owner's own wording on top; their notes are not part of the answer (ADR-0043).
     name:
-      personalNames(app, ctx.userId).apply(
+      (await personalNames(app, ctx.userId)).apply(
         'card',
         deck.pack_id,
         cardKey,

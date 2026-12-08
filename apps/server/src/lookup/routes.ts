@@ -8,7 +8,7 @@ import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 
 export const lookupHandlers = {
-  'GET /api/entity-names': ({ query }, req) => {
+  'GET /api/entity-names': /*@m11*/async ({ query }, req) => {
     const ids = [...new Set(query.ids)];
     const rows = await req.app.db.rows(req.app.db
       .select({
@@ -19,7 +19,7 @@ export const lookupHandlers = {
       })
       .from(entities)
       .where(and(eq(entities.user_id, uid(req)), inArray(entities.id, ids))));
-    const aliases = aliasesOf(
+    const aliases = await aliasesOf(
       req.app.db,
       rows.map((r) => r.id),
     );

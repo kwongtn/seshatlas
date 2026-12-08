@@ -36,11 +36,11 @@ export function endpointsFor(issuer: string): Endpoints {
 }
 
 /** `requestOrigin`: scheme and host the request arrived on (used only in development on loopback). */
-export function oauthEndpoints(
+export /*@m11*/async function oauthEndpoints(
   app: AppContext,
   requestOrigin: string,
-): { endpoints: Endpoints } | { off: OAuthOff } {
-  if (!mcpState(app).enabled) return { off: 'mcp_disabled' };
+): Promise<{ endpoints: Endpoints } | { off: OAuthOff }> {
+  if (!(await mcpState(app)).enabled) return { off: 'mcp_disabled' };
   return publicEndpoints(app, requestOrigin);
 }
 

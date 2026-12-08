@@ -75,12 +75,12 @@ export interface ContextOverrides {
   dbFile?: string;
 }
 
-export function createContext(config: Config, o: ContextOverrides = {}): AppContext {
+export /*@m11*/async function createContext(config: Config, o: ContextOverrides = {}): Promise<AppContext> {
   const paths = dataPaths(config.dataDir);
   privateDir(paths.data);
   for (const dir of [paths.packs, paths.attachments, paths.thumbs, paths.cache, paths.tmp])
     privateDir(dir);
-  const db = openDb(o.dbFile ?? paths.db);
+  const db = await openDb(o.dbFile ?? paths.db);
   const log = o.log ?? createLogger(config.logLevel);
   const packs = new PackRegistry(db);
   await packs.load();

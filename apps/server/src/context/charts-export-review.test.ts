@@ -73,7 +73,7 @@ const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
 });
 const send = (id: string, chart: Kind, over: Record<string, unknown> = {}) =>
   c.post(`/api/entities/${id}/charts/export`, body(chart, over));
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 async function setProfile(
   file: 'none' | 'pseudonymize' | 'strip',
@@ -208,7 +208,7 @@ describe('O2: a style pack with any valid pack ref can be used for a file, and t
       // The person page lists the records with the schema: it must still answer, and the record must parse.
       const page = await c.get(`/api/entities/${e.id}`);
       expect(page.status, await page.clone().text()).toBe(200);
-      const row = records().at(-1);
+      const row = (await records()).at(-1);
       const parsed = ExportRecord.parse({ ...row, entity_ids: row?.entity_ids });
       expect(parsed.chart_ref?.style).toBe(`${id}@${version}`);
     });
@@ -354,12 +354,12 @@ describe('a hostile label never becomes markup', () => {
   it('a direction override or a zero-width character is refused or drawn as itself, and nothing is written when refused', async () => {
     await setProfile('pseudonymize', { keep_birth_data: true });
     const rlo = await person({ pseudonym: 'RLO ‮evil' });
-    const before = records().length;
+    const before = (await records()).length;
     for (const mode of [{ text_mode: 'live' }, { text_mode: 'outlines' }]) {
       const res = await send(rlo.id, 'bazi-pillars', { ...mode, header: 'label' });
       expect(res.status).toBe(422);
     }
-    expect(records()).toHaveLength(before);
+    expect(await records()).toHaveLength(before);
     const zw = await person({ pseudonym: 'zero​width' });
     const live = await text(await send(zw.id, 'bazi-pillars', { header: 'label' }));
     expect(live).toContain('zero​width');
@@ -400,12 +400,12 @@ describe('who may call the route, and what a tampered body can do', () => {
       body: JSON.stringify(body('western')),
     });
     expect(res.status).toBe(401);
-    expect(records().filter((r) => r.entity_ids.includes(e.id))).toHaveLength(0);
+    expect((await records()).filter((r) => r.entity_ids.includes(e.id))).toHaveLength(0);
   });
 
   it('a layer name, a prototype key or a size the dialog never sends is a 422 and writes nothing', async () => {
     const e = await person();
-    const before = records().length;
+    const before = (await records()).length;
     const raw = (txt: string) =>
       c.request('POST', `/api/entities/${e.id}/charts/export`, {
         body: txt,
@@ -421,6 +421,6 @@ describe('who may call the route, and what a tampered body can do', () => {
       JSON.stringify(body('western', { label: 'Alexa Quill' })),
     ])
       expect((await raw(bad)).status, bad.slice(0, 80)).toBe(422);
-    expect(records()).toHaveLength(before);
+    expect(await records()).toHaveLength(before);
   });
 });

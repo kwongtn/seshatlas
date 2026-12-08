@@ -8,12 +8,12 @@ import { newClientId } from '../oauth/crypto.js';
 import { parseScopeParam } from '../oauth/scopes.js';
 import { createLocalToken } from '../oauth/store.js';
 
-export function createLocalMcpToken(
+export /*@m11*/async function createLocalMcpToken(
   app: AppContext,
   o: { name?: string; days?: number; scopes?: string | undefined; user?: string | undefined } = {},
-): { id: string; token: string } {
+): Promise<{ id: string; token: string }> {
   // The account named with --user, else the only one that can log in (required once there are several).
-  const user = resolveAccount(app, o.user);
+  const user = await resolveAccount(app, o.user);
   const days = o.days ?? 90;
   if (!Number.isInteger(days) || days < 1 || days > 365) throw new Error('--days must be 1 to 365');
   // Space- or comma-separated, as --scopes is typed. A typo is refused, never silently dropped.
@@ -26,7 +26,7 @@ export function createLocalMcpToken(
     scopes = parsed.scopes;
   }
   const id = newClientId();
-  const token = createLocalToken(app, user.id, id, {
+  const token = await createLocalToken(app, user.id, id, {
     name: cleanName(o.name ?? 'Local stdio', 'Local stdio'),
     scopes,
     redaction_profile: 'pseudonymize',

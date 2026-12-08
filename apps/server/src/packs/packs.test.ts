@@ -391,7 +391,7 @@ describe('P3: replacing a deck re-derives orientation keys', () => {
       .update(packs)
       .set({ source: 'builtin' })
       .where(eq(packs.pack_id, 'kwongtn/p3-round')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     await installPackFiles(s.ctx, new Map(Object.entries(unzipSync(edited))), {
       source: 'builtin',
       onConflict: 'replace',

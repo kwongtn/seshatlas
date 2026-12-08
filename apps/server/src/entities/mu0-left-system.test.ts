@@ -25,7 +25,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => s.close());
 
-const foreignExport = (id: string, entityIds: string[]) =>
+const foreignExport = /*@m11*/async (id: string, entityIds: string[]) =>
   await s.ctx.db.exec(s.ctx.db
     .insert(exportRecords)
     .values({
@@ -47,7 +47,7 @@ const foreignExport = (id: string, entityIds: string[]) =>
 describe('MU.0a: the person page lists only my own exports', () => {
   it('shows no export record of another user', async () => {
     const recordId = newId();
-    foreignExport(recordId, [mine]);
+    await foreignExport(recordId, [mine]);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${mine}`));
     expect(page.left_system.exports.map((e) => e.id)).not.toContain(recordId);
     expect(page.left_system.exports).toEqual([]);
@@ -79,7 +79,7 @@ describe('MU.0a: purging my entity leaves another user’s export record alone',
       await c.ok<EntityView>(c.post('/api/entities', { type: 'person', name: 'Bertha' }), 201)
     ).id;
     const recordId = newId();
-    foreignExport(recordId, [id, 'other-id']);
+    await foreignExport(recordId, [id, 'other-id']);
     await c.ok(c.delete(`/api/entities/${id}`));
     await c.ok(
       c.post(`/api/entities/${id}/purge`, {

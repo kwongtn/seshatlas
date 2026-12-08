@@ -76,15 +76,15 @@ const REQUESTS = [
 describe('nothing is written, by any request', () => {
   it('the database is the same after every kind of request, not computable ones included: no snapshot, no export record, no audit event', async () => {
     const before = digest(s);
-    const counts = () => [
+    const counts = /*@m11*/async () => [
       (await s.ctx.db.rows(s.ctx.db.select().from(contextSnapshots))).length,
       (await s.ctx.db.rows(s.ctx.db.select().from(exportRecords))).length,
       (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length,
     ];
-    const n = counts();
+    const n = await counts();
     for (const q of REQUESTS) expect((await c.get(timingPath(entityId, q))).status).toBe(200);
     expect(diff(before, digest(s))).toEqual({ lost: [], added: [] });
-    expect(counts()).toEqual(n);
+    expect(await counts()).toEqual(n);
     // and so no row of any table names the view, the target or the place
     const raw = sqliteClient(s.ctx.db);
     const tables = (

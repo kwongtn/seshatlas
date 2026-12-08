@@ -5,7 +5,7 @@ import type { AppContext } from '../context.js';
 import { auditEvents } from '../db/schema.js';
 import { userNow } from '../time.js';
 
-export function audit(
+export /*@m11*/async function audit(
   app: AppContext,
   e: {
     userId: string | null;
@@ -15,7 +15,7 @@ export function audit(
     target_id?: string | null;
     details: Record<string, string | number | boolean | null>;
   },
-): void {
+): Promise<void> {
   await app.db.exec(app.db
     .insert(auditEvents)
     .values({
@@ -26,6 +26,6 @@ export function audit(
       target_type: e.target_type,
       target_id: e.target_id ?? null,
       details: e.details,
-      created_at: userNow(app, e.userId),
+      created_at: await userNow(app, e.userId),
     }));
 }

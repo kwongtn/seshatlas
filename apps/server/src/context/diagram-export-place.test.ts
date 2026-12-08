@@ -88,8 +88,8 @@ async function configure(
 }
 const WITH_PLACE = () => configure('none', false, false);
 const NO_PLACE = () => configure('pseudonymize', true, false);
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -133,7 +133,7 @@ describe('the pack that reads the place with the branch for its absence', () => 
     expect(lines(withPlace)).toBe(12);
     expect(faceTexts(withPlace)).toContain('3.14');
     await NO_PLACE();
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await send(e.id, RING);
     expect(res.status).toBe(200);
     const without = await res.text();
@@ -142,13 +142,13 @@ describe('the pack that reads the place with the branch for its absence', () => 
       expect(without, secret).not.toContain(secret);
     expect(without).not.toBe(withPlace);
     // The file is recorded like any other, with the pack and no place.
-    expect(records()).toHaveLength(r0 + 1);
-    expect(records().at(-1)?.chart_ref).toMatchObject({
+    expect(await records()).toHaveLength(r0 + 1);
+    expect((await records()).at(-1)?.chart_ref).toMatchObject({
       view: westKind(RING),
       pack: { id: RING.id, version: '1.0.0' },
       providers: ['western-astrology'],
     });
-    expect(JSON.stringify(records().at(-1))).not.toMatch(/Kuala|3\.139|101\.68/);
+    expect(JSON.stringify((await records()).at(-1))).not.toMatch(/Kuala|3\.139|101\.68/);
   });
 
   it('two people who differ only in their birth place give the same file where the place may not leave, and different files where it may', async () => {
@@ -201,12 +201,12 @@ describe('the pack that reads the place and has no branch for its absence is CHA
     expect(open.status).toBe(200);
     expect(lines(await open.text())).toBe(12);
     await NO_PLACE();
-    const r0 = records().length;
-    const a0 = audits().length;
+    const r0 = (await records()).length;
+    const a0 = (await audits()).length;
     for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }])
       await needsPlace(await send(e.id, BARE, over));
-    expect(records()).toHaveLength(r0);
-    expect(audits()).toHaveLength(a0);
+    expect(await records()).toHaveLength(r0);
+    expect(await audits()).toHaveLength(a0);
   });
 
   it('the houses layer drawn whatever the payload is refused too, though the evaluator drew it (the backstop on the place layers)', async () => {
@@ -214,9 +214,9 @@ describe('the pack that reads the place and has no branch for its absence is CHA
     await WITH_PLACE();
     expect((await send(e.id, STATIC, { preview: true })).status).toBe(200);
     await NO_PLACE();
-    const r0 = records().length;
+    const r0 = (await records()).length;
     await needsPlace(await send(e.id, STATIC));
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('a person with no birth place is refused the same way, though the gate is open: the pack cannot draw without it', async () => {

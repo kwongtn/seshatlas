@@ -41,7 +41,7 @@ const NAMES = ['lots', 'patterns', 'parallels'] as const;
 const HEAD = { lots: 'Lots', patterns: 'Aspect patterns', parallels: 'Declination parallels' };
 const tag = async (path = `/api/entities/${f.entityId}/charts?as_of=${AS_OF}`) =>
   (await f.c.get(path)).headers.get('etag') ?? '';
-const stored = (entityId = f.entityId) =>
+const stored = /*@m11*/async (entityId = f.entityId) =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -306,7 +306,7 @@ describe('the entity page keeps the stored snapshot while the options are unchan
       201,
     );
     await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${e.id}`));
-    const first = stored(e.id);
+    const first = await stored(e.id);
     expect(first).toHaveLength(1);
     const row = first[0];
     expect(natalKeys(row)).toEqual([]);
@@ -326,7 +326,7 @@ describe('the entity page keeps the stored snapshot while the options are unchan
         expect(w?.input_hash).toBe(row?.input_hash);
       }
       expect(compute, 'the stored snapshot was current').not.toHaveBeenCalled();
-      expect(stored(e.id)[0]?.id).toBe(row?.id);
+      expect((await stored(e.id))[0]?.id).toBe(row?.id);
 
       // A block that is switched on makes it stale: one new snapshot, with the block; switched off again, the first payload is back.
       await setWestern(f.c, { lots: true });
@@ -719,7 +719,7 @@ describe('the fixed-star block', () => {
       201,
     );
     await f.c.ok<EntityDetail>(f.c.get(`/api/entities/${e.id}`));
-    const row = stored(e.id)[0];
+    const row = (await stored(e.id))[0];
     expect(natalKeys(row)).toEqual([]);
     const compute = vi.spyOn(westernAstrologyProvider, 'compute');
     try {

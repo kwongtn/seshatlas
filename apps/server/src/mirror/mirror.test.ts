@@ -516,7 +516,7 @@ describe('mirror round trip', () => {
         updated_at: ts(17),
       }));
 
-    reindexReading(a.ctx, db, r1); // as the interpretation routes do
+    await reindexReading(a.ctx, db, r1); // as the interpretation routes do
 
     // Entities: a person (lunar birth, CJK alias, stories, one trashed), a client with two consents,
     // a project linked both ways, a trashed pet; r3 gets an entity querent, an @mention and a mention.

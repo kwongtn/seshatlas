@@ -22,7 +22,7 @@ export interface AccountLine {
 }
 
 /** Metadata only, oldest account first. */
-export function listAccounts(app: AppContext): AccountLine[] {
+export /*@m11*/async function listAccounts(app: AppContext): Promise<AccountLine[]> {
   return (await app.db.rows(app.db
     .select()
     .from(users)
@@ -35,20 +35,20 @@ export function listAccounts(app: AppContext): AccountLine[] {
     }));
 }
 
-function named(app: AppContext, username: string) {
-  const a = accountByUsername(app, username);
+/*@m11*/async function named(app: AppContext, username: string) {
+  const a = await accountByUsername(app, username);
   if (!a) throw new Error(`no account named ${foldUsername(username)}`);
   return a;
 }
 
-const operatorAudit = (
+const operatorAudit = /*@m11*/async (
   app: AppContext,
   db: Parameters<typeof writeAudit>[0],
   id: string,
   action: string,
   details = {},
 ) =>
-  writeAudit(db, app, {
+  await writeAudit(db, app, {
     userId: id,
     action,
     targetId: id,
@@ -56,18 +56,18 @@ const operatorAudit = (
   });
 
 /** Signs the account out everywhere and revokes its connected apps; its data stays. */
-export function disableAccount(
+export /*@m11*/async function disableAccount(
   app: AppContext,
   username: string,
-): { sessions: number; tokens: number } {
-  const a = named(app, username);
+): Promise<{ sessions: number; tokens: number }> {
+  const a = await named(app, username);
   return await app.db.tx(async (tx) => {
-    assertNotLastAdmin(tx, a.id);
+    await assertNotLastAdmin(tx, a.id);
     await tx.exec(tx.update(users)
-      .set({ status: 'disabled', updated_at: userNow(app, a.id) })
+      .set({ status: 'disabled', updated_at: await userNow(app, a.id) })
       .where(eq(users.id, a.id)));
-    const gone = revokeAccess(app, tx, a.id);
-    operatorAudit(app, tx, a.id, 'account.disabled', {
+    const gone = await revokeAccess(app, tx, a.id);
+    await operatorAudit(app, tx, a.id, 'account.disabled', {
       sessions: gone.sessions,
       tokens: gone.tokens,
     });
@@ -75,15 +75,15 @@ export function disableAccount(
   });
 }
 
-export function enableAccount(app: AppContext, username: string): void {
-  const a = named(app, username);
+export /*@m11*/async function enableAccount(app: AppContext, username: string): Promise<void> {
+  const a = await named(app, username);
   await app.db.tx(async (tx) => {
     if (a.status === 'active') return;
-    assertRoom(app, tx);
+    await assertRoom(app, tx);
     await tx.exec(tx.update(users)
-      .set({ status: 'active', updated_at: userNow(app, a.id) })
+      .set({ status: 'active', updated_at: await userNow(app, a.id) })
       .where(eq(users.id, a.id)));
-    operatorAudit(app, tx, a.id, 'account.enabled');
+    await operatorAudit(app, tx, a.id, 'account.enabled');
   });
 }
 
@@ -100,7 +100,7 @@ export async function resetAccount(
 ): Promise<{ promoted: boolean }> {
   const ok = Passphrase.safeParse(passphrase);
   if (!ok.success) throw new Error(ok.error.issues[0]?.message ?? 'The passphrase is not valid');
-  const a = named(app, username);
+  const a = await named(app, username);
   const hash = await hashPassphrase(passphrase, app.argon);
   const promote = o.makeAdmin === true && a.role !== 'admin';
   await app.db.tx(async (tx) => {
@@ -108,13 +108,13 @@ export async function resetAccount(
       .set({
         passphrase_hash: hash,
         ...(promote ? { role: 'admin' as const } : {}),
-        updated_at: userNow(app, a.id),
+        updated_at: await userNow(app, a.id),
       })
       .where(eq(users.id, a.id)));
-    revokeAccess(app, tx, a.id);
-    operatorAudit(app, tx, a.id, 'account.reset');
+    await revokeAccess(app, tx, a.id);
+    await operatorAudit(app, tx, a.id, 'account.reset');
     if (promote)
-      operatorAudit(app, tx, a.id, 'account.role_changed', { from: a.role, to: 'admin' });
+      await operatorAudit(app, tx, a.id, 'account.role_changed', { from: a.role, to: 'admin' });
   });
   return { promoted: promote };
 }
@@ -125,8 +125,8 @@ export async function deleteAccount(
   username: string,
   confirm: string,
 ): Promise<void> {
-  const a = named(app, username);
+  const a = await named(app, username);
   if (foldUsername(confirm) !== a.username_key) throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-  assertNotLastAdmin(app.db, a.id);
+  await assertNotLastAdmin(app.db, a.id);
   await purgeAccount(app, a.id);
 }

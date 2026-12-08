@@ -34,29 +34,29 @@ function inviteStatus(r: typeof invites.$inferSelect, nowMs: number) {
   return r.expires_ms <= nowMs ? ('expired' as const) : ('open' as const);
 }
 
-function inviteView(req: Req, r: typeof invites.$inferSelect) {
+/*@m11*/async function inviteView(req: Req, r: typeof invites.$inferSelect) {
   return {
     id: r.id,
     role: r.role,
     created_at: r.created_at,
-    expires_at: toOffsetTimestamp(r.expires_ms, reqTz(req)),
+    expires_at: toOffsetTimestamp(r.expires_ms, await reqTz(req)),
     status: inviteStatus(r, req.app.clock()),
   };
 }
 
 export const peopleHandlers = {
-  'GET /api/people': (_i, req) => peopleList(req, uid(req)),
+  'GET /api/people': /*@m11*/async (_i, req) => await peopleList(req, uid(req)),
 
   'POST /api/people/invites': async ({ body }, req) => {
     const { app } = req;
     const adminId = uid(req);
-    const at = reqNow(req);
-    assertRoom(app, app.db); // with SESHATLAS_MAX_USERS=1 the feature is off, whatever else is wrong with the request
+    const at = await reqNow(req);
+    await assertRoom(app, app.db); // with SESHATLAS_MAX_USERS=1 the feature is off, whatever else is wrong with the request
     if (body.role === 'admin') await stepUp(req, body.passphrase);
     const issued = await app.db.tx(async (tx) => {
-      assertRoom(app, tx);
-      assertInviteSlot(tx, app.clock());
-      const i = issueLink(tx, {
+      await assertRoom(app, tx);
+      await assertInviteSlot(tx, app.clock());
+      const i = await issueLink(tx, {
         id: newId(),
         role: body.role,
         createdBy: adminId,
@@ -64,7 +64,7 @@ export const peopleHandlers = {
         nowMs: app.clock(),
         ttlMs: INVITE_TTL_MS,
       });
-      writeAudit(tx, app, {
+      await writeAudit(tx, app, {
         userId: adminId,
         action: 'invite.created',
         targetType: 'invite',
@@ -77,14 +77,14 @@ export const peopleHandlers = {
       id: issued.id,
       role: body.role,
       created_at: at,
-      expires_at: toOffsetTimestamp(issued.expires_ms, reqTz(req)),
+      expires_at: toOffsetTimestamp(issued.expires_ms, await reqTz(req)),
       status: 'open' as const,
       token: issued.token,
       link: linkOf(req, 'invite', issued.token),
     };
   },
 
-  'GET /api/people/invites': (_i, req) => ({
+  'GET /api/people/invites': /*@m11*/async (_i, req) => ({
     items: (await req.app.db.rows(req.app.db
       .select()
       .from(invites)
@@ -92,10 +92,10 @@ export const peopleHandlers = {
       .limit(200)))
       .filter((r) => kindOf(r.id) === 'invite')
       .slice(0, 50)
-      .map((r) => inviteView(req, r)),
+      .map((r) => await inviteView(req, r)),
   }),
 
-  'DELETE /api/people/invites/:id': ({ params }, req) => {
+  'DELETE /api/people/invites/:id': /*@m11*/async ({ params }, req) => {
     const { app } = req;
     const adminId = uid(req);
     await app.db.tx(async (tx) => {
@@ -103,9 +103,9 @@ export const peopleHandlers = {
       if (!r || kindOf(r.id) !== 'invite' || r.used_at || r.revoked_at)
         throw new AppError('NOT_FOUND', { detail: 'Invitation not found' });
       await tx.exec(tx.update(invites)
-        .set({ revoked_at: reqNow(req) })
+        .set({ revoked_at: await reqNow(req) })
         .where(eq(invites.id, r.id)));
-      writeAudit(tx, app, {
+      await writeAudit(tx, app, {
         userId: adminId,
         action: 'invite.revoked',
         targetType: 'invite',
@@ -118,48 +118,48 @@ export const peopleHandlers = {
 
   'POST /api/invites/accept': async ({ body }, req) => {
     await acceptInvite(req, body);
-    return sessionInfo(req);
+    return await sessionInfo(req);
   },
 
   'PATCH /api/people/:id': async ({ params, body }, req) => {
     const { app } = req;
     const adminId = uid(req);
-    const before = accountById(app.db, params.id);
+    const before = await accountById(app.db, params.id);
     if (!before) throw notFound();
     if (body.role !== undefined && body.role !== before.role) await stepUp(req, body.passphrase);
     await app.db.tx(async (tx) => {
-      const u = accountById(tx, params.id);
+      const u = await accountById(tx, params.id);
       if (!u) throw notFound();
       const role = body.role ?? u.role;
       const status = body.status ?? u.status;
       const leaving =
         u.role === 'admin' && u.status === 'active' && (role !== 'admin' || status !== 'active');
-      if (leaving) assertNotLastAdmin(tx, u.id);
-      if (status === 'active' && u.status === 'disabled') assertRoom(app, tx);
+      if (leaving) await assertNotLastAdmin(tx, u.id);
+      if (status === 'active' && u.status === 'disabled') await assertRoom(app, tx);
       const quota = body.quota_bytes === undefined ? u.quota_bytes : body.quota_bytes;
       if (role === u.role && status === u.status && quota === u.quota_bytes) return;
       await tx.exec(tx.update(users)
-        .set({ role, status, quota_bytes: quota, updated_at: reqNow(req) })
+        .set({ role, status, quota_bytes: quota, updated_at: await reqNow(req) })
         .where(eq(users.id, u.id)));
-      const act = (action: string, details = {}) =>
-        auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
-      if (quota !== u.quota_bytes) act('account.quota_changed', { from: u.quota_bytes, to: quota });
-      if (role !== u.role) act('account.role_changed', { from: u.role, to: role });
+      const act = /*@m11*/async (action: string, details = {}) =>
+        await auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
+      if (quota !== u.quota_bytes) await act('account.quota_changed', { from: u.quota_bytes, to: quota });
+      if (role !== u.role) await act('account.role_changed', { from: u.role, to: role });
       if (status !== u.status) {
         // A disabled account is signed out at once, everywhere, and its connected apps stop working.
         if (status === 'disabled') {
-          const gone = revokeAccess(app, tx, u.id);
-          act('account.disabled', { sessions: gone.sessions, tokens: gone.tokens });
-        } else act('account.enabled');
+          const gone = await revokeAccess(app, tx, u.id);
+          await act('account.disabled', { sessions: gone.sessions, tokens: gone.tokens });
+        } else await act('account.enabled');
       }
     });
-    return personView(app, accountById(app.db, params.id) ?? before, adminId);
+    return await personView(app, await accountById(app.db, params.id) ?? before, adminId);
   },
 
   'POST /api/people/:id/reset-link': async ({ params, body }, req) => {
     const { app } = req;
     const adminId = uid(req);
-    const target = accountById(app.db, params.id);
+    const target = await accountById(app.db, params.id);
     if (!target) throw notFound();
     if (target.id === adminId || target.status !== 'active')
       throw new AppError('VALIDATION_FAILED', {
@@ -168,8 +168,8 @@ export const peopleHandlers = {
     // A reset link is a way into the account, so it asks for the passphrase like a role change: a stolen cookie is not enough (MU.6b).
     await stepUp(req, body.passphrase);
     const issued = await app.db.tx(async (tx) => {
-      const i = issueReset(tx, req, adminId, target.id);
-      auditAdminAction(tx, app, {
+      const i = await issueReset(tx, req, adminId, target.id);
+      await auditAdminAction(tx, app, {
         adminId,
         accountId: target.id,
         action: 'account.reset_issued',
@@ -180,23 +180,23 @@ export const peopleHandlers = {
     return {
       token: issued.token,
       link: linkOf(req, 'reset', issued.token),
-      expires_at: toOffsetTimestamp(issued.expires_ms, reqTz(req)),
+      expires_at: toOffsetTimestamp(issued.expires_ms, await reqTz(req)),
     };
   },
 
   'POST /api/reset/accept': async ({ body }, req) => {
     await acceptReset(req, body);
-    return sessionInfo(req);
+    return await sessionInfo(req);
   },
 
-  'POST /api/reset/dismiss': (_i, req) => {
-    dismissResetNotice(req.app, uid(req));
+  'POST /api/reset/dismiss': /*@m11*/async (_i, req) => {
+    await dismissResetNotice(req.app, uid(req));
     return { dismissed: true as const };
   },
 
   'DELETE /api/people/:id': async ({ params, body }, req) => {
     const { app } = req;
-    const target = accountById(app.db, params.id);
+    const target = await accountById(app.db, params.id);
     if (!target) throw notFound();
     if (target.status !== 'disabled')
       throw new AppError('VALIDATION_FAILED', {
@@ -205,7 +205,7 @@ export const peopleHandlers = {
     if (foldUsername(body.confirm) !== target.username_key)
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase);
-    assertNotLastAdmin(app.db, target.id);
+    await assertNotLastAdmin(app.db, target.id);
     await purgeAccount(app, target.id, { by: uid(req) });
     return { id: target.id };
   },

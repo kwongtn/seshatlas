@@ -24,9 +24,9 @@ import { hashPassphrase, verifyDummy, verifyPassphrase } from './passphrase.js';
 import { csrfToken, endSession, revokeOtherSessions, startSession } from './session.js';
 import { checkSetupCode, setupCodeRequired } from './setup.js';
 
-export function sessionInfo(req: Req): SessionInfo {
+export /*@m11*/async function sessionInfo(req: Req): Promise<SessionInfo> {
   const { app } = req;
-  if (!hasPassphrase(app.db))
+  if (!await hasPassphrase(app.db))
     return {
       state: 'needs_setup',
       csrf_token: csrfToken(req),
@@ -36,10 +36,10 @@ export function sessionInfo(req: Req): SessionInfo {
     return {
       state: 'logged_out',
       csrf_token: csrfToken(req),
-      username_required: loginAccounts(app).length > 1,
+      username_required: (await loginAccounts(app)).length > 1,
     };
-  const s = settingsDoc(app, req.session.userId);
-  const reset = resetNotice(app.db, req.session.userId);
+  const s = await settingsDoc(app, req.session.userId);
+  const reset = await resetNotice(app.db, req.session.userId);
   const username = (await app.db.row(app.db
     .select({ username: users.username })
     .from(users)
@@ -54,8 +54,8 @@ export function sessionInfo(req: Req): SessionInfo {
       ...(username ? { username } : {}),
       role: req.session.role,
     },
-    pending_count: pendingCount(app, req.session.userId),
-    permission_request_count: permissionRequestCount(app, req.session.userId),
+    pending_count: await pendingCount(app, req.session.userId),
+    permission_request_count: await permissionRequestCount(app, req.session.userId),
     ...(reset ? { reset_notice: reset } : {}),
   };
 }
@@ -79,21 +79,21 @@ export async function createUser(
   const hash = await hashPassphrase(given.passphrase, app.argon);
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
   return await app.db.tx(async (tx) => {
-    if (hasPassphrase(tx)) throw new AppError('SETUP_ALREADY_DONE');
+    if (await hasPassphrase(tx)) throw new AppError('SETUP_ALREADY_DONE');
     // scope: setup claims the account a mirror import left without a passphrase
     const existing = await tx.row(tx
       .select()
       .from(users)
       .where(isNull(users.passphrase_hash))
       .orderBy(asc(users.created_at), asc(users.id)));
-    const now = serverNow(app, given.tz);
+    const now = await serverNow(app, given.tz);
     const id = existing?.id ?? newId();
     const username =
       existing?.username_key && !given.username
         ? existing.username_key
         : given.username
-          ? checkUsername(tx, given.username, existing?.id)
-          : freeUsername(tx, slugUsername(given.name));
+          ? await checkUsername(tx, given.username, existing?.id)
+          : await freeUsername(tx, slugUsername(given.name));
     if (existing)
       await tx.exec(tx.update(users)
         .set({
@@ -134,29 +134,29 @@ export async function createUser(
     else
       await tx.exec(tx.insert(settings)
         .values({ user_id: id, data: doc, ics_feed_id: null, updated_at: now }));
-    ensureInstanceRow(tx, app, { tz: doc.tz, ui_locale: doc.ui_locale }, now);
+    await ensureInstanceRow(tx, app, { tz: doc.tz, ui_locale: doc.ui_locale }, now);
     return id;
   });
 }
 
 export const authHandlers = {
-  'GET /api/session': (_i, req) => sessionInfo(req),
+  'GET /api/session': /*@m11*/async (_i, req) => await sessionInfo(req),
 
   'POST /api/setup': async ({ body }, req) => {
-    if (hasPassphrase(req.app.db)) throw new AppError('SETUP_ALREADY_DONE');
+    if (await hasPassphrase(req.app.db)) throw new AppError('SETUP_ALREADY_DONE');
     checkSetupCode(req, body.setup_code);
     const userId = await createUser(req.app, body);
     req.app.setupCode = null; // one use
-    endSession(req);
-    startSession(req, userId);
+    await endSession(req);
+    await startSession(req, userId);
     req.app.log.info('setup complete');
-    return sessionInfo(req);
+    return await sessionInfo(req);
   },
 
   'POST /api/login': async ({ body }, req) => {
     const { app } = req;
-    const accounts = loginAccounts(app);
-    if (!accounts.length && !hasPassphrase(app.db)) throw new AppError('SETUP_REQUIRED');
+    const accounts = await loginAccounts(app);
+    if (!accounts.length && !await hasPassphrase(app.db)) throw new AppError('SETUP_REQUIRED');
     // The username may be left out while exactly one account can log in; with two or more it is required.
     const given = body.username?.trim() ? foldUsername(body.username) : undefined;
     const user =
@@ -179,9 +179,9 @@ export const authHandlers = {
     }
     app.throttle.succeed(keys, false);
     await app.db.exec(app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)));
-    endSession(req); // rotate: the old cookie dies with the old session
-    startSession(req, user.id);
-    return sessionInfo(req);
+    await endSession(req); // rotate: the old cookie dies with the old session
+    await startSession(req, user.id);
+    return await sessionInfo(req);
   },
 
   'POST /api/session/passphrase': async ({ body }, req) => {
@@ -195,14 +195,14 @@ export const authHandlers = {
       throw new AppError('AUTH_FAILED');
     app.throttle.succeed(keys, false);
     const hash = await hashPassphrase(body.passphrase, app.argon);
-    const now = reqNow(req);
+    const now = await reqNow(req);
     await app.db.exec(app.db
       .update(users)
       .set({ passphrase_hash: hash, updated_at: now })
       .where(eq(users.id, user.id)));
-    revokeOtherSessions(req);
-    endSession(req);
-    startSession(req, user.id);
+    await revokeOtherSessions(req);
+    await endSession(req);
+    await startSession(req, user.id);
     await app.db.exec(app.db
       .insert(auditEvents)
       .values({
@@ -215,13 +215,13 @@ export const authHandlers = {
         details: {},
         created_at: now,
       }));
-    return sessionInfo(req);
+    return await sessionInfo(req);
   },
 
-  'POST /api/logout': (_i, req) => {
-    endSession(req);
+  'POST /api/logout': /*@m11*/async (_i, req) => {
+    await endSession(req);
     // Photos may sit in the browser's HTTP cache (S7); where supported, drop them with the session.
     req.c.header('clear-site-data', '"cache"');
-    return sessionInfo(req);
+    return await sessionInfo(req);
   },
 } satisfies Partial<Handlers>;

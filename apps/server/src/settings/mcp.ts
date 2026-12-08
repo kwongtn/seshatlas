@@ -25,12 +25,12 @@ export interface McpState {
 }
 
 /** The administrator's instance switch as stored, whatever the operator says. Null: nobody has decided, which is off. */
-export function storedInstanceMcp(app: AppContext): boolean {
-  return instanceDoc(app).mcp_available === true;
+export /*@m11*/async function storedInstanceMcp(app: AppContext): Promise<boolean> {
+  return (await instanceDoc(app)).mcp_available === true;
 }
 
 /** One account's own switch as stored, whatever the operator or the instance say. */
-export function storedMcpEnabled(app: AppContext, userId: string): boolean {
+export /*@m11*/async function storedMcpEnabled(app: AppContext, userId: string): Promise<boolean> {
   return (
     (await app.db.row(app.db
       .select({ on: settings.mcp_enabled })
@@ -39,13 +39,13 @@ export function storedMcpEnabled(app: AppContext, userId: string): boolean {
   );
 }
 
-export function setStoredMcpEnabled(db: Exec, userId: string, enabled: boolean): void {
+export /*@m11*/async function setStoredMcpEnabled(db: Exec, userId: string, enabled: boolean): Promise<void> {
   await db.exec(db.update(settings).set({ mcp_enabled: enabled }).where(eq(settings.user_id, userId)));
 }
 
 /** `userId` names the asker for the account level; leave it out for what only the instance decides (discovery, authorize). */
-export function mcpState(app: AppContext, userId?: string): McpState {
-  const personal = userId === undefined ? false : storedMcpEnabled(app, userId);
+export /*@m11*/async function mcpState(app: AppContext, userId?: string): Promise<McpState> {
+  const personal = userId === undefined ? false : await storedMcpEnabled(app, userId);
   const operator = app.config.mcp.enabledOverride;
   if (operator !== undefined)
     return {
@@ -55,7 +55,7 @@ export function mcpState(app: AppContext, userId?: string): McpState {
       instance: operator,
       personal,
     };
-  const instance = storedInstanceMcp(app);
+  const instance = await storedInstanceMcp(app);
   return {
     enabled: userId === undefined ? instance : instance && personal,
     source: 'setting',

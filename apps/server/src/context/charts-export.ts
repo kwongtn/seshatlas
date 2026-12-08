@@ -192,11 +192,11 @@ const checkClock = (started: number) => {
 export async function exportEntityChart(req: Req, row: EntityRow, body: Body): Promise<Response> {
   const { app } = req;
   const userId = uid(req);
-  const entity = redactableEntities(app.db, [row.id], false).get(row.id);
+  const entity = (await redactableEntities(app.db, [row.id], false)).get(row.id);
   if (!entity) throw new AppError('NOT_FOUND');
 
   // Gate 1: the entity may leave (consent, a client's floor).
-  const s = settingsDoc(app, userId);
+  const s = await settingsDoc(app, userId);
   const resolution = resolveProfile(s.redaction_defaults.file, null, [entity]);
   if (!resolution.ok)
     throw new AppError('CONSENT_REQUIRED', {
@@ -253,15 +253,15 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     // The language: the request's, else the chart language setting, whose `auto` is the interface language (ADR-0058).
     const language = body.language ?? chartLanguageFor(chartLanguageChoice(s.charts), s.ui_locale);
     const source = body.language ? { ...s, charts: { ...s.charts, language: body.language } } : s;
-    const as_of = body.as_of ?? todayOf(app, s.tz);
+    const as_of = body.as_of ?? await todayOf(app, s.tz);
     // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
     const look = chosenStyle(app, s.chart_styles, picture.family, language);
-    const stored = storedSnapshots(
+    const stored = (await storedSnapshots(
       app,
       app.db,
       { type: 'entity', id: row.id },
       onIds(source),
-    ).filter((x) => !staleForPicture(body.chart, x));
+    )).filter((x) => !staleForPicture(body.chart, x));
     const entries = await within(
       chartsAsOf(
         app,
@@ -291,7 +291,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     if (birth?.place) {
       const strangers =
         profile !== 'none' && redactsUnlinkedNames(s)
-          ? relevantNameOnly(nameOnlyEntities(app, userId, new Set([row.id])), birth.place)
+          ? relevantNameOnly(await nameOnlyEntities(app, userId, new Set([row.id])), birth.place)
           : [];
       const names = strangers.length
         ? createRedactor(profile, [entity, ...strangers], o)
@@ -431,7 +431,7 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     let name = `seshatlas-${picture.filePrefix}-${as_of}-preview.${ext}`;
     if (!preview) {
       name = `seshatlas-${picture.filePrefix}-${as_of}-${id.replaceAll('-', '').slice(-6)}.${ext}`;
-      record(req, {
+      await record(req, {
         id,
         entityId: row.id,
         profile,
@@ -696,7 +696,7 @@ function serialise(
 }
 
 /** One transaction: the record and the audit entry. Neither holds the picture, a name, a place or birth data. */
-function record(
+/*@m11*/async function record(
   req: Req,
   r: {
     id: string;
@@ -706,7 +706,7 @@ function record(
     chart: ChartRef;
   },
 ) {
-  const now = reqNow(req);
+  const now = await reqNow(req);
   const userId = uid(req);
   const bundle_hash = `sha256:${sha256Hex(r.bytes)}`;
   await req.app.db.tx(async (tx) => {

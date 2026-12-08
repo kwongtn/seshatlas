@@ -62,8 +62,8 @@ function errorPage(message: string, status: number): Response {
   });
 }
 
-function endpoints(app: AppContext, c: Context): Endpoints | undefined {
-  const r = oauthEndpoints(app, requestFacts(app, c).origin);
+/*@m11*/async function endpoints(app: AppContext, c: Context): Promise<Endpoints | undefined> {
+  const r = await oauthEndpoints(app, requestFacts(app, c).origin);
   return 'endpoints' in r ? r.endpoints : undefined;
 }
 
@@ -133,7 +133,7 @@ const equalHash = (a: string, b: string) => {
 };
 
 /** Client authentication per its registered method (RFC 6749 section 2.3). */
-function authenticateClient(app: AppContext, c: Context, form: URLSearchParams): ClientRow {
+/*@m11*/async function authenticateClient(app: AppContext, c: Context, form: URLSearchParams): Promise<ClientRow> {
   let id = form.get('client_id') ?? undefined;
   let secret = form.get('client_secret') ?? undefined;
   let basic = false;
@@ -163,7 +163,7 @@ function authenticateClient(app: AppContext, c: Context, form: URLSearchParams):
     basic = true;
   }
   if (!id || id.length > 200) throw new OAuthFailure('invalid_client', 'Unknown client.');
-  const client = usableClient(app, id);
+  const client = await usableClient(app, id);
   if (client?.kind !== 'oauth' || client.status !== 'approved')
     throw new OAuthFailure('invalid_client', 'Unknown client.');
   if (client.auth_method === 'none') {
@@ -221,7 +221,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
     (fn: (c: Context) => Promise<Response> | Response) =>
     async (c: Context): Promise<Response> => {
       // Off means off for every method and path below, before anything else is looked at (ADR-0029).
-      if (!mcpState(app).enabled) {
+      if (!(await mcpState(app)).enabled) {
         const off = mcpOffResponse();
         applySecurityHeaders(off.headers, requestFacts(app, c).secure);
         return off;
@@ -252,8 +252,8 @@ export function mountOAuth(web: Hono, app: AppContext): void {
 
   // Metadata: no CORS headers (the hosted clients call from their servers; browser tools use their proxy).
   const metadata = (build: (e: Endpoints) => unknown) =>
-    getOnly((c) => {
-      const e = endpoints(app, c);
+    getOnly(/*@m11*/async (c) => {
+      const e = await endpoints(app, c);
       return e ? json(build(e), 200, { 'cache-control': 'public, max-age=300' }) : notFound();
     });
   web.all('/.well-known/oauth-protected-resource', metadata(protectedResourceMetadata));
@@ -263,7 +263,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   web.all(
     '/oauth/register',
     postOnly(async (c) => {
-      if (!endpoints(app, c)) return notFound();
+      if (!await endpoints(app, c)) return notFound();
       const tooMany = limited(app, c, 'register', REGISTER_PER_HOUR, 3_600_000);
       if (tooMany) return tooMany;
       if (c.req.header('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
@@ -281,17 +281,17 @@ export function mountOAuth(web: Hono, app: AppContext): void {
       const body = RegistrationBody.safeParse(raw);
       if (!body.success)
         return oauthError('invalid_client_metadata', 'The registration metadata is not valid.');
-      sweepClients(app);
-      if (pendingClientTotal(app) >= MAX_PENDING_CLIENTS)
+      await sweepClients(app);
+      if (await pendingClientTotal(app) >= MAX_PENDING_CLIENTS)
         return oauthError(
           'temporarily_unavailable',
           'Too many apps are waiting for approval. Approve or delete some in Seshatlas, then try again.',
           429,
           { 'retry-after': '3600' },
         );
-      const reg = registerClient(app, body.data, coarsenIp(requestFacts(app, c).ip));
+      const reg = await registerClient(app, body.data, coarsenIp(requestFacts(app, c).ip));
       if (!reg.ok) return oauthError(reg.error, reg.description);
-      recordAudit(app, app.db, {
+      await recordAudit(app, app.db, {
         userId: null,
         actor: `oauth:${reg.client.id}`,
         action: 'oauth.client_registered',
@@ -317,8 +317,8 @@ export function mountOAuth(web: Hono, app: AppContext): void {
 
   web.all(
     '/oauth/authorize',
-    getOnly((c) => {
-      const e = endpoints(app, c);
+    getOnly(/*@m11*/async (c) => {
+      const e = await endpoints(app, c);
       if (!e) return errorPage('This server does not accept remote connections yet.', 404);
       const limit = limited(app, c, 'token', 120, 60_000);
       if (limit) return errorPage('Too many requests. Wait a minute and try again.', 429);
@@ -329,7 +329,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
         seen.add(k);
       }
       const clientId = q.get('client_id');
-      const client = clientId && clientId.length <= 200 ? usableClient(app, clientId) : undefined;
+      const client = clientId && clientId.length <= 200 ? await usableClient(app, clientId) : undefined;
       if (client?.kind !== 'oauth') return errorPage('The app is not registered here.', 400);
       // The redirect URI is checked before anything can redirect (no open redirect). It must be the registered one, or
       // (loopback only, RFC 8252 section 7.3) the registered one with another port; it is stored as sent, and the token
@@ -369,7 +369,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
         return back('invalid_target', 'resource must be the MCP endpoint of this server.');
       const { scopes, unknown } = parseScopeParam(q.get('scope'));
       if (unknown.length) return back('invalid_scope', 'An unknown scope was requested.');
-      const id = createRequest(app, {
+      const id = await createRequest(app, {
         client_id: client.id,
         redirect_uri: redirect,
         state: state ?? null,
@@ -391,15 +391,15 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   web.all(
     '/oauth/token',
     postOnly(async (c) => {
-      if (!endpoints(app, c)) return notFound();
+      if (!await endpoints(app, c)) return notFound();
       const tooMany = limited(app, c, 'token', 120, 60_000);
       if (tooMany) return tooMany;
       const basic = !!c.req.header('authorization');
       try {
         const form = await readForm(c, 16 * 1024);
-        const client = authenticateClient(app, c, form);
+        const client = await authenticateClient(app, c, form);
         const grant = form.get('grant_type');
-        const e = endpoints(app, c) as Endpoints;
+        const e = await endpoints(app, c) as Endpoints;
         const resource = form.get('resource') ?? undefined;
         if (resource !== undefined && !sameResource(resource, e.resource))
           throw new OAuthFailure(
@@ -411,7 +411,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
           if (!code || code.length > 256)
             throw new OAuthFailure('invalid_request', 'code is required.');
           return json(
-            exchangeCode(app, {
+            await exchangeCode(app, {
               client,
               code,
               redirectUri: form.get('redirect_uri') ?? undefined,
@@ -429,7 +429,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
           if (parsed?.unknown.length)
             throw new OAuthFailure('invalid_scope', 'An unknown scope was requested.');
           return json(
-            refreshTokens(app, { client, refreshToken: token, scope: parsed?.scopes, resource }),
+            await refreshTokens(app, { client, refreshToken: token, scope: parsed?.scopes, resource }),
           );
         }
         throw new OAuthFailure(
@@ -445,16 +445,16 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   web.all(
     '/oauth/revoke',
     postOnly(async (c) => {
-      if (!endpoints(app, c)) return notFound();
+      if (!await endpoints(app, c)) return notFound();
       const tooMany = limited(app, c, 'token', 120, 60_000);
       if (tooMany) return tooMany;
       try {
         const form = await readForm(c, 16 * 1024);
-        const client = authenticateClient(app, c, form);
+        const client = await authenticateClient(app, c, form);
         const token = form.get('token');
         if (!token || token.length > 256)
           throw new OAuthFailure('invalid_request', 'token is required.');
-        revokeToken(app, client, token);
+        await revokeToken(app, client, token);
         return json({}, 200);
       } catch (e) {
         return failure(e, !!c.req.header('authorization'));

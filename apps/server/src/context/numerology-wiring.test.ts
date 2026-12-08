@@ -42,7 +42,7 @@ afterAll(async () => {
 });
 
 /** The stored snapshot rows of an entity for one system, straight from the table. */
-const stored = (srv: TestServer, id: string, provider: 'numerology' | 'gematria') =>
+const stored = /*@m11*/async (srv: TestServer, id: string, provider: 'numerology' | 'gematria') =>
   await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)
@@ -67,7 +67,7 @@ describe('a PATCH of `spellings` refreshes the stored charts at once', () => {
       spellings: { latin: 'Tobias Lindqvist', hebrew: 'שלום' },
     });
     await read(e.id); // the page stores the snapshots
-    const [n0, g0] = [stored(a, e.id, 'numerology'), stored(a, e.id, 'gematria')];
+    const [n0, g0] = [await stored(a, e.id, 'numerology'), await stored(a, e.id, 'gematria')];
     expect(n0).toHaveLength(1);
     expect(g0).toHaveLength(1);
     expect(num(n0[0]).expression).toEqual(n(3, 66));
@@ -77,7 +77,7 @@ describe('a PATCH of `spellings` refreshes the stored charts at once', () => {
     await c.ok(
       c.patch(`/api/entities/${e.id}`, { spellings: { latin: 'Tobias Hale', hebrew: 'שלום' } }),
     );
-    const [n1, g1] = [stored(a, e.id, 'numerology'), stored(a, e.id, 'gematria')]; // no GET in between
+    const [n1, g1] = [await stored(a, e.id, 'numerology'), await stored(a, e.id, 'gematria')]; // no GET in between
     expect(n1).toHaveLength(1);
     expect(num(n1[0]).expression).toEqual(n(11, 38));
     expect(n1[0]?.input_hash).not.toBe(n0[0]?.input_hash);
@@ -87,23 +87,23 @@ describe('a PATCH of `spellings` refreshes the stored charts at once', () => {
     await c.ok(
       c.patch(`/api/entities/${e.id}`, { spellings: { latin: 'Tobias Hale', hebrew: 'חי' } }),
     );
-    const [n2, g2] = [stored(a, e.id, 'numerology'), stored(a, e.id, 'gematria')];
+    const [n2, g2] = [await stored(a, e.id, 'numerology'), await stored(a, e.id, 'gematria')];
     expect(gem(g2[0]).values.standard).toBe(18);
     expect(g2[0]?.input_hash).not.toBe(g1[0]?.input_hash);
     expect(n2[0]?.id).toBe(n1[0]?.id);
 
     // a patch of a field that is not a chart input leaves both stored charts as they are, the name included
     await c.ok(c.patch(`/api/entities/${e.id}`, { summary: 'a note', name: 'Renamed Person' }));
-    expect(stored(a, e.id, 'numerology')[0]?.id).toBe(n2[0]?.id);
-    expect(stored(a, e.id, 'gematria')[0]?.id).toBe(g2[0]?.id);
+    expect((await stored(a, e.id, 'numerology'))[0]?.id).toBe(n2[0]?.id);
+    expect((await stored(a, e.id, 'gematria'))[0]?.id).toBe(g2[0]?.id);
 
     // cleared: the entity has a birth, so numerology stays a chart whose name parts say why; gematria has nothing to read and is gone
     await c.ok(c.patch(`/api/entities/${e.id}`, { spellings: null }));
-    const none = stored(a, e.id, 'numerology');
+    const none = await stored(a, e.id, 'numerology');
     expect(none).toHaveLength(1);
     expect(num(none[0]).expression).toEqual({ status: 'unavailable', reason: 'spelling_required' });
     expect(num(none[0]).life_path).toEqual(n(5, 14));
-    expect(stored(a, e.id, 'gematria'), 'a cleared spelling leaves no stale chart').toHaveLength(0);
+    expect(await stored(a, e.id, 'gematria'), 'a cleared spelling leaves no stale chart').toHaveLength(0);
     const page = await read(e.id);
     expect(page.chart_states.find((x) => x.provider_id === 'gematria')).toMatchObject({
       status: 'not_computable',
@@ -115,14 +115,14 @@ describe('a PATCH of `spellings` refreshes the stored charts at once', () => {
   it('an entity with no birth: the Latin spelling alone makes the chart, and clearing it removes the row', async () => {
     const e = await make({ spellings: { latin: 'Tobias Hale' } });
     await read(e.id);
-    const first = stored(a, e.id, 'numerology');
+    const first = await stored(a, e.id, 'numerology');
     expect(first).toHaveLength(1);
     expect(num(first[0]).life_path).toEqual({ status: 'unavailable', reason: 'birth_required' });
     expect(num(first[0]).expression).toEqual(n(11, 38));
     await c.ok(c.patch(`/api/entities/${e.id}`, { spellings: { latin: 'Tobias Lindqvist' } }));
-    expect(num(stored(a, e.id, 'numerology')[0]).expression).toEqual(n(3, 66));
+    expect(num((await stored(a, e.id, 'numerology'))[0]).expression).toEqual(n(3, 66));
     await c.ok(c.patch(`/api/entities/${e.id}`, { spellings: null }));
-    expect(stored(a, e.id, 'numerology')).toHaveLength(0);
+    expect(await stored(a, e.id, 'numerology')).toHaveLength(0);
   });
 });
 
@@ -137,9 +137,9 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
     await read(both.id);
     await read(hebrewOnly.id);
     const was = {
-      bn: stored(a, both.id, 'numerology'),
-      bg: stored(a, both.id, 'gematria'),
-      hg: stored(a, hebrewOnly.id, 'gematria'),
+      bn: await stored(a, both.id, 'numerology'),
+      bg: await stored(a, both.id, 'gematria'),
+      hg: await stored(a, hebrewOnly.id, 'gematria'),
     };
     expect(was.bn).toHaveLength(1);
     expect(was.bg).toHaveLength(1);
@@ -155,7 +155,7 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
       [both.id, 'gematria', was.bg],
       [hebrewOnly.id, 'gematria', was.hg],
     ] as const) {
-      const now = stored(b, id, provider);
+      const now = await stored(b, id, provider);
       expect(now, `${id} ${provider}`).toHaveLength(1);
       // the same id: the carried snapshot equalled the recomputation, so it was kept and not replaced
       expect(now[0]?.id).toBe(before[0]?.id);
@@ -167,7 +167,7 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
       where: (t, { eq: is }) => is(t.id, both.id),
     });
     expect(spelled?.spellings).toEqual({ latin: 'Tobias Lindqvist', hebrew: 'שלום' });
-    expect(gem(stored(b, hebrewOnly.id, 'gematria')[0]).values.standard).toBe(72);
+    expect(gem((await stored(b, hebrewOnly.id, 'gematria'))[0]).values.standard).toBe(72);
   });
 
   it('a mirror file whose carried text was changed is not trusted: the recomputed chart replaces it', async () => {
@@ -196,7 +196,7 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
     const t = await testServer();
     try {
       await importMirror(t.ctx, dir);
-      const text = JSON.stringify([stored(t, e.id, 'numerology'), stored(t, e.id, 'gematria')]);
+      const text = JSON.stringify([await stored(t, e.id, 'numerology'), await stored(t, e.id, 'gematria')]);
       expect(text).toContain('| Standard | 376 |');
       expect(text).toContain('| 3 | 66 |');
       expect(text).not.toContain('999');
@@ -225,8 +225,8 @@ describe('an entity transfer writes the charts of a brought entity and of a merg
       ],
     });
     await importOk(c, zip, {}, false);
-    expect(num(stored(a, i, 'numerology')[0]).expression).toEqual(n(11, 38));
-    expect(gem(stored(a, i, 'gematria')[0]).values).toMatchObject({
+    expect(num((await stored(a, i, 'numerology'))[0]).expression).toEqual(n(11, 38));
+    expect(gem((await stored(a, i, 'gematria'))[0]).values).toMatchObject({
       standard: 45,
       'with-finals': 605,
     });
@@ -241,7 +241,7 @@ describe('an entity transfer writes the charts of a brought entity and of a merg
       })
     ).id;
     await read(target);
-    expect(num(stored(a, target, 'numerology')[0]).expression).toEqual(n(3, 66));
+    expect(num((await stored(a, target, 'numerology'))[0]).expression).toEqual(n(3, 66));
     const i = newId();
     const zip = transferZip({
       root: i,
@@ -256,7 +256,7 @@ describe('an entity transfer writes the charts of a brought entity and of a merg
       ],
     });
     await importOk(c, zip, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    const [rn, rg] = [stored(a, target, 'numerology'), stored(a, target, 'gematria')];
+    const [rn, rg] = [await stored(a, target, 'numerology'), await stored(a, target, 'gematria')];
     expect(rn).toHaveLength(1);
     expect(rg).toHaveLength(1);
     expect(num(rn[0]).expression).toEqual(n(11, 38));
@@ -272,7 +272,7 @@ describe('an entity transfer writes the charts of a brought entity and of a merg
       })
     ).id;
     await read(target);
-    const before = stored(a, target, 'numerology')[0];
+    const before = (await stored(a, target, 'numerology'))[0];
     const i = newId();
     const zip = transferZip({
       root: i,
@@ -289,10 +289,10 @@ describe('an entity transfer writes the charts of a brought entity and of a merg
     await importOk(c, zip, { decisions: { [i]: merge(target, 'mine') } }, false);
     // the Latin spelling stays (the target's own wins), the Hebrew one is new: gematria appears, numerology is the same chart (the merge
     // writes the snapshots again, so the row is a new one with the same hash and the same payload)
-    expect(stored(a, target, 'numerology')[0]?.input_hash).toBe(before?.input_hash);
-    expect(stored(a, target, 'numerology')[0]?.payload).toEqual(before?.payload);
-    expect(num(stored(a, target, 'numerology')[0]).expression).toEqual(n(3, 66));
-    expect(gem(stored(a, target, 'gematria')[0]).values.standard).toBe(18);
+    expect((await stored(a, target, 'numerology'))[0]?.input_hash).toBe(before?.input_hash);
+    expect((await stored(a, target, 'numerology'))[0]?.payload).toEqual(before?.payload);
+    expect(num((await stored(a, target, 'numerology'))[0]).expression).toEqual(n(3, 66));
+    expect(gem((await stored(a, target, 'gematria'))[0]).values.standard).toBe(18);
   });
 });
 

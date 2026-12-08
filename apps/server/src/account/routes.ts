@@ -22,9 +22,9 @@ export const accountHandlers = {
     if (!mine?.key || foldUsername(body.confirm) !== mine.key)
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase); // throttled like every passphrase check
-    assertNotLastAdmin(app.db, id); // no await between this check and the transaction in purgeAccount
+    await assertNotLastAdmin(app.db, id); // no await between this check and the transaction in purgeAccount
     await purgeAccount(app, id);
-    endSession(req); // the rows are gone; this clears the cookie
+    await endSession(req); // the rows are gone; this clears the cookie
     req.c.header('clear-site-data', '"cache"'); // photos may sit in the browser's cache (as a logout)
     return { id };
   },

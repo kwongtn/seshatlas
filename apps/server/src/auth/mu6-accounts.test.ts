@@ -63,7 +63,7 @@ const problem = async (res: Response) => ({
   status: res.status,
   code: ((await res.json()) as { code: string }).code,
 });
-const accounts = () => await s.ctx.db.rows(s.ctx.db.select().from(users));
+const accounts = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(users));
 
 describe('single use holds under a race (T2)', () => {
   it('five browsers present one invitation at the same instant: one account, one winner, one audit line', async () => {
@@ -80,10 +80,10 @@ describe('single use holds under a race (T2)', () => {
     for (const r of answers.filter((a) => a.status !== 201)) expect([404, 429]).toContain(r.status);
     expect(answers.filter((r) => r.status === 404).length).toBeGreaterThanOrEqual(1);
 
-    expect(accounts()).toHaveLength(2); // Ada and one winner
+    expect(await accounts()).toHaveLength(2); // Ada and one winner
     const winner = answers.findIndex((a) => a.status === 201);
     const row = await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id)));
-    expect(row?.used_by).toBe(accounts().find((a) => a.username === names[winner])?.id);
+    expect(row?.used_by).toBe((await accounts()).find((a) => a.username === names[winner])?.id);
     expect(
       await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'account.created'))),
     ).toHaveLength(1);
@@ -106,7 +106,7 @@ describe('single use holds under a race (T2)', () => {
     expect([ra.status, rb.status].sort()).toEqual([201, 409]);
     const lost = ra.status === 409 ? a : b;
     const loser = ra.status === 409 ? ca : cb;
-    expect(accounts().filter((u) => u.username === 'bea')).toHaveLength(1);
+    expect((await accounts()).filter((u) => u.username === 'bea')).toHaveLength(1);
     // The claim and the account are one transaction: the refused username did not burn the invitation.
     expect(
       (await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, lost.id))))?.used_at,
@@ -164,7 +164,7 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
     ]);
     expect([r1.status, r2.status].sort()).toEqual([200, 409]);
     expect((await problem(r1.status === 409 ? r1 : r2)).code).toBe('LAST_ADMIN');
-    expect(accounts().filter((u) => u.role === 'admin' && u.status === 'active')).toHaveLength(1);
+    expect((await accounts()).filter((u) => u.role === 'admin' && u.status === 'active')).toHaveLength(1);
   });
 
   it('two administrators disable each other, and one of each pair is refused', async () => {
@@ -175,7 +175,7 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
       bea.patch(`/api/people/${ada}`, { status: 'disabled' }),
     ]);
     expect([r1.status, r2.status].sort()).toEqual([200, 409]);
-    expect(accounts().filter((u) => u.role === 'admin' && u.status === 'active')).toHaveLength(1);
+    expect((await accounts()).filter((u) => u.role === 'admin' && u.status === 'active')).toHaveLength(1);
   });
 
   it('three administrators race to leave: one is always left', async () => {
@@ -192,7 +192,7 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
       cy.patch(`/api/people/${ada}`, { role: 'member', passphrase: 'cy has a long passphrase' }),
     ]);
     expect(
-      accounts().filter((u) => u.role === 'admin' && u.status === 'active').length,
+      (await accounts()).filter((u) => u.role === 'admin' && u.status === 'active').length,
     ).toBeGreaterThanOrEqual(1);
     expect(answers.map((r) => r.status).filter((st) => st === 200).length).toBeLessThanOrEqual(2);
   });
@@ -257,16 +257,16 @@ describe('an invitation or a reset link is dead at its time and not a millisecon
 describe('a cookie planted before a sign-in is never adopted (T6)', () => {
   const PLANTED = 'planted-by-someone-else-0123456789abcdefghijklmnop';
   const plant = (c: TestClient) => c.cookies.set(SESSION_COOKIE, PLANTED);
-  const planted = () =>
+  const planted = /*@m11*/async () =>
     await s.ctx.db.rows(s.ctx.db
       .select()
       .from(sessions)
       .where(eq(sessions.token_hash, sha256Hex(PLANTED))));
-  const fresh = (c: TestClient) => {
+  const fresh = /*@m11*/async (c: TestClient) => {
     const now = c.cookies.get(SESSION_COOKIE);
     expect(now, 'a session cookie was issued').toBeTruthy();
     expect(now).not.toBe(PLANTED);
-    expect(planted()).toHaveLength(0);
+    expect(await planted()).toHaveLength(0);
     return now as string;
   };
 
@@ -275,7 +275,7 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
     const c = await browser();
     plant(c);
     expect((await c.post('/api/login', { username: 'bea', passphrase: BEA })).status).toBe(200);
-    fresh(c);
+    await fresh(c);
   });
 
   it('login as someone else ends the session the browser held', async () => {
@@ -315,7 +315,7 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
     expect((await c.post('/api/invites/accept', acceptBody(tokenOf(inv.link), 'bea'))).status).toBe(
       201,
     );
-    fresh(c);
+    await fresh(c);
   });
 
   it('accepting a reset link', async () => {
@@ -326,7 +326,7 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
     expect(
       (await c.post('/api/reset/accept', { token: link.token, passphrase: NEW_PASS })).status,
     ).toBe(200);
-    fresh(c);
+    await fresh(c);
   });
 
   it('changing the passphrase: the old cookie and every other session die, the new cookie differs', async () => {
@@ -425,7 +425,7 @@ describe('the step-up passphrase cannot be skipped (T5)', () => {
   it('every way of changing a role without proving the passphrase is refused', async () => {
     const bea = await s.addUser({ name: 'Bea', passphrase: BEA });
     const url = `/api/people/${bea.userId}`;
-    const role = () => accounts().find((u) => u.id === bea.userId)?.role;
+    const role = /*@m11*/async () => (await accounts()).find((u) => u.id === bea.userId)?.role;
     expect(await problem(await s.client.patch(url, { role: 'admin' }))).toEqual({
       status: 403,
       code: 'STEP_UP_REQUIRED',
@@ -442,7 +442,7 @@ describe('the step-up passphrase cannot be skipped (T5)', () => {
     expect(
       (await problem(await s.client.patch(url, { role: 'admin', passphrase: BEA }))).code,
     ).toBe('AUTH_FAILED');
-    expect(role()).toBe('member');
+    expect(await role()).toBe('member');
     // a stale passphrase: the admin changed it in another session, the old one proves nothing
     s.advance(3_600_001);
     expect(
@@ -456,9 +456,9 @@ describe('the step-up passphrase cannot be skipped (T5)', () => {
     expect(
       (await problem(await s.client.patch(url, { role: 'admin', passphrase: PASSPHRASE }))).code,
     ).toBe('AUTH_FAILED');
-    expect(role()).toBe('member');
+    expect(await role()).toBe('member');
     expect((await s.client.patch(url, { role: 'admin', passphrase: NEW_PASS })).status).toBe(200);
-    expect(role()).toBe('admin');
+    expect(await role()).toBe('admin');
   });
 
   it('what needs no passphrase changes no role: a status, a quota, or the role the account already has', async () => {
@@ -469,7 +469,7 @@ describe('the step-up passphrase cannot be skipped (T5)', () => {
       200,
     );
     expect((await s.client.patch(url, { role: 'member' })).status).toBe(200); // the same role: no change, no step-up
-    expect(accounts().find((u) => u.id === bea.userId)).toMatchObject({
+    expect((await accounts()).find((u) => u.id === bea.userId)).toMatchObject({
       role: 'member',
       status: 'active',
     });

@@ -41,15 +41,15 @@ import { defined, hiddenSql, redactNullable, redactStrings } from './visibility.
 
 const json = (data: unknown) => JSON.stringify(data, null, 2);
 
-function visibleEntity(ctx: Ctx, id: string): EntityRow {
-  const row = entityRow(ctx.app.db, id);
+/*@m11*/async function visibleEntity(ctx: Ctx, id: string): Promise<EntityRow> {
+  const row = await entityRow(ctx.app.db, id);
   if (!row || row.user_id !== ctx.userId || row.deleted_at !== null) throw notFound('Entity');
   if (ctx.hidden.includes(id)) throw notFound('Entity');
   return row;
 }
 
-function profileOrRefuse(ctx: Ctx, id: string): RedactionProfile {
-  const g = profileFor(ctx, [id]);
+/*@m11*/async function profileOrRefuse(ctx: Ctx, id: string): Promise<RedactionProfile> {
+  const g = await profileFor(ctx, [id]);
   if (!g.ok)
     throw new ToolError(
       'CONSENT_REQUIRED',
@@ -64,10 +64,10 @@ function profileOrRefuse(ctx: Ctx, id: string): RedactionProfile {
  * the client may not see is dropped; the rest is named under the stricter of this profile and the target's
  * own consent floor.
  */
-function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitive: boolean) {
+/*@m11*/async function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitive: boolean) {
   const { app } = ctx;
   const red = ctx.redactor(profile);
-  const e = redactableEntities(app.db, [row.id], sensitive).get(row.id);
+  const e = (await redactableEntities(app.db, [row.id], sensitive)).get(row.id);
   if (!e) throw notFound('Entity');
   const base = {
     id: row.id,
@@ -83,10 +83,10 @@ function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitiv
     .orderBy(asc(entityLinks.position))))
     .flatMap((l) => {
       if (ctx.hidden.includes(l.target_id)) return [];
-      const g = profileFor(ctx, [l.target_id]);
+      const g = await profileFor(ctx, [l.target_id]);
       return g.ok ? [{ l, profile: strictestProfile(profile, g.profile) }] : [];
     });
-  const names = redactableEntities(
+  const names = await redactableEntities(
     app.db,
     links.map(({ l }) => l.target_id),
     false,
@@ -122,14 +122,14 @@ function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitiv
 }
 
 /** What the client can see of an entity, as one string: used to keep search from naming real people. */
-function visibleText(ctx: Ctx, row: EntityRow, profile: RedactionProfile): string {
-  return json(entityOut(ctx, row, profile, false).view).toLowerCase();
+/*@m11*/async function visibleText(ctx: Ctx, row: EntityRow, profile: RedactionProfile): Promise<string> {
+  return json((await entityOut(ctx, row, profile, false)).view).toLowerCase();
 }
 
 const SCAN_PAGE = 100;
 const SCAN_PAGES = 10;
 
-export function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Outcome {
+export /*@m11*/async function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Promise<Outcome> {
   const { app } = ctx;
   const tokens = a.query
     ? a.query
@@ -142,21 +142,21 @@ export function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Outcome {
     app,
     { cursor: a.cursor, limit: a.limit, maxPages: SCAN_PAGES },
     (at) =>
-      listEntities(app, ctx.userId, {
+      await listEntities(app, ctx.userId, {
         ...defined({ q: a.query?.trim() || undefined, type: a.type, cursor: at ?? undefined }),
         ...(ctx.p.canSeeClients ? {} : { is_client: false }),
         deleted: 'exclude',
         limit: SCAN_PAGE,
       } as never),
     (s) => {
-      const row = entityRow(app.db, s.id);
+      const row = await entityRow(app.db, s.id);
       if (!row || ctx.hidden.includes(row.id)) return undefined;
-      const g = profileFor(ctx, [row.id]);
+      const g = await profileFor(ctx, [row.id]);
       if (!g.ok) return undefined; // the consent gate
       const profile = strictestProfile(ctx.p.redaction, g.profile);
       // Search must match what the client can see, not the stored real name.
       if (tokens.length && profile !== 'none') {
-        const hay = visibleText(ctx, row, profile);
+        const hay = await visibleText(ctx, row, profile);
         if (!tokens.every((t) => hay.includes(t))) return undefined;
       }
       return { row, profile };
@@ -167,7 +167,7 @@ export function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Outcome {
   const named = new Set<string>();
   const profiles: RedactionProfile[] = [ctx.p.redaction];
   for (const { row, profile } of kept) {
-    const out = entityOut(ctx, row, profile, false);
+    const out = await entityOut(ctx, row, profile, false);
     for (const id of out.linked) named.add(id);
     profiles.push(profile);
     ids.push(row.id);
@@ -188,11 +188,11 @@ export function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Outcome {
   };
 }
 
-export function getEntity(ctx: Ctx, a: Args<'get_entity'>): Outcome {
-  const row = visibleEntity(ctx, a.entity_id);
-  const profile = profileOrRefuse(ctx, row.id);
+export /*@m11*/async function getEntity(ctx: Ctx, a: Args<'get_entity'>): Promise<Outcome> {
+  const row = await visibleEntity(ctx, a.entity_id);
+  const profile = await profileOrRefuse(ctx, row.id);
   const sensitive = ctx.p.scopes.includes('entities:read_sensitive');
-  const out = entityOut(ctx, row, profile, sensitive);
+  const out = await entityOut(ctx, row, profile, sensitive);
   return {
     text: json(out.view),
     target: { type: 'entity', ids: [row.id] },
@@ -220,8 +220,8 @@ export async function getAstroContext(ctx: Ctx, a: Args<'get_astro_context'>): P
       q.error.issues[0]?.message ?? 'datetime and tz do not agree.',
     );
   const { app } = ctx;
-  const src = chartSource(app, ctx.userId);
-  const now = userNow(app, ctx.userId);
+  const src = await chartSource(app, ctx.userId);
+  const now = await userNow(app, ctx.userId);
   const snapshots = [];
   // The Western sky is facts about the instant, like the moon: always in, whatever SESHATLAS_PROVIDERS says.
   const ids = [...new Set([...app.config.providers, 'western-astrology'])];
@@ -234,7 +234,7 @@ export async function getAstroContext(ctx: Ctx, a: Args<'get_astro_context'>): P
         // The western sky follows the person's western options and pack; lunar and moon read none of them.
         id === 'western-astrology'
           ? skyOptions(chartOptionsFor(app, id, src))
-          : providerOptions(app, ctx.userId),
+          : await providerOptions(app, ctx.userId),
         { now },
       ).catch((e: unknown) => {
         // The calendars cover a bounded span of years; a date outside it is the caller's input to fix.
@@ -255,9 +255,9 @@ export async function getAstroContext(ctx: Ctx, a: Args<'get_astro_context'>): P
 }
 
 export async function getEntityChart(ctx: Ctx, a: Args<'get_entity_chart'>): Promise<Outcome> {
-  const row = visibleEntity(ctx, a.entity_id);
-  const profile = profileOrRefuse(ctx, row.id);
-  const o = settingsDoc(ctx.app, ctx.userId).redaction_options;
+  const row = await visibleEntity(ctx, a.entity_id);
+  const profile = await profileOrRefuse(ctx, row.id);
+  const o = (await settingsDoc(ctx.app, ctx.userId)).redaction_options;
   // Every chart pins the birth date (and time) and is read at a day: the bundle's gate (not under strip, not
   // when dates are coarsened to the month).
   if (!chartsMayLeave(profile, o, profile !== 'none' && o.coarsen_dates === 'month'))
@@ -266,10 +266,10 @@ export async function getEntityChart(ctx: Ctx, a: Args<'get_entity_chart'>): Pro
       "Charts are not available under this client's redaction profile, because they would reveal the birth date and time.",
     );
   const { app } = ctx;
-  const s = chartSource(app, ctx.userId);
-  const as_of = a.as_of ?? todayOf(app, s.tz);
+  const s = await chartSource(app, ctx.userId);
+  const as_of = a.as_of ?? await todayOf(app, s.tz);
   const periods = (a.periods ?? []) as ChartPeriod[];
-  const locale = localeChain(app, ctx.userId)[0] ?? 'en';
+  const locale = (await localeChain(app, ctx.userId))[0] ?? 'en';
   const entries = await chartsAsOf(
     app,
     s,
@@ -277,7 +277,7 @@ export async function getEntityChart(ctx: Ctx, a: Args<'get_entity_chart'>): Pro
     { at: noonOf(as_of, s.tz), tz: s.tz },
     { language: locale, withholdPlace: !chartPlaceMayLeave(profile, o) },
   );
-  const snaps = storedSnapshots(app, app.db, { type: 'entity', id: row.id }).filter(
+  const snaps = (await storedSnapshots(app, app.db, { type: 'entity', id: row.id })).filter(
     (x) => !(CHART_IDS as readonly string[]).includes(x.provider_id),
   );
   return {
@@ -311,7 +311,7 @@ export async function getEntityChart(ctx: Ctx, a: Args<'get_entity_chart'>): Pro
   };
 }
 
-export function getStatistics(ctx: Ctx, a: Args<'get_statistics'>): Outcome {
+export /*@m11*/async function getStatistics(ctx: Ctx, a: Args<'get_statistics'>): Promise<Outcome> {
   const query = {
     ...defined({
       method: a.method,
@@ -325,13 +325,13 @@ export function getStatistics(ctx: Ctx, a: Args<'get_statistics'>): Outcome {
     }),
     granularity: a.granularity,
   } as Parameters<typeof statsReadings>[2];
-  const excluded = hiddenSql([...ctx.hidden, ...blockedByConsent(ctx)]);
+  const excluded = hiddenSql([...ctx.hidden, ...await blockedByConsent(ctx)]);
   const red: Redactor = ctx.redactor(ctx.p.redaction);
   // A tag filter is a name oracle ("tags: ['Alexandra Quill']" confirms the name): under redaction, tags
   // are compared as the client sees them (case-insensitively, like the tag names themselves).
   const redacted = ctx.p.redaction !== 'none';
   const wanted = (a.tags ?? []).map((t) => t.toLowerCase());
-  const readings = statsReadings(ctx.app, ctx.userId, query, excluded ? [excluded] : [])
+  const readings = (await statsReadings(ctx.app, ctx.userId, query, excluded ? [excluded] : []))
     .map((r) => (redacted ? { ...r, tags: r.tags.map((t) => red.text(t)) } : r))
     .filter((r) => !redacted || wanted.every((t) => r.tags.some((x) => x.toLowerCase() === t)));
   const filter = defined({

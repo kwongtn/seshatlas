@@ -49,32 +49,32 @@ describe('reqNow', () => {
   it('reads the zone once per request', async () => {
     const user = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string };
     const req = { app: s.ctx, session: { userId: user.id, role: 'admin' } } as unknown as Req;
-    expect(reqTz(req)).toBe('Asia/Kuala_Lumpur');
+    expect(await reqTz(req)).toBe('Asia/Kuala_Lumpur');
     sqliteClient(s.ctx.db).prepare("UPDATE settings SET data = json_set(data, '$.tz', 'UTC')").run();
-    expect(reqNow(req)).toBe('2026-10-31T17:48:00+08:00'); // still the zone read first
-    expect(reqTz(req)).toBe('Asia/Kuala_Lumpur'); // cached on the request, not read again
-    expect(userTz(s.ctx, user.id)).toBe('UTC'); // a new request reads it afresh
+    expect(await reqNow(req)).toBe('2026-10-31T17:48:00+08:00'); // still the zone read first
+    expect(await reqTz(req)).toBe('Asia/Kuala_Lumpur'); // cached on the request, not read again
+    expect(await userTz(s.ctx, user.id)).toBe('UTC'); // a new request reads it afresh
   });
 
-  it('falls back to the instance zone with no session or no settings', () => {
+  it('falls back to the instance zone with no session or no settings', /*@m11*/async () => {
     const anon = { app: s.ctx, session: null } as unknown as Req;
-    expect(reqTz(anon)).toBe('Asia/Kuala_Lumpur');
-    expect(userTz(s.ctx, null)).toBe('Asia/Kuala_Lumpur');
-    expect(userTz(s.ctx, 'nobody')).toBe('Asia/Kuala_Lumpur');
+    expect(await reqTz(anon)).toBe('Asia/Kuala_Lumpur');
+    expect(await userTz(s.ctx, null)).toBe('Asia/Kuala_Lumpur');
+    expect(await userTz(s.ctx, 'nobody')).toBe('Asia/Kuala_Lumpur');
   });
 });
 
 describe('serverNow(app) uses the instance default zone', () => {
   it('is the zone the first account chose at setup, and follows the admin setting', async () => {
-    expect(instanceTz(s.ctx)).toBe('Asia/Kuala_Lumpur');
-    expect(serverNow(s.ctx)).toBe('2026-10-31T17:48:00+08:00');
+    expect(await instanceTz(s.ctx)).toBe('Asia/Kuala_Lumpur');
+    expect(await serverNow(s.ctx)).toBe('2026-10-31T17:48:00+08:00');
     await s.client.ok(s.client.put('/api/instance-settings', { default_tz: 'Europe/Paris' }));
-    expect(serverNow(s.ctx)).toBe('2026-10-31T10:48:00+01:00');
-    expect(serverNow(s.ctx, 'UTC')).toBe('2026-10-31T09:48:00+00:00');
+    expect(await serverNow(s.ctx)).toBe('2026-10-31T10:48:00+01:00');
+    expect(await serverNow(s.ctx, 'UTC')).toBe('2026-10-31T09:48:00+00:00');
   });
 
   it('falls back to the operator zone while the instance row does not exist', async () => {
     sqliteClient(s.ctx.db).prepare('DELETE FROM instance_settings').run();
-    expect(instanceTz(s.ctx)).toBe(s.ctx.config.defaultTz);
+    expect(await instanceTz(s.ctx)).toBe(s.ctx.config.defaultTz);
   });
 });

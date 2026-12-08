@@ -23,11 +23,11 @@ async function main(): Promise<void> {
     }
     throw e;
   }
-  const app = createContext(config);
+  const app = await createContext(config);
   await installBuiltins(app);
   await initEphemeris({ dataDir: config.dataDir, log: app.log }); // Swiss Ephemeris, or astronomy-engine with a typed reason
-  bootAccounts(app);
-  if (config.devPassphrase && !hasPassphrase(app.db)) {
+  await bootAccounts(app);
+  if (config.devPassphrase && !await hasPassphrase(app.db)) {
     await createUser(app, {
       name: 'Dev',
       username: 'dev',
@@ -36,9 +36,9 @@ async function main(): Promise<void> {
     });
     app.log.warn('development admin "dev" created from SESHATLAS_DEV_PASSPHRASE');
   }
-  prepareSetup(app);
+  await prepareSetup(app);
   const scheduler = new Scheduler(app);
-  scheduler.start();
+  await scheduler.start();
   const server = serve(
     { fetch: createApp(app).fetch, hostname: config.host, port: config.port },
     (info) =>

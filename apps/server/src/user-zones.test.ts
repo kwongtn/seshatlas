@@ -140,14 +140,14 @@ describe('rows are stamped in the zone of the person they belong to', () => {
     await act(bea, BEA);
     await act(carl, CARL);
     // Jobs and the OAuth store write audit rows for a person with no request: the same rule.
-    audit(s.ctx, {
+    await audit(s.ctx, {
       userId: bea.userId,
       actor: 'system',
       action: 'retention.due',
       target_type: 'retention',
       details: {},
     });
-    recordAudit(s.ctx, s.ctx.db, {
+    await recordAudit(s.ctx, s.ctx.db, {
       userId: carl.userId,
       actor: 'user',
       action: 'oauth.test',
@@ -180,15 +180,15 @@ describe('rows are stamped in the zone of the person they belong to', () => {
   });
 
   it('userNow reads the person, falls back to the instance, and follows a change of zone', async () => {
-    expect(userNow(s.ctx, bea.userId)).toBe(BEA.at);
-    expect(userNow(s.ctx, carl.userId)).toBe(CARL.at);
-    expect(userNow(s.ctx, null)).toBe('2026-10-31T17:48:00+08:00');
-    expect(userNow(s.ctx, 'nobody')).toBe('2026-10-31T17:48:00+08:00');
-    expect(instanceTz(s.ctx)).toBe('Asia/Kuala_Lumpur');
+    expect(await userNow(s.ctx, bea.userId)).toBe(BEA.at);
+    expect(await userNow(s.ctx, carl.userId)).toBe(CARL.at);
+    expect(await userNow(s.ctx, null)).toBe('2026-10-31T17:48:00+08:00');
+    expect(await userNow(s.ctx, 'nobody')).toBe('2026-10-31T17:48:00+08:00');
+    expect(await instanceTz(s.ctx)).toBe('Asia/Kuala_Lumpur');
     const cur = await bea.ok<Settings & Record<string, unknown>>(bea.get('/api/settings'));
     const { ics_feed_url: _f, providers: _p, updated_at: _u, ...rest } = cur;
     await bea.ok(bea.put('/api/settings', { ...rest, tz: 'Europe/Paris' }));
-    expect(userNow(s.ctx, bea.userId)).toBe('2026-10-31T10:48:00+01:00');
-    expect(instanceTz(s.ctx)).toBe('Asia/Kuala_Lumpur'); // a member's zone never moves the instance's
+    expect(await userNow(s.ctx, bea.userId)).toBe('2026-10-31T10:48:00+01:00');
+    expect(await instanceTz(s.ctx)).toBe('Asia/Kuala_Lumpur'); // a member's zone never moves the instance's
   });
 });

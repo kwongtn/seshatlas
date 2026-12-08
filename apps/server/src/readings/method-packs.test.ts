@@ -303,10 +303,10 @@ describe('several I Ching packs', () => {
       installPackFiles(s.ctx, files, { source: 'import', onConflict: 'replace' }),
     ).rejects.toMatchObject({ code: 'PACK_CONFLICT' });
     await s.ctx.db.exec(s.ctx.db.update(packs).set({ source: 'builtin' }).where(eq(packs.pack_id, ALT)));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     await installPackFiles(s.ctx, files, { source: 'builtin', onConflict: 'replace' });
     await s.ctx.db.exec(s.ctx.db.update(packs).set({ source: 'import' }).where(eq(packs.pack_id, ALT)));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     expect(await ids('Second gloss')).toEqual([newReading.reading.id]);
     expect(await ids('Alt gloss')).toEqual([]);
     expect(primary(await view(newReading.reading.id))).toBe('Second gloss 1');

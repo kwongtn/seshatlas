@@ -87,21 +87,21 @@ async function run(
   scopes: readonly McpScope[],
   fn: () => Outcome | Promise<Outcome>,
 ): Promise<{ text: string; isError: boolean }> {
-  const fail = (code: CallRecord['result'], message: string) => {
-    recordCall(ctx, { tool: name, result: code });
+  const fail = /*@m11*/async (code: CallRecord['result'], message: string) => {
+    await recordCall(ctx, { tool: name, result: code });
     return { text: JSON.stringify({ error: code, message }), isError: true };
   };
   const lacking = missing(ctx, scopes);
   if (lacking.length) {
     // Unreachable over HTTP (the scope challenge answers first); kept as the second lock on the door.
-    recordPermissionRequest(ctx.app, ctx.p.clientId, name, lacking);
-    return fail('FORBIDDEN', refusalText(lacking));
+    await recordPermissionRequest(ctx.app, ctx.p.clientId, name, lacking);
+    return await fail('FORBIDDEN', refusalText(lacking));
   }
   try {
     const o = await fn();
-    const exportId = o.disclosed ? recordDisclosure(ctx, o.disclosed, o.text) : undefined;
-    recordScopeUse(ctx.app, ctx.p.clientId, scopes);
-    recordCall(ctx, {
+    const exportId = o.disclosed ? await recordDisclosure(ctx, o.disclosed, o.text) : undefined;
+    await recordScopeUse(ctx.app, ctx.p.clientId, scopes);
+    await recordCall(ctx, {
       tool: name,
       result: 'ok',
       target: o.target,
@@ -115,9 +115,9 @@ async function run(
       te = toolFromApp(e);
     } catch {
       ctx.app.log.error({ err: e, tool: name }, 'mcp tool failed');
-      return fail('INTERNAL', 'Something went wrong on the server.');
+      return await fail('INTERNAL', 'Something went wrong on the server.');
     }
-    return fail(te.code, te.message);
+    return await fail(te.code, te.message);
   }
 }
 
@@ -140,11 +140,11 @@ function challenge(
 ): ScopeChallengeHandler | undefined {
   if (!scopes.length) return undefined;
   const required = scopes as unknown as readonly [string, ...string[]];
-  return ({ authInfo }) => {
+  return /*@m11*/async ({ authInfo }) => {
     const lacking = scopes.filter((s) => !authInfo?.scopes.includes(s));
     if (!lacking.length) return undefined;
-    recordCall(ctx, { tool: label, result: 'FORBIDDEN', extra: { missing: lacking } });
-    recordPermissionRequest(ctx.app, ctx.p.clientId, label, lacking);
+    await recordCall(ctx, { tool: label, result: 'FORBIDDEN', extra: { missing: lacking } });
+    await recordPermissionRequest(ctx.app, ctx.p.clientId, label, lacking);
     return { scopes: required, errorDescription: CHALLENGE_TEXT };
   };
 }
@@ -192,8 +192,8 @@ function promptToggles(a: z.output<typeof PROMPT_ARGS>): BundleToggles {
   return t;
 }
 
-export function buildMcpServer(app: AppContext, p: Principal): McpServer {
-  const ctx = makeCtx(app, p);
+export /*@m11*/async function buildMcpServer(app: AppContext, p: Principal): Promise<McpServer> {
+  const ctx = await makeCtx(app, p);
   const server = new McpServer(
     { name: 'seshatlas', title: 'Seshatlas', version: SERVER_VERSION },
     {
@@ -257,7 +257,7 @@ export function buildMcpServer(app: AppContext, p: Principal): McpServer {
                 format: 'markdown',
               });
             case 'entities':
-              return getEntity(ctx, { entity_id: target.id });
+              return await getEntity(ctx, { entity_id: target.id });
           }
         });
         if (r.isError) throw protocolFailure(r);

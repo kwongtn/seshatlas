@@ -50,7 +50,7 @@ type AnswersPatch = Readonly<Record<string, AnswerInput>>;
 const cases = rectificationCases;
 const revisions = rectificationCaseRevisions;
 
-export function caseRow(db: Exec, id: string): CaseRow | undefined {
+export /*@m11*/async function caseRow(db: Exec, id: string): Promise<CaseRow | undefined> {
   // scope: by-id helper; every caller compares user_id (ownCase, undoAnswer, patchCase)
   return await db.row(db.select().from(cases).where(eq(cases.id, id)));
 }
@@ -174,7 +174,7 @@ function rangeProblems(settings: CaseSettings): ProblemDetail[] {
 }
 
 /** `entity_id` must be a person (live or trashed) of this user. */
-function entityProblems(db: Exec, userId: string, id: string | null | undefined): ProblemDetail[] {
+/*@m11*/async function entityProblems(db: Exec, userId: string, id: string | null | undefined): Promise<ProblemDetail[]> {
   if (!id) return [];
   // scope: by id; the owner is compared on the next line
   const e = await db.row(db
@@ -252,13 +252,13 @@ function mergeAnswers(
  * `row` is the state to keep. At `max_revisions_per_case` the oldest `leave` revision goes first, then the oldest of any kind (never the new one).
  * D2 (restore, save version), A2 (adopt, with `previous_birth`) and `ensureUpgradeRevision` all come through here.
  */
-export function writeRevision(
+export /*@m11*/async function writeRevision(
   app: AppContext,
   tx: Exec,
   row: CaseRow,
   reason: Reason,
   extra: Pick<CaseRevisionSnapshot, 'previous_birth'> = {},
-): number {
+): Promise<number> {
   // scope: by id of the case the caller owns (writeRevision)
   const newest = await tx.row(tx.select({ n: cases.revision }).from(cases).where(eq(cases.id, row.id)));
   const n = (newest?.n ?? row.revision) + 1;
@@ -277,7 +277,7 @@ export function writeRevision(
       revision: n,
       snapshot,
       reason,
-      created_at: userNow(app, row.user_id),
+      created_at: await userNow(app, row.user_id),
     }));
   // scope: by id of the case the caller owns (writeRevision)
   await tx.exec(tx.update(cases).set({ revision: n }).where(eq(cases.id, row.id)));
@@ -310,18 +310,18 @@ export function writeRevision(
  * does the rest of its write. A GET never calls this (contracts 6.1). A pack that is no longer installed leaves the record as it was, except a
  * retired built-in, which moves to the active pack (ADR-0114).
  */
-export function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): CaseRow {
+export /*@m11*/async function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): Promise<CaseRow> {
   const rec = row.packs.rectification;
   const hash = rec ? currentPackHash(app, rec.ref) : null;
   // A retired built-in moves to the person's active pack (the answers keep their question ids); null while none is usable.
   const moved =
     rec && isRetiredRef(rec.ref)
-      ? activePackRef(app, row.user_id)
+      ? await activePackRef(app, row.user_id)
       : rec && hash && hash !== rec.hash
         ? { ref: rec.ref, hash }
         : null;
   if (row.engine_version === RECTIFY_ENGINE_VERSION && !moved) return row;
-  const revision = writeRevision(app, tx, row, 'upgrade');
+  const revision = await writeRevision(app, tx, row, 'upgrade');
   const packs: CasePacks = moved ? { rectification: moved } : row.packs;
   const next = {
     engine_version: RECTIFY_ENGINE_VERSION,
@@ -398,13 +398,13 @@ export async function createCase(
   body: CreateBody,
 ): Promise<CaseView> {
   const settings = body.settings ?? CaseSettings.parse({});
-  refused('REFERENCE_INVALID', entityProblems(app.db, userId, body.entity_id));
+  refused('REFERENCE_INVALID', await entityProblems(app.db, userId, body.entity_id));
   refused('VALIDATION_FAILED', rangeProblems(settings));
-  const packs: CasePacks = { rectification: activePackRef(app, userId) };
+  const packs: CasePacks = { rectification: await activePackRef(app, userId) };
   const pack = packs.rectification ? loadQuestionPack(app, packs.rectification.ref) : null;
   const patch = body.answers ?? {};
   refused('VALIDATION_FAILED', validateAnswers(patch, pack));
-  const now = userNow(app, userId);
+  const now = await userNow(app, userId);
   const row: CaseRow = {
     id: newId(),
     user_id: userId,
@@ -430,7 +430,7 @@ export async function createCase(
     // scope: row is built above with user_id: userId
     await tx.exec(tx.insert(cases).values(row));
   });
-  audit(app, {
+  await audit(app, {
     userId,
     actor: 'user',
     action: 'rectify.case.create',
@@ -464,17 +464,17 @@ export async function patchCase(
   id: string,
   body: PatchBody,
 ): Promise<CaseView> {
-  refused('REFERENCE_INVALID', entityProblems(app.db, userId, body.entity_id));
+  refused('REFERENCE_INVALID', await entityProblems(app.db, userId, body.entity_id));
   if (body.settings) refused('VALIDATION_FAILED', rangeProblems(body.settings));
   const out = await app.db.tx(async (tx) => {
-    const cur = caseRow(tx, id);
+    const cur = await caseRow(tx, id);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
-    const row = ensureUpgradeRevision(app, tx, cur);
+    const row = await ensureUpgradeRevision(app, tx, cur);
     const rec = row.packs.rectification;
     const pack = rec ? loadQuestionPack(app, rec.ref) : null;
     const patch = body.answers ?? {};
     refused('VALIDATION_FAILED', validateAnswers(patch, pack));
-    const now = userNow(app, userId);
+    const now = await userNow(app, userId);
     const merged = mergeAnswers(row.answers, patch, now);
     const next: CaseRow = {
       ...row,
@@ -534,7 +534,7 @@ export async function undoAnswer(
   key: AnswerKey,
 ): Promise<CaseView> {
   const out = await app.db.tx(async (tx) => {
-    const cur = caseRow(tx, id);
+    const cur = await caseRow(tx, id);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const [prev, ...rest] = cur.answers[key]?.history ?? [];
     if (!prev) return cur;
@@ -543,7 +543,7 @@ export async function undoAnswer(
       answers: { ...cur.answers, [key]: { ...prev, history: rest } },
       summary: null,
       input_hash: null,
-      updated_at: userNow(app, userId),
+      updated_at: await userNow(app, userId),
       updated_ms: app.clock(),
     };
     // scope: by id of the case read in this transaction and compared with userId

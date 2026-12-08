@@ -28,7 +28,7 @@ import type { Installed } from './registry.js';
 
 export const EMPTY_PERSONAL: PersonalPrompts = { blocks: [], templates: [] };
 
-export function loadPersonal(app: AppContext, userId: string): PersonalPrompts {
+export /*@m11*/async function loadPersonal(app: AppContext, userId: string): Promise<PersonalPrompts> {
   return (
     (await app.db.row(app.db.select().from(userPrompts).where(eq(userPrompts.user_id, userId))))?.doc ??
     EMPTY_PERSONAL
@@ -36,8 +36,8 @@ export function loadPersonal(app: AppContext, userId: string): PersonalPrompts {
 }
 
 /** The pack as the bundle and the catalog read it: live blocks and template versions only; null while empty. */
-export function personalPack(app: AppContext, userId: string): Installed<LoadedPrompts> | null {
-  const doc = loadPersonal(app, userId);
+export /*@m11*/async function personalPack(app: AppContext, userId: string): Promise<Installed<LoadedPrompts> | null> {
+  const doc = await loadPersonal(app, userId);
   const blocks: PromptBlock[] = doc.blocks
     .filter((b) => !b.deleted_at)
     .map(({ id, category, title, body, methods }) => ({
@@ -113,16 +113,16 @@ function makeRoom<T extends { deleted_at: string | null }>(rows: T[], limit: num
 }
 
 /** Runs `change` on a copy of the document and stores the result (size-limited), with one audit event. */
-function edit<T>(
+/*@m11*/async function edit<T>(
   req: Req,
   action: string,
   details: JsonObject,
   change: (doc: PersonalPrompts, now: string) => T,
-): T {
+): Promise<T> {
   const { app } = req;
   const userId = uid(req);
-  const now = reqNow(req);
-  const doc = structuredClone(loadPersonal(app, userId));
+  const now = await reqNow(req);
+  const doc = structuredClone(await loadPersonal(app, userId));
   const out = change(doc, now);
   if (Buffer.byteLength(JSON.stringify(doc), 'utf8') > PersonalLimits.doc_bytes)
     throw new AppError('PAYLOAD_TOO_LARGE');
@@ -130,7 +130,7 @@ function edit<T>(
     await tx.exec(tx.insert(userPrompts)
       .values({ user_id: userId, doc, updated_at: now })
       .onConflictDoUpdate({ target: userPrompts.user_id, set: { doc, updated_at: now } }));
-    recordAudit(app, tx, {
+    await recordAudit(app, tx, {
       userId,
       actor: 'user',
       action,
@@ -145,10 +145,10 @@ const liveBlock = (doc: PersonalPrompts, id: string) =>
   doc.blocks.find((b) => b.id === id && !b.deleted_at);
 
 export const personalPromptHandlers = {
-  'GET /api/prompts/personal': (_i, req) => loadPersonal(req.app, uid(req)),
+  'GET /api/prompts/personal': /*@m11*/async (_i, req) => await loadPersonal(req.app, uid(req)),
 
-  'POST /api/prompts/personal/blocks': ({ body }, req) =>
-    edit(req, 'prompt.block.create', { category: body.category }, (doc, now) => {
+  'POST /api/prompts/personal/blocks': /*@m11*/async ({ body }, req) =>
+    await edit(req, 'prompt.block.create', { category: body.category }, (doc, now) => {
       makeRoom(doc.blocks, PersonalLimits.blocks);
       if (doc.blocks.length >= PersonalLimits.blocks) throw tooMany('blocks');
       const taken = builtinBlockIds(req.app);
@@ -166,8 +166,8 @@ export const personalPromptHandlers = {
       return block;
     }),
 
-  'PUT /api/prompts/personal/blocks/:id': ({ params, body }, req) =>
-    edit(req, 'prompt.block.update', { category: body.category }, (doc, now) => {
+  'PUT /api/prompts/personal/blocks/:id': /*@m11*/async ({ params, body }, req) =>
+    await edit(req, 'prompt.block.update', { category: body.category }, (doc, now) => {
       const old = liveBlock(doc, params.id);
       if (!old) throw notFound('Block');
       // The id starts with its category (pack rule): a block cannot move to another category in place.
@@ -187,8 +187,8 @@ export const personalPromptHandlers = {
       return next;
     }),
 
-  'POST /api/prompts/personal/templates': ({ body }, req) =>
-    edit(req, 'prompt.template.create', { version: 1 }, (doc, now) => {
+  'POST /api/prompts/personal/templates': /*@m11*/async ({ body }, req) =>
+    await edit(req, 'prompt.template.create', { version: 1 }, (doc, now) => {
       makeRoom(doc.templates, PersonalLimits.templates);
       if (doc.templates.length >= PersonalLimits.templates) throw tooMany('templates');
       let id: string;
@@ -206,8 +206,8 @@ export const personalPromptHandlers = {
       return tpl;
     }),
 
-  'PUT /api/prompts/personal/templates/:id': ({ params, body }, req) =>
-    edit(req, 'prompt.template.version', {}, (doc, now) => {
+  'PUT /api/prompts/personal/templates/:id': /*@m11*/async ({ params, body }, req) =>
+    await edit(req, 'prompt.template.version', {}, (doc, now) => {
       const mine = doc.templates.filter((t) => t.id === params.id);
       if (!mine.length || mine.every((t) => t.deleted_at)) throw notFound('Template');
       makeRoom(doc.templates, PersonalLimits.templates);
@@ -225,14 +225,14 @@ export const personalPromptHandlers = {
       return tpl;
     }),
 
-  'DELETE /api/prompts/personal/:kind/:id': ({ params }, req) =>
-    setDeleted(req, params.kind, params.id, true),
-  'POST /api/prompts/personal/:kind/:id/restore': ({ params }, req) =>
-    setDeleted(req, params.kind, params.id, false),
+  'DELETE /api/prompts/personal/:kind/:id': /*@m11*/async ({ params }, req) =>
+    await setDeleted(req, params.kind, params.id, true),
+  'POST /api/prompts/personal/:kind/:id/restore': /*@m11*/async ({ params }, req) =>
+    await setDeleted(req, params.kind, params.id, false),
 } satisfies Partial<Handlers>;
 
-function setDeleted(req: Req, kind: 'blocks' | 'templates', id: string, deleted: boolean) {
-  return edit(req, deleted ? `prompt.${kind}.trash` : `prompt.${kind}.restore`, {}, (doc, now) => {
+/*@m11*/async function setDeleted(req: Req, kind: 'blocks' | 'templates', id: string, deleted: boolean) {
+  return await edit(req, deleted ? `prompt.${kind}.trash` : `prompt.${kind}.restore`, {}, (doc, now) => {
     const rows: { id: string; deleted_at: string | null }[] =
       kind === 'blocks' ? doc.blocks : doc.templates;
     const hit = rows.filter((r) => r.id === id);

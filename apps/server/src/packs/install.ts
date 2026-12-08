@@ -211,7 +211,7 @@ function publisherOf(manifest: object): string | null {
  * spread or method pack, or one of its placements pins it as a deck override. Replacing such a pack would change
  * what those readings say. Answers a yes or no only: how many, and whose, is never told to the admin (P7).
  */
-function pinnedByReadings(app: AppContext, ref: string): boolean {
+/*@m11*/async function pinnedByReadings(app: AppContext, ref: string): Promise<boolean> {
   // scope: the replace guard asks about every account's readings on purpose; it returns a boolean, never a row
   const reading = await app.db.row(app.db
     .select({ id: readings.id })
@@ -319,7 +319,7 @@ async function install(
       opts.onConflict === 'replace' &&
       opts.source !== 'builtin' &&
       same &&
-      pinnedByReadings(app, ref)
+      await pinnedByReadings(app, ref)
     ) {
       conflicts.push({
         code: 'PACK_CONFLICT',
@@ -400,7 +400,7 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
       moved.push(entry);
       await rename(s.tmp, s.final);
     }
-    const at = serverNow(app);
+    const at = await serverNow(app);
     const rows = await app.db.tx(async (tx) =>
       staged.map((s) => {
         const { manifest, kind } = s.loaded;
@@ -439,11 +439,11 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
         return row;
       }),
     );
-    app.packs.reload();
+    await app.packs.reload();
     // P3: orientation keys are a cache of the pinned deck; a replaced deck re-derives them.
     for (const st of staged)
       if (st.plan.replaces && st.loaded.kind === 'deck')
-        rederivePlacements(app, refOf(st.plan.replaces));
+        await rederivePlacements(app, refOf(st.plan.replaces));
     // ADR-0045: search text of cast readings carries the pack's names; rebuild it when a method pack changed.
     for (const adapter of new Set(
       staged.flatMap((st) => (st.loaded.kind === 'method' ? [st.loaded.manifest.adapter] : [])),

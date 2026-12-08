@@ -123,11 +123,11 @@ describe('a username is a single safe path segment, whatever it was made from', 
     expect(isUsername(id)).toBe(false);
   });
 
-  it('a free name keeps to 32 characters and the rule however many people share the base', () => {
+  it('a free name keeps to 32 characters and the rule however many people share the base', /*@m11*/async () => {
     const taken = new Set<string>();
     const fake = { select: () => ({ from: () => ({ where: () => ({ get: () => undefined }) }) }) };
-    expect(freeUsername(fake as never, 'a'.repeat(32))).toBe('a'.repeat(32));
-    expect(isUsername(freeUsername(fake as never, slugUsername('x'.repeat(200))))).toBe(true);
+    expect(await freeUsername(fake as never, 'a'.repeat(32))).toBe('a'.repeat(32));
+    expect(isUsername(await freeUsername(fake as never, slugUsername('x'.repeat(200))))).toBe(true);
     expect(taken.size).toBe(0);
   });
 });
@@ -142,11 +142,11 @@ describe('through the invitation, the display name and the importer', () => {
 
   it('checkUsername refuses a crafted name and folds a loud one to the quiet one that exists', async () => {
     for (const bad of ['..', '.', 'a/b', '../../x', 'A'.repeat(33), 'a\u0000bc', '%2E%2E%2E'])
-      expect(() => checkUsername(s.ctx.db, bad), JSON.stringify(bad)).toThrow(
+      expect(() => await checkUsername(s.ctx.db, bad), JSON.stringify(bad)).toThrow(
         expect.objectContaining({ code: 'USERNAME_INVALID' }),
       );
     // "ADA" is the same account as "ada": the second spelling is taken, not a second folder
-    expect(() => checkUsername(s.ctx.db, 'ADA')).toThrow(
+    expect(() => await checkUsername(s.ctx.db, 'ADA')).toThrow(
       expect.objectContaining({ code: 'USERNAME_TAKEN' }),
     );
   });

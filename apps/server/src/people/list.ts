@@ -13,7 +13,7 @@ import { settingsDoc } from '../settings/store.js';
 
 type Account = typeof users.$inferSelect;
 
-export function personView(app: AppContext, u: Account, callerId: string): Person {
+export /*@m11*/async function personView(app: AppContext, u: Account, callerId: string): Promise<Person> {
   const now = app.clock();
   const sessionRows = await app.db.rows(app.db
     .select({ at: sessions.token_hash })
@@ -33,27 +33,27 @@ export function personView(app: AppContext, u: Account, callerId: string): Perso
   return {
     id: u.id,
     username: u.username,
-    display_name: settingsDoc(app, u.id).name,
+    display_name: (await settingsDoc(app, u.id)).name,
     role: u.role,
     status: u.status,
     created_at: u.created_at,
     last_login_ms: u.last_login_ms,
     sessions: sessionRows.length,
     attachment_bytes: Number(bytes),
-    quota_bytes: u.quota_bytes ?? instanceDoc(app).default_quota_bytes,
+    quota_bytes: u.quota_bytes ?? (await instanceDoc(app)).default_quota_bytes,
     you: u.id === callerId,
   };
 }
 
-export const accountById = (db: Exec, id: string): Account | undefined =>
+export const accountById = /*@m11*/async (db: Exec, id: string): Promise<Account | undefined> =>
   await db.row(db.select().from(users).where(eq(users.id, id)));
 
-export function peopleList(req: Req, callerId: string): PeopleList {
+export /*@m11*/async function peopleList(req: Req, callerId: string): Promise<PeopleList> {
   const { app } = req;
   const rows = await app.db.rows(app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)));
   return {
-    items: rows.map((u) => personView(app, u, callerId)),
+    items: rows.map((u) => await personView(app, u, callerId)),
     max_users: app.config.maxUsers,
-    open_invites: openInvites(app.db, app.clock()).length,
+    open_invites: (await openInvites(app.db, app.clock())).length,
   };
 }

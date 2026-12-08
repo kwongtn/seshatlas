@@ -92,7 +92,7 @@ beforeAll(async () => {
   dir = join(tmp, 'data');
   const app = await openDataDir(dir, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
   seed(app);
-  closeDataDir(app);
+  await closeDataDir(app);
   const again = await openDataDir(dir, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
   db = sqliteClient(again.db); // read through one handle for the whole file (WAL: it sees the commands' writes)
 }, 60_000);

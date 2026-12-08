@@ -65,7 +65,7 @@ function answers(name: string): AnswersMap {
   });
 }
 
-function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name: string }) {
+/*@m11*/async function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name: string }) {
   const { name, ...rest } = over;
   const owner = await db().row(db().select().from(users));
   if (!owner) throw new Error('no owner');
@@ -111,12 +111,12 @@ function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name:
     }));
   return id;
 }
-const row = (id: string) => {
+const row = /*@m11*/async (id: string) => {
   const r = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
   if (!r) throw new Error('case is gone');
   return r;
 };
-const snapshot = (id: string) =>
+const snapshot = /*@m11*/async (id: string) =>
   (await db().row(db()
     .select()
     .from(rectificationCaseRevisions)
@@ -155,11 +155,11 @@ function dump(): string {
 describe('a person with cases', () => {
   it('detaches live and trashed cases, scrubs the owner words when asked and leaves other cases alone', async () => {
     const pat = await person('Pat Quill', { aliases: ['Quill'] });
-    const live = addCase({ name: 'Pat Quill', entity_id: pat.id });
-    const bin = addCase({ name: 'Quill', entity_id: pat.id, deleted_at: T });
+    const live = await addCase({ name: 'Pat Quill', entity_id: pat.id });
+    const bin = await addCase({ name: 'Quill', entity_id: pat.id, deleted_at: T });
     const other = await person('Una Vale');
-    const theirs = addCase({ name: 'Una Vale', entity_id: other.id });
-    const loose = addCase({ name: 'Pat Quill' }); // names him, but is not linked to him
+    const theirs = await addCase({ name: 'Una Vale', entity_id: other.id });
+    const loose = await addCase({ name: 'Pat Quill' }); // names him, but is not linked to him
     await trash(pat.id);
 
     const before = dump();
@@ -171,7 +171,7 @@ describe('a person with cases', () => {
     const p = done.replaced_with;
     expect(p).toBe('anonymous');
 
-    const r = row(live);
+    const r = await row(live);
     expect(r.entity_id).toBeNull();
     expect(r.deleted_at).toBeNull();
     expect(r.title).toBe(`${p} chart`);
@@ -182,42 +182,42 @@ describe('a person with cases', () => {
     expect(r.answers.weekday).toEqual(answers('x').weekday); // not prose: untouched
     expect([r.summary, r.input_hash]).toEqual([null, null]); // they described the old answers
 
-    expect(row(bin)).toMatchObject({ entity_id: null, title: `${p} chart`, deleted_at: T });
+    expect(await row(bin)).toMatchObject({ entity_id: null, title: `${p} chart`, deleted_at: T });
 
     // Every saved version too, and the purged person's earlier birth record goes.
-    const v = snapshot(live);
+    const v = await snapshot(live);
     expect(noteOf(v?.answers ?? {}, 'events#1')).toBe(`${p} married`);
     expect(v).not.toHaveProperty('previous_birth');
-    expect(JSON.stringify(snapshot(bin))).not.toMatch(/Quill|mother/);
+    expect(JSON.stringify(await snapshot(bin))).not.toMatch(/Quill|mother/);
 
-    expect(row(theirs)).toMatchObject({ entity_id: other.id, title: 'Una Vale chart' });
-    expect(row(loose)).toMatchObject({ entity_id: null, title: 'Pat Quill chart' });
-    expect(snapshot(loose)).toHaveProperty('previous_birth');
+    expect(await row(theirs)).toMatchObject({ entity_id: other.id, title: 'Una Vale chart' });
+    expect(await row(loose)).toMatchObject({ entity_id: null, title: 'Pat Quill chart' });
+    expect(await snapshot(loose)).toHaveProperty('previous_birth');
   });
 
   it('touches no text when the purge does not scrub, and keeps the cached summary', async () => {
     const kit = await person('Kit Moor');
-    const id = addCase({ name: 'Kit Moor', entity_id: kit.id });
+    const id = await addCase({ name: 'Kit Moor', entity_id: kit.id });
     await trash(kit.id);
     const dry = await preview(kit);
     expect(dry.removed.cases_detached).toBe(1);
     await purged(kit);
-    const r = row(id);
+    const r = await row(id);
     expect(r.entity_id).toBeNull();
     expect(r.title).toBe('Kit Moor chart');
     expect(r.notes).toBe('Notes about @Kit Moor and Kit Moor.');
     expect(r.answers).toEqual(answers('Kit Moor'));
     expect(r.summary).toEqual(SUMMARY);
     expect(r.input_hash).toBe(SUMMARY.input_hash);
-    const v = snapshot(id);
+    const v = await snapshot(id);
     expect(noteOf(v?.answers ?? {}, 'events#1')).toBe('Kit Moor married');
     expect(v).not.toHaveProperty('previous_birth');
   });
 
   it('counts only: the audit row names no title, note or answer', async () => {
     const dot = await person('Dot Ferrin');
-    addCase({ name: 'Dot Ferrin', entity_id: dot.id });
-    addCase({ name: 'Dot Ferrin', entity_id: dot.id });
+    await addCase({ name: 'Dot Ferrin', entity_id: dot.id });
+    await addCase({ name: 'Dot Ferrin', entity_id: dot.id });
     await trash(dot.id);
     const dry = await preview(dot, ALL);
     const done = await purged(dot, ALL);

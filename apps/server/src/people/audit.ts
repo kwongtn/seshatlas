@@ -8,7 +8,7 @@ import { userNow } from '../time.js';
 
 type Details = Record<string, string | number | boolean | null>;
 
-export function writeAudit(
+export /*@m11*/async function writeAudit(
   db: Exec,
   app: AppContext,
   e: {
@@ -18,7 +18,7 @@ export function writeAudit(
     targetId: string;
     details: Details;
   },
-): void {
+): Promise<void> {
   await db.exec(db.insert(auditEvents)
     .values({
       id: newId(),
@@ -28,17 +28,17 @@ export function writeAudit(
       target_type: e.targetType ?? 'user',
       target_id: e.targetId,
       details: e.details,
-      created_at: userNow(app, e.userId),
+      created_at: await userNow(app, e.userId),
     }));
 }
 
 /** An administrator's action on an account: one line in the member's audit and one in the administrator's own. */
-export function auditAdminAction(
+export /*@m11*/async function auditAdminAction(
   db: Exec,
   app: AppContext,
   e: { adminId: string; accountId: string; action: string; details?: Details },
-): void {
+): Promise<void> {
   const details = { by: e.adminId, account: e.accountId, ...e.details };
   for (const userId of new Set([e.accountId, e.adminId]))
-    writeAudit(db, app, { userId, action: e.action, targetId: e.accountId, details });
+    await writeAudit(db, app, { userId, action: e.action, targetId: e.accountId, details });
 }

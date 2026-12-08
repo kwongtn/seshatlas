@@ -27,7 +27,7 @@ export interface DerivedPlacement {
  * Validates a reading draft against its deck(s) and spread; returns the derived fields per placement
  * (same order). Throws READING_INVALID with one finding per problem (pointer `/body/...`).
  */
-export function checkReading(app: AppContext, draft: ReadingDraft): DerivedPlacement[] {
+export /*@m11*/async function checkReading(app: AppContext, draft: ReadingDraft): Promise<DerivedPlacement[]> {
   const errors: ProblemDetail[] = [];
   const at = (path: (string | number)[]) => `/body/${path.join('/')}`;
   const fail = (code: string, detail: string, path: (string | number)[]) =>
@@ -135,7 +135,7 @@ export function checkReading(app: AppContext, draft: ReadingDraft): DerivedPlace
   // The method adapter (ADR-0037) adds what only it knows: casts, Lenormand/rune/playing-card rules,
   // spread card counts. A finding at a pointer the checks above already reported is not repeated.
   if (getAdapter(draft.method))
-    for (const i of validateReading(draft, adapterContext(app, draft)).issues) {
+    for (const i of validateReading(draft, await adapterContext(app, draft)).issues) {
       const pointer = `/body${i.pointer}`;
       if (i.severity === 'error' && !errors.some((e) => e.pointer === pointer))
         errors.push({ code: i.code, detail: i.message, pointer });

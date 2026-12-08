@@ -55,7 +55,7 @@ const weekdayOf = (v: CaseView) => {
   const a = v.answers.weekday?.value;
   return a?.kind === 'weekday' ? a.weekday : undefined;
 };
-const revisionsOf = (id: string) =>
+const revisionsOf = /*@m11*/async (id: string) =>
   await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)
@@ -116,7 +116,7 @@ describe('trash and purge', () => {
     });
     await patch(id, { notes: `n ${MARKER}`, answers: { weekday: day(3) } });
     await save(id, 'manual');
-    const n = revisionsOf(id).length;
+    const n = (await revisionsOf(id)).length;
     expect(n).toBe(1);
 
     await problem(
@@ -138,7 +138,7 @@ describe('trash and purge', () => {
     );
     expect(done).toEqual({ id, purged: { revisions: n } });
     await problem(await c.get(`${BASE}/${id}`), 404, 'NOT_FOUND');
-    expect(revisionsOf(id)).toEqual([]);
+    expect(await revisionsOf(id)).toEqual([]);
     const stone = await db().rows(db().select().from(tombstones).where(eq(tombstones.record_id, id)));
     expect(stone.map((t) => t.record_type)).toEqual(['rectification_case']);
     const audit = await db().rows(db()
@@ -250,9 +250,9 @@ describe('saved versions', () => {
       .where(eq(rectificationCases.id, id)));
 
     expect((await save(id, 'manual')).revision).toBe(cap);
-    expect(revisionsOf(id)).toHaveLength(cap);
+    expect(await revisionsOf(id)).toHaveLength(cap);
     expect((await save(id, 'leave')).revision).toBe(cap + 1);
-    const numbers = revisionsOf(id).map((r) => r.revision);
+    const numbers = (await revisionsOf(id)).map((r) => r.revision);
     expect(numbers).toHaveLength(cap);
     expect(numbers).toContain(1); // the manual one outlives the oldest leave version
     expect(numbers).not.toContain(2);
@@ -314,7 +314,7 @@ describe('ownership', () => {
     const still = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
     expect(still?.deleted_at).not.toBeNull();
     expect(still?.summary).toBeNull();
-    expect(revisionsOf(id)).toHaveLength(1);
+    expect(await revisionsOf(id)).toHaveLength(1);
     expect(await db().rows(db().select().from(tombstones).where(eq(tombstones.record_id, id)))).toEqual([]);
   });
 
@@ -330,6 +330,6 @@ describe('ownership', () => {
       404,
       'NOT_FOUND',
     );
-    expect(revisionsOf(id)).toHaveLength(1);
+    expect(await revisionsOf(id)).toHaveLength(1);
   });
 });

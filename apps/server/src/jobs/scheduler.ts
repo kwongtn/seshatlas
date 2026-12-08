@@ -59,11 +59,11 @@ export class Scheduler {
     this.timers = o.timers ?? realTimers;
   }
 
-  start(): void {
+  /*@m11*/async start(): Promise<void> {
     if (this.handle !== null) return;
     this.startedAt = this.app.clock();
-    for (const j of JOBS) this.done[j] = lastScheduledSlot(this.app, j);
-    this.settle();
+    for (const j of JOBS) this.done[j] = await lastScheduledSlot(this.app, j);
+    await this.settle();
     this.arm();
   }
 
@@ -87,10 +87,10 @@ export class Scheduler {
    * at noon must not back up at once); a changed schedule (switched on, moved, other zone) does the
    * same, so a slot the change itself made is never run retroactively. Null before setup.
    */
-  private settle() {
+  private /*@m11*/async settle() {
     // The schedule is the instance's (MU.1); it runs once any account exists, as it did once any user row existed.
-    if (!hasAnyUser(this.app.db)) return null;
-    const s = instanceDoc(this.app);
+    if (!await hasAnyUser(this.app.db)) return null;
+    const s = await instanceDoc(this.app);
     const now = this.app.clock();
     const slot = lastSlot(now, s.default_tz, s.backup_time);
     const slots: Record<JobKind, number> = {
@@ -111,7 +111,7 @@ export class Scheduler {
     if (this.running) return;
     this.running = true;
     try {
-      const due = this.settle();
+      const due = await this.settle();
       if (!due?.enabled || due.now - this.startedAt < this.graceMs) return;
       for (const job of JOBS) {
         const slot = due.slots[job];
@@ -120,7 +120,7 @@ export class Scheduler {
         try {
           if (job === 'backup') await runBackup(this.app, 'schedule', slot);
           else if (job === 'mirror') await runMirror(this.app, 'schedule', slot);
-          else runRetention(this.app, 'schedule', slot);
+          else await runRetention(this.app, 'schedule', slot);
         } catch {
           // already recorded in the audit log and the application log by the run itself
         }

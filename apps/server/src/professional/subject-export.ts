@@ -103,11 +103,11 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   const { app } = req;
   const db = app.db;
   const userId = uid(req);
-  const row = ownEntity(req, id); // 404 for a foreign or missing id, before anything else is said
+  const row = await ownEntity(req, id); // 404 for a foreign or missing id, before anything else is said
   if (!row.is_client) throw new AppError('NOT_A_CLIENT');
 
   // ---- the client's own rows ----
-  const aliases = aliasesOf(db, [row.id]).get(row.id) ?? [];
+  const aliases = (await aliasesOf(db, [row.id])).get(row.id) ?? [];
   const links = await db.rows(db
     .select()
     .from(entityLinks)
@@ -172,7 +172,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
     })
     .from(entities)
     .where(eq(entities.user_id, userId)));
-  const aliasesBy = aliasesOf(
+  const aliasesBy = await aliasesOf(
     db,
     people.map((p) => p.id),
   );
@@ -218,7 +218,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   ]);
   // A reading that only mentions the client (its querent is someone else, maybe another client) keeps its text, with
   // other people's names replaced, but not its `session` block (fee, booking reference, summary) or its photos (G3).
-  const journal = renderJournal(
+  const journal = await renderJournal(
     app,
     userId,
     paths,
@@ -251,7 +251,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   delete front.client; // the client block below carries it (decrypted), never the ciphertext
   const clientDoc = {
     schema: 'seshatlas/subject-export/v1',
-    exported_at: reqNow(req),
+    exported_at: await reqNow(req),
     entity: front,
     client: {
       contact_status: contactStatus,
@@ -365,7 +365,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
     else missing++;
   }
   const attachmentCount = copies.size - missing;
-  const timeline = clientTimeline(app, userId, row.id);
+  const timeline = await clientTimeline(app, userId, row.id);
   put('audit.csv', auditCsv(timeline));
   const info = aboutInfo(app);
   put(
@@ -411,7 +411,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
         bytes: zip.byteLength,
         sha256,
       },
-      created_at: reqNow(req),
+      created_at: await reqNow(req),
     }));
   return new Response(zip, {
     headers: {

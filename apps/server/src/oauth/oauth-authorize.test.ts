@@ -578,7 +578,7 @@ describe('decision', () => {
     const res = await exchange(srv.app, g);
     const t = (await res.json()) as { scope: string; access_token: string };
     expect(t.scope).toBe('packs:read');
-    expect(verifyBearer(srv.ctx, t.access_token, RESOURCE)?.scopes).toEqual(['packs:read']);
+    expect((await verifyBearer(srv.ctx, t.access_token, RESOURCE))?.scopes).toEqual(['packs:read']);
   });
 
   it('is single use: the second decision is 409 OAUTH_REQUEST_CLOSED', async () => {

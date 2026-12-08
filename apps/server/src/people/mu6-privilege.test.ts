@@ -29,7 +29,7 @@ const body = async (res: Response) => ({
   json: (await res.json()) as Record<string, unknown>,
 });
 const tokenOf = (link: string) => link.slice(link.indexOf('=') + 1);
-const resetLinks = () => await s.ctx.db.rows(s.ctx.db.select().from(invites).where(like(invites.id, 'reset.%')));
+const resetLinks = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(invites).where(like(invites.id, 'reset.%')));
 const auditOf = (c: TestClient) =>
   c.ok<{ items: { action: string; details: Record<string, unknown> }[] }>(
     c.get('/api/audit-events?limit=200'),
@@ -56,7 +56,7 @@ describe('a reset link asks for the administrator’s passphrase, like a role ch
       status: 403,
       json: { code: 'ADMIN_ONLY' },
     });
-    expect(resetLinks()).toHaveLength(0);
+    expect(await resetLinks()).toHaveLength(0);
     expect(
       await s.ctx.db.rows(s.ctx.db
         .select()
@@ -90,7 +90,7 @@ describe('a reset link asks for the administrator’s passphrase, like a role ch
       expect(
         (await thief.post(`/api/people/${bea.userId}/reset-link`, send)).status,
       ).toBeGreaterThanOrEqual(400);
-    expect(resetLinks()).toHaveLength(0);
+    expect(await resetLinks()).toHaveLength(0);
   });
 });
 

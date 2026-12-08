@@ -716,7 +716,7 @@ describe('migration 0006 on a populated database', () => {
       SESHATLAS_LOG_LEVEL: 'silent',
       SESHATLAS_DEFAULT_TZ: 'Asia/Kuala_Lumpur',
     });
-    const ctx = createContext(config, { clock: () => now });
+    const ctx = await createContext(config, { clock: () => now });
     const app = createApp(ctx);
     try {
       const call = (tok: string, name: string, args: Record<string, unknown> = {}) =>

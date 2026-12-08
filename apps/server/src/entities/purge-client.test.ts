@@ -120,9 +120,9 @@ async function clientWithSession(name: string, summary: string, booking: string)
     }));
   return { e, r, reportId };
 }
-const reportsOf = (entityId: string) =>
+const reportsOf = /*@m11*/async (entityId: string) =>
   await db().rows(db().select().from(reports).where(eq(reports.entity_id, entityId)));
-const sessionOf = (readingId: string) =>
+const sessionOf = /*@m11*/async (readingId: string) =>
   (await db().row(db().select({ s: readings.session }).from(readings).where(eq(readings.id, readingId))))?.s;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });
@@ -151,7 +151,7 @@ describe('purging a client', () => {
     );
     expect(dry.removed.reports).toBe(1);
     expect(dry.changes.readings).toBe(1);
-    expect(reportsOf(gone.e.id)).toHaveLength(1); // a preview writes nothing
+    expect(await reportsOf(gone.e.id)).toHaveLength(1); // a preview writes nothing
 
     const done = await c.ok<EntityPurgeResult>(purge(gone.e, 'placeholder', ALL));
     const p = done.replaced_with;
@@ -159,10 +159,10 @@ describe('purging a client', () => {
     expect(done.changed).toEqual(dry.changes);
 
     // The reports of the client are gone; the other client's report is not.
-    expect(reportsOf(gone.e.id)).toEqual([]);
-    expect(reportsOf(keeper.e.id)).toHaveLength(1);
+    expect(await reportsOf(gone.e.id)).toEqual([]);
+    expect(await reportsOf(keeper.e.id)).toHaveLength(1);
     // The session text carries the placeholder where the name was; the rest of the session is as it was.
-    expect(sessionOf(gone.r.reading.id)).toEqual({
+    expect(await sessionOf(gone.r.reading.id)).toEqual({
       duration_min: 50,
       mode: 'online',
       fee: 50,
@@ -170,7 +170,7 @@ describe('purging a client', () => {
       booking_ref: `ref ${p} 77`,
       client_visible_summary: `${p} should rest`,
     });
-    expect(sessionOf(keeper.r.reading.id)?.client_visible_summary).toBe('Kim should keep going');
+    expect((await sessionOf(keeper.r.reading.id))?.client_visible_summary).toBe('Kim should keep going');
 
     // No string of the client in any row, in the database file, its WAL or a snapshot.
     expect(rows().toLowerCase()).not.toContain(M.toLowerCase());
@@ -216,9 +216,9 @@ describe('purging a client', () => {
     expect(dry.removed.reports).toBe(1);
     const done = await c.ok<EntityPurgeResult>(purge(lena.e, 'anonymous', NONE));
     expect(done.purged.reports).toBe(1);
-    expect(reportsOf(lena.e.id)).toEqual([]);
+    expect(await reportsOf(lena.e.id)).toEqual([]);
     // The existing rule: reading text is rewritten only when the person asked for the scrub. The session is reading text.
-    expect(sessionOf(lena.r.reading.id)?.client_visible_summary).toBe('Lena should rest');
+    expect((await sessionOf(lena.r.reading.id))?.client_visible_summary).toBe('Lena should rest');
     const after = await c.ok<ReadingDetail>(c.get(`/api/readings/${lena.r.reading.id}`));
     expect(after.reading.querent).toEqual({ type: 'anonymous', label: 'anonymous' });
   }, 60_000);

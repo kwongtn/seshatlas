@@ -205,7 +205,7 @@ describe('purgeAccount leaves no row of the account in any table', () => {
     raw()
       .prepare(`INSERT INTO pseudonym_counters (user_id, type, next) VALUES (?, 'person', 3)`)
       .run(A.userId);
-    recordScopeUse(srv.ctx, A.ids.app_oauth, ['readings:read']);
+    await recordScopeUse(srv.ctx, A.ids.app_oauth, ['readings:read']);
 
     const mine = classify(A.userId);
     expect(mine.unknown).toEqual([]);

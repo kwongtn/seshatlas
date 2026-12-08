@@ -157,13 +157,13 @@ interface Journal {
  * subject export ever gets slow. A `bare` reading keeps its text and loses its `session` block and every photo
  * (the subject export, for a reading that only mentions the client: security review G3).
  */
-export function renderJournal(
+export /*@m11*/async function renderJournal(
   app: AppContext,
   userId: string,
   paths: EntityPathMap,
   keep: (readingId: string) => boolean = () => true,
   bare: (readingId: string) => boolean = () => false,
-): Journal {
+): Promise<Journal> {
   const db = app.db;
   const files = new Map<string, string>();
   const copies = new Map<string, string>();
@@ -253,7 +253,7 @@ export function renderJournal(
 
   const trashed: { id: string; deleted_at: string }[] = [];
   for (const row of readingRows) {
-    const full = toReading(db, row);
+    const full = await toReading(db, row);
     const reading = bare(row.id) ? { ...full, session: null, attachments: [] } : full;
     const front = toReadingFile(reading, (id) => sha.get(id) ?? '');
     const at = wall(row.occurred_at, row.tz);
@@ -316,7 +316,7 @@ export interface EntityDoc {
  * adds the stored derived charts (the mirror carries them, the per-entity export does not). Children carry no user id:
  * each is read through its entity's owner.
  */
-export function entityDocs(app: AppContext, userId: string, withCharts = false): EntityDoc[] {
+export /*@m11*/async function entityDocs(app: AppContext, userId: string, withCharts = false): Promise<EntityDoc[]> {
   const db = app.db;
   const rows = await db.rows(db
     .select()
@@ -361,7 +361,7 @@ export function entityDocs(app: AppContext, userId: string, withCharts = false):
   );
   // A stored snapshot of a chart system that is switched off is never exported (SPEC §5.13): it is left out here, whatever
   // the table still holds, until the next write of the entity's snapshots drops it.
-  const on = new Set<string>(enabledChartIds(settingsDoc(app, userId).charts));
+  const on = new Set<string>(enabledChartIds((await settingsDoc(app, userId)).charts));
   const off = new Set<string>(CHART_PROVIDER_IDS.filter((id) => !on.has(id)));
   const charts = withCharts
     ? groupBy(
@@ -396,19 +396,19 @@ export function entityDocs(app: AppContext, userId: string, withCharts = false):
  * tombstone written before accounts existed) are the instance's and stay in that one person's mirror, as they always were;
  * with more accounts they are in nobody's.
  */
-export function renderMirror(
+export /*@m11*/async function renderMirror(
   app: AppContext,
   forUser: string | null,
   exportedAt: string,
-): Rendered {
+): Promise<Rendered> {
   const db = app.db;
   const userId = forUser ?? ''; // no user id is empty: nothing matches
   const sole = ((await db.row(db.select({ n: count() }).from(users)))?.n ?? 0) === 1;
   const user = await db.row(db.select().from(users).where(eq(users.id, userId))) ?? null;
   const settingsRow = await db.row(db.select().from(settings).where(eq(settings.user_id, userId)));
-  const docs = entityDocs(app, userId, true);
+  const docs = await entityDocs(app, userId, true);
   const paths = entityPaths(docs.map((d) => d.row));
-  const journal = renderJournal(app, userId, paths);
+  const journal = await renderJournal(app, userId, paths);
   const files = journal.files;
   const copies = journal.copies;
   for (const a of journal.looseAttachments) copyAttachment(app, copies, a);
@@ -417,7 +417,7 @@ export function renderMirror(
       `${paths.get(d.row.id)}.md`,
       renderEntityFile(entityFront(d.row, d.parts), d.parts, paths),
     );
-  for (const [path, text] of renderCaseFiles(app, userId, paths)) files.set(path, text); // MRE cases (ADR-0104)
+  for (const [path, text] of await renderCaseFiles(app, userId, paths)) files.set(path, text); // MRE cases (ADR-0104)
 
   const stubs = new Map<string, string>();
   const packRows = app.packs.all();
@@ -506,7 +506,7 @@ export function renderMirror(
     settings: settingsRow
       ? {
           updated_at: settingsRow.updated_at,
-          data: { ...settingsRow.data, ...backupFieldsOf(instanceDoc(app)) },
+          data: { ...settingsRow.data, ...backupFieldsOf(await instanceDoc(app)) },
         }
       : null,
     tags: await db.rows(db
@@ -709,8 +709,8 @@ async function exportNow(
     throw new MirrorError('There is more than one account: say whose mirror to write.');
   const userId = opts.userId ?? accounts[0]?.id ?? null;
   const exists = await assertReplaceable(dir);
-  const exportedAt = userNow(app, userId ?? undefined);
-  const rendered = renderMirror(app, userId, exportedAt);
+  const exportedAt = await userNow(app, userId ?? undefined);
+  const rendered = await renderMirror(app, userId, exportedAt);
   const id = newId();
   const tmp = join(dirname(dir), `.${basename(dir)}.tmp-${id}`);
   const old = join(dirname(dir), `.${basename(dir)}.old-${id}`);

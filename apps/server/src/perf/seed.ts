@@ -97,7 +97,7 @@ export async function seedReadings(
           updated_at: now,
           deleted_at: null,
         }));
-      reindexReading(app, app.db, id);
+      await reindexReading(app, app.db, id);
     }
   }
   return { readings: count, placements, ms: Math.round(performance.now() - started) };

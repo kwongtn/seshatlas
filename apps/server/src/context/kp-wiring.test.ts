@@ -47,7 +47,7 @@ afterAll(async () => {
 });
 
 /** The stored KP snapshot rows of an entity, straight from the table. */
-const stored = (srv: TestServer, id: string) =>
+const stored = /*@m11*/async (srv: TestServer, id: string) =>
   await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)
@@ -73,7 +73,7 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
   it('replaces the stored snapshot (new longitudes, new hash) before any read, and removes it when the birth is cleared', async () => {
     const e = await make({ birth: BORN });
     await read(e.id); // the page stores the snapshot
-    const before = stored(a, e.id);
+    const before = await stored(a, e.id);
     expect(before).toHaveLength(1);
     expect(moon(before[0])).toMatchObject({ rashi: 'simha', sub_lord: 'jupiter' });
     expect(cusp1(before[0])).toBeCloseTo(9.12, 3);
@@ -84,7 +84,7 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
         birth: { ...BORN, datetime: '1990-01-16T12:00:00+05:30' },
       }),
     );
-    const after = stored(a, e.id); // no GET in between
+    const after = await stored(a, e.id); // no GET in between
     expect(after).toHaveLength(1);
     expect(after[0]?.input_hash).not.toBe(before[0]?.input_hash);
     expect(moon(after[0])?.longitude).toBeGreaterThan((moon(before[0])?.longitude ?? 0) + 10);
@@ -93,10 +93,10 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
     // a patch of a field that is not a chart input leaves the stored chart as it is
     const kept = after[0]?.id;
     await c.ok(c.patch(`/api/entities/${e.id}`, { summary: 'a note', name: 'Renamed Person' }));
-    expect(stored(a, e.id)[0]?.id).toBe(kept);
+    expect((await stored(a, e.id))[0]?.id).toBe(kept);
 
     await c.ok(c.patch(`/api/entities/${e.id}`, { birth: null }));
-    expect(stored(a, e.id), 'a cleared birth leaves no stale chart').toHaveLength(0);
+    expect(await stored(a, e.id), 'a cleared birth leaves no stale chart').toHaveLength(0);
     const page = await read(e.id);
     expect(page.chart_states.find((x) => x.provider_id === 'kp')).toMatchObject({
       status: 'not_computable',
@@ -108,11 +108,11 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
   it('a birth place alone moves the cusps and nothing else; clearing the place leaves `location_required` and the same nine bodies', async () => {
     const e = await make({ birth: BORN });
     await read(e.id);
-    const at0 = stored(a, e.id)[0];
+    const at0 = (await stored(a, e.id))[0];
     expect(cusp1(at0)).toBeCloseTo(9.12, 3);
 
     await c.ok(c.patch(`/api/entities/${e.id}`, { birth: { ...BORN, location: COIMBATORE } }));
-    const at1 = stored(a, e.id);
+    const at1 = await stored(a, e.id);
     expect(at1).toHaveLength(1);
     expect(at1[0]?.input_hash).not.toBe(at0?.input_hash);
     expect(cusp1(at1[0])).not.toBeCloseTo(9.12, 1);
@@ -120,7 +120,7 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
 
     const { location: _l, ...noPlace } = BORN;
     await c.ok(c.patch(`/api/entities/${e.id}`, { birth: noPlace }));
-    const at2 = stored(a, e.id);
+    const at2 = await stored(a, e.id);
     expect(cusp1(at2[0])).toBe('location_required');
     expect(kp(at2[0]).planets).toEqual(kp(at0).planets);
   });
@@ -128,12 +128,12 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
   it('a PATCH of the settings moves the key: the stored row is replaced by the next read, with the new option in it', async () => {
     const e = await make({ birth: BORN });
     await read(e.id);
-    const before = stored(a, e.id)[0];
+    const before = (await stored(a, e.id))[0];
     expect(kp(before).options.node).toBe('true');
     await c.ok(c.patch('/api/settings/charts', { kp: { node: 'mean' } }));
     try {
       await read(e.id);
-      const after = stored(a, e.id);
+      const after = await stored(a, e.id);
       expect(after).toHaveLength(1);
       expect(after[0]?.input_hash).not.toBe(before?.input_hash);
       expect(kp(after[0]).options.node).toBe('mean');
@@ -142,7 +142,7 @@ describe('a PATCH of the birth refreshes the stored chart at once', () => {
       await c.ok(c.patch('/api/settings/charts', { kp: { node: null } }));
     }
     await read(e.id);
-    expect(stored(a, e.id)[0]?.input_hash).toBe(before?.input_hash);
+    expect((await stored(a, e.id))[0]?.input_hash).toBe(before?.input_hash);
   });
 });
 
@@ -150,7 +150,7 @@ describe('a mirror round trip keeps the carried chart (the import recomputes it 
   it('imports into a fresh server with the same snapshot ids, payloads and texts, and the switch', async () => {
     const e = await make({ name: 'Mirror Person', birth: BORN });
     await read(e.id);
-    const was = stored(a, e.id);
+    const was = await stored(a, e.id);
     expect(was).toHaveLength(1);
 
     const dir = join(a.dir, 'mirror-kp');
@@ -158,7 +158,7 @@ describe('a mirror round trip keeps the carried chart (the import recomputes it 
     await exportMirror(a.ctx, dir);
     await importMirror(b.ctx, dir);
 
-    const now = stored(b, e.id);
+    const now = await stored(b, e.id);
     expect(now).toHaveLength(1);
     // the same id: the carried snapshot equalled the recomputation, so it was kept and not replaced
     expect(now[0]?.id).toBe(was[0]?.id);
@@ -187,7 +187,7 @@ describe('a mirror round trip keeps the carried chart (the import recomputes it 
     const t = await testServer();
     try {
       await importMirror(t.ctx, dir);
-      const row = stored(t, e.id)[0];
+      const row = (await stored(t, e.id))[0];
       const text = JSON.stringify(row?.rendered_text);
       expect(text).toContain('| Sun | 271.2203 |');
       expect(text).not.toContain('111.0000');
@@ -207,15 +207,15 @@ describe('an entity transfer writes the chart of a brought entity and of a merge
       entities: [{ id: i, type: 'person', name: 'Brought Person', birth: BORN }],
     });
     await importOk(c, zip, {}, false);
-    expect(stored(a, i)).toHaveLength(1);
-    expect(moon(stored(a, i)[0])).toMatchObject({ rashi: 'simha', sub_lord: 'jupiter' });
-    expect(cusp1(stored(a, i)[0])).toBeCloseTo(9.12, 3);
+    expect(await stored(a, i)).toHaveLength(1);
+    expect(moon((await stored(a, i))[0])).toMatchObject({ rashi: 'simha', sub_lord: 'jupiter' });
+    expect(cusp1((await stored(a, i))[0])).toBeCloseTo(9.12, 3);
   });
 
   it('a merge that changes only the place leaves the target with the cusps of the new place, before any read', async () => {
     const target = (await make({ name: 'Old Place Person', birth: BORN })).id;
     await read(target);
-    expect(cusp1(stored(a, target)[0])).toBeCloseTo(9.12, 3);
+    expect(cusp1((await stored(a, target))[0])).toBeCloseTo(9.12, 3);
     const i = newId();
     const zip = transferZip({
       root: i,
@@ -229,7 +229,7 @@ describe('an entity transfer writes the chart of a brought entity and of a merge
       ],
     });
     await importOk(c, zip, { decisions: { [i]: merge(target, 'theirs') } }, false);
-    const row = stored(a, target);
+    const row = await stored(a, target);
     expect(row).toHaveLength(1);
     expect(cusp1(row[0])).not.toBeCloseTo(9.12, 1);
     expect(cusp1(row[0])).toEqual(expect.any(Number));

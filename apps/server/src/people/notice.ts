@@ -7,7 +7,7 @@ import type { Exec } from '../db/open.js';
 import { auditEvents } from '../db/schema.js';
 import { writeAudit } from './audit.js';
 
-function pendingReset(db: Exec, userId: string): { id: string; created_at: string } | undefined {
+/*@m11*/async function pendingReset(db: Exec, userId: string): Promise<{ id: string; created_at: string } | undefined> {
   const last = await db.row(db
     .select({ id: auditEvents.id, created_at: auditEvents.created_at })
     .from(auditEvents)
@@ -30,16 +30,16 @@ function pendingReset(db: Exec, userId: string): { id: string; created_at: strin
 }
 
 /** The notice for the session info, or undefined. */
-export function resetNotice(db: Exec, userId: string): { at: string } | undefined {
-  const p = pendingReset(db, userId);
+export /*@m11*/async function resetNotice(db: Exec, userId: string): Promise<{ at: string } | undefined> {
+  const p = await pendingReset(db, userId);
   return p ? { at: p.created_at } : undefined;
 }
 
 /** Ends the notice (idempotent). */
-export function dismissResetNotice(app: AppContext, userId: string): void {
-  const p = pendingReset(app.db, userId);
+export /*@m11*/async function dismissResetNotice(app: AppContext, userId: string): Promise<void> {
+  const p = await pendingReset(app.db, userId);
   if (p)
-    writeAudit(app.db, app, {
+    await writeAudit(app.db, app, {
       userId,
       action: 'account.reset_dismissed',
       targetType: 'audit_event',

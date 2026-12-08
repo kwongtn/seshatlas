@@ -40,8 +40,8 @@ export const snapshotView = (r: Row): ContextSnapshot => ({
   created_at: r.created_at,
 });
 
-export function providerOptions(app: AppContext, userId: string | null): ProviderOptions {
-  const s = settingsDoc(app, userId);
+export /*@m11*/async function providerOptions(app: AppContext, userId: string | null): Promise<ProviderOptions> {
+  const s = await settingsDoc(app, userId);
   return {
     late_zi_next_day: s.late_zi_next_day,
     // The western sky of a reading (when the operator lists the provider) follows the person's western options and
@@ -53,12 +53,12 @@ export function providerOptions(app: AppContext, userId: string | null): Provide
 }
 
 /** Stored snapshots of the enabled providers, in `SESHATLAS_PROVIDERS` order. */
-export function storedSnapshots(
+export /*@m11*/async function storedSnapshots(
   app: AppContext,
   db: Exec,
   owner: Owner,
   ids: readonly string[] = app.config.providers,
-): ContextSnapshot[] {
+): Promise<ContextSnapshot[]> {
   if (!ids.length) return [];
   const rows = await db.rows(db
     .select()
@@ -141,14 +141,14 @@ export async function freshSnapshots(
 }
 
 /** Replaces the owner's snapshots (all providers, so a disabled provider's old rows go too). */
-export function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
-  deleteSnapshots(db, owner);
+export /*@m11*/async function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
+  await deleteSnapshots(db, owner);
   if (snapshots.length)
     await db.exec(db.insert(contextSnapshots)
       .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id }))));
 }
 
-export function deleteSnapshots(db: Exec, owner: Owner): number {
+export /*@m11*/async function deleteSnapshots(db: Exec, owner: Owner): Promise<number> {
   return (await db.exec(db
     .delete(contextSnapshots)
     .where(
@@ -165,8 +165,8 @@ export async function ensureSnapshots(
   force = false,
   now?: string,
 ): Promise<ContextSnapshot[]> {
-  const stored = storedSnapshots(app, app.db, owner);
+  const stored = await storedSnapshots(app, app.db, owner);
   const fresh = await freshSnapshots(app, input, opts, stored, force, undefined, now);
-  if (fresh.changed) writeSnapshots(app.db, owner, fresh.snapshots);
+  if (fresh.changed) await writeSnapshots(app.db, owner, fresh.snapshots);
   return fresh.snapshots;
 }

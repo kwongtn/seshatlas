@@ -41,7 +41,7 @@ const OFF = { enabled: false, school: null };
 
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { gematria: { enabled } }));
-const storedOf = (id: string) =>
+const storedOf = /*@m11*/async (id: string) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -52,7 +52,7 @@ const storedOf = (id: string) =>
         eq(contextSnapshots.provider_id, 'gematria'),
       ),
     ));
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   s = await testServer();
@@ -115,7 +115,7 @@ async function probe() {
     entity_id: entityId,
     as_of: AS_OF,
   });
-  const r0 = records().length;
+  const r0 = (await records()).length;
   const copy = await c.post(`/api/entities/${entityId}/charts/copy`, {
     provider_id: 'gematria',
     language: 'en',
@@ -124,7 +124,7 @@ async function probe() {
   const copied = copy.status === 201 ? await copy.json() : null;
   const copyBody =
     copy.status === 201 ? null : ((await copy.json()) as { errors?: { code: string }[] });
-  const written = records().length - r0;
+  const written = (await records()).length - r0;
   const file = await c.post(`/api/entities/${entityId}/charts/export`, {
     chart: 'gematria',
     format: 'svg',
@@ -187,7 +187,7 @@ describe('off (the default): nothing of the system is anywhere', () => {
     expect(p.file).toBe(422);
     expect(p.mirror).not.toMatch(TRACE);
     expect(p.mirror).not.toMatch(/provider_id: ['"]?gematria/);
-    expect(storedOf(entityId)).toHaveLength(0);
+    expect(await storedOf(entityId)).toHaveLength(0);
   });
 
   it("the entity still holds its spelling while the system is off (the field is the owner's own data, SPEC 5.9)", async () => {
@@ -242,16 +242,16 @@ describe('switching on, then off again', () => {
     expect(p.copy).toMatchObject({ status: 201, written: 1 });
     expect(p.file).toBe(422); // there is no picture of it, switch or no switch
     expect(p.mirror).toMatch(/provider_id: ['"]?gematria/);
-    expect(storedOf(entityId)).toHaveLength(1); // the entity page wrote the snapshots
+    expect(await storedOf(entityId)).toHaveLength(1); // the entity page wrote the snapshots
   });
 
   it('off again with the snapshot still in its row: filtered at read everywhere, not deleted', async () => {
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
     await setSwitch(null); // null clears the key: the same as never set
     const compute = vi.spyOn(gematriaProvider, 'compute');
     const p = await probe().finally(() => compute.mockRestore());
     expect(compute, 'not computed while it is off, a stored row or not').not.toHaveBeenCalled();
-    expect(storedOf(entityId), 'the row stays until the next write of the snapshots').toHaveLength(
+    expect(await storedOf(entityId), 'the row stays until the next write of the snapshots').toHaveLength(
       1,
     );
     expect(p.charts.charts.map((x) => x.provider_id)).toEqual(BUILTIN);
@@ -265,37 +265,37 @@ describe('switching on, then off again', () => {
     expect(p.copy).toMatchObject({ status: 422, written: 0 });
     expect(p.file).toBe(422);
     expect(p.mirror, 'the mirror carries no part of a system that is off').not.toMatch(TRACE);
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
   });
 
   it('on again: the stored snapshot is current and is read, nothing is recomputed from nothing', async () => {
-    const before = storedOf(entityId)[0]?.id;
+    const before = (await storedOf(entityId))[0]?.id;
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(page.derived_charts.find((x) => x.provider_id === 'gematria')?.id).toBe(before);
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
   });
 
   it('a spelling typed while it is off leaves the row, which is not read: on again the chart is computed from the new spelling', async () => {
     await setSwitch(false);
-    const before = storedOf(entityId)[0];
+    const before = (await storedOf(entityId))[0];
     await c.ok(c.patch(`/api/entities/${entityId}`, { spellings: { hebrew: 'חי' } }));
     const off = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(off.derived_charts.map((x) => x.provider_id)).not.toContain('gematria');
     // no other snapshot changed, so nothing was written: the old row is still there, and it is not served
-    expect(storedOf(entityId)[0]?.id).toBe(before?.id);
+    expect((await storedOf(entityId))[0]?.id).toBe(before?.id);
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     const mine = page.derived_charts.find((x) => x.provider_id === 'gematria');
     // computed from the NEW spelling: the standard value of חי is 8 + 10 = 18 (its hash is not the old row's, so the row is replaced)
     expect(((mine?.payload ?? {}) as { values: Record<string, number> }).values.standard).toBe(18);
-    expect(storedOf(entityId)).toHaveLength(1);
-    expect(storedOf(entityId)[0]?.input_hash).not.toBe(before?.input_hash);
+    expect(await storedOf(entityId)).toHaveLength(1);
+    expect((await storedOf(entityId))[0]?.input_hash).not.toBe(before?.input_hash);
   });
 
   it('an entry written while it is off drops the stale row for good (the next write of the snapshots)', async () => {
     await setSwitch(false);
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
     // A birth changes the entity's other snapshots (the lunar and the moon of that instant), so they are written again, without the system that is off.
     await c.ok(
       c.patch(`/api/entities/${entityId}`, {
@@ -308,11 +308,11 @@ describe('switching on, then off again', () => {
       }),
     );
     await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
-    expect(storedOf(entityId)).toHaveLength(0);
+    expect(await storedOf(entityId)).toHaveLength(0);
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(page.derived_charts.map((x) => x.provider_id)).toContain('gematria'); // computed on the next read
-    expect(storedOf(entityId)).toHaveLength(1);
+    expect(await storedOf(entityId)).toHaveLength(1);
     await setSwitch(null);
   });
 
@@ -320,7 +320,7 @@ describe('switching on, then off again', () => {
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${noSpellingId}`));
     expect(page.derived_charts.map((x) => x.provider_id)).not.toContain('gematria');
-    expect(storedOf(noSpellingId)).toHaveLength(0);
+    expect(await storedOf(noSpellingId)).toHaveLength(0);
     await setSwitch(null);
   });
 });

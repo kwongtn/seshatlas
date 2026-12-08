@@ -87,7 +87,7 @@ describe('happy path', () => {
     expect(t).toMatchObject({ token_type: 'Bearer', expires_in: 3600, scope: ALL.join(' ') });
     expect(t.access_token).toMatch(/^sla_/);
     expect(t.refresh_token).toMatch(/^slr_/);
-    const p = verifyBearer(srv.ctx, t.access_token as string, RESOURCE);
+    const p = await verifyBearer(srv.ctx, t.access_token as string, RESOURCE);
     expect(p?.clientId).toBe(client.client_id);
     expect(p?.scopes).toEqual(expect.arrayContaining([...GRANTABLE_SCOPES]));
 
@@ -97,7 +97,7 @@ describe('happy path', () => {
     const t2 = (await again.json()) as Record<string, string>;
     expect(t2.access_token).not.toBe(t.access_token);
     expect(t2.refresh_token).not.toBe(t.refresh_token);
-    expect(verifyBearer(srv.ctx, t2.access_token as string, RESOURCE)?.clientId).toBe(
+    expect((await verifyBearer(srv.ctx, t2.access_token as string, RESOURCE))?.clientId).toBe(
       client.client_id,
     );
   });
@@ -106,13 +106,13 @@ describe('happy path', () => {
     // Attack: a stolen access token is useful for an hour at most.
     const g = await connect(srv, srv.client);
     srv.advance(3_599_000);
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeDefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeDefined();
     srv.advance(2_000);
-    expect(verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
+    expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     const res = await refresh(srv.app, g.client_id, g.refresh_token);
     expect(res.status).toBe(200);
     const t = (await res.json()) as { access_token: string };
-    expect(verifyBearer(srv.ctx, t.access_token, RESOURCE)).toBeDefined();
+    expect(await verifyBearer(srv.ctx, t.access_token, RESOURCE)).toBeDefined();
   });
 
   it('a refresh token stops working after 30 days', async () => {

@@ -46,9 +46,9 @@ import {
   syncPredictionStatus,
 } from './records.js';
 
-function liveReading(req: Req, id: string) {
-  liveReadingOf(req, id);
-  const r = loadReading(req.app.db, id);
+/*@m11*/async function liveReading(req: Req, id: string) {
+  await liveReadingOf(req, id);
+  const r = await loadReading(req.app.db, id);
   if (!r) throw new AppError('NOT_FOUND');
   return r;
 }
@@ -63,13 +63,13 @@ const anchorOf = (r: { occurred_at: string; tz: string }) => ({
   tz: r.tz,
 });
 
-function softDelete(
+/*@m11*/async function softDelete(
   req: Req,
   table: 'interpretations' | 'followups',
   id: string,
   deleted: boolean,
 ) {
-  const now = reqNow(req);
+  const now = await reqNow(req);
   const set = { deleted_at: deleted ? now : null, updated_at: now };
   if (table === 'interpretations')
     await req.app.db.exec(req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)));
@@ -79,18 +79,18 @@ function softDelete(
 
 export const llmHandlers = {
   'POST /api/readings/:id/bundle-preview': async ({ params, body }, req) => {
-    const reading = liveReading(req, params.id);
+    const reading = await liveReading(req, params.id);
     return (await renderReadingBundle(req.app, uid(req), reading, body, 'clipboard')).render;
   },
 
   'POST /api/readings/:id/exports': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const reading = liveReading(req, params.id);
+    const reading = await liveReading(req, params.id);
     const { destination, format, ...options } = body;
     const r = await renderReadingBundle(app, userId, reading, options, destination);
     const out = exportContent(r.render, format);
-    const now = reqNow(req);
+    const now = await reqNow(req);
     const row = {
       id: newId(),
       user_id: userId,
@@ -137,8 +137,8 @@ export const llmHandlers = {
     };
   },
 
-  'GET /api/readings/:id/exports': ({ params }, req) => {
-    liveReadingOf(req, params.id);
+  'GET /api/readings/:id/exports': /*@m11*/async ({ params }, req) => {
+    await liveReadingOf(req, params.id);
     // scope: by reading id after liveReadingOf(req, id)
     return (await req.app.db.rows(req.app.db
       .select()
@@ -148,18 +148,18 @@ export const llmHandlers = {
       .map(exportView);
   },
 
-  'GET /api/readings/:id/interpretations': ({ params }, req) => {
-    const reading = liveReading(req, params.id);
-    return acceptedInterpretations(req.app.db, reading.id).map((i) =>
+  'GET /api/readings/:id/interpretations': /*@m11*/async ({ params }, req) => {
+    const reading = await liveReading(req, params.id);
+    return (await acceptedInterpretations(req.app.db, reading.id)).map((i) =>
       interpretationView(req.app, reading, i),
     );
   },
 
-  'POST /api/readings/:id/interpretations': ({ params, body }, req) => {
+  'POST /api/readings/:id/interpretations': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const reading = liveReading(req, params.id);
-    const now = reqNow(req);
+    const reading = await liveReading(req, params.id);
+    const now = await reqNow(req);
     const status = initialInterpretationStatus(body.channel);
     let row: typeof interpretations.$inferInsert;
     if (body.channel === 'manual') {
@@ -167,7 +167,7 @@ export const llmHandlers = {
         id: newId(),
         reading_id: reading.id,
         reading_revision: reading.revision,
-        author: { type: 'human', name: settingsDoc(app, userId).name },
+        author: { type: 'human', name: (await settingsDoc(app, userId)).name },
         author_type: 'human',
         provider: null,
         channel: 'manual',
@@ -240,7 +240,7 @@ export const llmHandlers = {
     await app.db.tx(async (tx) => {
       await tx.exec(tx.insert(interpretations).values(row));
       if (preds.length) await tx.exec(tx.insert(predictions).values(preds));
-      reindexReading(app, tx, reading.id);
+      await reindexReading(app, tx, reading.id);
     });
     const stored = await app.db.row(app.db
       .select()
@@ -253,49 +253,49 @@ export const llmHandlers = {
     };
   },
 
-  'PATCH /api/interpretations/:id': ({ params, body }, req) => {
+  'PATCH /api/interpretations/:id': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
-    const i = ownInterpretation(req, params.id);
+    const i = await ownInterpretation(req, params.id);
     if (body.body_markdown !== undefined && i.channel !== 'manual')
       throw new AppError('INTERPRETATION_IMMUTABLE');
     const set = {
       ...(body.rating !== undefined ? { rating: body.rating } : {}),
       ...(body.language !== undefined ? { language: body.language } : {}),
       ...(body.body_markdown !== undefined ? { body_markdown: body.body_markdown } : {}),
-      updated_at: reqNow(req),
+      updated_at: await reqNow(req),
     };
     await app.db.tx(async (tx) => {
       await tx.exec(tx.update(interpretations).set(set).where(eq(interpretations.id, i.id)));
-      if (body.body_markdown !== undefined) reindexReading(app, tx, i.reading_id);
+      if (body.body_markdown !== undefined) await reindexReading(app, tx, i.reading_id);
     });
-    const reading = liveReading(req, i.reading_id);
+    const reading = await liveReading(req, i.reading_id);
     return interpretationView(app, reading, { ...i, ...set });
   },
 
-  'DELETE /api/interpretations/:id': ({ params }, req) => {
-    const i = ownInterpretation(req, params.id);
-    const out = softDelete(req, 'interpretations', i.id, true);
-    reindexReading(req.app, req.app.db, i.reading_id);
+  'DELETE /api/interpretations/:id': /*@m11*/async ({ params }, req) => {
+    const i = await ownInterpretation(req, params.id);
+    const out = await softDelete(req, 'interpretations', i.id, true);
+    await reindexReading(req.app, req.app.db, i.reading_id);
     return out;
   },
 
-  'POST /api/interpretations/:id/restore': ({ params }, req) => {
-    const i = ownInterpretation(req, params.id, 'trashed');
-    const out = softDelete(req, 'interpretations', i.id, false);
-    reindexReading(req.app, req.app.db, i.reading_id);
+  'POST /api/interpretations/:id/restore': /*@m11*/async ({ params }, req) => {
+    const i = await ownInterpretation(req, params.id, 'trashed');
+    const out = await softDelete(req, 'interpretations', i.id, false);
+    await reindexReading(req.app, req.app.db, i.reading_id);
     return out;
   },
 
-  'POST /api/interpretations/:id/predictions': ({ params, body }, req) => {
+  'POST /api/interpretations/:id/predictions': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
-    const i = ownInterpretation(req, params.id);
-    const reading = liveReading(req, i.reading_id);
+    const i = await ownInterpretation(req, params.id);
+    const reading = await liveReading(req, i.reading_id);
     const horizon = resolveHorizon(body.horizon, anchorOf(reading));
     const check_in_at =
       body.check_in_at === undefined
         ? defaultCheckInAt(horizon, anchorOf(reading))
         : body.check_in_at;
-    const now = reqNow(req);
+    const now = await reqNow(req);
     const row = {
       id: newId(),
       interpretation_id: i.id,
@@ -314,10 +314,10 @@ export const llmHandlers = {
     return predictionView(row);
   },
 
-  'PATCH /api/predictions/:id': ({ params, body }, req) => {
+  'PATCH /api/predictions/:id': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
-    const p = ownPrediction(req, params.id);
-    const reading = liveReading(req, p.reading_id);
+    const p = await ownPrediction(req, params.id);
+    const reading = await liveReading(req, p.reading_id);
     const horizon = body.horizon ? resolveHorizon(body.horizon, anchorOf(reading)) : p.horizon;
     const check_in_at =
       body.check_in_at !== undefined
@@ -333,17 +333,17 @@ export const llmHandlers = {
       horizon,
       check_in_at,
       check_in_ms: check_in_at === null ? null : epochMs(check_in_at),
-      updated_at: reqNow(req),
+      updated_at: await reqNow(req),
     };
     await app.db.exec(app.db.update(predictions).set(next).where(eq(predictions.id, p.id)));
     return predictionView(next);
   },
 
-  'POST /api/readings/:id/followups': ({ params, body }, req) => {
+  'POST /api/readings/:id/followups': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
-    const reading = liveReading(req, params.id);
-    if (body.prediction_id) assertPredictionOfReading(req, body.prediction_id, reading.id);
-    const now = reqNow(req);
+    const reading = await liveReading(req, params.id);
+    if (body.prediction_id) await assertPredictionOfReading(req, body.prediction_id, reading.id);
+    const now = await reqNow(req);
     const recorded_at = body.recorded_at ?? now;
     const row = {
       id: newId(),
@@ -375,10 +375,10 @@ export const llmHandlers = {
     };
   },
 
-  'PATCH /api/followups/:id': ({ params, body }, req) => {
+  'PATCH /api/followups/:id': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
-    const f = ownFollowUp(req, params.id);
-    const now = reqNow(req);
+    const f = await ownFollowUp(req, params.id);
+    const now = await reqNow(req);
     const next = {
       ...f,
       ...(body.recorded_at !== undefined
@@ -391,7 +391,7 @@ export const llmHandlers = {
     };
     const prediction = await app.db.tx(async (tx) => {
       await tx.exec(tx.update(followups).set(next).where(eq(followups.id, f.id)));
-      return f.prediction_id ? syncPredictionStatus(tx, f.prediction_id, now) : null;
+      return f.prediction_id ? await syncPredictionStatus(tx, f.prediction_id, now) : null;
     });
     return {
       followup: followupView(next),
@@ -399,21 +399,21 @@ export const llmHandlers = {
     };
   },
 
-  'DELETE /api/followups/:id': ({ params }, req) => {
-    const f = ownFollowUp(req, params.id);
-    const out = softDelete(req, 'followups', f.id, true);
-    if (f.prediction_id) syncPredictionStatus(req.app.db, f.prediction_id, reqNow(req));
+  'DELETE /api/followups/:id': /*@m11*/async ({ params }, req) => {
+    const f = await ownFollowUp(req, params.id);
+    const out = await softDelete(req, 'followups', f.id, true);
+    if (f.prediction_id) await syncPredictionStatus(req.app.db, f.prediction_id, await reqNow(req));
     return out;
   },
 
-  'POST /api/followups/:id/restore': ({ params }, req) => {
-    const f = ownFollowUp(req, params.id, 'trashed');
-    const out = softDelete(req, 'followups', f.id, false);
-    if (f.prediction_id) syncPredictionStatus(req.app.db, f.prediction_id, reqNow(req));
+  'POST /api/followups/:id/restore': /*@m11*/async ({ params }, req) => {
+    const f = await ownFollowUp(req, params.id, 'trashed');
+    const out = await softDelete(req, 'followups', f.id, false);
+    if (f.prediction_id) await syncPredictionStatus(req.app.db, f.prediction_id, await reqNow(req));
     return out;
   },
 
-  'GET /api/open-loops': ({ query }, req) => openLoops(req, query),
+  'GET /api/open-loops': /*@m11*/async ({ query }, req) => await openLoops(req, query),
 
-  'GET /api/feeds/checkins.ics': ({ query }, req) => checkinsFeed(req, query.token),
+  'GET /api/feeds/checkins.ics': /*@m11*/async ({ query }, req) => await checkinsFeed(req, query.token),
 } satisfies Partial<Handlers>;

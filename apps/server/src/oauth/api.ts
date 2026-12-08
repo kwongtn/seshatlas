@@ -60,7 +60,7 @@ import {
 } from './store.js';
 
 /** The scopes a PATCH leaves the app with: the list as sent, or the named additions and removals on its current ones. */
-function scopesAfter(
+/*@m11*/async function scopesAfter(
   tx: Exec,
   clientId: string,
   b: {
@@ -68,8 +68,8 @@ function scopesAfter(
     add_scopes?: GrantableScope[] | undefined;
     remove_scopes?: GrantableScope[] | undefined;
   },
-): GrantableScope[] {
-  const now = knownScopes(clientById(tx, clientId)?.scopes ?? []);
+): Promise<GrantableScope[]> {
+  const now = knownScopes((await clientById(tx, clientId))?.scopes ?? []);
   const gone = new Set(b.remove_scopes ?? []);
   const next =
     b.scopes ?? [...new Set([...now, ...(b.add_scopes ?? [])])].filter((x) => !gone.has(x));
@@ -102,18 +102,18 @@ function redirectParts(uri: string) {
 }
 
 /** What the Connected apps screen shows above the list, for the caller: the instance level and the account's own switch. */
-function mcpStatus(req: Req) {
+/*@m11*/async function mcpStatus(req: Req) {
   const { app } = req;
   const userId = uid(req);
-  const eps = oauthEndpoints(app, req.origin);
-  const state = mcpState(app, userId);
+  const eps = await oauthEndpoints(app, req.origin);
+  const state = await mcpState(app, userId);
   const { enabled, source, locked_by_operator } = state;
   return {
     enabled,
     instance_enabled: state.instance,
     personal_enabled: state.personal,
     // Only an administrator is told whether the instance is a one-person one; nobody else learns how many accounts there are.
-    ...(req.session?.role === 'admin' ? { only_account: activeUserIds(app).length === 1 } : {}),
+    ...(req.session?.role === 'admin' ? { only_account: (await activeUserIds(app)).length === 1 } : {}),
     source,
     locked_by_operator,
     default_scopes: [...DEFAULT_OAUTH_SCOPES],
@@ -130,7 +130,7 @@ function mcpStatus(req: Req) {
     scopes: [...SCOPE_INFOS],
     redirect_allow_patterns: app.config.mcp.redirectAllow,
     default_rate_limit_per_min: DEFAULT_RATE_LIMIT_PER_MIN,
-    pending_clients: pendingClientCount(app, userId),
+    pending_clients: await pendingClientCount(app, userId),
   };
 }
 
@@ -146,26 +146,26 @@ const lockedByOperator = () =>
   });
 
 export const oauthApiHandlers = {
-  'GET /api/mcp/status': (_i, req) => {
+  'GET /api/mcp/status': /*@m11*/async (_i, req) => {
     uid(req);
-    return mcpStatus(req);
+    return await mcpStatus(req);
   },
 
   // The instance switch (an administrator's: the dispatcher refuses everybody else). On an instance with one account there is
   // only one person to ask, so the same click moves that account's own switch too: one switch, as before accounts existed.
-  'PUT /api/mcp/enabled': ({ body }, req) => {
+  'PUT /api/mcp/enabled': /*@m11*/async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
     // The operator's variable decides: the switches are read-only while it is set (ADR-0029).
-    if (mcpState(app).locked_by_operator) throw lockedByOperator();
+    if ((await mcpState(app)).locked_by_operator) throw lockedByOperator();
     await app.db.tx(async (tx) => {
-      const alone = activeUserIds(app).length === 1;
-      const instanceChange = storedInstanceMcp(app) !== body.enabled;
-      const ownChange = alone && storedMcpEnabled(app, userId) !== body.enabled;
+      const alone = (await activeUserIds(app)).length === 1;
+      const instanceChange = await storedInstanceMcp(app) !== body.enabled;
+      const ownChange = alone && await storedMcpEnabled(app, userId) !== body.enabled;
       if (!instanceChange && !ownChange) return;
-      if (instanceChange) saveInstance(app, { mcp_available: body.enabled });
-      if (ownChange) setStoredMcpEnabled(tx, userId, body.enabled);
-      recordAudit(app, tx, {
+      if (instanceChange) await saveInstance(app, { mcp_available: body.enabled });
+      if (ownChange) await setStoredMcpEnabled(tx, userId, body.enabled);
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: body.enabled ? 'mcp.enabled' : 'mcp.disabled',
@@ -174,18 +174,18 @@ export const oauthApiHandlers = {
         details: { enabled: body.enabled },
       });
     });
-    return mcpStatus(req);
+    return await mcpStatus(req);
   },
 
   // The personal switch: this account's own say, which counts while the instance switch is on.
-  'PUT /api/me/mcp': ({ body }, req) => {
+  'PUT /api/me/mcp': /*@m11*/async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    if (mcpState(app).locked_by_operator) throw lockedByOperator();
+    if ((await mcpState(app)).locked_by_operator) throw lockedByOperator();
     await app.db.tx(async (tx) => {
-      if (storedMcpEnabled(app, userId) === body.enabled) return;
-      setStoredMcpEnabled(tx, userId, body.enabled);
-      recordAudit(app, tx, {
+      if (await storedMcpEnabled(app, userId) === body.enabled) return;
+      await setStoredMcpEnabled(tx, userId, body.enabled);
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: body.enabled ? 'mcp.enabled' : 'mcp.disabled',
@@ -194,29 +194,29 @@ export const oauthApiHandlers = {
         details: { enabled: body.enabled, own: true },
       });
     });
-    return mcpStatus(req);
+    return await mcpStatus(req);
   },
 
-  'GET /api/connected-apps': (_i, req) => {
+  'GET /api/connected-apps': /*@m11*/async (_i, req) => {
     const { app } = req;
     const userId = uid(req);
-    sweepClients(app);
+    await sweepClients(app);
     // An app nobody has approved has no owner and is not listed: its consent page is the only place it is shown.
     return (await app.db.rows(app.db
       .select()
       .from(oauthClients)
       .where(eq(oauthClients.user_id, userId))
       .orderBy(desc(oauthClients.created_ms))))
-      .map((c) => appView(app, c));
+      .map((c) => await appView(app, c));
   },
 
-  'GET /api/connected-apps/:id': ({ params }, req) =>
-    appView(req.app, own(clientById(req.app.db, params.id), uid(req))),
+  'GET /api/connected-apps/:id': /*@m11*/async ({ params }, req) =>
+    await appView(req.app, own(await clientById(req.app.db, params.id), uid(req))),
 
-  'PATCH /api/connected-apps/:id': ({ params, body }, req) => {
+  'PATCH /api/connected-apps/:id': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const c = own(clientById(app.db, params.id), userId);
+    const c = own(await clientById(app.db, params.id), userId);
     const set: Partial<ClientRow> = {};
     if (body.name !== undefined) set.name = cleanName(body.name);
     if (body.redaction_profile !== undefined) set.redaction_profile = body.redaction_profile;
@@ -236,9 +236,9 @@ export const oauthApiHandlers = {
       // Widening is as explicit as narrowing: the owner picks any grantable scope; tokens follow. A one-click
       // change names only the scope it changes and is applied to what the app holds now, not to what a screen
       // showed some minutes ago (J1).
-      const next = editsScopes ? scopesAfter(tx, c.id, body) : undefined;
-      const change = next ? setClientScopes(app, tx, c.id, next) : null;
-      recordAudit(app, tx, {
+      const next = editsScopes ? await scopesAfter(tx, c.id, body) : undefined;
+      const change = next ? await setClientScopes(app, tx, c.id, next) : null;
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'mcp.client_updated',
@@ -251,22 +251,22 @@ export const oauthApiHandlers = {
         },
       });
     });
-    return appView(app, own(clientById(app.db, c.id), userId));
+    return await appView(app, own(await clientById(app.db, c.id), userId));
   },
 
-  'POST /api/connected-apps/:id/revoke': ({ params }, req) => {
+  'POST /api/connected-apps/:id/revoke': /*@m11*/async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const c = own(clientById(app.db, params.id), userId);
+    const c = own(await clientById(app.db, params.id), userId);
     await app.db.tx(async (tx) => {
       // scope: by id after own(clientById, userId): the client is this account's own
       await tx.exec(tx.update(oauthClients)
-        .set({ status: 'revoked', revoked_at: reqNow(req), expires_ms: null })
+        .set({ status: 'revoked', revoked_at: await reqNow(req), expires_ms: null })
         .where(eq(oauthClients.id, c.id)));
-      revokeClientTokens(app, tx, c.id);
+      await revokeClientTokens(app, tx, c.id);
       // A revoked app has nothing left to ask for.
       await tx.exec(tx.delete(permissionRequests).where(eq(permissionRequests.client_id, c.id)));
-      recordAudit(app, tx, {
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'mcp.client_revoked',
@@ -274,15 +274,15 @@ export const oauthApiHandlers = {
         targetId: c.id,
       });
     });
-    return appView(app, own(clientById(app.db, c.id), userId));
+    return await appView(app, own(await clientById(app.db, c.id), userId));
   },
 
-  'DELETE /api/connected-apps/:id': ({ params }, req) => {
+  'DELETE /api/connected-apps/:id': /*@m11*/async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const c = own(clientById(app.db, params.id), userId);
+    const c = own(await clientById(app.db, params.id), userId);
     await app.db.tx(async (tx) => {
-      recordAudit(app, tx, {
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'mcp.client_deleted',
@@ -297,31 +297,31 @@ export const oauthApiHandlers = {
     return { id: c.id };
   },
 
-  'POST /api/connected-apps/local-tokens': ({ body }, req) => {
+  'POST /api/connected-apps/local-tokens': /*@m11*/async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const id = newClientId();
-    const token = createLocalToken(app, userId, id, {
+    const token = await createLocalToken(app, userId, id, {
       name: cleanName(body.name, 'Local stdio'),
       scopes: [...new Set(body.scopes)],
       redaction_profile: body.redaction_profile,
       can_see_clients: body.can_see_clients,
       expires_in_days: body.expires_in_days,
     });
-    return { app: appView(app, own(clientById(app.db, id), userId)), token };
+    return { app: await appView(app, own(await clientById(app.db, id), userId)), token };
   },
 
-  'GET /api/oauth/requests/:id': ({ params }, req) => {
+  'GET /api/oauth/requests/:id': /*@m11*/async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
     // The first account to open a request holds it; any other account (and an unknown id) gets the same 404.
-    const row = claimRequest(app, params.id, userId);
+    const row = await claimRequest(app, params.id, userId);
     if (!row) throw new AppError('NOT_FOUND', { detail: 'Authorization request not found' });
     // MCP was switched off since the app sent the owner here (the instance, or this account's own switch): nothing to
     // approve (ADR-0029).
-    if (!mcpState(app, userId).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
+    if (!(await mcpState(app, userId)).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
     const request = liveRequest(app, row);
-    const client = clientById(app.db, row.client_id);
+    const client = await clientById(app.db, row.client_id);
     if (!request || !client || client.status === 'revoked')
       throw new AppError('OAUTH_REQUEST_CLOSED');
     // An app that another account set up cannot be authorised from this one (T8): say so instead of showing a consent screen.
@@ -360,21 +360,21 @@ export const oauthApiHandlers = {
       rate_limit_per_min: client.rate_limit_per_min,
       current,
       resource: request.resource,
-      expires_at: toOffsetTimestamp(request.expires_ms, reqTz(req)),
+      expires_at: toOffsetTimestamp(request.expires_ms, await reqTz(req)),
       provenance: provenanceOf(client),
     };
     return view;
   },
 
-  'POST /api/oauth/requests/:id/decision': ({ params, body }, req) => {
+  'POST /api/oauth/requests/:id/decision': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     // Another account's request and an unknown id are both "closed": a request id proves nothing to anyone but its holder.
-    const held = claimRequest(app, params.id, userId);
+    const held = await claimRequest(app, params.id, userId);
     const request = held && liveRequest(app, held);
-    if (!request || !mcpState(app, userId).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
+    if (!request || !(await mcpState(app, userId)).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
     const to = new URL(request.redirect_uri);
-    const eps = oauthEndpoints(app, req.origin);
+    const eps = await oauthEndpoints(app, req.origin);
     const iss = 'endpoints' in eps ? eps.endpoints.issuer : null;
     if (iss === null) throw new AppError('OAUTH_REQUEST_CLOSED');
     const finish = (set: Record<string, string>) => {
@@ -384,15 +384,15 @@ export const oauthApiHandlers = {
       return { redirect_to: to.toString() };
     };
     if (body.decision === 'deny') {
-      const named = clientById(app.db, request.client_id);
+      const named = await clientById(app.db, request.client_id);
       if (named) assertClientUsable(named, userId);
-      if (!denyRequest(app, userId, request)) throw new AppError('OAUTH_REQUEST_CLOSED');
+      if (!await denyRequest(app, userId, request)) throw new AppError('OAUTH_REQUEST_CLOSED');
       return finish({ error: 'access_denied', error_description: 'The owner denied the request.' });
     }
     // The owner decides: fewer scopes than the app asked for, or more ("grant more"). The body schema
     // bounds every scope to the catalogue; `entities:read_sensitive` and the write scope stay marked high risk.
     const scopes = [...new Set(body.scopes)];
-    const code = approveRequest(app, userId, request, {
+    const code = await approveRequest(app, userId, request, {
       scopes,
       redaction_profile: body.redaction_profile,
       can_see_clients: body.can_see_clients,
@@ -401,27 +401,27 @@ export const oauthApiHandlers = {
     return finish({ code });
   },
 
-  'POST /api/oauth/requests/:id/release': ({ params }, req) => {
+  'POST /api/oauth/requests/:id/release': /*@m11*/async ({ params }, req) => {
     // "Not you? Switch account": the account that opened the request lets go of it, so the one the person logs in as next can.
-    if (!releaseRequest(req.app, params.id, uid(req)))
+    if (!await releaseRequest(req.app, params.id, uid(req)))
       throw new AppError('NOT_FOUND', { detail: 'Authorization request not found' });
     return { id: params.id };
   },
 
-  'GET /api/permission-requests': ({ query }, req) => ({
-    items: listPermissionRequests(req.app, uid(req), query.status),
+  'GET /api/permission-requests': /*@m11*/async ({ query }, req) => ({
+    items: await listPermissionRequests(req.app, uid(req), query.status),
   }),
 
-  'GET /api/permission-requests/count': (_i, req) => ({
-    count: permissionRequestCount(req.app, uid(req)),
+  'GET /api/permission-requests/count': /*@m11*/async (_i, req) => ({
+    count: await permissionRequestCount(req.app, uid(req)),
   }),
 
-  'POST /api/permission-requests/:id/grant': ({ params, body }, req) => {
+  'POST /api/permission-requests/:id/grant': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const { row, client } = await app.db.tx(async (tx) => {
-      const out = grantPermissionRequest(app, tx, userId, params.id, body.scopes);
-      recordAudit(app, tx, {
+      const out = await grantPermissionRequest(app, tx, userId, params.id, body.scopes);
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'permission.granted',
@@ -437,15 +437,15 @@ export const oauthApiHandlers = {
       });
       return out;
     });
-    return { request: permissionRequestView(app, row, client), app: appView(app, client) };
+    return { request: permissionRequestView(app, row, client), app: await appView(app, client) };
   },
 
-  'POST /api/permission-requests/:id/deny': ({ params, body }, req) => {
+  'POST /api/permission-requests/:id/deny': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const { row, client } = await app.db.tx(async (tx) => {
-      const out = denyPermissionRequest(app, userId, params.id, body.mute_24h);
-      recordAudit(app, tx, {
+      const out = await denyPermissionRequest(app, userId, params.id, body.mute_24h);
+      await recordAudit(app, tx, {
         userId,
         actor: 'user',
         action: 'permission.denied',
@@ -458,8 +458,8 @@ export const oauthApiHandlers = {
     return permissionRequestView(app, row, client);
   },
 
-  'GET /api/permissions/overview': (_i, req) => {
+  'GET /api/permissions/overview': /*@m11*/async (_i, req) => {
     uid(req);
-    return permissionsOverview(req.app, uid(req), DEFAULT_OAUTH_SCOPES);
+    return await permissionsOverview(req.app, uid(req), DEFAULT_OAUTH_SCOPES);
   },
 } satisfies Partial<Handlers>;

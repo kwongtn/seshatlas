@@ -21,7 +21,7 @@ export const backupFieldsOf = (d: Pick<InstanceSettings, (typeof BACKUP_FIELDS)[
   backup_keep: d.backup_keep,
 });
 
-export function instanceDoc(app: AppContext): InstanceSettings {
+export /*@m11*/async function instanceDoc(app: AppContext): Promise<InstanceSettings> {
   const row = await app.db.row(app.db
     .select()
     .from(instanceSettings)
@@ -43,16 +43,16 @@ export function instanceDoc(app: AppContext): InstanceSettings {
 }
 
 /** Writes the fields the patch names (a missing key keeps its value) and returns the document. */
-export function saveInstance(app: AppContext, patch: InstanceSettingsInput): InstanceSettings {
+export /*@m11*/async function saveInstance(app: AppContext, patch: InstanceSettingsInput): Promise<InstanceSettings> {
   const given = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
   const next: InstanceSettings = {
-    ...instanceDoc(app),
+    ...await instanceDoc(app),
     ...given,
-    updated_at: toOffsetTimestamp(app.clock(), instanceTz(app)),
+    updated_at: toOffsetTimestamp(app.clock(), await instanceTz(app)),
   };
   await app.db.exec(app.db
     .insert(instanceSettings)
     .values({ ...next, id: INSTANCE_ID })
     .onConflictDoUpdate({ target: instanceSettings.id, set: next }));
-  return instanceDoc(app);
+  return await instanceDoc(app);
 }

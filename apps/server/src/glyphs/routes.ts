@@ -33,8 +33,8 @@ export const glyphHandlers = {
     return installGlyphSet(req.app, uid(req), set, zip, body.replace === 'true');
   },
 
-  'DELETE /api/glyph-sets/:id': ({ params }, req) => {
-    deleteGlyphSet(req.app, uid(req), params.id);
+  'DELETE /api/glyph-sets/:id': /*@m11*/async ({ params }, req) => {
+    await deleteGlyphSet(req.app, uid(req), params.id);
     return { id: params.id, deleted: true as const };
   },
 

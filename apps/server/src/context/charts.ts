@@ -79,11 +79,11 @@ export const onIds = (s: Pick<ChartSource, 'charts'>): ChartId[] => enabledChart
 /** The renderings stored with a chart snapshot: the two UI locales and Traditional (ADR-0044). */
 const LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
 
-export const chartSource = (app: AppContext, userId: string | null): ChartSource =>
-  settingsDoc(app, userId);
+export const chartSource = /*@m11*/async (app: AppContext, userId: string | null): Promise<ChartSource> =>
+  await settingsDoc(app, userId);
 
-export const chartSettings = (app: AppContext, userId: string | null): ChartSettings =>
-  resolveChartSettings(settingsDoc(app, userId).charts);
+export const chartSettings = /*@m11*/async (app: AppContext, userId: string | null): Promise<ChartSettings> =>
+  resolveChartSettings((await settingsDoc(app, userId)).charts);
 
 /**
  * What a chart reads of an entity. `type` and `property` are required keys (the entity row carries both): a subject built by hand
@@ -103,7 +103,7 @@ export interface ChartSubject {
 export const noonOf = (date: string, tz: string) => zonedTimestamp(`${date}T12:00:00`, tz);
 
 /** Today's date in the owner's zone. */
-export const todayOf = (app: AppContext, tz: string) => serverNow(app, tz).slice(0, 10);
+export const todayOf = /*@m11*/async (app: AppContext, tz: string) => (await serverNow(app, tz)).slice(0, 10);
 
 /** Every error code has a reason: a code added to `ChartErrorCode` without a row here fails the type check. */
 export const REASON: Record<ChartErrorCode, ChartReason> = {
@@ -342,7 +342,7 @@ export async function chartsAsOf(
   run: ChartRun = {},
 ): Promise<ChartEntry[]> {
   const input = inputFor(e, when);
-  const now = serverNow(app, s.tz);
+  const now = await serverNow(app, s.tz);
   const out: ChartEntry[] = [];
   const startedAt = epoch;
   for (const id of onIds(s)) {
@@ -427,9 +427,9 @@ export async function entitySnapshots(
     stored.filter((x) => classicIds.includes(x.provider_id)),
     force,
     classicIds,
-    serverNow(app, s.tz),
+    await serverNow(app, s.tz),
   );
-  const when = { at: noonOf(todayOf(app, s.tz), s.tz), tz: s.tz };
+  const when = { at: noonOf(await todayOf(app, s.tz), s.tz), tz: s.tz };
   const charts = await chartsAsOf(app, s, e, when, { stored, force });
   const snapshots = [
     ...classic.snapshots,
@@ -481,8 +481,8 @@ export async function ensureEntitySnapshots(
   force = false,
 ) {
   const owner = { type: 'entity', id: row.id } as const;
-  const src = chartSource(app, userId);
-  const stored = storedSnapshots(app, app.db, owner, ENTITY_IDS(app, src));
+  const src = await chartSource(app, userId);
+  const stored = await storedSnapshots(app, app.db, owner, ENTITY_IDS(app, src));
   const fresh = await entitySnapshots(app, src, row, stored, force);
   // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots.
   // scope: by id: purge-race check of the entity the caller just computed charts for
@@ -490,7 +490,7 @@ export async function ensureEntitySnapshots(
     .select({ id: entities.id })
     .from(entities)
     .where(eq(entities.id, row.id)));
-  if (fresh.changed && alive) writeSnapshots(app.db, owner, fresh.snapshots);
+  if (fresh.changed && alive) await writeSnapshots(app.db, owner, fresh.snapshots);
   return fresh;
 }
 

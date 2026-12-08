@@ -77,10 +77,10 @@ export function originAllowed(app: AppContext, origin: string | undefined, own: 
 
 export function mountMcp(web: Hono, app: AppContext): void {
   const handler = createMcpHandler(
-    (ctx) => {
+    /*@m11*/async (ctx) => {
       const p = ctx.authInfo?.extra?.principal as Principal | undefined;
       if (!p) throw new Error('unauthenticated request reached the MCP factory');
-      return buildMcpServer(app, p);
+      return await buildMcpServer(app, p);
     },
     {
       legacy: 'stateless',
@@ -104,7 +104,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
   });
 
   async function serve(c: Context, ownOrigin: string): Promise<Response> {
-    if (!mcpState(app).enabled) return mcpOffResponse();
+    if (!(await mcpState(app)).enabled) return mcpOffResponse();
     if (!hostAllowed(app, c.req.header('host'))) return rpcError(403, 'Invalid Host header.');
     if (!originAllowed(app, c.req.header('origin'), ownOrigin))
       return rpcError(403, 'Invalid Origin header.');
@@ -113,12 +113,12 @@ export function mountMcp(web: Hono, app: AppContext): void {
     const length = Number(c.req.header('content-length') ?? 0);
     if (length > MAX_BODY) return rpcError(413, 'The request is too large.');
 
-    const eps = oauthEndpoints(app, ownOrigin);
+    const eps = await oauthEndpoints(app, ownOrigin);
     const resource = 'endpoints' in eps ? eps.endpoints.resource : endpointsFor(ownOrigin).resource;
     const gate = requireBearerAuth({
       verifier: {
         verifyAccessToken: async (token) => {
-          const p = verifyBearer(app, token, 'endpoints' in eps ? eps.endpoints.resource : null);
+          const p = await verifyBearer(app, token, 'endpoints' in eps ? eps.endpoints.resource : null);
           if (!p)
             throw new OAuthError(
               OAuthErrorCode.InvalidToken,
@@ -142,7 +142,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
     const p = auth.extra?.principal as Principal;
     // The account level of the switch, now that the token says whose it is: an account that has not switched MCP on meets
     // what an off server gives (a plain 404), whatever its tokens still say (ADR-0029, MU.4).
-    if (!mcpState(app, p.userId).enabled) return mcpOffResponse();
+    if (!(await mcpState(app, p.userId)).enabled) return mcpOffResponse();
 
     // A JSON-RPC batch is up to 100 calls in one request, so each message counts against the limit
     // (M4 independent review I4). The body is read once, bounded, and the SDK gets the same bytes.

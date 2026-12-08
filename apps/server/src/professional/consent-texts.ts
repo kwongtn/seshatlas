@@ -23,7 +23,7 @@ const view = (r: TextRow) => ({
 
 export const consentTextHandlers = {
   // M9: scoped by uid
-  'GET /api/consent-texts': (_a, req) => ({
+  'GET /api/consent-texts': /*@m11*/async (_a, req) => ({
     items: (await req.app.db.rows(req.app.db
       .select()
       .from(consentTexts)
@@ -32,7 +32,7 @@ export const consentTextHandlers = {
       .map(view),
   }),
   // M9: scoped by uid
-  'POST /api/consent-texts': ({ body }, req) => {
+  'POST /api/consent-texts': /*@m11*/async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const text_hash = sha256Hex(body.body);
@@ -51,13 +51,13 @@ export const consentTextHandlers = {
         title: body.title,
         body: body.body,
         text_hash,
-        created_at: reqNow(req),
+        created_at: await reqNow(req),
       };
       // scope: next is built above with user_id: userId
       await tx.exec(tx.insert(consentTexts).values(next));
       return next;
     });
-    audit(app, {
+    await audit(app, {
       userId,
       actor: 'user',
       action: 'consent_text.create',

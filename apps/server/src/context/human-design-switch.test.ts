@@ -53,7 +53,7 @@ const TRACE = /human[-_ ]design/i;
 
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { human_design: { enabled } }));
-const stored = () =>
+const stored = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -64,7 +64,7 @@ const stored = () =>
         eq(contextSnapshots.provider_id, 'human-design'),
       ),
     ));
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   setEphemerisBackend(
@@ -130,7 +130,7 @@ async function probe() {
     entity_id: entityId,
     as_of: AS_OF,
   });
-  const r0 = records().length;
+  const r0 = (await records()).length;
   const copy = await c.post(`/api/entities/${entityId}/charts/copy`, {
     provider_id: 'human-design',
     language: 'en',
@@ -139,7 +139,7 @@ async function probe() {
   const copied = copy.status === 201 ? await copy.json() : null;
   const copyBody =
     copy.status === 201 ? null : ((await copy.json()) as { errors?: { code: string }[] });
-  const written = records().length - r0;
+  const written = (await records()).length - r0;
   const file = await c.post(`/api/entities/${entityId}/charts/export`, {
     chart: 'human-design',
     format: 'svg',
@@ -202,7 +202,7 @@ describe('off (the default): nothing of the system is anywhere', () => {
     expect(p.copy.body?.errors?.map((e) => e.code)).toEqual(['CHART_NOT_COMPUTABLE']);
     expect(p.file).toBe(422);
     expect(p.mirror).not.toMatch(TRACE);
-    expect(stored()).toHaveLength(0);
+    expect(await stored()).toHaveLength(0);
   });
 
   it('the settings view says off, shows the true node as the default and no option row for it', async () => {
@@ -252,16 +252,16 @@ describe('switching on, then off again', () => {
     expect(p.copy).toMatchObject({ status: 201, written: 1 });
     expect(p.file).toBe(422); // there is no picture of it, switch or no switch
     expect(p.mirror).toMatch(/provider_id: ['"]?human-design/);
-    expect(stored()).toHaveLength(1); // the entity page wrote the snapshot
+    expect(await stored()).toHaveLength(1); // the entity page wrote the snapshot
   });
 
   it('off again with the snapshot still in its row: filtered at read everywhere, not deleted', async () => {
-    expect(stored()).toHaveLength(1);
+    expect(await stored()).toHaveLength(1);
     await setSwitch(null); // null clears the key: the same as never set
     const compute = vi.spyOn(humanDesignProvider, 'compute');
     const p = await probe().finally(() => compute.mockRestore());
     expect(compute, 'not computed while it is off, a stored row or not').not.toHaveBeenCalled();
-    expect(stored(), 'the row stays until the next write of the snapshots').toHaveLength(1);
+    expect(await stored(), 'the row stays until the next write of the snapshots').toHaveLength(1);
     expect(p.charts.charts.map((x) => x.provider_id)).toEqual(BUILTIN);
     expect(p.page.chart_states.map((x) => x.provider_id)).toEqual(BUILTIN);
     expect(p.page.derived_charts.map((x) => x.provider_id)).not.toContain('human-design');
@@ -273,15 +273,15 @@ describe('switching on, then off again', () => {
     expect(p.copy).toMatchObject({ status: 422, written: 0 });
     expect(p.file).toBe(422);
     expect(p.mirror, 'the mirror carries no part of a system that is off').not.toMatch(TRACE);
-    expect(stored()).toHaveLength(1);
+    expect(await stored()).toHaveLength(1);
   });
 
   it('on again: the stored snapshot is current and is read, nothing is recomputed from nothing', async () => {
-    const before = stored()[0]?.id;
+    const before = (await stored())[0]?.id;
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(page.derived_charts.find((x) => x.provider_id === 'human-design')?.id).toBe(before);
-    expect(stored()).toHaveLength(1);
+    expect(await stored()).toHaveLength(1);
   });
 
   it('an entry written while it is off drops the stale row for good (the next write of the snapshots)', async () => {
@@ -293,11 +293,11 @@ describe('switching on, then off again', () => {
       }),
     );
     await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
-    expect(stored()).toHaveLength(0);
+    expect(await stored()).toHaveLength(0);
     await setSwitch(true);
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
     expect(page.derived_charts.map((x) => x.provider_id)).toContain('human-design'); // computed on the next read
-    expect(stored()).toHaveLength(1);
+    expect(await stored()).toHaveLength(1);
     await setSwitch(null);
   });
 });

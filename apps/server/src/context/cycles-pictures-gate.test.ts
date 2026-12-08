@@ -226,8 +226,8 @@ async function configure(
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -291,22 +291,22 @@ describe.each(CASES)('the picture export, $name', (k) => {
         await configure(k);
         for (const header of HEADERS) {
           const where = `${kind} ${header}`;
-          const r0 = records().length;
-          const a0 = audits().length;
+          const r0 = (await records()).length;
+          const a0 = (await audits()).length;
           const want = answer(k, header);
           const res = await send(kind, { header });
           if (want.status !== 200) {
             await problem(res, want.status, want.code, want.finding);
-            expect(records(), where).toHaveLength(r0);
-            expect(audits(), where).toHaveLength(a0);
+            expect(await records(), where).toHaveLength(r0);
+            expect(await audits(), where).toHaveLength(a0);
             continue;
           }
           expect(res.status, where).toBe(200);
           const svg = await res.text();
           // One record and one audit line, with the view, and none of the picture, the name, the date or the place.
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
-          const rec = records().at(-1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
+          const rec = (await records()).at(-1);
           expect(rec?.chart_ref, where).toEqual({
             kind: 'entity_chart',
             providers: [PROVIDER[kind]],
@@ -324,18 +324,18 @@ describe.each(CASES)('the picture export, $name', (k) => {
             redaction_profile: k.profile,
             bytes: Buffer.byteLength(svg, 'utf8'),
           });
-          expect(audits().at(-1)?.details, where).toMatchObject({
+          expect((await audits()).at(-1)?.details, where).toMatchObject({
             view: kind,
             providers: [PROVIDER[kind]],
           });
-          const held = JSON.stringify([rec, audits().at(-1)]);
+          const held = JSON.stringify([rec, (await audits()).at(-1)]);
           for (const secret of [...SECRETS, '<svg'])
             expect(held, `${where} ${secret}`).not.toContain(secret);
           // The preview is the same bytes and writes nothing.
           const preview = await send(kind, { header, preview: true });
           expect(await preview.text(), where).toBe(svg);
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
           // The file never carries the name; the label is the pseudonym and only when the header asks for it; birth and place only with `full`.
           const words = allTexts(svg).join('\n');
           for (const secret of [NAME, 'Mara', 'Gatekeeper', 'Mara G', '31.23', '121.47'])
@@ -515,7 +515,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
     const noProperty = await mk('Nora Nofacing', { gender: 'female', birth: BORN });
     const noGender = await mk('Gus Nogender', { birth: BORN });
     const noBirth = await mk('Bea Nobirth', { gender: 'female' });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     // A Kua is there, a plate is not: the compass is drawn, the plate is not.
     expect((await send('fengshui-mansions', { preview: true }, noProperty)).status).toBe(200);
     const plate = await problem(
@@ -541,7 +541,7 @@ describe('a chart that has no picture to draw is refused as cannot be drawn, the
       });
       expect(JSON.stringify(json), kind).not.toMatch(/Nogender|Nobirth|Gus|Bea/);
     }
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -611,9 +611,9 @@ describe('no place gate: the three read no birth place, so the place settings ch
     for (const k of [OPEN_WITH_PLACE, OPEN_NO_PLACE]) {
       await configure(k);
       for (const kind of KINDS) {
-        const r0 = records().length;
+        const r0 = (await records()).length;
         expect((await send(kind, {}, bare.id)).status, `${k.name} ${kind}`).toBe(200);
-        expect(records()).toHaveLength(r0 + 1);
+        expect(await records()).toHaveLength(r0 + 1);
       }
     }
   });
@@ -683,11 +683,11 @@ describe('no place gate: the three read no birth place, so the place settings ch
           ['stars', 'cycles.mark.asc'],
         ] as const) {
           leak(layer(name, key));
-          const r0 = records().length;
+          const r0 = (await records()).length;
           const res = await send(kind);
           expect(res.status, `${kind} ${name} ${key}`).toBe(500);
           expect(((await res.json()) as { code: string }).code).toBe('INTERNAL');
-          expect(records(), `${kind} ${name} ${key}`).toHaveLength(r0);
+          expect(await records(), `${kind} ${name} ${key}`).toHaveLength(r0);
           vi.restoreAllMocks();
         }
       // The honest pictures pass it where the place may not leave, with no exemption.
@@ -718,13 +718,13 @@ describe('the facing of a property is a part derived from a typed fact: it leave
       ).not.toMatch(/165\.0|165°/);
     // Where the chart gate is closed the facing is in no answer, and nothing is written; where it is open it is in no record.
     await configure(CLOSED_CHART);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const refused = await send('fengshui-plate', { options: { density: 'full' } });
     await problem(refused, 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     await configure(OPEN_WITH_PLACE);
     expect((await send('fengshui-plate', { options: { density: 'full' } })).status).toBe(200);
-    expect(JSON.stringify([records().at(-1), audits().at(-1)])).not.toMatch(/165\.0|facing/);
+    expect(JSON.stringify([(await records()).at(-1), (await audits()).at(-1)])).not.toMatch(/165\.0|facing/);
     // The property itself is a fact of the entity, never a field of a file or a record.
     expect(plate).not.toMatch(/facing_degrees|"property"/);
   });
@@ -742,7 +742,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for e
         await c.ok(c.patch('/api/settings/charts', { [group]: { enabled: false } }));
         const compute = vi.spyOn(mesoamericanProvider, 'compute');
         const computeFeng = vi.spyOn(fengShuiProvider, 'compute');
-        const r0 = records().length;
+        const r0 = (await records()).length;
         for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
           const json = await problem(
             await send(off, over),
@@ -755,7 +755,7 @@ describe('the system is off: CHART_SYSTEM_OFF before anything is computed, for e
         }
         expect(compute).not.toHaveBeenCalled();
         expect(computeFeng).not.toHaveBeenCalled();
-        expect(records()).toHaveLength(r0);
+        expect(await records()).toHaveLength(r0);
         // The other system is not refused; a built-in chart has no switch.
         expect((await send(other, { preview: true })).status, `${group} off, ${other}`).toBe(200);
         expect(
@@ -844,7 +844,7 @@ describe('PNG and outlined text', () => {
     for (const kind of KINDS) {
       const res = await send(kind, { text_mode: undefined });
       expect(res.status).toBe(200);
-      expect(records().at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
+      expect((await records()).at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
     }
   });
 
@@ -867,19 +867,19 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the cycles family', () => {
-  const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = /*@m11*/async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
-  function forceStyles(styles: Record<string, string>) {
-    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+  /*@m11*/async function forceStyles(styles: Record<string, string>) {
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
     await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, userId())));
+      .where(eq(settings.user_id, await userId())));
   }
 
   it('a style that is gone falls back to the default for all three, says why in x-chart-style-fallback, and the record names the default', async () => {
     await configure(OPEN_WITH_PLACE);
-    forceStyles({ cycles: 'vanished-style' });
+    await forceStyles({ cycles: 'vanished-style' });
     try {
       for (const kind of KINDS) {
         const res = await send(kind);
@@ -889,10 +889,10 @@ describe('the style of the cycles family', () => {
           'not_installed:vanished-style',
         );
         expect(await res.text()).toContain('style chart-style-default@1.0.0');
-        expect(records().at(-1)?.chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+        expect((await records()).at(-1)?.chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
       }
     } finally {
-      forceStyles({});
+      await forceStyles({});
     }
     // With no choice made there is no fallback header at all.
     for (const kind of KINDS)

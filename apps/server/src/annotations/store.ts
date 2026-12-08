@@ -90,8 +90,8 @@ const sameTarget = (
   );
 
 /** Create or replace the annotation of one target; a deleted one is revived (its row keeps the unique key). */
-export function saveAnnotation(app: AppContext, userId: string, d: AnnotationData) {
-  const now = userNow(app, userId);
+export /*@m11*/async function saveAnnotation(app: AppContext, userId: string, d: AnnotationData) {
+  const now = await userNow(app, userId);
   const content = { name: d.name, note: d.note, review: d.review, review_note: d.review_note };
   return await app.db.tx(async (tx) => {
     const old = await tx.row(tx.select().from(userAnnotations).where(sameTarget(userId, d)));
@@ -121,12 +121,12 @@ export function saveAnnotation(app: AppContext, userId: string, d: AnnotationDat
 }
 
 // shortcut: one page of at most 1000 rows, no cursor; add one if a person ever annotates more than that.
-export function listAnnotations(
+export /*@m11*/async function listAnnotations(
   app: AppContext,
   userId: string,
   q: Partial<Record<'pack_id' | 'kind' | 'ref' | 'locale' | 'review', string | undefined>>,
   limit = 1000,
-): AnnotationRow[] {
+): Promise<AnnotationRow[]> {
   return await app.db.rows(app.db
     .select()
     .from(userAnnotations)

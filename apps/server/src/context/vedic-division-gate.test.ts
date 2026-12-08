@@ -73,7 +73,7 @@ beforeAll(async () => {
     )
   ).id;
   await c.ok(c.get(`/api/entities/${entityId}`));
-  const row = storedVedic()[0];
+  const row = (await storedVedic())[0];
   expect(row, 'a stored snapshot of the owner page').toBeDefined();
   const stored = row?.payload as VedicPayload;
   expect(stored.lagna.status).toBe('ok');
@@ -185,10 +185,10 @@ async function configure(
 /** The `vedic` group of the settings, as the person sets it (a PATCH: null clears a key). */
 const vedic = (v: Record<string, unknown>) => c.ok(c.patch('/api/settings/charts', { vedic: v }));
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
-const storedVedic = () =>
+const storedVedic = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -275,22 +275,22 @@ describe.each(CASES)('the division D9, $name', (k) => {
         await configure(k);
         for (const header of HEADERS) {
           const where = `${kind} ${header}`;
-          const r0 = records().length;
-          const a0 = audits().length;
+          const r0 = (await records()).length;
+          const a0 = (await audits()).length;
           const want = answer(k, kind, header);
           const res = await send(kind, { header, ...division('d9') });
           if (want.status !== 200) {
             await problem(res, want.status, want.code, want.finding);
-            expect(records(), where).toHaveLength(r0);
-            expect(audits(), where).toHaveLength(a0);
+            expect(await records(), where).toHaveLength(r0);
+            expect(await audits(), where).toHaveLength(a0);
             continue;
           }
           expect(res.status, where).toBe(200);
           const svg = await res.text();
           // One record and one audit line, and what they hold for every other option: the view and no option; never the picture or the division.
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
-          const rec = records().at(-1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
+          const rec = (await records()).at(-1);
           expect(rec?.chart_ref, where).toEqual({
             kind: 'entity_chart',
             providers: ['vedic'],
@@ -303,7 +303,7 @@ describe.each(CASES)('the division D9, $name', (k) => {
             theme: 'light',
             header,
           });
-          const held = JSON.stringify([rec, audits().at(-1)]);
+          const held = JSON.stringify([rec, (await audits()).at(-1)]);
           for (const secret of [
             'Mara',
             'Dividend',
@@ -319,8 +319,8 @@ describe.each(CASES)('the division D9, $name', (k) => {
           // The preview is the same bytes and writes nothing.
           const preview = await send(kind, { header, preview: true, ...division('d9') });
           expect(await preview.text(), where).toBe(svg);
-          expect(records(), where).toHaveLength(r0 + 1);
-          expect(audits(), where).toHaveLength(a0 + 1);
+          expect(await records(), where).toHaveLength(r0 + 1);
+          expect(await audits(), where).toHaveLength(a0 + 1);
           // The file says which division it draws, in the picture, the title and the description; and never the name, the date or (below `full`) the place.
           const faces = faceTexts(svg);
           expect(faces, where).toContain(CAPTION);
@@ -350,7 +350,7 @@ describe.each(CASES)('the division D9, $name', (k) => {
 
 describe("the place withheld: the division's Ascendant goes with the birth chart's, though a snapshot with the place (and the block) is stored", () => {
   it('South D9 without the place is South D9 with it minus the Ascendant mark, and its sign boxes are the same', async () => {
-    expect(storedVedic().length, 'the stored snapshot with the place is there').toBeGreaterThan(0);
+    expect((await storedVedic()).length, 'the stored snapshot with the place is there').toBeGreaterThan(0);
     await configure(OPEN_WITH_PLACE);
     const withPlace = await (await send('vedic-south', division('d9', { density: 'full' }))).text();
     await configure(OPEN_NO_PLACE);
@@ -371,7 +371,7 @@ describe("the place withheld: the division's Ascendant goes with the birth chart
   it('North D9 without the place is refused CHART_NEEDS_PLACE at /body/chart with the fixed sentence, for the preview and the PNG too', async () => {
     await configure(OPEN_NO_PLACE);
     for (const over of [{}, { preview: true }, { format: 'png', text_mode: undefined }]) {
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const json = await problem(
         await send('vedic-north', { ...over, ...division('d9') }),
         422,
@@ -380,7 +380,7 @@ describe("the place withheld: the division's Ascendant goes with the birth chart
         NEEDS_PLACE,
       );
       expect(json.errors?.[0]?.pointer).toBe('/body/chart');
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     }
   });
 
@@ -464,7 +464,7 @@ describe('a division the payload does not hold is a typed refusal, never the bir
     try {
       for (const k of [OPEN_WITH_PLACE, OPEN_NO_PLACE]) {
         await configure(k);
-        const r0 = records().length;
+        const r0 = (await records()).length;
         for (const kind of KINDS)
           for (const over of [
             {},
@@ -483,7 +483,7 @@ describe('a division the payload does not hold is a typed refusal, never the bir
             // The place is not what is refused: no CHART_NEEDS_PLACE even for North where the place is closed.
             expect(json.errors?.map((e) => e.code)).not.toContain('CHART_NEEDS_PLACE');
           }
-        expect(records()).toHaveLength(r0);
+        expect(await records()).toHaveLength(r0);
       }
     } finally {
       await vedic({ vargas: true });
@@ -497,7 +497,7 @@ describe('a division the payload does not hold is a typed refusal, never the bir
     await vedic({ varga_set: 'dashavarga' });
     try {
       for (const kind of KINDS) {
-        const r0 = records().length;
+        const r0 = (await records()).length;
         await problem(
           await send(kind, division('d4')),
           422,
@@ -505,7 +505,7 @@ describe('a division the payload does not hold is a typed refusal, never the bir
           'CHART_DIVISION_NOT_HELD',
           NOT_HELD.not_held,
         );
-        expect(records()).toHaveLength(r0);
+        expect(await records()).toHaveLength(r0);
         const d9 = await send(kind, { preview: true, ...division('d9') });
         expect(d9.status, kind).toBe(200);
         expect(faceTexts(await d9.text())).toContain(CAPTION);
@@ -517,7 +517,7 @@ describe('a division the payload does not hold is a typed refusal, never the bir
 
   it('a value that is not a division is refused by the schema (the held-back D5, D6, D8, D11 and a made-up word), and nothing is written', async () => {
     await configure(OPEN_WITH_PLACE);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     for (const value of ['d5', 'd6', 'd8', 'd11', 'D9', 'd0', 'd61', 'navamsa', '9', ''])
       for (const kind of KINDS) {
         const res = await send(kind, division(value));
@@ -527,7 +527,7 @@ describe('a division the payload does not hold is a typed refusal, never the bir
           'CHART_DIVISION_NOT_HELD',
         );
       }
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('`division` on a picture that does not declare it is CHART_OPTION_NOT_FOR_CHART, and the squares still refuse the options of the others', async () => {
@@ -590,7 +590,7 @@ describe('PNG and outlined text of a division', () => {
 
   it('every one of the sixteen divisions draws, in North and South, in Traditional Chinese too (the outlined set holds the word and the names)', async () => {
     await configure(OPEN_WITH_PLACE);
-    const payload = storedVedic()[0]?.payload as VedicPayload;
+    const payload = (await storedVedic())[0]?.payload as VedicPayload;
     const rows = payload.vargas?.status === 'ok' ? payload.vargas.rows.map((r) => r.varga) : [];
     expect(rows).toHaveLength(16);
     for (const n of rows)

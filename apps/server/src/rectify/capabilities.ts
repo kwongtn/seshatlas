@@ -16,9 +16,9 @@ export interface ComputeAvailability {
   reason: 'operator' | 'person' | null;
 }
 
-export function computeAvailable(app: AppContext, userId: string): ComputeAvailability {
+export /*@m11*/async function computeAvailable(app: AppContext, userId: string): Promise<ComputeAvailability> {
   const operator_enabled = app.config.compute.enabled;
-  const person_enabled = (settingsDoc(app, userId).compute ?? DEFAULT_COMPUTE_PERSON).server;
+  const person_enabled = ((await settingsDoc(app, userId)).compute ?? DEFAULT_COMPUTE_PERSON).server;
   return {
     available: operator_enabled && person_enabled,
     operator_enabled,
@@ -28,9 +28,9 @@ export function computeAvailable(app: AppContext, userId: string): ComputeAvaila
 }
 
 export const capabilitiesHandlers = {
-  'GET /api/rectify/capabilities': (_i, req) => {
+  'GET /api/rectify/capabilities': /*@m11*/async (_i, req) => {
     const userId = uid(req);
-    const { available, operator_enabled, person_enabled } = computeAvailable(req.app, userId);
+    const { available, operator_enabled, person_enabled } = await computeAvailable(req.app, userId);
     const limits = req.app.config.compute;
     return {
       engine_version: RECTIFY_ENGINE_VERSION,
@@ -49,7 +49,7 @@ export const capabilitiesHandlers = {
         'browser-worker': [...RUNNER_PROVIDES['browser-worker']],
         ...(available ? { server: [...RUNNER_PROVIDES.server] } : {}),
       },
-      active_pack: activePackRef(req.app, userId)?.ref ?? null,
+      active_pack: (await activePackRef(req.app, userId))?.ref ?? null,
     };
   },
 } satisfies Partial<Handlers>;

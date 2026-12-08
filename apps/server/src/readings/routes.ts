@@ -13,34 +13,34 @@ import { purgeReading } from './purge.js';
 import { createReading, loadReading, patchReading, readingRow } from './store.js';
 import { readingDetail, readingSummaries } from './views.js';
 
-const chain = (req: Req) => localeChain(req.app, uid(req));
+const chain = /*@m11*/async (req: Req) => await localeChain(req.app, uid(req));
 
 /** The caller's reading (trashed ones too unless `live`); NOT_FOUND otherwise. */
-export function ownReading(req: Req, id: string, live = false) {
-  const row = readingRow(req.app.db, id);
+export /*@m11*/async function ownReading(req: Req, id: string, live = false) {
+  const row = await readingRow(req.app.db, id);
   if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))
     throw notFound('Reading');
   return row;
 }
 
-function setDeleted(req: Req, id: string, deleted: boolean) {
-  ownReading(req, id);
-  const deleted_at = deleted ? reqNow(req) : null;
+/*@m11*/async function setDeleted(req: Req, id: string, deleted: boolean) {
+  await ownReading(req, id);
+  const deleted_at = deleted ? await reqNow(req) : null;
   // scope: by id after ownReading(req, id)
   await req.app.db.exec(req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)));
   return { id, deleted_at };
 }
 
 export const readingHandlers = {
-  'GET /api/readings': ({ query }, req) => {
-    const res = listReadings(req.app, uid(req), query);
+  'GET /api/readings': /*@m11*/async ({ query }, req) => {
+    const res = await listReadings(req.app, uid(req), query);
     return {
-      items: readingSummaries(
+      items: await readingSummaries(
         req.app,
         res.items,
-        chain(req),
+        await chain(req),
         res.snippets,
-        personalNames(req.app, uid(req)),
+        await personalNames(req.app, uid(req)),
       ),
       next_cursor: res.next_cursor,
     };
@@ -48,33 +48,33 @@ export const readingHandlers = {
 
   'POST /api/readings': async ({ body }, req) => {
     const id = await createReading(req.app, uid(req), body);
-    const reading = loadReading(req.app.db, id);
+    const reading = await loadReading(req.app.db, id);
     if (!reading) throw new AppError('INTERNAL');
-    return readingDetail(req.app, reading, chain(req), uid(req));
+    return await readingDetail(req.app, reading, await chain(req), uid(req));
   },
 
-  'GET /api/readings/:id': ({ params }, req) => {
-    ownReading(req, params.id);
-    const reading = loadReading(req.app.db, params.id);
+  'GET /api/readings/:id': /*@m11*/async ({ params }, req) => {
+    await ownReading(req, params.id);
+    const reading = await loadReading(req.app.db, params.id);
     if (!reading) throw notFound('Reading');
-    return readingDetail(req.app, reading, chain(req), uid(req));
+    return await readingDetail(req.app, reading, await chain(req), uid(req));
   },
 
   'PATCH /api/readings/:id': async ({ params, body }, req) => {
-    ownReading(req, params.id, true);
-    const current = loadReading(req.app.db, params.id);
+    await ownReading(req, params.id, true);
+    const current = await loadReading(req.app.db, params.id);
     if (!current) throw notFound('Reading');
     await patchReading(req.app, current, uid(req), body);
-    const after = loadReading(req.app.db, params.id);
+    const after = await loadReading(req.app.db, params.id);
     if (!after) throw new AppError('INTERNAL');
-    return readingDetail(req.app, after, chain(req), uid(req));
+    return await readingDetail(req.app, after, await chain(req), uid(req));
   },
 
-  'DELETE /api/readings/:id': ({ params }, req) => setDeleted(req, params.id, true),
-  'POST /api/readings/:id/restore': ({ params }, req) => setDeleted(req, params.id, false),
+  'DELETE /api/readings/:id': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, true),
+  'POST /api/readings/:id/restore': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, false),
 
-  'GET /api/readings/:id/revisions': ({ params }, req) => {
-    ownReading(req, params.id);
+  'GET /api/readings/:id/revisions': /*@m11*/async ({ params }, req) => {
+    await ownReading(req, params.id);
     return await req.app.db.rows(req.app.db
       .select()
       .from(revisions)
@@ -82,11 +82,11 @@ export const readingHandlers = {
       .orderBy(asc(revisions.revision)));
   },
 
-  'POST /api/readings/:id/purge': ({ params, body }, req) => {
-    const row = ownReading(req, params.id);
+  'POST /api/readings/:id/purge': async ({ params, body }, req) => {
+    const row = await ownReading(req, params.id);
     if (row.deleted_at === null) throw new AppError('READING_NOT_DELETED');
     if (body.confirm.trim().toLowerCase() !== shortId(row.id))
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-    return purgeReading(req.app, row, reqNow(req));
+    return purgeReading(req.app, row, await reqNow(req));
   },
 } satisfies Partial<Handlers>;

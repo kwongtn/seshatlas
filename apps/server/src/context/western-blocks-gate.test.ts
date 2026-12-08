@@ -62,7 +62,7 @@ beforeAll(async () => {
 }, 90_000);
 afterAll(() => f.close());
 
-const stored = () =>
+const stored = /*@m11*/async () =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -89,9 +89,9 @@ it('has markers that tell a lot, a pattern block, a parallel block and a star ro
   expect(payload?.natal.parallels).toMatchObject({ status: 'ok' });
   expect(payload?.natal.fixed_stars).toMatchObject({ status: 'ok', star_set: 'royal' });
   // The stored snapshot of the owner page holds the place-derived block.
-  expect(stored()).toHaveLength(1);
-  expect(JSON.stringify(stored()[0]?.payload)).toContain('"lots"');
-  expect(JSON.stringify(stored()[0]?.payload)).not.toContain('place_withheld');
+  expect(await stored()).toHaveLength(1);
+  expect(JSON.stringify((await stored())[0]?.payload)).toContain('"lots"');
+  expect(JSON.stringify((await stored())[0]?.payload)).not.toContain('place_withheld');
 });
 
 describe.each(CASES)('$name', (k: Case) => {
@@ -243,7 +243,7 @@ describe('the place gate decides the lots and nothing else (the star rows read n
     await configure(f.c, noPlace);
     await chartsSection(f);
     await variables(f);
-    const rows = stored();
+    const rows = await stored();
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows[0]?.payload)).toContain('"lots"');
     expect(JSON.stringify(rows[0]?.payload)).not.toContain('place_withheld');
@@ -256,7 +256,7 @@ describe('the place gate decides the lots and nothing else (the star rows read n
   it('a stored snapshot computed with the place does not win over the withheld recomputation (all four sites)', async () => {
     await configure(f.c, noPlace);
     // The stored snapshot's own rendering holds the lot row: that is what a careless egress would serve.
-    expect(JSON.stringify(stored()[0]?.rendered_text)).toContain('Lot of Fortune');
+    expect(JSON.stringify((await stored())[0]?.rendered_text)).toContain('Lot of Fortune');
     const sections = [(await chartsSection(f)).markdown, (await variables(f)).markdown];
     const copy = await f.c.ok<EntityChartCopy>(
       f.c.post(`/api/entities/${f.entityId}/charts/copy`, {

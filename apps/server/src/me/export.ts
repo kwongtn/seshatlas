@@ -32,7 +32,7 @@ export async function accountFiles(
   userId: string,
   exportedAt: string,
 ): Promise<AccountFiles> {
-  const r = renderMirror(app, userId, exportedAt);
+  const r = await renderMirror(app, userId, exportedAt);
   const copies = new Map<string, string>();
   let thumbnails = 0;
   for (const [to, from] of r.copies) {
@@ -149,12 +149,12 @@ export async function exportMe(req: Req): Promise<Response> {
   busy.add(userId);
   let streaming = false;
   try {
-    const files = await accountFiles(app, userId, reqNow(req));
+    const files = await accountFiles(app, userId, await reqNow(req));
     await assertSmallEnough(files.copies);
     const body = zipStream(files, (bytes) => {
       busy.delete(userId);
       if (bytes !== undefined)
-        audit(app, {
+        await audit(app, {
           userId,
           actor: 'user',
           action: 'account.export',
@@ -186,12 +186,12 @@ export async function exportAccountToDir(
   username: string,
   dir: string,
 ): Promise<AccountFiles['counts']> {
-  const account = accountByUsername(app, username);
+  const account = await accountByUsername(app, username);
   if (!account) throw new MirrorError(`no account named ${username}`);
   if (await exists(dir)) throw new MirrorError(`${dir} already exists; choose a new directory`);
-  const files = await accountFiles(app, account.id, userNow(app, account.id));
+  const files = await accountFiles(app, account.id, await userNow(app, account.id));
   await writeTree(dir, files);
-  audit(app, {
+  await audit(app, {
     userId: account.id,
     actor: 'system',
     action: 'account.export',

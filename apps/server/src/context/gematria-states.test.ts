@@ -145,7 +145,7 @@ describe('the options: OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', (
     const before = await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'gematria-default')));
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'gematria-default')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
         refusal('CHART_DATA_INVALID', 'chart_data_invalid'),
@@ -159,7 +159,7 @@ describe('the options: OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', (
       ]);
     } finally {
       for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
-      s.ctx.packs.reload();
+      await s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');
   });

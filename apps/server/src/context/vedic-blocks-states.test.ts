@@ -95,7 +95,7 @@ describe('OPTION_INVALID: an id the pack in use lacks is a typed state with a fi
 });
 
 describe('CHART_DATA_INVALID: a hostile block file is refused at import, and a chart reads a file only while its block is on', () => {
-  const notImported = (id: string) =>
+  const notImported = /*@m11*/async (id: string) =>
     expect(await f.s.ctx.db.rows(f.s.ctx.db.select().from(packs).where(eq(packs.pack_id, id)))).toHaveLength(0);
 
   it.each([
@@ -132,7 +132,7 @@ describe('CHART_DATA_INVALID: a hostile block file is refused at import, and a c
     const res = await importPack(f.c, 'vedic-hostile', (files) => editFile(files, file, change));
     expect(res.status, what).toBeGreaterThanOrEqual(400);
     expect(res.status, what).toBeLessThan(500);
-    notImported('vedic-hostile');
+    await notImported('vedic-hostile');
   });
 
   // The provider itself, with files that bypass the installer: the typed error with the block on, a normal chart with it off.
@@ -189,9 +189,9 @@ describe('not_in_pack: a pack of the seven files with a block on gives an unavai
     expect(res.status).toBe(201);
     seven = { ...source(ALL_ON), method_packs: { active: { vedic: PACK } } };
   });
-  afterAll(() => {
+  afterAll(/*@m11*/async () => {
     await f.s.ctx.db.exec(f.s.ctx.db.delete(packs).where(eq(packs.pack_id, PACK)));
-    f.s.ctx.packs.reload();
+    await f.s.ctx.packs.reload();
   });
 
   it('every block is `{ status: "unavailable", reason: "not_in_pack" }` and the options carry the ids as null', async () => {

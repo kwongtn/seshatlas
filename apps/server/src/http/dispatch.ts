@@ -85,7 +85,7 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
         res = problemResponse(e, allowed.length ? { allow: allowed.join(', ') } : {});
       } else {
         const { key, spec } = match;
-        const req: Req = { app, c, ...facts, session: readSession(app, c, facts.secure) };
+        const req: Req = { app, c, ...facts, session: await readSession(app, c, facts.secure) };
         if (spec.auth === 'session' && !req.session) throw new AppError('UNAUTHENTICATED');
         // `access: 'admin'` is declared in the route table (MU.0a) and enforced here, once; the role was read from the
         // database for this request by `readSession`.

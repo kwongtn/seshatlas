@@ -1,17 +1,12 @@
-// Opens the SQLite database (docs/IMPLEMENTATION.md §6 "Data dir"): private file modes, WAL,
-// foreign keys on, migrations applied before the server takes requests.
-import { chmodSync, closeSync, existsSync, mkdirSync, openSync } from 'node:fs';
+// Opens the database (docs/IMPLEMENTATION.md §6 "Data dir"): private file modes, WAL, foreign keys on, migrations
+// applied before the server takes requests. The async `Db` facade (ADR-0138) does the work; `db/sqlite.ts` is the backend.
+import { chmodSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import Database from 'better-sqlite3';
-import { type BetterSQLite3Database, drizzle } from 'drizzle-orm/better-sqlite3';
-import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
-import * as schema from './schema.js';
+import type { Db } from './exec.js';
+import { openSqliteDb } from './sqlite.js';
 
-export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
-/** The database or a transaction on it: what query helpers take. */
-export type Exec = BaseSQLiteDatabase<'sync', Database.RunResult, typeof schema>;
+export type { Db, Exec } from './exec.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -34,23 +29,6 @@ export function privateDir(path: string): void {
 }
 
 /** `:memory:` for tests; otherwise a file created 0600 (SQLite gives -wal/-shm the same mode). */
-export function openDb(file: string): Db {
-  if (file !== ':memory:') {
-    privateDir(dirname(file));
-    closeSync(openSync(file, 'a', 0o600));
-    chmodSync(file, 0o600);
-  }
-  const client = new Database(file);
-  client.pragma('journal_mode = WAL');
-  client.pragma('foreign_keys = ON');
-  client.pragma('synchronous = NORMAL');
-  client.pragma('busy_timeout = 5000');
-  // Purge is a hard delete: freed pages are zeroed, and FTS5 removes a deleted row's tokens from its
-  // index segments instead of only marking them deleted (both would keep the text recoverable).
-  client.pragma('secure_delete = ON');
-  const db = drizzle({ client, schema });
-  migrate(db, { migrationsFolder: migrationsDir() });
-  for (const fts of ['readings_fts', 'entities_fts'])
-    client.exec(`INSERT INTO ${fts}(${fts}, rank) VALUES('secure-delete', 1)`);
-  return db;
+export /*@m11*/async function openDb(file: string): Promise<Db> {
+  return openSqliteDb(file);
 }

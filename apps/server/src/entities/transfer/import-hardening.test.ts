@@ -25,7 +25,7 @@ let c: TestClient;
 let g: TestClient & { readonly userId: string };
 let uid: string;
 
-const row = (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
+const row = /*@m11*/async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
   action: 'merge',
   into,
@@ -185,8 +185,8 @@ describe('a refusal of consent', () => {
     });
     expect(dry.entities[1]?.issues.map((x) => x.code)).not.toContain('CONSENT_REFUSAL_KEPT');
     await importOk(c, zip, {}, false);
-    expect(row(refuser)?.consent).toEqual(REFUSAL);
-    expect(row(granter)?.consent).toBeNull();
+    expect((await row(refuser))?.consent).toEqual(REFUSAL);
+    expect((await row(granter))?.consent).toBeNull();
     // the history is carried for both
     expect(
       await s.ctx.db.rows(s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, refuser))),
@@ -236,14 +236,14 @@ describe('a refusal of consent', () => {
       expect.arrayContaining(['CLIENT_NOT_IMPORTED', 'CONSENT_REFUSAL_KEPT']),
     );
     await importOk(c, zip, {}, false);
-    expect(row(client)).toMatchObject({ is_client: false, client: null, consent: REFUSAL });
-    expect(row(histOnly)?.consent).toMatchObject({ llm_export: false, note: 'old no' });
+    expect(await row(client)).toMatchObject({ is_client: false, client: null, consent: REFUSAL });
+    expect((await row(histOnly))?.consent).toMatchObject({ llm_export: false, note: 'old no' });
   });
 
   it('a merge never changes the target’s consent, a refusal in the file included', async () => {
     const t = await make(c, { name: 'Target Consent' });
     await c.ok(c.post(`/api/entities/${t}/consent`, { llm_export: true }), 201);
-    const before = row(t)?.consent;
+    const before = (await row(t))?.consent;
     expect(before).toMatchObject({ llm_export: true });
     const i = newId();
     const zip = transferZip({
@@ -251,7 +251,7 @@ describe('a refusal of consent', () => {
       entities: [{ id: i, name: 'Target Consent', consent: REFUSAL }],
     });
     await importOk(c, zip, { decisions: { [i]: merge(t, 'theirs') } }, false);
-    expect(row(t)?.consent).toEqual(before);
+    expect((await row(t))?.consent).toEqual(before);
   });
 });
 
@@ -342,9 +342,9 @@ describe('photos', () => {
         },
       ],
     });
-    const before = { rows: dump(s), files: tree(s) };
+    const before = { rows: await dump(s), files: tree(s) };
     const dry = await importOk(c, zip);
-    expect({ rows: dump(s), files: tree(s) }).toEqual(before);
+    expect({ rows: await dump(s), files: tree(s) }).toEqual(before);
     expect(dry.attachments.count).toBe(1);
     expect(dry.issues).toContainEqual({
       code: 'PHOTO_SKIPPED',
@@ -514,6 +514,6 @@ describe('a reader that lets the server breathe', () => {
     );
     expect(res.status).toBe(422);
     expect(((await res.json()) as { code: string }).code).toBe('TRANSFER_INVALID');
-    expect(row(i)).toBeUndefined();
+    expect(await row(i)).toBeUndefined();
   });
 });

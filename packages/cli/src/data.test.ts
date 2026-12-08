@@ -67,7 +67,7 @@ test('export mirror -> import mirror -> export mirror round-trips; backup writes
     code: 2,
     stderr: expect.stringContaining('no database'),
   });
-  closeDataDir(await openDataDir(a, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  await closeDataDir(await openDataDir(a, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
 
   const exported = await seshatctl('export', 'mirror', join(tmp, 'm1'), '--data-dir', a);
   expect(exported).toMatchObject({ code: 0, stdout: expect.stringContaining('mirror written to') });
@@ -95,7 +95,7 @@ test('import mirror names the packs that the mirror leaves out (not shared) and 
   const src = join(tmp, 'stub-src');
   const dest = join(tmp, 'stub-dest');
   const m = join(tmp, 'stub-mirror');
-  closeDataDir(await openDataDir(src, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  await closeDataDir(await openDataDir(src, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
   expect((await seshatctl('export', 'mirror', m, '--data-dir', src)).code).toBe(0);
   const plain = await seshatctl('import', 'mirror', m, '--data-dir', join(tmp, 'stub-plain'));
   expect(plain.stdout).not.toContain('not installed');
@@ -125,7 +125,7 @@ test('import mirror names the packs that the mirror leaves out (not shared) and 
 
 test('backup honours the age recipient; backup decrypt restores it, and refuses a wrong key', async () => {
   const data = join(tmp, 'enc-data');
-  closeDataDir(await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  await closeDataDir(await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
   const identity = await generateIdentity();
   const recipient = await identityToRecipient(identity);
   const dest = join(tmp, 'enc-backups');
@@ -195,7 +195,7 @@ test('mcp token acts for the only account, and with two accounts must be told wh
     "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES (?, 'h', 'member', ?, ?, 'now', 'now')",
   );
   add.run('u-ada', 'ada', 'ada');
-  closeDataDir(app);
+  await closeDataDir(app);
 
   const one = await seshatctl('mcp', 'token', '--data-dir', data);
   expect(one).toMatchObject({ code: 0, stdout: expect.stringMatching(/^slp_/) });
@@ -206,7 +206,7 @@ test('mcp token acts for the only account, and with two accounts must be told wh
       "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES ('u-bea', 'h', 'member', 'bea', 'bea', 'now', 'now')",
     )
     .run();
-  closeDataDir(again);
+  await closeDataDir(again);
 
   const two = await seshatctl('mcp', 'token', '--data-dir', data);
   expect(two.code).not.toBe(0);
@@ -219,7 +219,7 @@ test('mcp token acts for the only account, and with two accounts must be told wh
   expect(
     sqliteClient(check.db).prepare('SELECT DISTINCT user_id FROM oauth_clients ORDER BY user_id').all(),
   ).toEqual([{ user_id: 'u-ada' }, { user_id: 'u-bea' }]);
-  closeDataDir(check);
+  await closeDataDir(check);
 
   const unknown = await seshatctl('mcp', 'token', '--user', 'nobody', '--data-dir', data);
   expect(unknown.code).not.toBe(0);
@@ -239,10 +239,10 @@ test('export mirror --user, users export and import mirror --as work on a data d
   const a = await openDataDir(src, opts);
   add(a, '018f0000-0000-7000-8000-00000000a001', 'ada');
   add(a, '018f0000-0000-7000-8000-00000000b001', 'bea');
-  closeDataDir(a);
+  await closeDataDir(a);
   const d = await openDataDir(dest, opts);
   add(d, '018f0000-0000-7000-8000-00000000c001', 'cyd');
-  closeDataDir(d);
+  await closeDataDir(d);
 
   const unsaid = await seshatctl('export', 'mirror', join(tmp, 'multi-m'), '--data-dir', src);
   expect(unsaid.code).not.toBe(0);
@@ -338,5 +338,5 @@ test('export mirror --user, users export and import mirror --as work on a data d
       passphrase_hash: 'h',
     },
   ]);
-  closeDataDir(check);
+  await closeDataDir(check);
 }, 180_000);

@@ -17,10 +17,10 @@ import {
   saveAnnotation,
 } from './store.js';
 
-const chain = (req: Req) => localeChain(req.app, uid(req));
+const chain = /*@m11*/async (req: Req) => await localeChain(req.app, uid(req));
 
 /** Names feed the reading search index, so readings that show the changed target are indexed again. */
-function reindexFor(req: Req, kind: string, packId: string, ref: string): void {
+/*@m11*/async function reindexFor(req: Req, kind: string, packId: string, ref: string): Promise<void> {
   const { app } = req;
   const userId = uid(req);
   const ids =
@@ -34,12 +34,12 @@ function reindexFor(req: Req, kind: string, packId: string, ref: string): void {
             sql`SELECT id FROM readings WHERE user_id = ${userId} AND method = ${app.packs.resolve('method', packId)?.loaded.manifest.adapter ?? packId}`,
           )
         : [];
-  for (const { id } of ids) reindexReading(app, app.db, id);
+  for (const { id } of ids) await reindexReading(app, app.db, id);
 }
 
-function log(req: Req, action: string, r: AnnotationRow): void {
+/*@m11*/async function log(req: Req, action: string, r: AnnotationRow): Promise<void> {
   // Counts and flags only: never the wording, the note or the review note.
-  audit(req.app, {
+  await audit(req.app, {
     userId: uid(req),
     actor: 'user',
     action,
@@ -54,7 +54,7 @@ function log(req: Req, action: string, r: AnnotationRow): void {
   });
 }
 
-function own(req: Req, id: string, deleted: boolean): AnnotationRow {
+/*@m11*/async function own(req: Req, id: string, deleted: boolean): Promise<AnnotationRow> {
   const row = await req.app.db.row(req.app.db
     .select()
     .from(userAnnotations)
@@ -72,44 +72,44 @@ function own(req: Req, id: string, deleted: boolean): AnnotationRow {
 }
 
 export const annotationHandlers = {
-  'GET /api/annotations': ({ query }, req) => {
-    const c = chain(req);
+  'GET /api/annotations': /*@m11*/async ({ query }, req) => {
+    const c = await chain(req);
     return {
-      items: listAnnotations(req.app, uid(req), query).map((r) => annotationView(req.app, r, c)),
+      items: (await listAnnotations(req.app, uid(req), query)).map((r) => annotationView(req.app, r, c)),
     };
   },
 
-  'PUT /api/annotations': ({ body }, req) => {
-    if (labelFor(req.app, body.kind, body.pack_id, body.ref, chain(req)) === null)
+  'PUT /api/annotations': /*@m11*/async ({ body }, req) => {
+    if (labelFor(req.app, body.kind, body.pack_id, body.ref, await chain(req)) === null)
       throw new AppError('NOT_FOUND', { detail: 'That pack or item is not installed' });
-    const { row, nameChanged } = saveAnnotation(req.app, uid(req), body);
-    log(req, 'annotation.saved', row);
-    if (nameChanged) reindexFor(req, row.kind, row.pack_id, row.ref);
-    return annotationView(req.app, row, chain(req));
+    const { row, nameChanged } = await saveAnnotation(req.app, uid(req), body);
+    await log(req, 'annotation.saved', row);
+    if (nameChanged) await reindexFor(req, row.kind, row.pack_id, row.ref);
+    return annotationView(req.app, row, await chain(req));
   },
 
-  'DELETE /api/annotations/:id': ({ params }, req) => {
-    const row = own(req, params.id, false);
-    const deleted_at = reqNow(req);
+  'DELETE /api/annotations/:id': /*@m11*/async ({ params }, req) => {
+    const row = await own(req, params.id, false);
+    const deleted_at = await reqNow(req);
     // scope: by id of the row own(req, id) just returned
     await req.app.db.exec(req.app.db
       .update(userAnnotations)
       .set({ deleted_at })
       .where(eq(userAnnotations.id, row.id)));
-    log(req, 'annotation.deleted', row);
-    if (row.name !== null) reindexFor(req, row.kind, row.pack_id, row.ref);
+    await log(req, 'annotation.deleted', row);
+    if (row.name !== null) await reindexFor(req, row.kind, row.pack_id, row.ref);
     return { id: row.id, deleted_at };
   },
 
-  'POST /api/annotations/:id/restore': ({ params }, req) => {
-    const row = own(req, params.id, true);
+  'POST /api/annotations/:id/restore': /*@m11*/async ({ params }, req) => {
+    const row = await own(req, params.id, true);
     // scope: by id of the row own(req, id, true) just returned
     await req.app.db.exec(req.app.db
       .update(userAnnotations)
       .set({ deleted_at: null })
       .where(eq(userAnnotations.id, row.id)));
-    log(req, 'annotation.restored', row);
-    if (row.name !== null) reindexFor(req, row.kind, row.pack_id, row.ref);
-    return annotationView(req.app, { ...row, deleted_at: null }, chain(req));
+    await log(req, 'annotation.restored', row);
+    if (row.name !== null) await reindexFor(req, row.kind, row.pack_id, row.ref);
+    return annotationView(req.app, { ...row, deleted_at: null }, await chain(req));
   },
 } satisfies Partial<Handlers>;

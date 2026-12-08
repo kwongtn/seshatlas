@@ -74,9 +74,9 @@ const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
 });
 const exported = (id: string, chart: Kind, over: Record<string, unknown> = {}) =>
   c.post(`/api/entities/${id}/charts/export`, body(chart, over));
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const lastRecord = () => {
-  const all = records();
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const lastRecord = /*@m11*/async () => {
+  const all = await records();
   const rec = all.at(-1);
   if (!rec) throw new Error('no record');
   return ExportRecord.parse({ ...rec, entity_ids: rec.entity_ids });
@@ -92,14 +92,14 @@ async function putStyles(styles: Record<string, string> | undefined, expectStatu
     return r;
   });
 }
-const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+const userId = /*@m11*/async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
 /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
-function forceStyles(styles: Record<string, string>) {
-  const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+/*@m11*/async function forceStyles(styles: Record<string, string>) {
+  const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
   await s.ctx.db.exec(s.ctx.db
     .update(settings)
     .set({ data: { ...row?.data, chart_styles: styles } as never })
-    .where(eq(settings.user_id, userId())));
+    .where(eq(settings.user_id, await userId())));
 }
 
 function zip(files: Record<string, string>) {
@@ -205,7 +205,7 @@ describe('an export uses the active style of its family and records it', () => {
     const svg = await res.text();
     expect(svg).toContain('style chart-style-default@1.0.0');
     expect(svg).toContain('<g id="footer">');
-    expect(lastRecord().chart_ref?.style).toBe('chart-style-default@1.0.0');
+    expect((await lastRecord()).chart_ref?.style).toBe('chart-style-default@1.0.0');
   });
 
   it('a chosen style changes the bytes of its own family only, and the record follows', async () => {
@@ -226,7 +226,7 @@ describe('an export uses the active style of its family and records it', () => {
       expect(hex.slice(0, 2) === hex.slice(2, 4) && hex.slice(2, 4) === hex.slice(4, 6), hex).toBe(
         true,
       );
-    expect(lastRecord().chart_ref?.style).toBe('chart-style-print@1.0.0');
+    expect((await lastRecord()).chart_ref?.style).toBe('chart-style-print@1.0.0');
     // Another family keeps its own (default) style.
     const zw = await exported(id, 'ziwei');
     expect(zw.headers.get('x-chart-style')).toBe('chart-style-default@1.0.0');
@@ -242,27 +242,27 @@ describe('an export uses the active style of its family and records it', () => {
     const res = await exported(id, 'western', { format: 'png', text_mode: undefined });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('image/png');
-    expect(lastRecord().chart_ref?.style).toBe('chart-style-high-contrast@1.0.0');
-    const text = JSON.stringify(records().at(-1));
+    expect((await lastRecord()).chart_ref?.style).toBe('chart-style-high-contrast@1.0.0');
+    const text = JSON.stringify((await records()).at(-1));
     expect(text).not.toContain('#');
   });
 
   it('a style that is gone falls back to the default and says why, in the headers and the record', async () => {
-    forceStyles({ western: 'vanished-style' });
+    await forceStyles({ western: 'vanished-style' });
     const res = await exported(id, 'western');
     expect(res.status).toBe(200);
     expect(res.headers.get('x-chart-style')).toBe('chart-style-default@1.0.0');
     expect(res.headers.get('x-chart-style-fallback')).toBe('not_installed:vanished-style');
     expect(await res.text()).toContain('style chart-style-default@1.0.0');
-    expect(lastRecord().chart_ref?.style).toBe('chart-style-default@1.0.0');
+    expect((await lastRecord()).chart_ref?.style).toBe('chart-style-default@1.0.0');
     // A disabled pack is a different reason.
     await s.ctx.db.exec(s.ctx.db
       .update(packs)
       .set({ enabled: false })
       .where(eq(packs.pack_id, 'chart-style-print')));
-    s.ctx.packs.reload();
+    await s.ctx.packs.reload();
     try {
-      forceStyles({ western: 'chart-style-print' });
+      await forceStyles({ western: 'chart-style-print' });
       const off = await exported(id, 'western');
       expect(off.headers.get('x-chart-style-fallback')).toBe('disabled:chart-style-print');
     } finally {
@@ -270,7 +270,7 @@ describe('an export uses the active style of its family and records it', () => {
         .update(packs)
         .set({ enabled: true })
         .where(eq(packs.pack_id, 'chart-style-print')));
-      s.ctx.packs.reload();
+      await s.ctx.packs.reload();
       await putStyles(undefined);
     }
   });
@@ -304,7 +304,7 @@ describe('an export uses the active style of its family and records it', () => {
           hex.slice(0, 2) === hex.slice(2, 4) && hex.slice(2, 4) === hex.slice(4, 6),
           hex,
         ).toBe(true);
-      expect(lastRecord().chart_ref, kind).toMatchObject({
+      expect((await lastRecord()).chart_ref, kind).toMatchObject({
         view: kind,
         providers: ['vedic'],
         style: 'chart-style-print@1.0.0',
@@ -313,13 +313,13 @@ describe('an export uses the active style of its family and records it', () => {
     // The Western wheel keeps its own (default) style.
     expect(await (await exported(id, 'western')).text()).toBe(before.western);
     // A style that is gone falls back to the default for both squares, and says why.
-    forceStyles({ vedic: 'vanished-style' });
+    await forceStyles({ vedic: 'vanished-style' });
     for (const kind of ['vedic-north', 'vedic-south'] as const) {
       const res = await exported(id, kind);
       expect(res.status, kind).toBe(200);
       expect(res.headers.get('x-chart-style'), kind).toBe('chart-style-default@1.0.0');
       expect(res.headers.get('x-chart-style-fallback'), kind).toBe('not_installed:vanished-style');
-      expect(lastRecord().chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+      expect((await lastRecord()).chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
     }
     await putStyles(undefined);
   });
@@ -372,7 +372,7 @@ describe('an export uses the active style of its family and records it', () => {
           hex.slice(0, 2) === hex.slice(2, 4) && hex.slice(2, 4) === hex.slice(4, 6),
           hex,
         ).toBe(true);
-      expect(lastRecord().chart_ref, kind).toMatchObject({
+      expect((await lastRecord()).chart_ref, kind).toMatchObject({
         view: kind,
         style: 'chart-style-print@1.0.0',
       });
@@ -380,13 +380,13 @@ describe('an export uses the active style of its family and records it', () => {
     // The Western wheel keeps its own (default) style.
     expect(await (await exported(id, 'western')).text()).toBe(before.western);
     // A style that is gone falls back to the default for all three, and says why.
-    forceStyles({ cycles: 'vanished-style' });
+    await forceStyles({ cycles: 'vanished-style' });
     for (const kind of KINDS) {
       const res = await exported(kind === 'fengshui-plate' ? property : id, kind);
       expect(res.status, kind).toBe(200);
       expect(res.headers.get('x-chart-style'), kind).toBe('chart-style-default@1.0.0');
       expect(res.headers.get('x-chart-style-fallback'), kind).toBe('not_installed:vanished-style');
-      expect(lastRecord().chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+      expect((await lastRecord()).chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
     }
     await putStyles(undefined);
   });

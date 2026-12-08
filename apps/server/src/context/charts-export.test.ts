@@ -124,8 +124,8 @@ const exportBody = (chart: Kind, over: Over = {}) => ({
 });
 const send = (id: string, chart: Kind, over: Over = {}) =>
   c.post(`/api/entities/${id}/charts/export`, exportBody(chart, over));
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 async function setProfile(
@@ -307,23 +307,23 @@ describe('preview is the same bytes and no record', () => {
     const who = await subjects();
     for (const kind of KINDS)
       for (const header of ['minimal', 'label', 'full']) {
-        const r0 = records().length;
-        const a0 = audits().length;
+        const r0 = (await records()).length;
+        const a0 = (await audits()).length;
         const preview = await (await send(who(kind).id, kind, { header, preview: true })).text();
-        expect(records()).toHaveLength(r0);
-        expect(audits()).toHaveLength(a0);
+        expect(await records()).toHaveLength(r0);
+        expect(await audits()).toHaveLength(a0);
         const download = await send(who(kind).id, kind, { header });
         expect(download.status).toBe(200);
         expect(await download.text(), `${kind} ${header}`).toBe(preview);
-        expect(records()).toHaveLength(r0 + 1);
-        expect(audits()).toHaveLength(a0 + 1);
+        expect(await records()).toHaveLength(r0 + 1);
+        expect(await audits()).toHaveLength(a0 + 1);
       }
   });
 
   it('goes through the same gates', async () => {
     await setProfile('strip', { keep_birth_data: true });
     const e = await person();
-    const r0 = records().length;
+    const r0 = (await records()).length;
     await problem(
       await send(e.id, 'ziwei', { preview: true }),
       409,
@@ -337,7 +337,7 @@ describe('preview is the same bytes and no record', () => {
       'CONSENT_REQUIRED',
       'HEADER_WITHHELD',
     );
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 });
 
@@ -350,7 +350,7 @@ describe('the record', () => {
       language: 'zh-TW',
     });
     const svg = await res.text();
-    const mine = records().filter((r) => r.entity_ids.includes(e.id));
+    const mine = (await records()).filter((r) => r.entity_ids.includes(e.id));
     expect(mine).toHaveLength(1);
     const [rec] = mine;
     if (!rec) throw new Error('no record');
@@ -376,7 +376,7 @@ describe('the record', () => {
       header: 'full',
     });
     expect(rec.bytes).toBeGreaterThan(1000);
-    const events = audits().filter((a) => a.target_id === e.id);
+    const events = (await audits()).filter((a) => a.target_id === e.id);
     expect(events).toHaveLength(1);
     expect(events[0]?.details).toMatchObject({
       export_record_id: rec.id,
@@ -415,7 +415,7 @@ describe('the record', () => {
   it('lists a record that names a diagram pack kind (written by a later build): the page parses it and does not fail (ADR-0132)', async () => {
     const e = await person({ name: 'Pack Record' });
     expect((await send(e.id, 'western')).status).toBe(200);
-    const mine = records().find((r) => r.entity_ids.includes(e.id));
+    const mine = (await records()).find((r) => r.entity_ids.includes(e.id));
     if (!mine) throw new Error('no record');
     const chart_ref: ChartRef = {
       kind: 'entity_chart',
@@ -445,8 +445,8 @@ describe('the record', () => {
       ['export_records', ''],
       ['audit_events', "WHEN NEW.action = 'entity.chart_export'"],
     ] as const) {
-      const r0 = records().length;
-      const a0 = audits().length;
+      const r0 = (await records()).length;
+      const a0 = (await audits()).length;
       db.exec(
         `CREATE TRIGGER boom BEFORE INSERT ON ${table} ${when} BEGIN SELECT RAISE(ABORT, 'boom'); END`,
       );
@@ -458,8 +458,8 @@ describe('the record', () => {
       } finally {
         db.exec('DROP TRIGGER boom');
       }
-      expect(records(), table).toHaveLength(r0);
-      expect(audits(), table).toHaveLength(a0);
+      expect(await records(), table).toHaveLength(r0);
+      expect(await audits(), table).toHaveLength(a0);
     }
     // And a preview never needed the record.
     expect((await send(e.id, 'western', { preview: true })).status).toBe(200);
@@ -468,13 +468,13 @@ describe('the record', () => {
 
 describe('the gates, in order', () => {
   const expectWrote = async (id: string, kind: Kind, over: Over, want: number) => {
-    const r0 = records().length;
-    const a0 = audits().length;
+    const r0 = (await records()).length;
+    const a0 = (await audits()).length;
     const res = await send(id, kind, over);
     expect(res.status).toBe(want);
     if (want !== 200) {
-      expect(records()).toHaveLength(r0);
-      expect(audits()).toHaveLength(a0);
+      expect(await records()).toHaveLength(r0);
+      expect(await audits()).toHaveLength(a0);
     }
     return res;
   };
@@ -633,7 +633,7 @@ describe('the gates, in order', () => {
 describe('limits refuse with a plain finding that says which', () => {
   it('too many parts, too many bytes, too slow, and one at a time', async () => {
     const e = await person({ name: 'Limits' });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     exportLimits.max_nodes = 20;
     await problem(await send(e.id, 'western'), 422, 'VALIDATION_FAILED', 'EXPORT_TOO_MANY_NODES');
     exportLimits.max_nodes = DEFAULT_LIMITS.max_nodes;
@@ -648,7 +648,7 @@ describe('limits refuse with a plain finding that says which', () => {
     await problem(busy, 429, 'RATE_LIMITED', 'EXPORT_BUSY');
     expect(busy.headers.get('retry-after')).toBe('1');
     exportLimits.busy = false;
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     // The slot is free again after every outcome, a refusal included.
     expect((await send(e.id, 'western')).status).toBe(200);
     expect(exportLimits.busy).toBe(false);
@@ -739,7 +739,7 @@ describe('locales', () => {
           TITLE[language]?.[kind] ?? 'missing',
         );
       }
-    const langs = records()
+    const langs = (await records())
       .filter((r) => r.entity_ids.includes(who('western').id))
       .map((r) => r.chart_ref?.language);
     expect(new Set(langs)).toEqual(new Set(['en', 'zh-CN', 'zh-TW']));
@@ -753,7 +753,7 @@ describe('locales', () => {
         language: undefined,
       });
       expect(res.status).toBe(200);
-      return records()
+      return (await records())
         .filter((r) => r.entity_ids.includes(e.id))
         .at(-1)?.chart_ref?.language;
     };
@@ -826,13 +826,13 @@ describe('outlined text', () => {
     expect(svg).not.toContain('font-family');
     expect(svg.match(/<path /g)?.length).toBeGreaterThan(100);
     expect(texts(svg).join('\n')).toContain('八字命盘'); // the title and description stay real text, for screen readers
-    expect(records().at(-1)?.chart_ref?.text_mode).toBe('outlined');
+    expect((await records()).at(-1)?.chart_ref?.text_mode).toBe('outlined');
     const live = await (
       await send(e.id, 'bazi-pillars', { language: 'zh-CN', header: 'label' })
     ).text();
     expect(live).toContain('<text');
     expect(live).toContain('font-family');
-    expect(records().at(-1)?.chart_ref?.text_mode).toBe('live');
+    expect((await records()).at(-1)?.chart_ref?.text_mode).toBe('live');
   });
 
   it('draws every kind in every language with no font set missing, deterministically, and preview is the same bytes', async () => {
@@ -864,10 +864,10 @@ describe('outlined text', () => {
       birth: { ...BORN, location: { ...KL, name: '龘龘' } },
     });
     for (const header of ['label', 'full'] as const) {
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const res = await outlined(e.id, 'bazi-pillars', { header });
       await problem(res, 422, 'VALIDATION_FAILED', 'OUTLINE_MISSING_GLYPH');
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
       // A PNG is always outlined: the same refusal.
       await problem(
         await send(e.id, 'bazi-pillars', { header, format: 'png', text_mode: undefined }),
@@ -875,7 +875,7 @@ describe('outlined text', () => {
         'VALIDATION_FAILED',
         'OUTLINE_MISSING_GLYPH',
       );
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
       // Live text carries it (escaped); the minimal header never needed it.
       const live = await send(e.id, 'bazi-pillars', { header, text_mode: 'live' });
       expect(live.status).toBe(200);
@@ -935,27 +935,27 @@ describe('png', () => {
 
   it('is the same bytes twice, preview is the same bytes and writes nothing; the download writes a record without the picture', async () => {
     const e = await person({ name: 'Png Record' });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const a = await bytesOf(await png(e.id, 'western', { preview: true }));
     const b = await bytesOf(await png(e.id, 'western', { preview: true }));
     expect(a.equals(b)).toBe(true);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     const res = await png(e.id, 'western');
     expect(res.headers.get('content-disposition')).not.toContain('preview');
     const bytes = await bytesOf(res);
     expect(bytes.equals(a)).toBe(true);
-    const row = records().at(-1);
-    expect(records()).toHaveLength(r0 + 1);
+    const row = (await records()).at(-1);
+    expect(await records()).toHaveLength(r0 + 1);
     expect(row?.chart_ref).toMatchObject({ format: 'png', text_mode: 'outlined', view: 'western' });
     expect(row?.bytes).toBe(bytes.byteLength);
     expect(row?.bundle_hash).toBe(`sha256:${createHash('sha256').update(bytes).digest('hex')}`);
     expect(ExportRecord.safeParse(row).success).toBe(true);
-    expect(audits().at(-1)?.details).toMatchObject({
+    expect((await audits()).at(-1)?.details).toMatchObject({
       format: 'png',
       text_mode: 'outlined',
       bytes: bytes.byteLength,
     });
-    expect(JSON.stringify([row, audits().at(-1)])).not.toContain('IHDR');
+    expect(JSON.stringify([row, (await audits()).at(-1)])).not.toContain('IHDR');
   });
 
   it('puts ink where the words are (the glyph check that also runs in the Docker image), in every language', async () => {
@@ -1001,7 +1001,7 @@ describe('png', () => {
 
   it('too slow, too large and one at a time, as the SVG: a plain finding, nothing written, the slot freed', async () => {
     const e = await person({ name: 'Png Limits' });
-    const r0 = records().length;
+    const r0 = (await records()).length;
     exportLimits.max_png_bytes = 1000;
     await problem(
       await png(e.id, 'western', { png_size: 1200 }),
@@ -1020,7 +1020,7 @@ describe('png', () => {
     exportLimits.busy = true;
     await problem(await png(e.id, 'western'), 429, 'RATE_LIMITED', 'EXPORT_BUSY');
     exportLimits.busy = false;
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
     // A raster that outlived the budget held the slot until it was done; then the slot is free.
     for (let i = 0; i < 100 && exportLimits.busy; i++) await new Promise((r) => setTimeout(r, 50));
     expect(exportLimits.busy).toBe(false);
@@ -1069,28 +1069,28 @@ describe('the export-privacy matrix', () => {
             for (const header of HEADERS)
               for (const mode of MODES) {
                 const where = `${profile} kbd=${kbd} kl=${kl} ${kind} ${header} ${mode.name}`;
-                const r0 = records().length;
+                const r0 = (await records()).length;
                 const e = who(kind);
                 const res = await send(e.id, kind, { header, ...mode.over });
                 if (!chartMayLeave) {
                   await problem(res, 409, 'CONSENT_REQUIRED', 'CHARTS_WITHHELD');
-                  expect(records(), where).toHaveLength(r0);
+                  expect(await records(), where).toHaveLength(r0);
                   continue;
                 }
                 if (header === 'full' && !placeMayLeave) {
                   await problem(res, 409, 'CONSENT_REQUIRED', 'HEADER_WITHHELD');
-                  expect(records(), where).toHaveLength(r0);
+                  expect(await records(), where).toHaveLength(r0);
                   continue;
                 }
                 // The North Indian chart is drawn from the Ascendant, and every count of the Ashtakavarga from it: without the place they
                 // are refused, never drawn (MM.5f, MM.D wave 3).
                 if ((kind === 'vedic-north' || kind === 'vedic-ashtakavarga') && !placeMayLeave) {
                   await problem(res, 422, 'VALIDATION_FAILED', 'CHART_NEEDS_PLACE');
-                  expect(records(), where).toHaveLength(r0);
+                  expect(await records(), where).toHaveLength(r0);
                   continue;
                 }
                 expect(res.status, where).toBe(200);
-                expect(records(), where).toHaveLength(r0 + 1);
+                expect(await records(), where).toHaveLength(r0 + 1);
                 if (mode.name === 'png') {
                   const bytes = Buffer.from(await res.arrayBuffer());
                   await expectPrivatePng(bytes, 1200, where);
@@ -1176,7 +1176,7 @@ describe('the export-privacy matrix', () => {
     }
   });
 
-  it('every file the matrix let out is closed and carries no person, and the records hold none of it', () => {
+  it('every file the matrix let out is closed and carries no person, and the records hold none of it', /*@m11*/async () => {
     expect(allowed.length).toBeGreaterThan(40);
     expect(allowedOutlined.length).toBe(allowed.length);
     expect(pngs).toBe(allowed.length);
@@ -1185,7 +1185,7 @@ describe('the export-privacy matrix', () => {
       expectNoPerson(svg);
     }
     for (const svg of allowedOutlined) expect(svg).not.toContain('<text');
-    const rows = JSON.stringify([records(), audits()]);
+    const rows = JSON.stringify([await records(), await audits()]);
     for (const secret of ['Matrix', 'Alexa', 'Quill', '2000-08-16', 'Kuala', '<svg', '3.139'])
       expect(rows, secret).not.toContain(secret);
   });

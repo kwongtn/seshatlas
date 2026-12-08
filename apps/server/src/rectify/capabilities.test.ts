@@ -29,7 +29,7 @@ async function put(c: TestClient, over: Record<string, unknown> = {}, without: s
   for (const k of without) delete body[k];
   return c.put('/api/settings', { ...body, ...over });
 }
-const userId = (s: TestServer) => {
+const userId = /*@m11*/async (s: TestServer) => {
   const row = await s.ctx.db.row(s.ctx.db.select().from(users));
   if (!row) throw new Error('no user');
   return row.id;
@@ -175,7 +175,7 @@ describe('GET /api/rectify/capabilities', () => {
       max_job_seconds: null,
     });
     expect(Object.keys(out.runners)).toEqual(['browser-worker']);
-    expect(computeAvailable(s.ctx, userId(s))).toMatchObject({ reason: 'person' });
+    expect(await computeAvailable(s.ctx, await userId(s))).toMatchObject({ reason: 'person' });
   });
 
   it('keeps it off when the operator forbids it, even with the person switch on', async () => {
@@ -194,15 +194,15 @@ describe('GET /api/rectify/capabilities', () => {
 
   it('computeAvailable is the AND, with the operator named first when both are off', async () => {
     const s = await owner({ [COMPUTE_ENV.enabled]: 'false' });
-    const user_id = userId(s);
-    expect(computeAvailable(s.ctx, user_id)).toEqual({
+    const user_id = await userId(s);
+    expect(await computeAvailable(s.ctx, user_id)).toEqual({
       available: false,
       operator_enabled: false,
       person_enabled: true,
       reason: 'operator',
     });
     await person(s.client, false);
-    expect(computeAvailable(s.ctx, user_id)).toMatchObject({
+    expect(await computeAvailable(s.ctx, user_id)).toMatchObject({
       available: false,
       person_enabled: false,
       reason: 'operator',

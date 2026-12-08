@@ -194,7 +194,7 @@ describe('the dry run', () => {
       [b, s],
       [c2, s2],
     ] as const) {
-      const before = { rows: dump(srv), files: tree(srv) };
+      const before = { rows: await dump(srv), files: tree(srv) };
       // no dry_run field at all, then "true"
       const bare = await importOk(client, zip, {}, true);
       const res = await importZip(client, zip, {}, undefined);
@@ -203,7 +203,7 @@ describe('the dry run', () => {
       expect(none.dry_run).toBe(true);
       expect(bare.dry_run).toBe(true);
       expect(bare.readings.to_import + bare.readings.already_here).toBe(1);
-      expect({ rows: dump(srv), files: tree(srv) }).toEqual(before);
+      expect({ rows: await dump(srv), files: tree(srv) }).toEqual(before);
     }
   });
 
@@ -431,7 +431,7 @@ describe('moving between two accounts of one instance', () => {
     });
   });
 
-  it('P10: what an agent left pending is pending in the new account, and nothing became accepted', () => {
+  it('P10: what an agent left pending is pending in the new account, and nothing became accepted', /*@m11*/async () => {
     const db = s.ctx.db;
     const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
     for (const r of mine) {
@@ -496,7 +496,7 @@ describe('idempotence', () => {
       const z = await exportZip(fresh.client, root.id, {
         related: { [other.id]: { mode: 'bring' } },
       });
-      const before = dump(fresh);
+      const before = await dump(fresh);
       const files = tree(fresh);
       const dry = await importOk(fresh.client, z);
       expect(dry.entities.map((e) => e.action)).toEqual(['merge', 'merge']);
@@ -507,7 +507,7 @@ describe('idempotence', () => {
         entities_merged: 2,
         readings_imported: 0,
       });
-      const after = dump(fresh);
+      const after = await dump(fresh);
       const { auditEvents: ab, ...restBefore } = before;
       const { auditEvents: aa, ...restAfter } = after;
       expect(restAfter).toEqual(restBefore);

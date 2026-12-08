@@ -97,7 +97,7 @@ const ownerText = async () => {
   const d = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   return d.charts.find((x) => x.provider_id === 'vedic')?.rendered_text?.en ?? '';
 };
-const storedVedic = () =>
+const storedVedic = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -278,8 +278,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (id = entityId, language = 'en') =>
   c.post(`/api/entities/${id}/charts/copy`, { provider_id: 'vedic', language, as_of: AS_OF });
@@ -321,7 +321,7 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
     await setDay(day);
     // The entity page stores a snapshot computed WITH the place: an egress must not serve it where the place may not leave.
     await c.ok(c.get(`/api/entities/${entityId}`));
-    const row = storedVedic().find(
+    const row = (await storedVedic()).find(
       (x) => (x.payload as { options: { day_begins: string } }).options.day_begins === day,
     );
     expect(row, 'a stored snapshot of the owner page').toBeDefined();
@@ -375,8 +375,8 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
 
     it('the copy on the entity page leaves with an ExportRecord of its own (no view), or not at all', async () => {
       await configure(k);
-      const r0 = records().length;
-      const a0 = copyAudits().length;
+      const r0 = (await records()).length;
+      const a0 = (await copyAudits()).length;
       const res = await copy();
       if (!k.chart) {
         expect(res.status).toBe(409);
@@ -384,14 +384,14 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
         expect(body.code).toBe('CONSENT_REQUIRED');
         expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
         for (const m of [...FREE, ...PLACED]) expect(JSON.stringify(body)).not.toContain(m);
-        expect(records()).toHaveLength(r0);
-        expect(copyAudits()).toHaveLength(a0);
+        expect(await records()).toHaveLength(r0);
+        expect(await copyAudits()).toHaveLength(a0);
         return;
       }
       const out = await c.ok<EntityChartCopy>(Promise.resolve(res), 201);
       check(out.content, 'copy');
-      expect(records()).toHaveLength(r0 + 1);
-      expect(copyAudits()).toHaveLength(a0 + 1);
+      expect(await records()).toHaveLength(r0 + 1);
+      expect(await copyAudits()).toHaveLength(a0 + 1);
       expect(out.export_record.chart_ref).toEqual({
         kind: 'entity_chart',
         providers: ['vedic'],
@@ -407,8 +407,8 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
       });
       // Neither the record nor the audit line holds the text, the instants, the name or the place.
       const held = JSON.stringify([
-        records().filter((x) => x.entity_ids.includes(entityId)),
-        copyAudits(),
+        (await records()).filter((x) => x.entity_ids.includes(entityId)),
+        await copyAudits(),
       ]);
       for (const secret of [
         ...FREE,
@@ -424,7 +424,7 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
 
     it('a picture kind named `vedic` is refused by the request schema (the kinds are `vedic-north` and `vedic-south`), nothing written, whatever the profile', async () => {
       await configure(k);
-      const r0 = records().length;
+      const r0 = (await records()).length;
       const res = await c.post(`/api/entities/${entityId}/charts/export`, {
         chart: 'vedic',
         format: 'svg',
@@ -439,7 +439,7 @@ describe.each(['sunrise', 'midnight'] as const)('day_begins: %s', (day) => {
       const raw = await res.text();
       for (const m of [...FREE, ...PLACED]) expect(raw).not.toContain(m);
       expect(raw).not.toContain(FOOTER);
-      expect(records()).toHaveLength(r0);
+      expect(await records()).toHaveLength(r0);
     });
 
     it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {

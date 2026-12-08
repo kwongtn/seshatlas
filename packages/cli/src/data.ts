@@ -26,12 +26,12 @@ async function withDataDir<T>(
   try {
     return await fn(lib, app);
   } finally {
-    lib.closeDataDir(app);
+    await lib.closeDataDir(app);
   }
 }
 
-function accountId(lib: Lib, app: App, username: string): string {
-  const account = lib.accountByUsername(app, username);
+/*@m11*/async function accountId(lib: Lib, app: App, username: string): Promise<string> {
+  const account = await lib.accountByUsername(app, username);
   if (!account) throw new Error(`--user: no account named ${username.toLowerCase()}`);
   return account.id;
 }
@@ -52,7 +52,7 @@ export function addDataCommands(cli: Command): void {
     .option('--user <username>', 'whose mirror (required when there is more than one account)')
     .action((dir: string, opts: DataOpts & { user?: string }) =>
       withDataDir(opts, true, async (lib, app) => {
-        const userId = opts.user === undefined ? undefined : accountId(lib, app, opts.user);
+        const userId = opts.user === undefined ? undefined : await accountId(lib, app, opts.user);
         const r = await lib.exportMirror(app, resolve(dir), userId === undefined ? {} : { userId });
         const c = r.counts;
         say(
@@ -174,7 +174,7 @@ export function addDataCommands(cli: Command): void {
     .action(
       async (opts: DataOpts & { name: string; days: string; scopes?: string; user?: string }) => {
         const out = await withDataDir(opts, true, async (lib, app) =>
-          lib.createLocalMcpToken(app, {
+          await lib.createLocalMcpToken(app, {
             name: opts.name,
             days: Number(opts.days),
             scopes: opts.scopes,

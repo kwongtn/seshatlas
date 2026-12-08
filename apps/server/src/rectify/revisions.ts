@@ -21,7 +21,7 @@ const summaryOf = (r: RevisionRow) => ({
   created_at: r.created_at,
 });
 
-const revisionRow = (tx: Exec, caseId: string, revision: number): RevisionRow => {
+const revisionRow = /*@m11*/async (tx: Exec, caseId: string, revision: number): Promise<RevisionRow> => {
   const r = await tx.row(tx
     .select()
     .from(revisions)
@@ -31,8 +31,8 @@ const revisionRow = (tx: Exec, caseId: string, revision: number): RevisionRow =>
 };
 
 /** The case read again inside the transaction, so that two tabs never write over each other (an edit needs a live case). */
-const liveRow = (tx: Exec, userId: string, id: string) => {
-  const row = caseRow(tx, id);
+const liveRow = /*@m11*/async (tx: Exec, userId: string, id: string) => {
+  const row = await caseRow(tx, id);
   if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Case');
   return row;
 };
@@ -54,14 +54,14 @@ export const revisionsHandlers = {
     const { app } = req;
     const row = await ownCase(req, params.id, { live: true });
     return await app.db.tx(async (tx) => {
-      const n = writeRevision(app, tx, liveRow(tx, uid(req), row.id), body.reason);
-      return summaryOf(revisionRow(tx, row.id, n));
+      const n = await writeRevision(app, tx, await liveRow(tx, uid(req), row.id), body.reason);
+      return summaryOf(await revisionRow(tx, row.id, n));
     });
   },
 
   'GET /api/rectify/cases/:id/revisions/:revision': async ({ params }, req) => {
     const row = await ownCase(req, params.id);
-    const r = revisionRow(req.app.db, row.id, params.revision);
+    const r = await revisionRow(req.app.db, row.id, params.revision);
     return { ...summaryOf(r), snapshot: r.snapshot };
   },
 
@@ -69,9 +69,9 @@ export const revisionsHandlers = {
     const { app } = req;
     const row = await ownCase(req, params.id, { live: true });
     const out = await app.db.tx(async (tx) => {
-      const snap: CaseRevisionSnapshot = revisionRow(tx, row.id, params.revision).snapshot;
+      const snap: CaseRevisionSnapshot = (await revisionRow(tx, row.id, params.revision)).snapshot;
       // The snapshot is read first: keeping the current state may drop the oldest `leave` revision, which could be this one.
-      writeRevision(app, tx, liveRow(tx, uid(req), row.id), 'before_restore');
+      await writeRevision(app, tx, await liveRow(tx, uid(req), row.id), 'before_restore');
       // scope: by id after ownCase(req, id, { live: true })
       await tx.exec(tx.update(cases)
         .set({
@@ -82,11 +82,11 @@ export const revisionsHandlers = {
           engine_version: snap.engine_version,
           summary: null,
           input_hash: null,
-          updated_at: reqNow(req),
+          updated_at: await reqNow(req),
           updated_ms: app.clock(),
         })
         .where(eq(cases.id, row.id)));
-      const after = caseRow(tx, row.id);
+      const after = await caseRow(tx, row.id);
       if (!after) throw notFound('Case');
       return after;
     });

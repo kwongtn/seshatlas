@@ -22,21 +22,21 @@ import { hashPassphrase } from './passphrase.js';
 import { endSession, startSession } from './session.js';
 
 /** A new reset link for `accountId`; the ones still open for it are withdrawn, so only the newest works. */
-export function issueReset(
+export /*@m11*/async function issueReset(
   db: Exec,
   req: Req,
   adminId: string,
   accountId: string,
-): { id: string; token: string; expires_ms: number } {
+): Promise<{ id: string; token: string; expires_ms: number }> {
   const nowMs = req.app.clock();
-  const at = reqNow(req);
+  const at = await reqNow(req);
   for (const r of await db.rows(db
     .select()
     .from(invites)
     .where(and(isNull(invites.used_at), isNull(invites.revoked_at)))))
     if (kindOf(r.id) === 'reset' && resetTarget(r.id) === accountId)
       await db.exec(db.update(invites).set({ revoked_at: at }).where(eq(invites.id, r.id)));
-  return issueLink(db, {
+  return await issueLink(db, {
     id: newResetId(accountId),
     role: 'member',
     createdBy: adminId,
@@ -50,25 +50,25 @@ export function issueReset(
 export async function acceptReset(req: Req, body: AcceptResetBody): Promise<string> {
   const { app } = req;
   const keys = throttleLink(req, 'reset', body.token);
-  const row = openLink(app.db, body.token, 'reset', app.clock());
+  const row = await openLink(app.db, body.token, 'reset', app.clock());
   const id = row ? resetTarget(row.id) : undefined;
   if (!row || !id) throw new AppError('INVITE_INVALID');
-  const active = (db: Exec) =>
+  const active = /*@m11*/async (db: Exec) =>
     await db.row(db
       .select({ id: users.id })
       .from(users)
       .where(and(eq(users.id, id), eq(users.status, 'active'))));
-  if (!active(app.db)) throw new AppError('INVITE_INVALID'); // a disabled account cannot be reset into
+  if (!await active(app.db)) throw new AppError('INVITE_INVALID'); // a disabled account cannot be reset into
   const hash = await hashPassphrase(body.passphrase, app.argon);
   await app.db.tx(async (tx) => {
     const nowMs = app.clock();
-    const now = reqNow(req);
-    if (!active(tx) || !claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
+    const now = await reqNow(req);
+    if (!await active(tx) || !await claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
     await tx.exec(tx.update(users)
       .set({ passphrase_hash: hash, updated_at: now, last_login_ms: nowMs })
       .where(eq(users.id, id)));
-    revokeAccess(app, tx, id); // before the new session exists, or it would be revoked too
-    writeAudit(tx, app, {
+    await revokeAccess(app, tx, id); // before the new session exists, or it would be revoked too
+    await writeAudit(tx, app, {
       userId: id,
       action: 'account.reset',
       targetId: id,
@@ -76,8 +76,8 @@ export async function acceptReset(req: Req, body: AcceptResetBody): Promise<stri
     });
   });
   app.throttle.succeed(keys, false);
-  endSession(req);
-  startSession(req, id);
+  await endSession(req);
+  await startSession(req, id);
   app.log.info({ user: id }, 'passphrase reset with a link');
   return id;
 }

@@ -170,8 +170,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = () =>
+const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = /*@m11*/async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = () =>
   c.post(`/api/entities/${entityId}/charts/copy`, {
@@ -225,8 +225,8 @@ describe.each(CASES)('$name', (k) => {
 
   it('the copy on the entity page leaves with an ExportRecord of its own, or not at all', async () => {
     await configure(k);
-    const r0 = records().length;
-    const a0 = copyAudits().length;
+    const r0 = (await records()).length;
+    const a0 = (await copyAudits()).length;
     const res = await copy();
     if (!k.leaves) {
       expect(res.status).toBe(409);
@@ -235,16 +235,16 @@ describe.each(CASES)('$name', (k) => {
       expect(body.errors?.map((e) => e.code)).toContain('CHARTS_WITHHELD');
       expect(JSON.stringify(body)).not.toContain(marker);
       expect(JSON.stringify(body)).not.toContain(dreamMarker);
-      expect(records()).toHaveLength(r0);
-      expect(copyAudits()).toHaveLength(a0);
+      expect(await records()).toHaveLength(r0);
+      expect(await copyAudits()).toHaveLength(a0);
       return;
     }
     const out = await c.ok<EntityChartCopy>(Promise.resolve(res), 201);
     expect(out.content).toContain(marker);
     expect(out.content).toContain(dreamMarker);
     expect(out.content.trim().endsWith(FOOTER)).toBe(true);
-    expect(records()).toHaveLength(r0 + 1);
-    expect(copyAudits()).toHaveLength(a0 + 1);
+    expect(await records()).toHaveLength(r0 + 1);
+    expect(await copyAudits()).toHaveLength(a0 + 1);
     // The COPY's `chart_ref` names the provider and has NO `view`: a Markdown copy is not a picture (the file export of the picture kind
     // `mesoamerican-birth` writes a `view`, and its gate matrix is `cycles-pictures-gate.test.ts`).
     expect(out.export_record.chart_ref).toEqual({
@@ -261,8 +261,8 @@ describe.each(CASES)('$name', (k) => {
     });
     // Neither the record nor the audit line holds the text or the birth date.
     const held = JSON.stringify([
-      records().filter((x) => x.entity_ids.includes(entityId)),
-      copyAudits(),
+      (await records()).filter((x) => x.entity_ids.includes(entityId)),
+      await copyAudits(),
     ]);
     for (const secret of [marker, dreamMarker, '2000-08-16', 'Mara', '12.19'])
       expect(held).not.toContain(secret);
@@ -270,7 +270,7 @@ describe.each(CASES)('$name', (k) => {
 
   it('the provider id is not a picture kind: the file export refuses `mesoamerican` by the request schema (the picture is `mesoamerican-birth`), nothing written, whatever the profile', async () => {
     await configure(k);
-    const r0 = records().length;
+    const r0 = (await records()).length;
     const res = await c.post(`/api/entities/${entityId}/charts/export`, {
       chart: 'mesoamerican',
       format: 'svg',
@@ -285,7 +285,7 @@ describe.each(CASES)('$name', (k) => {
     const raw = await res.text();
     expect(raw).not.toContain(marker);
     expect(raw).not.toContain(FOOTER);
-    expect(records()).toHaveLength(r0);
+    expect(await records()).toHaveLength(r0);
   });
 
   it('MCP get_entity_chart returns the chart exactly when the gate allows it, and records what left', async () => {
@@ -319,8 +319,8 @@ describe.each(CASES)('$name', (k) => {
 describe('a copy that cannot be recorded is not made', () => {
   it('answers an error with no text, and writes nothing, when the ExportRecord cannot be written', async () => {
     await configure(CASES[0] as Case);
-    const r0 = records().length;
-    const a0 = copyAudits().length;
+    const r0 = (await records()).length;
+    const a0 = (await copyAudits()).length;
     const spy = vi.spyOn(s.ctx.db, 'transaction').mockImplementation(() => {
       throw new Error('the disk is full');
     });
@@ -331,7 +331,7 @@ describe('a copy that cannot be recorded is not made', () => {
     } finally {
       spy.mockRestore();
     }
-    expect(records()).toHaveLength(r0);
-    expect(copyAudits()).toHaveLength(a0);
+    expect(await records()).toHaveLength(r0);
+    expect(await copyAudits()).toHaveLength(a0);
   });
 });

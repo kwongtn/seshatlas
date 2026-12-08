@@ -362,7 +362,7 @@ export async function exportZip(
 }
 
 /** Every row of every table (the sessions of the test client move with every request, so they are left out), and both search indexes. */
-export function dump(s: TestServer): Record<string, unknown[]> {
+export /*@m11*/async function dump(s: TestServer): Promise<Record<string, unknown[]>> {
   const out: Record<string, unknown[]> = {};
   for (const [name, t] of Object.entries(schema))
     if (is(t, SQLiteTable) && name !== 'sessions')

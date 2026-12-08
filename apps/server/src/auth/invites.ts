@@ -30,7 +30,7 @@ export const resetTarget = (id: string): string | undefined => RESET_ID.exec(id)
 export const newResetId = (accountId: string): string => `reset.${accountId}.${newId()}`;
 
 /** Writes a link row and returns its token: the only time the token exists in readable form. */
-export function issueLink(
+export /*@m11*/async function issueLink(
   db: Exec,
   o: {
     id: string;
@@ -40,7 +40,7 @@ export function issueLink(
     nowMs: number;
     ttlMs: number;
   },
-): { id: string; token: string; expires_ms: number } {
+): Promise<{ id: string; token: string; expires_ms: number }> {
   const token = randomToken();
   const expires_ms = o.nowMs + o.ttlMs;
   await db.exec(db.insert(invites)
@@ -56,12 +56,12 @@ export function issueLink(
 }
 
 /** The open link of this kind behind a token, else undefined: the one question every accept route asks. */
-export function openLink(
+export /*@m11*/async function openLink(
   db: Exec,
   token: string,
   kind: LinkKind,
   nowMs: number,
-): LinkRow | undefined {
+): Promise<LinkRow | undefined> {
   const row = await db.row(db
     .select()
     .from(invites)
@@ -78,7 +78,7 @@ export function openLink(
 }
 
 /** Marks a link used; false when somebody got there first (single use holds under concurrent requests). */
-export function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs: number): boolean {
+export /*@m11*/async function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs: number): Promise<boolean> {
   return (
     (await db.exec(db
       .update(invites)
@@ -95,7 +95,7 @@ export function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs:
 }
 
 /** The invitations that can still be used (reset links are not counted). */
-export const openInvites = (db: Exec, nowMs: number): LinkRow[] =>
+export const openInvites = /*@m11*/async (db: Exec, nowMs: number): Promise<LinkRow[]> =>
   (await db.rows(db
     .select()
     .from(invites)
@@ -106,15 +106,15 @@ export const openInvites = (db: Exec, nowMs: number): LinkRow[] =>
  * One more account would fit: active accounts plus open invitations plus the new one stay within `SESHATLAS_MAX_USERS`.
  * `except` is the invitation being accepted, which is already counted as that account. With the default of 1 nothing fits.
  */
-export function assertRoom(app: AppContext, db: Exec, except?: string): void {
+export /*@m11*/async function assertRoom(app: AppContext, db: Exec, except?: string): Promise<void> {
   const active =
     (await db.row(db.select({ n: count() }).from(users).where(eq(users.status, 'active'))))?.n ?? 0;
-  const open = openInvites(db, app.clock()).filter((r) => r.id !== except).length;
+  const open = (await openInvites(db, app.clock())).filter((r) => r.id !== except).length;
   if (active + open + 1 > app.config.maxUsers) throw new AppError('MAX_USERS_REACHED');
 }
 
-export function assertInviteSlot(db: Exec, nowMs: number): void {
-  if (openInvites(db, nowMs).length >= MAX_OPEN_INVITES)
+export /*@m11*/async function assertInviteSlot(db: Exec, nowMs: number): Promise<void> {
+  if ((await openInvites(db, nowMs)).length >= MAX_OPEN_INVITES)
     throw new AppError('MAX_USERS_REACHED', {
       detail: 'Ten invitations are already open. Withdraw one first.',
     });
@@ -139,22 +139,22 @@ export function throttleLink(req: Req, kind: LinkKind, token: string): readonly 
 export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<string> {
   const { app } = req;
   const keys = throttleLink(req, 'invite', body.token);
-  const row = openLink(app.db, body.token, 'invite', app.clock());
+  const row = await openLink(app.db, body.token, 'invite', app.clock());
   if (!row) throw new AppError('INVITE_INVALID');
   // The token is good: only now is the username looked at, so a bad token learns nothing about names.
-  checkUsername(app.db, body.username);
-  assertRoom(app, app.db, row.id);
+  await checkUsername(app.db, body.username);
+  await assertRoom(app, app.db, row.id);
   const hash = await hashPassphrase(body.passphrase, app.argon);
-  const instance = instanceDoc(app);
+  const instance = await instanceDoc(app);
   const tz = body.tz ?? instance.default_tz;
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
   const id = newId();
   await app.db.tx(async (tx) => {
     const nowMs = app.clock();
-    const now = serverNow(app, tz);
-    if (!claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
-    const username = checkUsername(tx, body.username); // the index is the last word: a race is a 409, not a 500
-    assertRoom(app, tx, row.id);
+    const now = await serverNow(app, tz);
+    if (!await claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
+    const username = await checkUsername(tx, body.username); // the index is the last word: a race is a 409, not a 500
+    await assertRoom(app, tx, row.id);
     await tx.exec(tx.insert(users)
       .values({
         id,
@@ -182,11 +182,11 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
       [id, 'account.created', { invite: row.id, role: row.role, by: row.created_by }],
       [row.created_by, 'invite.accepted', { invite: row.id, account: id }],
     ] as const)
-      writeAudit(tx, app, { userId, action, targetId: id, details });
+      await writeAudit(tx, app, { userId, action, targetId: id, details });
   });
   app.throttle.succeed(keys, false);
-  endSession(req); // rotate: whatever cookie the browser held dies
-  startSession(req, id);
+  await endSession(req); // rotate: whatever cookie the browser held dies
+  await startSession(req, id);
   app.log.info({ user: id }, 'invitation accepted');
   return id;
 }

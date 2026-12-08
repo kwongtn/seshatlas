@@ -20,7 +20,7 @@ export const publicSessionId = (app: AppContext, tokenHash: string): string =>
     .slice(0, 32);
 
 export const sessionHandlers = {
-  'GET /api/sessions': (_i, req) => {
+  'GET /api/sessions': /*@m11*/async (_i, req) => {
     const { app } = req;
     const now = app.clock();
     // Expired rows linger until someone presents their cookie; do not list them (and sweep them here).
@@ -28,7 +28,7 @@ export const sessionHandlers = {
     await app.db.exec(app.db
       .delete(sessions)
       .where(or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS))));
-    const tz = reqTz(req);
+    const tz = await reqTz(req);
     const items: SessionView[] = (await app.db.rows(app.db
       .select()
       .from(sessions)
@@ -46,7 +46,7 @@ export const sessionHandlers = {
     return { items };
   },
 
-  'DELETE /api/sessions/:id': ({ params }, req) => {
+  'DELETE /api/sessions/:id': /*@m11*/async ({ params }, req) => {
     const { app } = req;
     const mine = await app.db.rows(app.db
       .select()
@@ -58,7 +58,7 @@ export const sessionHandlers = {
     await app.db.exec(app.db
       .delete(sessions)
       .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req)))));
-    audit(app, {
+    await audit(app, {
       userId: uid(req),
       actor: 'user',
       action: 'session.revoked',
@@ -68,9 +68,9 @@ export const sessionHandlers = {
     return { id: params.id };
   },
 
-  'POST /api/sessions/revoke-others': (_i, req) => {
-    const revoked = revokeOtherSessions(req);
-    audit(req.app, {
+  'POST /api/sessions/revoke-others': /*@m11*/async (_i, req) => {
+    const revoked = await revokeOtherSessions(req);
+    await audit(req.app, {
       userId: uid(req),
       actor: 'user',
       action: 'session.revoked',

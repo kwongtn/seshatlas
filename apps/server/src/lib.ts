@@ -40,7 +40,7 @@ export async function openDataDir(dataDir: string, env: Env = process.env): Prom
     SESHATLAS_DATA_DIR: dataDir,
     SESHATLAS_DEV_PASSPHRASE: '',
   });
-  const app = createContext(
+  const app = await createContext(
     {
       ...config,
       sessionSecret: config.sessionSecret ?? Buffer.from(`offline:${newId()}:${newId()}`),
@@ -49,9 +49,9 @@ export async function openDataDir(dataDir: string, env: Env = process.env): Prom
   );
   try {
     await installBuiltins(app);
-    bootAccounts(app); // usernames and the instance row, as the server's start does
+    await bootAccounts(app); // usernames and the instance row, as the server's start does
   } catch (e) {
-    closeDataDir(app);
+    await closeDataDir(app);
     throw e;
   }
   return app;

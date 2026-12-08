@@ -29,7 +29,7 @@ function asChild<T>(what: string, find: () => T): T {
   }
 }
 
-export function liveReadingOf(req: Req, readingId: string) {
+export /*@m11*/async function liveReadingOf(req: Req, readingId: string) {
   // scope: by id; the owner is compared on the next line
   const r = await req.app.db.row(req.app.db.select().from(readings).where(eq(readings.id, readingId)));
   if (!r || r.user_id !== uid(req) || r.deleted_at !== null) throw notFound('Reading');
@@ -37,33 +37,33 @@ export function liveReadingOf(req: Req, readingId: string) {
 }
 
 /** An accepted interpretation of a live reading of the user; `deleted` to reach trashed ones (restore). */
-export function ownInterpretation(
+export /*@m11*/async function ownInterpretation(
   req: Req,
   id: string,
   deleted: 'live' | 'trashed' = 'live',
-): InterpretationRow {
+): Promise<InterpretationRow> {
   const i = await req.app.db.row(req.app.db.select().from(interpretations).where(eq(interpretations.id, id)));
   if (i?.status !== 'accepted' || (deleted === 'live') !== (i.deleted_at === null))
     throw notFound('Interpretation');
-  asChild('Interpretation', () => liveReadingOf(req, i.reading_id));
+  asChild('Interpretation', () => await liveReadingOf(req, i.reading_id));
   return i;
 }
 
-export function ownPrediction(req: Req, id: string): PredictionRow {
+export /*@m11*/async function ownPrediction(req: Req, id: string): Promise<PredictionRow> {
   const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, id)));
   if (!p || p.deleted_at !== null) throw notFound('Prediction');
-  asChild('Prediction', () => ownInterpretation(req, p.interpretation_id));
+  asChild('Prediction', () => await ownInterpretation(req, p.interpretation_id));
   return p;
 }
 
-export function ownFollowUp(
+export /*@m11*/async function ownFollowUp(
   req: Req,
   id: string,
   deleted: 'live' | 'trashed' = 'live',
-): FollowUpRow {
+): Promise<FollowUpRow> {
   const f = await req.app.db.row(req.app.db.select().from(followups).where(eq(followups.id, id)));
   if (!f || (deleted === 'live') !== (f.deleted_at === null)) throw notFound('Follow-up');
-  asChild('Follow-up', () => liveReadingOf(req, f.reading_id));
+  asChild('Follow-up', () => await liveReadingOf(req, f.reading_id));
   return f;
 }
 
@@ -71,11 +71,11 @@ export function ownFollowUp(
  * A prediction's status after its follow-ups change: the latest remaining follow-up's outcome, else
  * `open`. A withdrawn prediction stays withdrawn (the person's explicit choice).
  */
-export function syncPredictionStatus(
+export /*@m11*/async function syncPredictionStatus(
   db: Exec,
   predictionId: string,
   at: string,
-): PredictionRow | null {
+): Promise<PredictionRow | null> {
   const p = await db.row(db.select().from(predictions).where(eq(predictions.id, predictionId)));
   if (!p) return null;
   if (p.status === 'withdrawn') return p;
@@ -92,11 +92,11 @@ export function syncPredictionStatus(
   return { ...p, status, updated_at: at };
 }
 
-export function assertPredictionOfReading(
+export /*@m11*/async function assertPredictionOfReading(
   req: Req,
   predictionId: string,
   readingId: string,
-): PredictionRow {
+): Promise<PredictionRow> {
   const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, predictionId)));
   if (!p || p.deleted_at !== null || p.reading_id !== readingId)
     throw new AppError('REFERENCE_INVALID', {

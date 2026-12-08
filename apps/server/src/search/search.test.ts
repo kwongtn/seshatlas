@@ -15,7 +15,7 @@ async function make(key: string, overrides: Record<string, unknown>) {
   return d;
 }
 
-function addInterpretation(
+/*@m11*/async function addInterpretation(
   readingId: string,
   body: string,
   status: 'accepted' | 'pending' | 'rejected',
@@ -45,7 +45,7 @@ function addInterpretation(
       updated_at: now,
       deleted_at: deleted ? now : null,
     }));
-  reindexReading(s.ctx, s.ctx.db, readingId);
+  await reindexReading(s.ctx, s.ctx.db, readingId);
 }
 
 beforeAll(async () => {
@@ -65,10 +65,10 @@ beforeAll(async () => {
   await make('trashed', { question: 'A trashed lighthouse question', tags: [] });
   await c.ok(c.delete(`/api/readings/${ids.trashed}`));
   await make('p10', { question: 'Plain question', tags: [] });
-  addInterpretation(ids.p10 ?? '', 'accepted body mentions zephyr winds', 'accepted');
-  addInterpretation(ids.p10 ?? '', 'pending body mentions quokka', 'pending');
-  addInterpretation(ids.p10 ?? '', 'rejected body mentions axolotl', 'rejected');
-  addInterpretation(ids.p10 ?? '', 'deleted body mentions narwhal', 'accepted', true);
+  await addInterpretation(ids.p10 ?? '', 'accepted body mentions zephyr winds', 'accepted');
+  await addInterpretation(ids.p10 ?? '', 'pending body mentions quokka', 'pending');
+  await addInterpretation(ids.p10 ?? '', 'rejected body mentions axolotl', 'rejected');
+  await addInterpretation(ids.p10 ?? '', 'deleted body mentions narwhal', 'accepted', true);
 }, 60_000);
 afterAll(() => s.close());
 

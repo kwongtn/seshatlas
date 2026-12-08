@@ -117,13 +117,13 @@ const historyOf = (v: CaseView, key = 'weekday') =>
   (v.answers[key]?.history ?? []).map((a) =>
     a.value?.kind === 'weekday' ? a.value.weekday : null,
   );
-const revisionsOf = (id: string) =>
+const revisionsOf = /*@m11*/async (id: string) =>
   await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)
     .where(eq(rectificationCaseRevisions.case_id, id)));
-const rawCase = (id: string) => {
-  const row = caseRow(db(), id);
+const rawCase = /*@m11*/async (id: string) => {
+  const row = await caseRow(db(), id);
   if (!row) throw new Error('no such case');
   return row;
 };
@@ -185,7 +185,7 @@ describe('create, read, autosave', () => {
     s.advance(60_000);
     const same = await patch(made.id, { title: 'Counts', answers: { weekday: day(1) } });
     expect(same).toEqual(made);
-    expect(rawCase(made.id).updated_at).toBe(made.updated_at);
+    expect((await rawCase(made.id)).updated_at).toBe(made.updated_at);
   });
 
   it('keeps the last five states of an answer, newest first, and undo walks back one at a time', async () => {
@@ -216,7 +216,7 @@ describe('create, read, autosave', () => {
     s.advance(1000);
     expect(await undo(id, 'weekday')).toEqual(back);
     expect(await undo(id, 'sun')).toEqual(back); // no such answer
-    expect(rawCase(id).updated_at).toBe(back.updated_at);
+    expect((await rawCase(id)).updated_at).toBe(back.updated_at);
   });
 
   it('undoes a repeatable answer by its key with a #', async () => {
@@ -255,14 +255,14 @@ describe('create, read, autosave', () => {
       .set({ notes: 'x'.repeat(RECTIFY_LIMITS.max_case_bytes) })
       .where(eq(rectificationCases.id, id)));
     await problem(await c.patch(`${BASE}/${id}`, { title: 'Still big' }), 413, 'PAYLOAD_TOO_LARGE');
-    expect(rawCase(id).title).toBe('Big');
+    expect((await rawCase(id)).title).toBe('Big');
   });
 });
 
 describe('ownership', () => {
   it('another user is a plain 404 on every route, and the case is untouched', async () => {
     const mine = await create({ title: 'Not yours', answers: { weekday: day(1) } });
-    const before = rawCase(mine.id);
+    const before = await rawCase(mine.id);
     await db().exec(db()
       .update(rectificationCases)
       .set({ user_id: EVE })
@@ -272,7 +272,7 @@ describe('ownership', () => {
     await problem(await c.post(`${BASE}/${mine.id}/answers/weekday/undo`), 404, 'NOT_FOUND');
     const list = await c.ok<RouteResponse<'GET /api/rectify/cases'>>(c.get(BASE));
     expect(list.items.map((i) => i.id)).not.toContain(mine.id);
-    expect(rawCase(mine.id)).toEqual({ ...before, user_id: EVE });
+    expect(await rawCase(mine.id)).toEqual({ ...before, user_id: EVE });
     await problem(await c.get(`${BASE}/0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e`), 404, 'NOT_FOUND');
   });
 
@@ -476,7 +476,7 @@ describe('summary and the upgrade revision', () => {
     best: [],
     conflicts: 0,
   };
-  const withSummary = (id: string) =>
+  const withSummary = /*@m11*/async (id: string) =>
     await db().exec(db()
       .update(rectificationCases)
       .set({ summary: SUMMARY, input_hash: SUMMARY.input_hash })
@@ -484,7 +484,7 @@ describe('summary and the upgrade revision', () => {
 
   it('clears the summary when the derive input changes and keeps it otherwise', async () => {
     const { id } = await create({ title: 'Cache' });
-    withSummary(id);
+    await withSummary(id);
     expect((await get(id)).stale).toEqual([]);
     const title = await patch(id, {
       title: 'Cache 2',
@@ -495,26 +495,26 @@ describe('summary and the upgrade revision', () => {
     expect(title.input_hash).toBe(SUMMARY.input_hash);
     const answer = await patch(id, { answers: { weekday: day(1) } });
     expect([answer.summary, answer.input_hash]).toEqual([null, null]);
-    withSummary(id);
+    await withSummary(id);
     const range = await patch(id, { settings: { range: RANGE } });
     expect([range.summary, range.input_hash]).toEqual([null, null]);
-    withSummary(id);
+    await withSummary(id);
     const undone = await undo(id, 'weekday'); // history is empty: nothing changed
     expect(undone.summary).not.toBeNull();
   });
 
   it('a new engine version makes the first PATCH keep the old state once; a GET never writes', async () => {
     const { id } = await create({ title: 'Old engine', answers: { weekday: day(5) } });
-    withSummary(id);
+    await withSummary(id);
     await db().exec(db()
       .update(rectificationCases)
       .set({ engine_version: '0.1.0' })
       .where(eq(rectificationCases.id, id)));
-    const before = rawCase(id);
+    const before = await rawCase(id);
     const view = await get(id);
     expect(view.stale).toEqual(['engine']);
-    expect(rawCase(id)).toEqual(before);
-    expect(revisionsOf(id)).toHaveLength(0);
+    expect(await rawCase(id)).toEqual(before);
+    expect(await revisionsOf(id)).toHaveLength(0);
 
     const first = await patch(id, { title: 'Upgraded' });
     expect(first).toMatchObject({
@@ -522,13 +522,13 @@ describe('summary and the upgrade revision', () => {
       revision: 1,
       summary: null,
     });
-    const [rev] = revisionsOf(id);
+    const [rev] = await revisionsOf(id);
     expect(rev).toMatchObject({ revision: 1, reason: 'upgrade' });
     expect(rev?.snapshot.engine_version).toBe('0.1.0');
     expect(rev?.snapshot.answers.weekday?.value).toEqual({ kind: 'weekday', weekday: 5 });
 
     await patch(id, { title: 'Again' });
-    expect(revisionsOf(id)).toHaveLength(1);
+    expect(await revisionsOf(id)).toHaveLength(1);
   });
 
   it('a changed pack hash does the same, and a pack that is gone is left alone', async () => {
@@ -537,18 +537,18 @@ describe('summary and the upgrade revision', () => {
     const { id } = await create({ title: 'Pack moves' });
     h.hash = HASH_B;
     expect((await get(id)).stale).toEqual(['pack', 'no_summary']);
-    expect(revisionsOf(id)).toHaveLength(0);
+    expect(await revisionsOf(id)).toHaveLength(0);
     const upgraded = await patch(id, { notes: 'x' });
     expect(upgraded.packs).toEqual({ rectification: { ref: REF, hash: HASH_B } });
     expect(upgraded.stale).toEqual(['no_summary']);
-    const [rev] = revisionsOf(id);
+    const [rev] = await revisionsOf(id);
     expect(rev).toMatchObject({ reason: 'upgrade' });
     expect(rev?.snapshot.packs).toEqual({ rectification: { ref: REF, hash: HASH_A } });
 
     h.hash = null; // uninstalled: not stale, not rewritten
     expect((await get(id)).stale).toEqual(['no_summary']);
     await patch(id, { notes: 'y' });
-    expect(revisionsOf(id)).toHaveLength(1);
+    expect(await revisionsOf(id)).toHaveLength(1);
   });
 });
 
@@ -556,20 +556,20 @@ describe('writeRevision', () => {
   it('numbers revisions per case and at the cap drops the oldest leave first', async () => {
     const { id } = await create({ title: 'Many versions' });
     const cap = RECTIFY_LIMITS.max_revisions_per_case;
-    const row = rawCase(id);
+    const row = await rawCase(id);
     await db().tx(async (tx) => {
-      expect(writeRevision(s.ctx, tx, row, 'manual', { previous_birth: null })).toBe(1);
-      for (let n = 0; n < cap; n++) writeRevision(s.ctx, tx, row, 'leave');
+      expect(await writeRevision(s.ctx, tx, row, 'manual', { previous_birth: null })).toBe(1);
+      for (let n = 0; n < cap; n++) await writeRevision(s.ctx, tx, row, 'leave');
     });
-    const kept = revisionsOf(id)
+    const kept = (await revisionsOf(id))
       .map((r) => r.revision)
       .sort((a, b) => a - b);
     expect(kept).toHaveLength(cap);
     expect(kept[0]).toBe(1); // the manual version survives
     expect(kept[1]).toBe(3); // revision 2 was the oldest leave
     expect(kept.at(-1)).toBe(cap + 1);
-    expect(rawCase(id).revision).toBe(cap + 1);
-    expect(revisionsOf(id).find((r) => r.revision === 1)?.snapshot.previous_birth).toBeNull();
+    expect((await rawCase(id)).revision).toBe(cap + 1);
+    expect((await revisionsOf(id)).find((r) => r.revision === 1)?.snapshot.previous_birth).toBeNull();
   }, 30_000);
 });
 

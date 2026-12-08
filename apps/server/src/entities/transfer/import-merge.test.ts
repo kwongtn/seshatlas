@@ -36,9 +36,9 @@ const owner = (srv: TestServer) =>
     .get() as string;
 const make = async (cl: TestClient, body: Record<string, unknown>) =>
   (await cl.ok<{ id: string }>(cl.post('/api/entities', { type: 'person', ...body }), 201)).id;
-const row = (srv: TestServer, id: string) =>
+const row = /*@m11*/async (srv: TestServer, id: string) =>
   await srv.ctx.db.row(srv.ctx.db.select().from(entities).where(eq(entities.id, id)));
-const aliasesOf = (srv: TestServer, id: string) =>
+const aliasesOf = /*@m11*/async (srv: TestServer, id: string) =>
   (await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(entityAliases)
@@ -100,10 +100,10 @@ describe('a merge', () => {
       'summary',
     ]);
     expect(e?.counts).toMatchObject({ stories_added: 1, aliases_added: 2 });
-    const before = row(s, t);
+    const before = await row(s, t);
     s.advance(60_000);
     await importOk(c, zip, { decisions: { [i]: merge(t) } }, false);
-    const after = row(s, t);
+    const after = await row(s, t);
     expect(after).toMatchObject({
       name: 'Rowan Pike',
       summary: 'Mine.',
@@ -114,9 +114,9 @@ describe('a merge', () => {
     // the 农历 date follows the birth, as a create does
     expect(after?.birth_lunar).toMatchObject({ year: 1990 });
     expect(after?.updated_at).not.toBe(before?.updated_at);
-    expect(aliasesOf(s, t)).toEqual(['Ro', 'R. Pike', 'RP']);
+    expect(await aliasesOf(s, t)).toEqual(['Ro', 'R. Pike', 'RP']);
     // the incoming entry itself is not here: its id is not in this account
-    expect(row(s, i)).toBeUndefined();
+    expect(await row(s, i)).toBeUndefined();
     // a story under a new id, not the incoming one
     const stories = await s.ctx.db.rows(s.ctx.db
       .select()
@@ -137,9 +137,9 @@ describe('a merge', () => {
       links_added: 0,
       links_dropped: 0,
     });
-    const frozen = row(s, t);
+    const frozen = await row(s, t);
     await importOk(c, zip, { decisions: { [i]: merge(t) } }, false);
-    expect(row(s, t)).toEqual(frozen);
+    expect(await row(s, t)).toEqual(frozen);
   });
 
   it('prefer theirs: takes what they have, the old name becomes an alias', async () => {
@@ -150,13 +150,13 @@ describe('a merge', () => {
       entities: [{ id: i, name: 'Maggie Oake', summary: 'Theirs.', relationship: null }],
     });
     await importOk(c, zip, { decisions: { [i]: merge(t, 'theirs') } }, false);
-    expect(row(s, t)).toMatchObject({
+    expect(await row(s, t)).toMatchObject({
       name: 'Maggie Oake',
       summary: 'Theirs.',
       relationship: 'friend',
     });
-    expect(aliasesOf(s, t)).toEqual(['Marguerite Oake']);
-    expect(row(s, t)?.name_key).toBe('maggie oake');
+    expect(await aliasesOf(s, t)).toEqual(['Marguerite Oake']);
+    expect((await row(s, t))?.name_key).toBe('maggie oake');
   });
 
   it('a placeholder stub merged into an entry adds no name and no alias, whoever is preferred', async () => {
@@ -172,8 +172,8 @@ describe('a merge', () => {
     });
     for (const prefer of ['mine', 'theirs'] as const)
       await importOk(c, zip, { decisions: { [i]: merge(t, prefer) } }, false);
-    expect(row(s, t)).toMatchObject({ name: 'Owen Quill' });
-    expect(aliasesOf(s, t)).toEqual(['OQ']);
+    expect(await row(s, t)).toMatchObject({ name: 'Owen Quill' });
+    expect(await aliasesOf(s, t)).toEqual(['OQ']);
   });
 
   it('links: the union, remapped to the entries of this account; a link to nothing here is dropped and counted', async () => {
@@ -261,7 +261,7 @@ describe('a merge', () => {
         .map((m) => m.entity_id),
     ).toEqual([t]);
     // both names were folded into the one target
-    expect(aliasesOf(s, t).sort()).toEqual(['Q. Merge', 'Quentin']);
+    expect((await aliasesOf(s, t)).sort()).toEqual(['Q. Merge', 'Quentin']);
   });
 });
 
@@ -298,8 +298,8 @@ describe('skipped entries and the readings option', () => {
       mentions: [],
     });
     expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, r2)))).toBeUndefined();
-    expect(row(s, m)).toBeUndefined();
-    expect(row(s, q)).toBeUndefined();
+    expect(await row(s, m)).toBeUndefined();
+    expect(await row(s, q)).toBeUndefined();
   });
 
   it('readings: skip brings the entries only: no reading, no photo, no file', async () => {
@@ -392,7 +392,7 @@ describe('a hostile placeholder', () => {
       links_dropped: 0,
     });
     await importOk(c, zip, {}, false);
-    expect(row(s, stub)).toMatchObject({
+    expect(await row(s, stub)).toMatchObject({
       name: 'Stand Quill',
       is_client: false,
       client: null,
@@ -400,7 +400,7 @@ describe('a hostile placeholder', () => {
       summary: '',
       privacy_class: 'private',
     });
-    expect(aliasesOf(s, stub)).toEqual([]);
+    expect(await aliasesOf(s, stub)).toEqual([]);
     expect(
       await s.ctx.db.rows(s.ctx.db.select().from(entityStories).where(eq(entityStories.entity_id, stub))),
     ).toEqual([]);
@@ -461,7 +461,7 @@ describe('consent', () => {
       params: { records: 2 },
     });
     await importOk(c, zip, {}, false);
-    expect(row(s, i)?.consent).toBeNull();
+    expect((await row(s, i))?.consent).toBeNull();
     const rows = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(consentRecords)
@@ -525,7 +525,7 @@ describe('clients and the contact', () => {
     const dry = await importOk(c, zip);
     expect(dry.entities[0]?.issues.map((x) => x.code)).not.toContain('CONTACT_NOT_IMPORTED');
     await importOk(c, zip, {}, false);
-    const stored = row(s, id);
+    const stored = await row(s, id);
     expect(stored).toMatchObject({ is_client: true, privacy_class: 'client', consent: null });
     expect(stored?.client?.contact).toBe(contact);
     expect(decryptField(KEY, stored?.client?.contact as string)).toBe('zq-contact@example.test');
@@ -546,7 +546,7 @@ describe('clients and the contact', () => {
           severity: 'warning',
         });
         await importOk(srv.client, clientFile(id), {}, false);
-        const stored = row(srv, id);
+        const stored = await row(srv, id);
         expect(stored).toMatchObject({ is_client: true });
         expect(stored?.client).toMatchObject({ contact: null, intake_notes: 'intake note' });
       }
@@ -568,7 +568,7 @@ describe('clients and the contact', () => {
         severity: 'warning',
       });
       await importOk(off.client, clientFile(id), {}, false);
-      expect(row(off, id)).toMatchObject({
+      expect(await row(off, id)).toMatchObject({
         is_client: false,
         client: null,
         privacy_class: 'private',
@@ -588,7 +588,7 @@ describe('clients and the contact', () => {
       severity: 'warning',
     });
     await importOk(c, clientFile(id), { decisions: { [id]: merge(t, 'theirs') } }, false);
-    expect(row(s, t)).toMatchObject({ is_client: false, client: null, privacy_class: 'private' });
+    expect(await row(s, t)).toMatchObject({ is_client: false, client: null, privacy_class: 'private' });
   });
 });
 
@@ -638,7 +638,7 @@ describe('a commit that fails', () => {
     const knownPath = attachmentPath(s.ctx, await stored(known), 'webp');
     expect(existsSync(knownPath)).toBe(true);
     expect(existsSync(freshPath)).toBe(false);
-    const before = dump(s);
+    const before = await dump(s);
     // the transaction fails after its last write
     const db = s.ctx.db;
     const original = db.transaction.bind(db);
@@ -655,7 +655,7 @@ describe('a commit that fails', () => {
     }
     expect(existsSync(freshPath)).toBe(false);
     expect(existsSync(knownPath)).toBe(true);
-    expect(dump(s)).toEqual(before);
+    expect(await dump(s)).toEqual(before);
     // and the account is not stuck busy
     expect((await importZip(c, zip, {}, true)).status).toBe(200);
     expect(
@@ -690,8 +690,8 @@ describe('the other decisions and the hints', () => {
     expect((await importOk(c, zip, options)).entities[0]?.action).toBe('create_new_id');
     const done = await importOk(c, zip, options, false);
     expect(done.committed?.root_id).not.toBe(i);
-    expect(row(s, i)).toBeUndefined();
-    expect(row(s, done.committed?.root_id as string)).toMatchObject({
+    expect(await row(s, i)).toBeUndefined();
+    expect(await row(s, done.committed?.root_id as string)).toMatchObject({
       name: 'Fresh Id Person',
       user_id: uid,
     });
@@ -699,7 +699,7 @@ describe('the other decisions and the hints', () => {
 
   it('keeps 50 aliases and says how many did not fit; an alias that is a pseudonym here is dropped with a warning', async () => {
     const first = await make(c, { name: 'Pseudonym Holder' });
-    const pseudonym = row(s, first)?.pseudonym as string;
+    const pseudonym = (await row(s, first))?.pseudonym as string;
     const i = newId();
     const aliases = [pseudonym, ...Array.from({ length: 52 }, (_, k) => `alias number ${k}`)];
     const zip = transferZip({ root: i, entities: [{ id: i, name: 'Many Names', aliases }] });
@@ -717,8 +717,8 @@ describe('the other decisions and the hints', () => {
       params: { count: 2 },
     });
     await importOk(c, zip, {}, false);
-    expect(aliasesOf(s, i)).toHaveLength(50);
-    expect(aliasesOf(s, i)).not.toContain(pseudonym);
+    expect(await aliasesOf(s, i)).toHaveLength(50);
+    expect(await aliasesOf(s, i)).not.toContain(pseudonym);
   });
 
   it('an own entry in the trash cannot take the entry back by default: the person chooses a new id', async () => {
@@ -771,7 +771,7 @@ describe('the account changes while the import runs', () => {
         { id: newId(), querent: { type: 'entity', id: i }, photos: [{ id: newId(), bytes }] },
       ],
     });
-    const before = dump(s);
+    const before = await dump(s);
     const files = tree(s);
     const res = await racing(
       () =>
@@ -785,7 +785,7 @@ describe('the account changes while the import runs', () => {
     expect(await code(res)).toBe('TRANSFER_BLOCKED');
     expect(tree(s)).toEqual(files);
     // only the trashing itself changed
-    const after = dump(s);
+    const after = await dump(s);
     expect(after.readings).toEqual(before.readings);
     expect(after.attachments).toEqual(before.attachments);
   });
@@ -815,7 +815,7 @@ describe('the account changes while the import runs', () => {
     expect(res.status).toBe(422);
     expect(await code(res)).toBe('TRANSFER_BLOCKED');
     expect(tree(s)).toEqual(files);
-    expect(row(s, i)).toMatchObject({ name: 'Taken' });
+    expect(await row(s, i)).toMatchObject({ name: 'Taken' });
   });
 
   it('a create with a birth gets its 农历 date and its charts, as a create does', async () => {
@@ -825,7 +825,7 @@ describe('the account changes while the import runs', () => {
       entities: [{ id: i, name: 'Born Person', gender: 'male', birth: BIRTH }],
     });
     await importOk(c, zip, {}, false);
-    expect(row(s, i)?.birth_lunar).toMatchObject({ year: 1990 });
+    expect((await row(s, i))?.birth_lunar).toMatchObject({ year: 1990 });
     const detail = await c.ok<{ entity: { derived_charts?: unknown[] } }>(
       c.get(`/api/entities/${i}`),
     );

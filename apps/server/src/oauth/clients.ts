@@ -91,7 +91,7 @@ export type Registration =
  * Housekeeping, called when a client registers or the list is read: deletes registrations nobody approved
  * in time (their requests go with them), and old requests, codes and tokens, so the tables stay small.
  */
-export function sweepClients(app: AppContext, db: Exec = app.db): number {
+export /*@m11*/async function sweepClients(app: AppContext, db: Exec = app.db): Promise<number> {
   const now = app.clock();
   const hour = 3_600_000;
   // scope: global expiry prune of requests that ended an hour ago, every account's
@@ -112,7 +112,7 @@ export function sweepClients(app: AppContext, db: Exec = app.db): number {
  * Registrations waiting for THIS account: an anonymous registration has no owner, so it is counted for the account that opened
  * its (still open) authorization request, and for nobody else.
  */
-export function pendingClientCount(app: AppContext, userId: string): number {
+export /*@m11*/async function pendingClientCount(app: AppContext, userId: string): Promise<number> {
   const rows = await app.db.rows(app.db
     .select({ client: oauthRequests.client_id })
     .from(oauthRequests)
@@ -130,7 +130,7 @@ export function pendingClientCount(app: AppContext, userId: string): number {
 }
 
 /** Every registration nobody has approved yet: the abuse cap of anonymous dynamic registration is one for the whole server. */
-export function pendingClientTotal(app: AppContext): number {
+export /*@m11*/async function pendingClientTotal(app: AppContext): Promise<number> {
   // scope: the cap on anonymous registrations (ADR-0021) counts every pending client, whoever may decide it
   return (
     (await app.db.row(app.db
@@ -140,12 +140,12 @@ export function pendingClientTotal(app: AppContext): number {
   );
 }
 
-export function registerClient(
+export /*@m11*/async function registerClient(
   app: AppContext,
   body: z.output<typeof RegistrationBody>,
   /** `coarsenIp` of the (proxy-aware) caller address: a network, never an address (ADR-0035). Null when unknown. */
   registeredFrom: string | null = null,
-): Registration {
+): Promise<Registration> {
   const grants = body.grant_types ?? ['authorization_code'];
   if (
     !grants.includes('authorization_code') ||
@@ -193,7 +193,7 @@ export function registerClient(
     redaction_profile: 'pseudonymize',
     can_see_clients: false,
     rate_limit_per_min: DEFAULT_RATE_LIMIT_PER_MIN,
-    created_at: serverNow(app),
+    created_at: await serverNow(app),
     created_ms: now,
     expires_ms: now + PENDING_TTL_MS,
     approved_at: null,
@@ -206,22 +206,22 @@ export function registerClient(
   return { ok: true, client: row, secret };
 }
 
-export function clientById(db: Exec, id: string): ClientRow | undefined {
+export /*@m11*/async function clientById(db: Exec, id: string): Promise<ClientRow | undefined> {
   // scope: lookup by the public client_id; callers compare the owner (own(), assertClientUsable) or are the OAuth endpoints
   return await db.row(db.select().from(oauthClients).where(eq(oauthClients.id, id)));
 }
 
 /** An unexpired registration, or an approved client. */
-export function usableClient(app: AppContext, id: string): ClientRow | undefined {
-  const c = clientById(app.db, id);
+export /*@m11*/async function usableClient(app: AppContext, id: string): Promise<ClientRow | undefined> {
+  const c = await clientById(app.db, id);
   if (!c || c.status === 'revoked') return undefined;
   if (c.status === 'pending' && (c.expires_ms ?? 0) < app.clock()) return undefined;
   return c;
 }
 
-export function appView(app: AppContext, c: ClientRow): ConnectedApp {
+export /*@m11*/async function appView(app: AppContext, c: ClientRow): Promise<ConnectedApp> {
   const now = app.clock();
-  const at = (ms: number) => toOffsetTimestamp(ms, userTz(app, c.user_id));
+  const at = /*@m11*/async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
   // scope: tokens of the one client c being shown; which clients are listed is MU.4's (see GET /api/connected-apps)
   const tokens = (await app.db.rows(app.db
     .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })
@@ -265,10 +265,10 @@ export function appView(app: AppContext, c: ClientRow): ConnectedApp {
     approved_at: c.approved_at,
     revoked_at: c.revoked_at,
     last_used_at: c.last_used_at,
-    pending_expires_at: c.status === 'pending' && c.expires_ms ? at(c.expires_ms) : null,
+    pending_expires_at: c.status === 'pending' && c.expires_ms ? await at(c.expires_ms) : null,
     active_tokens: tokens.length,
     pending_interpretations: waiting,
-    token_expires_at: pat ? at(pat.expires_ms) : null,
-    permissions: appPermissions(app, c),
+    token_expires_at: pat ? await at(pat.expires_ms) : null,
+    permissions: await appPermissions(app, c),
   };
 }

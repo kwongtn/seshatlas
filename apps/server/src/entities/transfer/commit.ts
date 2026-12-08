@@ -60,19 +60,19 @@ async function withLocks<T>(shas: readonly string[], fn: () => Promise<T>): Prom
 }
 
 /** The next free "Person A" that is no name or alias of this account or of this import (a redaction would swap a name for itself). */
-function freshPseudonym(
+/*@m11*/async function freshPseudonym(
   tx: Exec,
   userId: string,
   type: EntityRow['type'],
   taken: ReadonlySet<string>,
-): string {
+): Promise<string> {
   for (;;) {
-    const label = allocatePseudonym(tx, userId, type);
+    const label = await allocatePseudonym(tx, userId, type);
     if (!taken.has(foldName(label))) return label;
   }
 }
 
-function writeAliases(tx: Exec, id: string, aliases: readonly string[]): void {
+/*@m11*/async function writeAliases(tx: Exec, id: string, aliases: readonly string[]): Promise<void> {
   await tx.exec(tx.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
     await tx.exec(tx.insert(entityAliases)
@@ -80,16 +80,16 @@ function writeAliases(tx: Exec, id: string, aliases: readonly string[]): void {
 }
 
 /** Writes the entries: creates first (links wait until every row exists), then the merges. Returns the ids to re-index. */
-function writeEntities(
+/*@m11*/async function writeEntities(
   app: AppContext,
   tx: Exec,
   userId: string,
   planned: readonly PlannedEntity[],
   now: string,
   charts: ReadonlyMap<string, ContextSnapshot[]>,
-): { indexed: Set<string>; renamed: Set<string> } {
+): Promise<{ indexed: Set<string>; renamed: Set<string> }> {
   const taken = new Set<string>();
-  for (const t of mentionTargets(tx, userId))
+  for (const t of await mentionTargets(tx, userId))
     for (const n of [t.name, ...t.aliases]) taken.add(foldName(n));
   for (const p of planned) {
     if (p.create) for (const n of [p.name, ...p.create.aliases]) taken.add(foldName(n));
@@ -105,7 +105,7 @@ function writeEntities(
     if (!c || !p.finalId) continue;
     const e = p.incoming;
     const id = p.finalId;
-    const pseudonym = freshPseudonym(tx, userId, e.type, taken);
+    const pseudonym = await freshPseudonym(tx, userId, e.type, taken);
     await tx.exec(tx.insert(entities)
       .values({
         id,
@@ -131,7 +131,7 @@ function writeEntities(
         updated_at: e.updated_at,
         deleted_at: null,
       }));
-    writeAliases(tx, id, c.aliases);
+    await writeAliases(tx, id, c.aliases);
     for (const s of c.stories) await tx.exec(tx.insert(entityStories).values(s));
     for (const r of c.consents) await tx.exec(tx.insert(consentRecords).values(r));
     indexed.add(id);
@@ -170,7 +170,7 @@ function writeEntities(
     await tx.exec(tx.update(entities)
       .set(set)
       .where(and(eq(entities.id, id), eq(entities.user_id, userId))));
-    if (r.aliasesChanged) writeAliases(tx, id, r.next.aliases);
+    if (r.aliasesChanged) await writeAliases(tx, id, r.next.aliases);
     for (const s of r.storyAdds)
       await tx.exec(tx.insert(entityStories)
         .values({ ...s, entity_id: id }));
@@ -201,9 +201,9 @@ function writeEntities(
     if (r.patch.name !== undefined || r.aliasesChanged) renamed.add(id);
   }
 
-  for (const [id, snaps] of charts) writeSnapshots(tx, { type: 'entity', id }, snaps);
-  for (const id of indexed) reindexEntity(tx, id);
-  for (const id of renamed) reindexReadingsOf(app, tx, id);
+  for (const [id, snaps] of charts) await writeSnapshots(tx, { type: 'entity', id }, snaps);
+  for (const id of indexed) await reindexEntity(tx, id);
+  for (const id of renamed) await reindexReadingsOf(app, tx, id);
   return { indexed, renamed };
 }
 
@@ -214,7 +214,7 @@ export async function commitPlan(
   p: Plan,
 ): Promise<TransferImportCommitted> {
   const { work, report } = p;
-  const now = userNow(app, userId);
+  const now = await userNow(app, userId);
 
   // Derived context first (P3): it awaits, and nothing is written yet.
   const charts = new Map<string, ContextSnapshot[]>();
@@ -247,7 +247,7 @@ export async function commitPlan(
     if (!subject || !pe.finalId) continue;
     charts.set(
       pe.finalId,
-      (await verifiedEntitySnapshots(app, chartSource(app, userId), subject, [])).snapshots,
+      (await verifiedEntitySnapshots(app, await chartSource(app, userId), subject, [])).snapshots,
     );
   }
   const context = new Map<string, ContextSnapshot[]>();
@@ -259,7 +259,7 @@ export async function commitPlan(
         await freshSnapshots(
           app,
           { occurred_at: f.occurred_at, tz: f.tz, location: f.location ?? null },
-          providerOptions(app, userId),
+          await providerOptions(app, userId),
           [],
           false,
           undefined,
@@ -300,27 +300,27 @@ export async function commitPlan(
             if (!t || t.deleted_at !== null)
               throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED });
           }
-        writeEntities(app, tx, userId, work.entities, now, charts);
+        await writeEntities(app, tx, userId, work.entities, now, charts);
         for (const r of work.readings)
-          insertReading(app, tx, userId, r, context.get(r.front.id) ?? []);
-        insertInterpretations(
+          await insertReading(app, tx, userId, r, context.get(r.front.id) ?? []);
+        await insertInterpretations(
           tx,
           work.readings.flatMap((r) => r.interpretations),
         );
-        insertPredictions(
+        await insertPredictions(
           tx,
           work.readings.flatMap((r) => r.predictions),
         );
-        insertFollowups(
+        await insertFollowups(
           tx,
           work.readings.flatMap((r) => r.followups),
         );
-        insertAttachments(
+        await insertAttachments(
           tx,
           userId,
           work.readings.flatMap((r) => r.attachments),
         );
-        for (const r of work.readings) reindexReading(app, tx, r.front.id);
+        for (const r of work.readings) await reindexReading(app, tx, r.front.id);
         await tx.exec(tx.insert(auditEvents)
           .values({
             id: newId(),
@@ -368,7 +368,7 @@ export async function runImport(
   options: ParsedOptions,
   dryRun: boolean,
 ) {
-  const p = plan(
+  const p = await plan(
     app,
     userId,
     await readTransferZip(bytes, { photos: options.readings === 'import' }),

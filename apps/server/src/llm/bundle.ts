@@ -97,14 +97,14 @@ function findCard(app: AppContext, deckRef: string | null, cardRef: string) {
   return deck && card ? { deck, card } : undefined;
 }
 
-function placementsOf(
+/*@m11*/async function placementsOf(
   app: AppContext,
   userId: string,
   r: Reading,
   chain: readonly string[],
-): BundlePlacement[] {
+): Promise<BundlePlacement[]> {
   const spreadId = r.spread_ref ? r.spread_ref.slice(0, r.spread_ref.lastIndexOf('@')) : undefined;
-  const names = personalNames(app, userId);
+  const names = await personalNames(app, userId);
   return r.placements.map((p) => {
     const found = findCard(app, p.deck_override ?? r.deck_ref, p.card_ref);
     if (!found) return { ...p, card: null, orientation_model: { type: 'none' }, meaning: null };
@@ -116,7 +116,7 @@ function placementsOf(
         deck.loaded.manifest,
         card,
       ) as BundlePlacement['orientation_model'],
-      meaning: meaningFor(app, userId, deck, {
+      meaning: await meaningFor(app, userId, deck, {
         cardKey: card.key,
         orientationKey: p.orientation_key,
         localeChain: chain,
@@ -143,7 +143,7 @@ function relatedFilterSql(r: Reading) {
 }
 
 /** Entities that may not leave the system at all (SPEC §9 consent gate), trashed ones included. */
-function blockedEntities(app: AppContext, userId: string): string[] {
+/*@m11*/async function blockedEntities(app: AppContext, userId: string): Promise<string[]> {
   return (await app.db.rows(app.db
     .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
     .from(entities)
@@ -165,7 +165,7 @@ interface Related {
   entityIds: string[];
 }
 
-function relatedReadings(
+/*@m11*/async function relatedReadings(
   app: AppContext,
   userId: string,
   exclude: string | null,
@@ -173,8 +173,8 @@ function relatedReadings(
   around: Reading | null,
   blocked: readonly string[],
   chain: readonly string[],
-): Related {
-  const names = personalNames(app, userId);
+): Promise<Related> {
+  const names = await personalNames(app, userId);
   const where = filterConditions(userId, filter ?? {});
   const allowed = namesNone(blocked);
   if (allowed) where.push(allowed);
@@ -205,9 +205,9 @@ function relatedReadings(
       if (!latest.has(f.reading_id)) latest.set(f.reading_id, f);
   const entityIds = new Set<string>();
   const readings = ids.flatMap((id) => {
-    const row = readingRow(app.db, id);
+    const row = await readingRow(app.db, id);
     if (!row) return [];
-    const r = toReading(app.db, row, false);
+    const r = await toReading(app.db, row, false);
     for (const e of entityRefs(r)) entityIds.add(e);
     const spread = r.spread_ref ? app.packs.resolve('spread', r.spread_ref) : undefined;
     const f = latest.get(id);
@@ -251,15 +251,15 @@ function relatedReadings(
   return { readings, entityIds: [...entityIds] };
 }
 
-function promptFor(
+/*@m11*/async function promptFor(
   app: AppContext,
   userId: string,
   options: Options,
   s: SettingsDoc,
   method: string,
-): BundleInput['prompt'] {
+): Promise<BundleInput['prompt']> {
   const id = options.template_id ?? s.bundle_defaults.template_id ?? defaultTemplateFor(method);
-  const mine = personalPack(app, userId);
+  const mine = await personalPack(app, userId);
   const packs = [...app.packs.ofKind('prompts').filter((p) => p.enabled), ...(mine ? [mine] : [])];
   let found:
     | {
@@ -309,11 +309,11 @@ function describeFilter(f: Partial<ReadingFilter>): string {
   return parts.join(' · ') || 'all readings';
 }
 
-function attachmentNames(
+/*@m11*/async function attachmentNames(
   app: AppContext,
   r: Reading,
   coarsen: boolean,
-): BundleInput['attachments'] {
+): Promise<BundleInput['attachments']> {
   // scope: by id of the caller's reading r
   const rows = await app.db.rows(app.db
     .select()
@@ -334,11 +334,11 @@ function attachmentNames(
   }));
 }
 
-function previousFor(
+/*@m11*/async function previousFor(
   app: AppContext,
   r: Reading,
   wanted: string | undefined,
-): BundleInput['previous'] {
+): Promise<BundleInput['previous']> {
   const rows = await app.db.rows(app.db
     .select()
     .from(interpretations)
@@ -380,7 +380,7 @@ const strip = ({ deleted: _d, ...e }: RedactableEntity & { deleted: boolean }) =
  * a note or an accepted interpretation is not a link, so it must be replaced too. They carry no consent
  * fields: they are not part of the bundle and must neither gate it nor appear in its ExportRecord.
  */
-export function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
+export /*@m11*/async function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
   const ids = (await app.db.rows(app.db
     .select({ id: entities.id })
     .from(entities)
@@ -390,7 +390,7 @@ export function nameOnlyEntities(app: AppContext, userId: string, known: Readonl
         : eq(entities.user_id, userId),
     )))
     .map((e) => e.id);
-  return [...redactableEntities(app.db, ids, false).values()].map((e) => ({
+  return [...(await redactableEntities(app.db, ids, false)).values()].map((e) => ({
     ...strip(e),
     is_client: false,
     consent: undefined,
@@ -408,7 +408,7 @@ export async function renderReadingBundle(
   /** Entities the caller may not see (MCP clients without client-entity access): left out like unconsented ones. */
   hiddenEntities: readonly string[] = [],
 ): Promise<Extract<BundleResult, { ok: true }>> {
-  const s = settingsDoc(app, userId);
+  const s = await settingsDoc(app, userId);
   // Card language, else interface language, then English, then the deck's first locale (ADR-0020).
   const chain = effectiveLocaleChain({
     ui_locale: s.ui_locale,
@@ -418,13 +418,13 @@ export async function renderReadingBundle(
       : undefined,
   });
   const history = options.variant === 'history';
-  const blocked = [...blockedEntities(app, userId), ...hiddenEntities];
+  const blocked = [...await blockedEntities(app, userId), ...hiddenEntities];
   const related = history
-    ? relatedReadings(app, userId, null, options.history_filter, reading, blocked, chain)
-    : relatedReadings(app, userId, reading.id, undefined, reading, blocked, chain);
+    ? await relatedReadings(app, userId, null, options.history_filter, reading, blocked, chain)
+    : await relatedReadings(app, userId, reading.id, undefined, reading, blocked, chain);
   // History renders only the filtered readings: the anchor's own entities do not go out.
   const own = history ? [] : entityRefs(reading);
-  const ents = redactableEntities(app.db, [...new Set([...own, ...related.entityIds])], true);
+  const ents = await redactableEntities(app.db, [...new Set([...own, ...related.entityIds])], true);
   const querentId = reading.querent.type === 'entity' && !history ? reading.querent.id : null;
   const querentRow = querentId ? ents.get(querentId) : undefined;
   const querent = querentRow && !querentRow.deleted ? strip(querentRow) : null;
@@ -457,7 +457,7 @@ export async function renderReadingBundle(
   const wantNameOnly =
     destination === 'mcp' || (resolution.profile !== 'none' && redactsUnlinkedNames(s));
   const coarsen = resolution.profile !== 'none' && redactionOptions.coarsen_dates === 'month';
-  const opts = providerOptions(app, userId);
+  const opts = await providerOptions(app, userId);
   const snapshots = history
     ? []
     : await ensureSnapshots(
@@ -466,9 +466,9 @@ export async function renderReadingBundle(
         { occurred_at: reading.occurred_at, tz: reading.tz, location: reading.location },
         opts,
         false,
-        userNow(app, userId),
+        await userNow(app, userId),
       );
-  const querentEntity = querentId ? entityRow(app.db, querentId) : undefined;
+  const querentEntity = querentId ? await entityRow(app.db, querentId) : undefined;
   const entityChart = querent && querentEntity ? querentEntity : null;
   const placeOk = chartPlaceMayLeave(resolution.profile, redactionOptions);
   // The stored western snapshot holds houses and angles, which give the birth place away, and a stored Hebrew one may hold
@@ -501,7 +501,7 @@ export async function renderReadingBundle(
       const t = snap && snapshotContextText(snap, via);
       return t ? [t] : [];
     });
-  const mine = personalNames(app, userId);
+  const mine = await personalNames(app, userId);
   const deckRow = reading.deck_ref ? app.packs.resolve('deck', reading.deck_ref) : undefined;
   const spreadRow = reading.spread_ref
     ? app.packs.resolve('spread', reading.spread_ref)
@@ -539,12 +539,12 @@ export async function renderReadingBundle(
             })),
           }
         : null,
-    placements: placementsOf(app, userId, reading, chain),
+    placements: await placementsOf(app, userId, reading, chain),
     own_wording: mine.values(),
     // Hexagram and trigram tables for the `iching` facts; other methods have none (ADR-0039).
     method_data: history
       ? undefined
-      : (methodDataFor(app, userId, reading.method, reading.method_pack) ?? undefined),
+      : (await methodDataFor(app, userId, reading.method, reading.method_pack) ?? undefined),
     querent,
     entities: mentioned,
     related_entities: relatedEntities,
@@ -561,21 +561,21 @@ export async function renderReadingBundle(
       ),
     ],
     variables: chartVars.values,
-    attachments: attachmentNames(app, reading, coarsen),
-    prompt: promptFor(app, userId, options, s, reading.method),
+    attachments: await attachmentNames(app, reading, coarsen),
+    prompt: await promptFor(app, userId, options, s, reading.method),
     previous:
-      options.variant === 'continue' ? previousFor(app, reading, options.interpretation_id) : null,
+      options.variant === 'continue' ? await previousFor(app, reading, options.interpretation_id) : null,
     history_label: history ? describeFilter(options.history_filter ?? {}) : null,
     locale_chain: chain,
     user: { name: s.name, locale: s.ui_locale },
-    now: serverNow(app, s.tz),
+    now: await serverNow(app, s.tz),
     redaction: { destination_default: destinationDefault, options: redactionOptions },
   };
   // Only the strangers whose names occur in something the bundle holds can change it (relevant.ts).
   const nameOnly =
     wantNameOnly && resolution.profile !== 'none'
       ? relevantNameOnly(
-          nameOnlyEntities(app, userId, new Set(ents.keys())),
+          await nameOnlyEntities(app, userId, new Set(ents.keys())),
           [...collectStrings(input), options.question ?? ''].join('\n'),
         )
       : [];

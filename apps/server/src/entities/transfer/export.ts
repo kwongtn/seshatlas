@@ -94,7 +94,7 @@ export async function buildTransfer(
   const { app } = req;
   const db = app.db;
   const userId = uid(req);
-  const rel = relatedOf(app, userId, root, body.include_readings);
+  const rel = await relatedOf(app, userId, root, body.include_readings);
   // The importer refuses a zip over TRANSFER_LIMITS, so refuse to make one, with the importer's own answer.
   const tooLarge = () =>
     new AppError('TRANSFER_INVALID', { detail: 'Too much to move in one file' });
@@ -115,7 +115,7 @@ export async function buildTransfer(
       })),
     });
 
-  const docs = new Map(entityDocs(app, userId).map((d) => [d.row.id, d]));
+  const docs = new Map((await entityDocs(app, userId)).map((d) => [d.row.id, d]));
   const rootDoc = docs.get(root.id);
   if (!rootDoc) throw new AppError('NOT_FOUND');
   const brought: EntityDoc[] = [];
@@ -215,10 +215,10 @@ export async function buildTransfer(
 
   // Readings and what hangs off them: live rows only, no revisions, export records or snapshots.
   const readingIds = rel.readings.map((r) => r.id);
-  const interpretationRows = travellingInterpretations(app, readingIds);
+  const interpretationRows = await travellingInterpretations(app, readingIds);
   const readingOfInterpretation = new Map(interpretationRows.map((i) => [i.id, i.reading_id]));
   const kept = new Set(readingOfInterpretation.keys());
-  const attachmentRows = travellingAttachments(app, userId, readingIds, [...kept]);
+  const attachmentRows = await travellingAttachments(app, userId, readingIds, [...kept]);
   // A photo shared by two rows is one file in the zip.
   const photos = new Map(attachmentRows.map((a) => [a.sha256, a.bytes]));
   if (
@@ -254,7 +254,7 @@ export async function buildTransfer(
   const paths = new Map([...inZip].map((id) => [ref(id), entityPath(ref(id))]));
 
   for (const row of rel.readings) {
-    const full = toReading(db, row, false);
+    const full = await toReading(db, row, false);
     const prose = scrubReadingFields(text, full);
     const reading: Reading = {
       ...prose,
@@ -380,7 +380,7 @@ export async function buildTransfer(
 
   const manifest = TransferManifest.parse({
     schema: TRANSFER_SCHEMA,
-    exported_at: reqNow(req),
+    exported_at: await reqNow(req),
     root: root.id,
     entities: [
       { id: root.id, role: 'root' },
@@ -439,7 +439,7 @@ export async function exportTransfer(
       target_id: root.id,
       // Counts and the zip's hash only: no name, no text, no placeholder name.
       details: { ...built.counts, bytes: built.zip.byteLength, sha256 },
-      created_at: reqNow(req),
+      created_at: await reqNow(req),
     }));
   return new Response(built.zip, {
     headers: {

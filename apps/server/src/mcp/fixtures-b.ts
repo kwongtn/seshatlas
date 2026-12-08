@@ -219,7 +219,7 @@ export async function addPending(
 }
 
 /** An interpretation row written straight into the database (for caps and old data). */
-export function insertInterpretation(
+export /*@m11*/async function insertInterpretation(
   srv: TestServer,
   o: {
     reading_id: string;
@@ -229,7 +229,7 @@ export function insertInterpretation(
     created_at?: string;
     reading_revision?: number;
   },
-): string {
+): Promise<string> {
   const id = newId();
   const at = o.created_at ?? '2026-10-31T18:00:00+08:00';
   await srv.ctx.db.exec(srv.ctx.db

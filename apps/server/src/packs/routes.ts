@@ -38,8 +38,8 @@ import {
   spreadSummary,
 } from './views.js';
 
-const chain = (req: Req) => localeChain(req.app, uid(req));
-const names = (req: Req) => personalNames(req.app, uid(req));
+const chain = /*@m11*/async (req: Req) => await localeChain(req.app, uid(req));
+const names = /*@m11*/async (req: Req) => await personalNames(req.app, uid(req));
 
 function deck(req: Req, ref: string) {
   const row = req.app.packs.resolve('deck', ref);
@@ -49,18 +49,18 @@ function deck(req: Req, ref: string) {
 
 export const packHandlers = {
   'GET /api/decks': (_i, req) =>
-    req.app.packs.ofKind('deck').map((r) => deckSummary(r, req.app.packs, chain(req), names(req))),
+    req.app.packs.ofKind('deck').map((r) => deckSummary(r, req.app.packs, await chain(req), await names(req))),
 
-  'GET /api/decks/:ref': ({ params }, req) =>
-    deckDetail(deck(req, params.ref), req.app.packs, chain(req), names(req)),
+  'GET /api/decks/:ref': /*@m11*/async ({ params }, req) =>
+    deckDetail(deck(req, params.ref), req.app.packs, await chain(req), await names(req)),
 
-  'GET /api/decks/:ref/meanings/:card_key': ({ params, query }, req) => {
+  'GET /api/decks/:ref/meanings/:card_key': /*@m11*/async ({ params, query }, req) => {
     const d = deck(req, params.ref);
     if (!d.loaded.manifest.cards.some((c) => c.key === params.card_key)) throw notFound('Card');
-    return meaningFor(req.app, uid(req), d, {
+    return await meaningFor(req.app, uid(req), d, {
       cardKey: params.card_key,
       orientationKey: query.orientation,
-      localeChain: query.locales ?? chain(req),
+      localeChain: query.locales ?? await chain(req),
       spread:
         query.spread && query.position
           ? { id: query.spread, position_key: query.position }
@@ -90,10 +90,10 @@ export const packHandlers = {
     ),
 
   // Newest version of each method pack, with the person's active pack per adapter marked (ADR-0045).
-  'GET /api/methods': (_i, req) => {
+  'GET /api/methods': /*@m11*/async (_i, req) => {
     const choices = methodChoices(req.app);
-    const active = activeMethodPacks(req.app, uid(req));
-    const own = names(req);
+    const active = await activeMethodPacks(req.app, uid(req));
+    const own = await names(req);
     return {
       items: req.app.packs
         .ofKind('method')
@@ -102,7 +102,7 @@ export const packHandlers = {
           const adapter = r.loaded.manifest.adapter;
           return methodSummary(
             r,
-            chain(req),
+            await chain(req),
             {
               active: activeMethodPack(choices, adapter, active)?.row.pack_id === r.pack_id,
               default: defaultMethodPack(choices, adapter)?.row.pack_id === r.pack_id,
@@ -115,11 +115,11 @@ export const packHandlers = {
 
   // The tables change only with a pack install, so: strong ETag from the pack checksum, a short private cache. The
   // checksum covers method.yaml (id and version), so two packs never share a tag even with the same tables.
-  'GET /api/methods/:ref/data': ({ params }, req) => {
+  'GET /api/methods/:ref/data': /*@m11*/async ({ params }, req) => {
     const row = req.app.packs.resolve('method', params.ref);
     if (!row) throw notFound('Method');
     // The person's own hexagram names are part of the answer, so they are part of the validator.
-    const own = names(req);
+    const own = await names(req);
     const sig = own.signature(row.pack_id);
     const etag = `"${refOf(row)}:${row.checksum}${sig ? `:${createHash('sha1').update(sig).digest('hex').slice(0, 12)}` : ''}"`;
     const headers = { etag, 'cache-control': 'private, max-age=300' };
@@ -127,11 +127,11 @@ export const packHandlers = {
       return new Response(null, { status: 304, headers });
     return Response.json(
       {
-        ...methodSummary(row, chain(req), {}, own),
+        ...methodSummary(row, await chain(req), {}, own),
         // A chart-data pack answers with what a picker needs (schools, presets, aspects, bodies), not its tables.
         data:
-          chartDataView(row.loaded.manifest.adapter, row.loaded, chain(req)) ??
-          withPersonalMethodNames(mergedDataOf(row), row.pack_id, own, chain(req)),
+          chartDataView(row.loaded.manifest.adapter, row.loaded, await chain(req)) ??
+          withPersonalMethodNames(mergedDataOf(row), row.pack_id, own, await chain(req)),
       },
       { headers },
     );
@@ -140,13 +140,13 @@ export const packHandlers = {
   'GET /api/spreads': (_i, req) =>
     req.app.packs
       .ofKind('spread')
-      .map((r) => spreadSummary(r, req.app.packs, chain(req), names(req))),
+      .map((r) => spreadSummary(r, req.app.packs, await chain(req), await names(req))),
 
-  'GET /api/spreads/:ref': ({ params, query }, req) => {
+  'GET /api/spreads/:ref': /*@m11*/async ({ params, query }, req) => {
     const row = req.app.packs.resolve('spread', params.ref);
     if (!row) throw notFound('Spread');
     try {
-      return spreadDetail(row, req.app.packs, chain(req), query.cards, names(req));
+      return spreadDetail(row, req.app.packs, await chain(req), query.cards, await names(req));
     } catch (e) {
       if (e instanceof RangeError)
         throw new AppError('VALIDATION_FAILED', {
@@ -156,7 +156,7 @@ export const packHandlers = {
     }
   },
 
-  'GET /api/packs': (_i, req) => req.app.packs.all().map((r) => installedPack(r, chain(req))),
+  'GET /api/packs': (_i, req) => req.app.packs.all().map((r) => installedPack(r, await chain(req))),
 
   'POST /api/packs/import': async ({ body }, req) => {
     await assertDiskRoom(req.app);
@@ -174,24 +174,24 @@ export const packHandlers = {
       ack: body.ack === 'true',
     });
     return {
-      installed: result.installed.map((r) => installedPack(r, chain(req))),
+      installed: result.installed.map((r) => installedPack(r, await chain(req))),
       warnings: result.warnings,
     };
   },
 
-  'GET /api/prompts': (_i, req) => {
-    const mine = personalPack(req.app, uid(req));
-    return promptCatalog([...req.app.packs.ofKind('prompts'), ...(mine ? [mine] : [])], chain(req));
+  'GET /api/prompts': /*@m11*/async (_i, req) => {
+    const mine = await personalPack(req.app, uid(req));
+    return promptCatalog([...req.app.packs.ofKind('prompts'), ...(mine ? [mine] : [])], await chain(req));
   },
 
-  'GET /api/overlays/personal/:deck_id': ({ params }, req) => {
+  'GET /api/overlays/personal/:deck_id': /*@m11*/async ({ params }, req) => {
     deck(req, params.deck_id);
-    const row = personalOverlayRow(req.app, uid(req), params.deck_id);
+    const row = await personalOverlayRow(req.app, uid(req), params.deck_id);
     const out: PersonalOverlay = row
       ? { deck_id: params.deck_id, ...row.doc, updated_at: row.updated_at }
       : {
           deck_id: params.deck_id,
-          locale: chain(req)[0] ?? 'en',
+          locale: (await chain(req))[0] ?? 'en',
           cards: {},
           position_meanings: {},
           updated_at: null,
@@ -199,7 +199,7 @@ export const packHandlers = {
     return out;
   },
 
-  'PUT /api/overlays/personal/:deck_id': ({ params, body }, req) => {
+  'PUT /api/overlays/personal/:deck_id': /*@m11*/async ({ params, body }, req) => {
     const { app } = req;
     deck(req, params.deck_id);
     const manifest = personalManifest(params.deck_id, body);
@@ -211,7 +211,7 @@ export const packHandlers = {
         errors: errors.map((i) => ({ ...issueToDetail(i), pointer: `/body${i.pointer ?? ''}` })),
       });
     const userId = uid(req);
-    const updated_at = reqNow(req);
+    const updated_at = await reqNow(req);
     await app.db.exec(app.db
       .delete(packOverlays)
       .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id))));

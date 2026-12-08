@@ -49,7 +49,7 @@ const vedic = () => {
 const INPUT = { occurred_at: WHEN.at, tz: WHEN.tz, birth: SUBJECT.birth, gender: null };
 const opts = (v?: Parameters<typeof source>[0]) => chartOptionsFor(f.s.ctx, 'vedic', source(v));
 const key = (v?: Parameters<typeof source>[0]) => inputHash(vedic(), INPUT, opts(v));
-const stored = () =>
+const stored = /*@m11*/async () =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -92,7 +92,7 @@ describe('with every block off', () => {
   beforeAll(async () => {
     const e = await vedicEntry(f.c, f.entityId);
     expect(e?.status).toBe('ok');
-    const rows = stored();
+    const rows = await stored();
     expect(rows).toHaveLength(1);
     before = {
       payload: e?.payload as VedicPayload,
@@ -157,7 +157,7 @@ describe('with every block off', () => {
       expect(on?.input_hash).not.toBe(before.hash);
       for (const h of HEADINGS) expect(on?.rendered_text?.en, h).toContain(h);
       await page();
-      expect(JSON.stringify(stored().map((r) => r.payload))).toContain('"vargas"');
+      expect(JSON.stringify((await stored()).map((r) => r.payload))).toContain('"vargas"');
     } finally {
       await blocksOff(f.c);
     }
@@ -166,7 +166,7 @@ describe('with every block off', () => {
     expect(back?.rendered_text?.en).toBe(before.text);
     expect(JSON.stringify(back?.payload)).toBe(JSON.stringify(before.payload));
     await page();
-    const rows = stored();
+    const rows = await stored();
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows[0]?.payload)).toBe(before.json);
   });

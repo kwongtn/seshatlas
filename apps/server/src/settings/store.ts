@@ -49,7 +49,7 @@ export function defaultSettings(
   });
 }
 
-export function loadSettings(app: AppContext, userId: string) {
+export /*@m11*/async function loadSettings(app: AppContext, userId: string) {
   return await app.db.row(app.db.select().from(settings).where(eq(settings.user_id, userId)));
 }
 
@@ -71,8 +71,8 @@ export const redactsUnlinkedNames = (doc: Pick<SettingsDoc, 'redaction_options'>
   doc.redaction_options.redact_unlinked_names !== false;
 
 /** The user's settings document, or the configured defaults before setup. */
-export function settingsDoc(app: AppContext, userId: string | null): SettingsDoc {
-  const row = userId ? loadSettings(app, userId) : undefined;
+export /*@m11*/async function settingsDoc(app: AppContext, userId: string | null): Promise<SettingsDoc> {
+  const row = userId ? await loadSettings(app, userId) : undefined;
   return row
     ? withDefaults(row.data)
     : defaultSettings(app.config, { name: 'Seshatlas', tz: app.config.defaultTz }, null);
@@ -83,12 +83,12 @@ export function settingsDoc(app: AppContext, userId: string | null): SettingsDoc
  * then English, then `deckLocales[0]`. The stored `locale_chain` is not read. Deck-bound text is
  * completed with `withDeckLocale` where the deck is known.
  */
-export function localeChain(
+export /*@m11*/async function localeChain(
   app: AppContext,
   userId: string | null,
   deckLocales?: readonly string[],
-): string[] {
-  const s = settingsDoc(app, userId);
+): Promise<string[]> {
+  const s = await settingsDoc(app, userId);
   return effectiveLocaleChain({
     ui_locale: s.ui_locale,
     card_language: s.card_language,
@@ -96,13 +96,13 @@ export function localeChain(
   });
 }
 
-export function settingsView(
+export /*@m11*/async function settingsView(
   app: AppContext,
   row: NonNullable<ReturnType<typeof loadSettings>>,
   icsUrl: string | null,
-): Settings {
+): Promise<Settings> {
   // `backup_*` belong to the instance since MU.1; the per-person document keeps the fields so clients do not change (shim).
-  const { backup_enabled, backup_time, backup_keep } = instanceDoc(app);
+  const { backup_enabled, backup_time, backup_keep } = await instanceDoc(app);
   return {
     ...withDefaults(row.data),
     backup_enabled,
