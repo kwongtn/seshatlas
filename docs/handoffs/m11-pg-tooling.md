@@ -556,7 +556,10 @@ networks:   []
    `SESHATLAS_DATABASE_PASSWORD_FILE`; plan 6.3; the file says so at the top). For whoever writes the M11.1 config: the
    plan's TLS default (`verify-full` off-host) will refuse this plaintext link on the internal network unless there is an
    explicit "off" setting (`SESHATLAS_DATABASE_SSL` in plan 6.3's table). I did not put a variable that does not exist
-   into the file; add it to the override when the config defines it.
+   into the file; add it to the override when the config defines it. Also for M11.1: anyone who runs this override today
+   will, once the app starts reading the two variables, boot against an EMPTY PostgreSQL while their SQLite diary sits
+   untouched in the `seshatlas-data` volume. The boot guard against starting on the wrong store (ADR-0060, deferred list;
+   plan "no silent fallback") is therefore a requirement of M11.1, not an option.
 5. **In compose the app connects as the bootstrap role `seshatlas`, a superuser.** A least-privilege role is M11.4.
 6. **`deploy/secrets/` is not in `.gitignore`.** True already for `secrets/session_secret`; the operator instructions put
    both next to the compose file. `.gitignore` is not mine; a line `deploy/secrets/` would close it.
