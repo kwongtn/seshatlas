@@ -361,8 +361,8 @@ export async function seedUser(
   );
   await c.ok(c.delete(`/api/interpretations/${manualTrashed.interpretation.id}`));
   const pendingId = newId();
-  await db.exec(db.insert(interpretations)
-    .values({
+  await db.exec(
+    db.insert(interpretations).values({
       id: pendingId,
       reading_id: r1.reading.id,
       reading_revision: 1,
@@ -375,11 +375,12 @@ export async function seedUser(
       language: 'en',
       created_at: '2026-10-31T18:00:00+08:00',
       updated_at: '2026-10-31T18:00:00+08:00',
-    }));
+    }),
+  );
   if (tag === 'A')
     // Only A has two waiting interpretations: a count that mixes the accounts shows as 3 for B (whose own count is 1).
-    await db.exec(db.insert(interpretations)
-      .values({
+    await db.exec(
+      db.insert(interpretations).values({
         id: newId(),
         reading_id: r1.reading.id,
         reading_revision: 1,
@@ -392,7 +393,8 @@ export async function seedUser(
         language: 'en',
         created_at: '2026-10-31T18:01:00+08:00',
         updated_at: '2026-10-31T18:01:00+08:00',
-      }));
+      }),
+    );
   const prediction = await c.ok<{ id: string }>(
     c.post(`/api/interpretations/${accepted.interpretation.id}/predictions`, {
       text: cn('predictions', 'text'),
@@ -561,8 +563,8 @@ export async function seedUser(
   );
   const otherSession = sessionList.items.find((s) => !s.current)?.id ?? '';
   const auditId = newId();
-  await db.exec(db.insert(auditEvents)
-    .values({
+  await db.exec(
+    db.insert(auditEvents).values({
       id: auditId,
       user_id: userId,
       actor: 'user',
@@ -571,7 +573,8 @@ export async function seedUser(
       target_id: r1.reading.id,
       details: { note: cn('audit_events', 'details') },
       created_at: '2026-10-31T18:00:00+08:00',
-    }));
+    }),
+  );
 
   // ---- OAuth and MCP: a personal access token with every scope, a narrow one, a connected app, an open request ----
   const pat = await localToken(c, { name: cn('oauth_clients', 'name_pat'), scopes: ALL_SCOPES });

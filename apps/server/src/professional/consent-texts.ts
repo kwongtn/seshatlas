@@ -24,12 +24,15 @@ const view = (r: TextRow) => ({
 export const consentTextHandlers = {
   // M9: scoped by uid
   'GET /api/consent-texts': async (_a, req) => ({
-    items: (await req.app.db.rows(req.app.db
-      .select()
-      .from(consentTexts)
-      .where(eq(consentTexts.user_id, uid(req)))
-      .orderBy(desc(consentTexts.version))))
-      .map(view),
+    items: (
+      await req.app.db.rows(
+        req.app.db
+          .select()
+          .from(consentTexts)
+          .where(eq(consentTexts.user_id, uid(req)))
+          .orderBy(desc(consentTexts.version)),
+      )
+    ).map(view),
   }),
   // M9: scoped by uid
   'POST /api/consent-texts': async ({ body }, req) => {
@@ -37,12 +40,14 @@ export const consentTextHandlers = {
     const userId = uid(req);
     const text_hash = sha256Hex(body.body);
     const row = await app.db.tx(async (tx): Promise<TextRow> => {
-      const newest = await tx.row(tx
-        .select()
-        .from(consentTexts)
-        .where(eq(consentTexts.user_id, userId))
-        .orderBy(desc(consentTexts.version))
-        .limit(1));
+      const newest = await tx.row(
+        tx
+          .select()
+          .from(consentTexts)
+          .where(eq(consentTexts.user_id, userId))
+          .orderBy(desc(consentTexts.version))
+          .limit(1),
+      );
       if (newest?.text_hash === text_hash) throw new AppError('CONSENT_TEXT_UNCHANGED');
       const next = {
         id: newId(),

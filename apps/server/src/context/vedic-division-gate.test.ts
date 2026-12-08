@@ -187,18 +187,22 @@ const vedic = (v: Record<string, unknown>) => c.ok(c.patch('/api/settings/charts
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 const storedVedic = async () =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, entityId),
-        eq(contextSnapshots.provider_id, 'vedic'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, entityId),
+          eq(contextSnapshots.provider_id, 'vedic'),
+        ),
       ),
-    ));
+  );
 
 type Over = Record<string, unknown>;
 const body = (chart: string, over: Over = {}) => ({
@@ -350,7 +354,10 @@ describe.each(CASES)('the division D9, $name', (k) => {
 
 describe("the place withheld: the division's Ascendant goes with the birth chart's, though a snapshot with the place (and the block) is stored", () => {
   it('South D9 without the place is South D9 with it minus the Ascendant mark, and its sign boxes are the same', async () => {
-    expect((await storedVedic()).length, 'the stored snapshot with the place is there').toBeGreaterThan(0);
+    expect(
+      (await storedVedic()).length,
+      'the stored snapshot with the place is there',
+    ).toBeGreaterThan(0);
     await configure(OPEN_WITH_PLACE);
     const withPlace = await (await send('vedic-south', division('d9', { density: 'full' }))).text();
     await configure(OPEN_NO_PLACE);

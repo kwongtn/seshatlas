@@ -4,6 +4,7 @@
 // revoked account; one account's apps together have a cap that another account does not share. A second account via `addUser()`.
 import type { McpStatus } from '@seshatlas/core';
 import { afterAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { oauthState } from '../oauth/issuer.js';
 import { SlidingWindow } from '../oauth/ratelimit.js';
 import { verifyBearer } from '../oauth/store.js';
@@ -20,7 +21,6 @@ import { revokeAccess } from '../people/revoke.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { MCP_USER_LIMIT_PER_MIN } from './http.js';
 import { callTool, HEADERS, localToken, rowsOf } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 interface World {

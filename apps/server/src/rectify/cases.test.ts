@@ -91,9 +91,11 @@ beforeAll(async () => {
   s = await testServer({}, { log: createLogger('trace', sink) });
   c = s.client;
   await c.setup();
-  await s.ctx.db.exec(s.ctx.db
-    .insert(users)
-    .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+  await s.ctx.db.exec(
+    s.ctx.db
+      .insert(users)
+      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+  );
 }, 60_000);
 afterAll(() => s.close());
 afterEach(() => {
@@ -118,10 +120,12 @@ const historyOf = (v: CaseView, key = 'weekday') =>
     a.value?.kind === 'weekday' ? a.value.weekday : null,
   );
 const revisionsOf = async (id: string) =>
-  await db().rows(db()
-    .select()
-    .from(rectificationCaseRevisions)
-    .where(eq(rectificationCaseRevisions.case_id, id)));
+  await db().rows(
+    db()
+      .select()
+      .from(rectificationCaseRevisions)
+      .where(eq(rectificationCaseRevisions.case_id, id)),
+  );
 const rawCase = async (id: string) => {
   const row = await caseRow(db(), id);
   if (!row) throw new Error('no such case');
@@ -172,7 +176,9 @@ describe('create, read, autosave', () => {
     expect(saved).toMatchObject({ title: 'Renamed', notes: 'some notes', status: 'archived' });
     expect(await get(made.id)).toEqual(saved);
 
-    const audit = await db().rows(db().select().from(auditEvents).where(eq(auditEvents.target_id, made.id)));
+    const audit = await db().rows(
+      db().select().from(auditEvents).where(eq(auditEvents.target_id, made.id)),
+    );
     expect(audit.map((a) => [a.action, a.details])).toEqual([['rectify.case.create', {}]]);
   });
 
@@ -250,10 +256,12 @@ describe('create, read, autosave', () => {
     expect(await get(id)).toEqual(full);
 
     // A row already over the cap (written around the API) refuses any edit that keeps it over.
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ notes: 'x'.repeat(RECTIFY_LIMITS.max_case_bytes) })
-      .where(eq(rectificationCases.id, id)));
+    await db().exec(
+      db()
+        .update(rectificationCases)
+        .set({ notes: 'x'.repeat(RECTIFY_LIMITS.max_case_bytes) })
+        .where(eq(rectificationCases.id, id)),
+    );
     await problem(await c.patch(`${BASE}/${id}`, { title: 'Still big' }), 413, 'PAYLOAD_TOO_LARGE');
     expect((await rawCase(id)).title).toBe('Big');
   });
@@ -263,10 +271,12 @@ describe('ownership', () => {
   it('another user is a plain 404 on every route, and the case is untouched', async () => {
     const mine = await create({ title: 'Not yours', answers: { weekday: day(1) } });
     const before = await rawCase(mine.id);
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, mine.id)));
+    await db().exec(
+      db()
+        .update(rectificationCases)
+        .set({ user_id: EVE })
+        .where(eq(rectificationCases.id, mine.id)),
+    );
     await problem(await c.get(`${BASE}/${mine.id}`), 404, 'NOT_FOUND');
     await problem(await c.patch(`${BASE}/${mine.id}`, { title: 'Mine now' }), 404, 'NOT_FOUND');
     await problem(await c.post(`${BASE}/${mine.id}/answers/weekday/undo`), 404, 'NOT_FOUND');
@@ -278,10 +288,12 @@ describe('ownership', () => {
 
   it('a trashed case can be read but not edited', async () => {
     const mine = await create({ title: 'In the bin' });
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ deleted_at: mine.created_at })
-      .where(eq(rectificationCases.id, mine.id)));
+    await db().exec(
+      db()
+        .update(rectificationCases)
+        .set({ deleted_at: mine.created_at })
+        .where(eq(rectificationCases.id, mine.id)),
+    );
     expect((await get(mine.id)).deleted_at).toBe(mine.created_at);
     await problem(await c.patch(`${BASE}/${mine.id}`, { title: 'Edit' }), 404, 'NOT_FOUND');
     await problem(await c.post(`${BASE}/${mine.id}/answers/weekday/undo`), 404, 'NOT_FOUND');
@@ -387,10 +399,12 @@ describe('the list', () => {
     );
     expect(archived.items.filter((i) => ids.includes(i.id)).map((i) => i.id)).toEqual([ids[1]]);
 
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ deleted_at: '2026-11-12T10:00:00+08:00' })
-      .where(eq(rectificationCases.id, ids[2] as string)));
+    await db().exec(
+      db()
+        .update(rectificationCases)
+        .set({ deleted_at: '2026-11-12T10:00:00+08:00' })
+        .where(eq(rectificationCases.id, ids[2] as string)),
+    );
     const live = await c.ok<RouteResponse<'GET /api/rectify/cases'>>(c.get(`${BASE}?limit=100`));
     const trash = await c.ok<RouteResponse<'GET /api/rectify/cases'>>(
       c.get(`${BASE}?deleted=only`),
@@ -477,10 +491,12 @@ describe('summary and the upgrade revision', () => {
     conflicts: 0,
   };
   const withSummary = async (id: string) =>
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ summary: SUMMARY, input_hash: SUMMARY.input_hash })
-      .where(eq(rectificationCases.id, id)));
+    await db().exec(
+      db()
+        .update(rectificationCases)
+        .set({ summary: SUMMARY, input_hash: SUMMARY.input_hash })
+        .where(eq(rectificationCases.id, id)),
+    );
 
   it('clears the summary when the derive input changes and keeps it otherwise', async () => {
     const { id } = await create({ title: 'Cache' });
@@ -506,10 +522,12 @@ describe('summary and the upgrade revision', () => {
   it('a new engine version makes the first PATCH keep the old state once; a GET never writes', async () => {
     const { id } = await create({ title: 'Old engine', answers: { weekday: day(5) } });
     await withSummary(id);
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ engine_version: '0.1.0' })
-      .where(eq(rectificationCases.id, id)));
+    await db().exec(
+      db()
+        .update(rectificationCases)
+        .set({ engine_version: '0.1.0' })
+        .where(eq(rectificationCases.id, id)),
+    );
     const before = await rawCase(id);
     const view = await get(id);
     expect(view.stale).toEqual(['engine']);
@@ -561,15 +579,15 @@ describe('writeRevision', () => {
       expect(await writeRevision(s.ctx, tx, row, 'manual', { previous_birth: null })).toBe(1);
       for (let n = 0; n < cap; n++) await writeRevision(s.ctx, tx, row, 'leave');
     });
-    const kept = (await revisionsOf(id))
-      .map((r) => r.revision)
-      .sort((a, b) => a - b);
+    const kept = (await revisionsOf(id)).map((r) => r.revision).sort((a, b) => a - b);
     expect(kept).toHaveLength(cap);
     expect(kept[0]).toBe(1); // the manual version survives
     expect(kept[1]).toBe(3); // revision 2 was the oldest leave
     expect(kept.at(-1)).toBe(cap + 1);
     expect((await rawCase(id)).revision).toBe(cap + 1);
-    expect((await revisionsOf(id)).find((r) => r.revision === 1)?.snapshot.previous_birth).toBeNull();
+    expect(
+      (await revisionsOf(id)).find((r) => r.revision === 1)?.snapshot.previous_birth,
+    ).toBeNull();
   }, 30_000);
 });
 

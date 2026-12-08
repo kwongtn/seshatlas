@@ -182,9 +182,8 @@ export async function testServer(
     // to the other test client, and the row stores its SHA-256 as `startSession` does.
     const token = sha256Hex(`test-session:${dir}:${n}`);
     const at = ctx.clock();
-    await ctx.db.exec(ctx.db
-      .insert(sessions)
-      .values({
+    await ctx.db.exec(
+      ctx.db.insert(sessions).values({
         token_hash: sha256Hex(token),
         user_id: userId,
         created_ms: at,
@@ -192,7 +191,8 @@ export async function testServer(
         expires_ms: at + SESSION_ABSOLUTE_MS,
         user_agent: 'seshatlas-test',
         ip_coarse: null,
-      }));
+      }),
+    );
     return token;
   };
   return {
@@ -206,7 +206,7 @@ export async function testServer(
     newClient: () => new TestClient(app),
     addUser: async (o = {}) => {
       // Setup claims an account that has no passphrase, so a row inserted before `setup()` would be taken over by it.
-      if (!await hasPassphrase(ctx.db))
+      if (!(await hasPassphrase(ctx.db)))
         throw new Error('addUser() needs the first account: call client.setup() first');
       added += 1;
       const tz = o.tz ?? 'Asia/Kuala_Lumpur';
@@ -216,9 +216,9 @@ export async function testServer(
       const now = await serverNow(ctx, tz);
       const defaultDeck = ctx.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
       await ctx.db.tx(async (tx) => {
-        const username = o.username ?? await freeUsername(tx, slugUsername(name));
-        await tx.exec(tx.insert(users)
-          .values({
+        const username = o.username ?? (await freeUsername(tx, slugUsername(name)));
+        await tx.exec(
+          tx.insert(users).values({
             id: userId,
             passphrase_hash: hash,
             role: o.role ?? 'member',
@@ -227,14 +227,16 @@ export async function testServer(
             username_key: username,
             created_at: now,
             updated_at: now,
-          }));
-        await tx.exec(tx.insert(settings)
-          .values({
+          }),
+        );
+        await tx.exec(
+          tx.insert(settings).values({
             user_id: userId,
             data: defaultSettings(ctx.config, { name, tz }, defaultDeck),
             ics_feed_id: null,
             updated_at: now,
-          }));
+          }),
+        );
       });
       const token = await insertSession(userId, added);
       const client = new TestClient(app) as TestClient & { userId: string };

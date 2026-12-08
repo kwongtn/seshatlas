@@ -14,6 +14,7 @@ import {
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cookieNames } from '../auth/session.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { pinClock } from '../mcp/fixtures-a.js';
 import { rpc } from '../mcp/testing.js';
 import { needlesOf } from '../test/cross-user/engine.js';
@@ -21,7 +22,6 @@ import { B_PASSPHRASE, buildWorld, type World } from '../test/cross-user/run.js'
 import type { Seeded } from '../test/cross-user/seed.js';
 import { type Digest, digest } from '../test/cross-user/testing.js';
 import { PASSPHRASE, type TestClient, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let w: World;
 let C: TestClient & { readonly userId: string };

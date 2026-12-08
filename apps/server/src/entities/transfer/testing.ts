@@ -317,8 +317,8 @@ import type { TransferImportOptions, TransferImportReport } from '@seshatlas/cor
 import { is } from 'drizzle-orm';
 import { SQLiteTable } from 'drizzle-orm/sqlite-core';
 import * as schema from '../../db/schema.js';
-import type { TestClient, TestServer } from '../../test/harness.js';
 import { sqliteClient } from '../../db/sqlite.js';
+import type { TestClient, TestServer } from '../../test/harness.js';
 
 export function importForm(
   bytes: Uint8Array,
@@ -366,7 +366,7 @@ export async function dump(s: TestServer): Promise<Record<string, unknown[]>> {
   const out: Record<string, unknown[]> = {};
   for (const [name, t] of Object.entries(schema))
     if (is(t, SQLiteTable) && name !== 'sessions')
-      out[name] = await s.ctx.db.rows(s.ctx.db.select().from(t)) as unknown[];
+      out[name] = (await s.ctx.db.rows(s.ctx.db.select().from(t))) as unknown[];
   for (const fts of ['entities_fts', 'readings_fts'])
     out[fts] = sqliteClient(s.ctx.db).prepare(`SELECT rowid, * FROM ${fts}`).all();
   return out;

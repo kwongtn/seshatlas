@@ -18,6 +18,7 @@ import {
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { auditEvents, contextSnapshots, exportRecords } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { createSwissBackend } from '../ephemeris/swiss.js';
 import { createLogger } from '../log.js';
 import { ALL_SCOPES, callTool, localToken } from '../mcp/testing.js';
@@ -25,7 +26,6 @@ import { exportMirror } from '../mirror/export.js';
 import { diff, digest } from '../test/cross-user/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { addPerson, B, setTiming, switchOn, timing, timingPath } from './timing-fixture.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;

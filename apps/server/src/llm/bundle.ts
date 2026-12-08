@@ -105,28 +105,30 @@ async function placementsOf(
 ): Promise<BundlePlacement[]> {
   const spreadId = r.spread_ref ? r.spread_ref.slice(0, r.spread_ref.lastIndexOf('@')) : undefined;
   const names = await personalNames(app, userId);
-  return await Promise.all(r.placements.map(async (p): Promise<BundlePlacement> => {
-    const found = findCard(app, p.deck_override ?? r.deck_ref, p.card_ref);
-    if (!found) return { ...p, card: null, orientation_model: { type: 'none' }, meaning: null };
-    const { deck, card } = found;
-    return {
-      ...p,
-      card: bundleCard(deck, card, names, chain),
-      orientation_model: orientationModelFor(
-        deck.loaded.manifest,
-        card,
-      ) as BundlePlacement['orientation_model'],
-      meaning: await meaningFor(app, userId, deck, {
-        cardKey: card.key,
-        orientationKey: p.orientation_key,
-        localeChain: chain,
-        spread:
-          p.role === 'position' && p.position_key && spreadId
-            ? { id: spreadId, position_key: p.position_key }
-            : undefined,
-      }),
-    };
-  }));
+  return await Promise.all(
+    r.placements.map(async (p): Promise<BundlePlacement> => {
+      const found = findCard(app, p.deck_override ?? r.deck_ref, p.card_ref);
+      if (!found) return { ...p, card: null, orientation_model: { type: 'none' }, meaning: null };
+      const { deck, card } = found;
+      return {
+        ...p,
+        card: bundleCard(deck, card, names, chain),
+        orientation_model: orientationModelFor(
+          deck.loaded.manifest,
+          card,
+        ) as BundlePlacement['orientation_model'],
+        meaning: await meaningFor(app, userId, deck, {
+          cardKey: card.key,
+          orientationKey: p.orientation_key,
+          localeChain: chain,
+          spread:
+            p.role === 'position' && p.position_key && spreadId
+              ? { id: spreadId, position_key: p.position_key }
+              : undefined,
+        }),
+      };
+    }),
+  );
 }
 
 /** Default history: readings sharing an entity querent, a tag or a mention (M2: tags in practice). */
@@ -144,10 +146,14 @@ function relatedFilterSql(r: Reading) {
 
 /** Entities that may not leave the system at all (SPEC §9 consent gate), trashed ones included. */
 async function blockedEntities(app: AppContext, userId: string): Promise<string[]> {
-  return (await app.db.rows(app.db
-    .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
-    .from(entities)
-    .where(eq(entities.user_id, userId))))
+  return (
+    await app.db.rows(
+      app.db
+        .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
+        .from(entities)
+        .where(eq(entities.user_id, userId)),
+    )
+  )
     .filter((e) => !exportAllowed(e))
     .map((e) => e.id);
 }
@@ -189,19 +195,21 @@ async function relatedReadings(
   }
   if (exclude) where.push(sql`r.id <> ${exclude}`);
   // scope: where[] is filterConditions(userId, ...) built above
-  const ids = (await app.db
-    .rawRows<{ id: string }>(
+  const ids = (
+    await app.db.rawRows<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE ${sql.join(where, sql` AND `)}
           ORDER BY r.occurred_ms DESC, r.id DESC LIMIT ${RELATED_MAX}`,
-    ))
-    .map((x) => x.id);
+    )
+  ).map((x) => x.id);
   const latest = new Map<string, typeof followups.$inferSelect>();
   if (ids.length)
-    for (const f of await app.db.rows(app.db
-      .select()
-      .from(followups)
-      .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
-      .orderBy(desc(followups.recorded_ms), desc(followups.id))))
+    for (const f of await app.db.rows(
+      app.db
+        .select()
+        .from(followups)
+        .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
+        .orderBy(desc(followups.recorded_ms), desc(followups.id)),
+    ))
       if (!latest.has(f.reading_id)) latest.set(f.reading_id, f);
   const entityIds = new Set<string>();
   // sequential: entityIds keeps the order of the readings
@@ -213,42 +221,40 @@ async function relatedReadings(
     for (const e of entityRefs(r)) entityIds.add(e);
     const spread = r.spread_ref ? app.packs.resolve('spread', r.spread_ref) : undefined;
     const f = latest.get(id);
-    readings.push(
-      {
-        id: r.id,
-        occurred_at: r.occurred_at,
-        tz: r.tz,
-        question: r.question,
-        spread_name: spread
-          ? (names.apply(
-              'spread',
-              spread.pack_id,
-              PACK_REF,
-              spread.loaded.manifest.name,
-              chain,
-              'en',
-            ) ?? null)
-          : null,
-        cards: r.placements.map((p) => {
-          const f = findCard(app, p.deck_override ?? r.deck_ref, p.card_ref);
-          return {
-            name: f
-              ? (names.apply(
-                  'card',
-                  f.deck.pack_id,
-                  f.card.key,
-                  f.card.name,
-                  chain,
-                  f.deck.loaded.manifest.default_locale ?? undefined,
-                ) ?? f.card.name)
-              : p.card_ref,
-            orientation_key: p.orientation_key,
-          };
-        }),
-        outcome: f ? { outcome: f.outcome, text: f.text } : null,
-        rating: f?.rating ?? null,
-      },
-    );
+    readings.push({
+      id: r.id,
+      occurred_at: r.occurred_at,
+      tz: r.tz,
+      question: r.question,
+      spread_name: spread
+        ? (names.apply(
+            'spread',
+            spread.pack_id,
+            PACK_REF,
+            spread.loaded.manifest.name,
+            chain,
+            'en',
+          ) ?? null)
+        : null,
+      cards: r.placements.map((p) => {
+        const f = findCard(app, p.deck_override ?? r.deck_ref, p.card_ref);
+        return {
+          name: f
+            ? (names.apply(
+                'card',
+                f.deck.pack_id,
+                f.card.key,
+                f.card.name,
+                chain,
+                f.deck.loaded.manifest.default_locale ?? undefined,
+              ) ?? f.card.name)
+            : p.card_ref,
+          orientation_key: p.orientation_key,
+        };
+      }),
+      outcome: f ? { outcome: f.outcome, text: f.text } : null,
+      rating: f?.rating ?? null,
+    });
   }
   return { readings, entityIds: [...entityIds] };
 }
@@ -317,17 +323,19 @@ async function attachmentNames(
   coarsen: boolean,
 ): Promise<BundleInput['attachments']> {
   // scope: by id of the caller's reading r
-  const rows = await app.db.rows(app.db
-    .select()
-    .from(attachments)
-    .where(
-      and(
-        eq(attachments.owner_type, 'reading'),
-        eq(attachments.owner_id, r.id),
-        isNull(attachments.deleted_at),
-      ),
-    )
-    .orderBy(asc(attachments.created_at), asc(attachments.id)));
+  const rows = await app.db.rows(
+    app.db
+      .select()
+      .from(attachments)
+      .where(
+        and(
+          eq(attachments.owner_type, 'reading'),
+          eq(attachments.owner_id, r.id),
+          isNull(attachments.deleted_at),
+        ),
+      )
+      .orderBy(asc(attachments.created_at), asc(attachments.id)),
+  );
   const stamp = wallClock(r.occurred_at, r.tz).slice(0, 16).replace('T', '-').replace(':', '');
   // `coarsen_dates: month`: the name must not carry the day and time either.
   return rows.map((a, i) => ({
@@ -341,11 +349,13 @@ async function previousFor(
   r: Reading,
   wanted: string | undefined,
 ): Promise<BundleInput['previous']> {
-  const rows = await app.db.rows(app.db
-    .select()
-    .from(interpretations)
-    .where(and(eq(interpretations.reading_id, r.id), acceptedInterpretation))
-    .orderBy(desc(interpretations.created_at), desc(interpretations.id)));
+  const rows = await app.db.rows(
+    app.db
+      .select()
+      .from(interpretations)
+      .where(and(eq(interpretations.reading_id, r.id), acceptedInterpretation))
+      .orderBy(desc(interpretations.created_at), desc(interpretations.id)),
+  );
   const row = wanted ? rows.find((i) => i.id === wanted) : rows[0];
   if (wanted && !row)
     throw new AppError('REFERENCE_INVALID', {
@@ -382,16 +392,23 @@ const strip = ({ deleted: _d, ...e }: RedactableEntity & { deleted: boolean }) =
  * a note or an accepted interpretation is not a link, so it must be replaced too. They carry no consent
  * fields: they are not part of the bundle and must neither gate it nor appear in its ExportRecord.
  */
-export async function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
-  const ids = (await app.db.rows(app.db
-    .select({ id: entities.id })
-    .from(entities)
-    .where(
-      known.size
-        ? and(eq(entities.user_id, userId), notInArray(entities.id, [...known]))
-        : eq(entities.user_id, userId),
-    )))
-    .map((e) => e.id);
+export async function nameOnlyEntities(
+  app: AppContext,
+  userId: string,
+  known: ReadonlySet<string>,
+) {
+  const ids = (
+    await app.db.rows(
+      app.db
+        .select({ id: entities.id })
+        .from(entities)
+        .where(
+          known.size
+            ? and(eq(entities.user_id, userId), notInArray(entities.id, [...known]))
+            : eq(entities.user_id, userId),
+        ),
+    )
+  ).map((e) => e.id);
   return [...(await redactableEntities(app.db, ids, false)).values()].map((e) => ({
     ...strip(e),
     is_client: false,
@@ -420,7 +437,7 @@ export async function renderReadingBundle(
       : undefined,
   });
   const history = options.variant === 'history';
-  const blocked = [...await blockedEntities(app, userId), ...hiddenEntities];
+  const blocked = [...(await blockedEntities(app, userId)), ...hiddenEntities];
   const related = history
     ? await relatedReadings(app, userId, null, options.history_filter, reading, blocked, chain)
     : await relatedReadings(app, userId, reading.id, undefined, reading, blocked, chain);
@@ -546,7 +563,7 @@ export async function renderReadingBundle(
     // Hexagram and trigram tables for the `iching` facts; other methods have none (ADR-0039).
     method_data: history
       ? undefined
-      : (await methodDataFor(app, userId, reading.method, reading.method_pack) ?? undefined),
+      : ((await methodDataFor(app, userId, reading.method, reading.method_pack)) ?? undefined),
     querent,
     entities: mentioned,
     related_entities: relatedEntities,
@@ -566,7 +583,9 @@ export async function renderReadingBundle(
     attachments: await attachmentNames(app, reading, coarsen),
     prompt: await promptFor(app, userId, options, s, reading.method),
     previous:
-      options.variant === 'continue' ? await previousFor(app, reading, options.interpretation_id) : null,
+      options.variant === 'continue'
+        ? await previousFor(app, reading, options.interpretation_id)
+        : null,
     history_label: history ? describeFilter(options.history_filter ?? {}) : null,
     locale_chain: chain,
     user: { name: s.name, locale: s.ui_locale },

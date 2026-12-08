@@ -52,7 +52,9 @@ async function setDeleted(req: Req, id: string, deleted: boolean) {
   const deleted_at = deleted ? now : null;
   await req.app.db.tx(async (tx) => {
     // scope: by id after ownEntity(req, id)
-    await tx.exec(tx.update(entities).set({ deleted_at, updated_at: now }).where(eq(entities.id, id)));
+    await tx.exec(
+      tx.update(entities).set({ deleted_at, updated_at: now }).where(eq(entities.id, id)),
+    );
     // A trashed entity's names leave reading search; a restored one's come back.
     await reindexReadingsOf(req.app, tx, id);
   });
@@ -61,7 +63,9 @@ async function setDeleted(req: Req, id: string, deleted: boolean) {
 
 /** A story of a live entity of the caller; `trashed` to reach soft-deleted ones (restore). */
 async function ownStory(req: Req, id: string, state: 'live' | 'trashed' = 'live') {
-  const s = await req.app.db.row(req.app.db.select().from(entityStories).where(eq(entityStories.id, id)));
+  const s = await req.app.db.row(
+    req.app.db.select().from(entityStories).where(eq(entityStories.id, id)),
+  );
   if (!s || (state === 'live') !== (s.deleted_at === null)) throw notFound('Story');
   try {
     await liveRow(req, s.entity_id);
@@ -78,9 +82,9 @@ async function setStoryDeleted(req: Req, id: string, deleted: boolean) {
   const now = await reqNow(req);
   const deleted_at = deleted ? now : null;
   await req.app.db.tx(async (tx) => {
-    await tx.exec(tx.update(entityStories)
-      .set({ deleted_at, updated_at: now })
-      .where(eq(entityStories.id, id)));
+    await tx.exec(
+      tx.update(entityStories).set({ deleted_at, updated_at: now }).where(eq(entityStories.id, id)),
+    );
     await reindexEntity(tx, s.entity_id);
   });
   return { id, deleted_at };
@@ -105,10 +109,12 @@ async function citedText(req: Req, row: EntityRow, body: RecordConsent) {
   if (required && (body.text_version === undefined || body.channel === undefined))
     throw missing('Name the consent text version and how the consent was given.');
   if (body.text_version === undefined) return undefined;
-  const text = await req.app.db.row(req.app.db
-    .select({ version: consentTexts.version, text_hash: consentTexts.text_hash })
-    .from(consentTexts)
-    .where(and(eq(consentTexts.user_id, uid(req)), eq(consentTexts.version, body.text_version))));
+  const text = await req.app.db.row(
+    req.app.db
+      .select({ version: consentTexts.version, text_hash: consentTexts.text_hash })
+      .from(consentTexts)
+      .where(and(eq(consentTexts.user_id, uid(req)), eq(consentTexts.version, body.text_version))),
+  );
   if (!text) throw missing('No such consent text version.');
   return text;
 }
@@ -116,7 +122,8 @@ async function citedText(req: Req, row: EntityRow, body: RecordConsent) {
 export const entityHandlers = {
   'GET /api/entities': async ({ query }, req) => await listEntities(req.app, uid(req), query),
 
-  'GET /api/entity-suggestions': async ({ query }, req) => await suggestEntities(req.app, uid(req), query),
+  'GET /api/entity-suggestions': async ({ query }, req) =>
+    await suggestEntities(req.app, uid(req), query),
 
   'POST /api/entities': async ({ body }, req) => {
     const id = await createEntity(req.app, uid(req), body);
@@ -143,7 +150,8 @@ export const entityHandlers = {
   },
 
   'DELETE /api/entities/:id': async ({ params }, req) => await setDeleted(req, params.id, true),
-  'POST /api/entities/:id/restore': async ({ params }, req) => await setDeleted(req, params.id, false),
+  'POST /api/entities/:id/restore': async ({ params }, req) =>
+    await setDeleted(req, params.id, false),
   'POST /api/entities/:id/purge': ({ params, body }, req) => purgeEntity(req, params.id, body),
   'POST /api/entities/:id/purge-preview': async ({ params, body }, req) =>
     await previewPurge(req, params.id, body.scrub),
@@ -180,16 +188,20 @@ export const entityHandlers = {
       updated_at: now,
     };
     await req.app.db.tx(async (tx) => {
-      await tx.exec(tx.update(entityStories)
-        .set({ date: next.date, text: next.text, tags: next.tags, updated_at: now })
-        .where(eq(entityStories.id, s.id)));
+      await tx.exec(
+        tx
+          .update(entityStories)
+          .set({ date: next.date, text: next.text, tags: next.tags, updated_at: now })
+          .where(eq(entityStories.id, s.id)),
+      );
       await reindexEntity(tx, s.entity_id);
     });
     return storyView(next);
   },
 
   'DELETE /api/stories/:id': async ({ params }, req) => await setStoryDeleted(req, params.id, true),
-  'POST /api/stories/:id/restore': async ({ params }, req) => await setStoryDeleted(req, params.id, false),
+  'POST /api/stories/:id/restore': async ({ params }, req) =>
+    await setStoryDeleted(req, params.id, false),
 
   'PUT /api/entities/:id/links': async ({ params, body }, req) => {
     const row = await liveRow(req, params.id);
@@ -224,8 +236,8 @@ export const entityHandlers = {
     await req.app.db.tx(async (tx) => {
       await tx.exec(tx.delete(entityLinks).where(eq(entityLinks.entity_id, row.id)));
       if (links.length)
-        await tx.exec(tx.insert(entityLinks)
-          .values(
+        await tx.exec(
+          tx.insert(entityLinks).values(
             links.map((l, position) => ({
               entity_id: row.id,
               target_id: l.entity_id,
@@ -233,7 +245,8 @@ export const entityHandlers = {
               note: l.note ?? null,
               position,
             })),
-          ));
+          ),
+        );
       // scope: by id of the row liveRow(req, id) returned
       await tx.exec(tx.update(entities).set({ updated_at: now }).where(eq(entities.id, row.id)));
     });
@@ -264,8 +277,8 @@ export const entityHandlers = {
       ...(body.note ? { note: body.note } : {}),
     };
     await req.app.db.tx(async (tx) => {
-      await tx.exec(tx.insert(consentRecords)
-        .values({
+      await tx.exec(
+        tx.insert(consentRecords).values({
           id: newId(),
           entity_id: row.id,
           llm_export: body.llm_export,
@@ -276,9 +289,12 @@ export const entityHandlers = {
           text_hash: text?.text_hash ?? null,
           channel: body.channel ?? null,
           created_at: now,
-        }));
+        }),
+      );
       // scope: by id of the row liveRow(req, id) returned
-      await tx.exec(tx.update(entities).set({ consent, updated_at: now }).where(eq(entities.id, row.id)));
+      await tx.exec(
+        tx.update(entities).set({ consent, updated_at: now }).where(eq(entities.id, row.id)),
+      );
     });
     return await consentState(req.app.db, await reloaded(req, row.id));
   },

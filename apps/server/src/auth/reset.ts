@@ -30,10 +30,12 @@ export async function issueReset(
 ): Promise<{ id: string; token: string; expires_ms: number }> {
   const nowMs = req.app.clock();
   const at = await reqNow(req);
-  for (const r of await db.rows(db
-    .select()
-    .from(invites)
-    .where(and(isNull(invites.used_at), isNull(invites.revoked_at)))))
+  for (const r of await db.rows(
+    db
+      .select()
+      .from(invites)
+      .where(and(isNull(invites.used_at), isNull(invites.revoked_at))),
+  ))
     if (kindOf(r.id) === 'reset' && resetTarget(r.id) === accountId)
       await db.exec(db.update(invites).set({ revoked_at: at }).where(eq(invites.id, r.id)));
   return await issueLink(db, {
@@ -54,19 +56,25 @@ export async function acceptReset(req: Req, body: AcceptResetBody): Promise<stri
   const id = row ? resetTarget(row.id) : undefined;
   if (!row || !id) throw new AppError('INVITE_INVALID');
   const active = async (db: Exec) =>
-    await db.row(db
-      .select({ id: users.id })
-      .from(users)
-      .where(and(eq(users.id, id), eq(users.status, 'active'))));
-  if (!await active(app.db)) throw new AppError('INVITE_INVALID'); // a disabled account cannot be reset into
+    await db.row(
+      db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.id, id), eq(users.status, 'active'))),
+    );
+  if (!(await active(app.db))) throw new AppError('INVITE_INVALID'); // a disabled account cannot be reset into
   const hash = await hashPassphrase(body.passphrase, app.argon);
   await app.db.tx(async (tx) => {
     const nowMs = app.clock();
     const now = await reqNow(req);
-    if (!await active(tx) || !await claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
-    await tx.exec(tx.update(users)
-      .set({ passphrase_hash: hash, updated_at: now, last_login_ms: nowMs })
-      .where(eq(users.id, id)));
+    if (!(await active(tx)) || !(await claimLink(tx, row, now, id, nowMs)))
+      throw new AppError('INVITE_INVALID');
+    await tx.exec(
+      tx
+        .update(users)
+        .set({ passphrase_hash: hash, updated_at: now, last_login_ms: nowMs })
+        .where(eq(users.id, id)),
+    );
     await revokeAccess(app, tx, id); // before the new session exists, or it would be revoked too
     await writeAudit(tx, app, {
       userId: id,

@@ -20,7 +20,7 @@ const revisions = rectificationCaseRevisions;
 /** Idempotent: trashing a trashed case keeps its first time, restoring a live one changes nothing (and neither is audited twice). */
 async function setTrashed(req: Req, id: string, trashed: boolean) {
   const row = await ownCase(req, id);
-  const deleted_at = trashed ? (row.deleted_at ?? await reqNow(req)) : null;
+  const deleted_at = trashed ? (row.deleted_at ?? (await reqNow(req))) : null;
   if (deleted_at !== row.deleted_at) {
     // scope: by id after ownCase(req, id)
     await req.app.db.exec(req.app.db.update(cases).set({ deleted_at }).where(eq(cases.id, row.id)));
@@ -59,24 +59,27 @@ export const caseTrashHandlers = {
     const now = await reqNow(req);
     const purged = await app.db.tx(async (tx) => {
       const n =
-        (await tx.row(tx.select({ n: count() }).from(revisions).where(eq(revisions.case_id, row.id))))?.n ??
-        0;
+        (
+          await tx.row(
+            tx.select({ n: count() }).from(revisions).where(eq(revisions.case_id, row.id)),
+          )
+        )?.n ?? 0;
       // Explicit, though the foreign key cascades: the same code must work on a database without that pragma.
       await tx.exec(tx.delete(revisions).where(eq(revisions.case_id, row.id)));
       // scope: by id of the case ownCase returned, after its revisions
-      await tx.exec(tx.delete(cases)
-        .where(and(eq(cases.id, row.id), isNotNull(cases.deleted_at))));
-      await tx.exec(tx.insert(tombstones)
-        .values({
+      await tx.exec(tx.delete(cases).where(and(eq(cases.id, row.id), isNotNull(cases.deleted_at))));
+      await tx.exec(
+        tx.insert(tombstones).values({
           id: newId(),
           record_type: 'rectification_case',
           record_id: row.id,
           purged_at: now,
           user_id: row.user_id,
-        }));
+        }),
+      );
       const counts = { revisions: n };
-      await tx.exec(tx.insert(auditEvents)
-        .values({
+      await tx.exec(
+        tx.insert(auditEvents).values({
           id: newId(),
           user_id: row.user_id,
           actor: 'user',
@@ -85,7 +88,8 @@ export const caseTrashHandlers = {
           target_id: row.id,
           details: counts,
           created_at: now,
-        }));
+        }),
+      );
       return counts;
     });
     // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it (as the reading purge does).

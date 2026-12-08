@@ -22,8 +22,8 @@ import {
   reports,
   users,
 } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 const KEY = Buffer.alloc(32, 7);
 const SAME_ORIGIN = { headers: { 'sec-fetch-site': 'same-origin' } };
@@ -43,7 +43,8 @@ const outside: string[] = []; // canaries that must never appear
 
 const db = () => s.ctx.db;
 const owner = () =>
-  sqliteClient(db()).prepare('SELECT id FROM users WHERE passphrase_hash IS NOT NULL')
+  sqliteClient(db())
+    .prepare('SELECT id FROM users WHERE passphrase_hash IS NOT NULL')
     .pluck()
     .get() as string;
 const person = (cl: TestClient, name: string, extra: Record<string, unknown> = {}) =>
@@ -81,10 +82,12 @@ beforeAll(async () => {
   c = s.client;
   await c.setup();
   client = await person(c, 'Alex Wong', { aliases: ['Lex'], is_client: true });
-  await db().exec(db()
-    .update(entities)
-    .set({ client: clientJson('alex@contact.example +60 12 345 6789') })
-    .where(eq(entities.id, client.id)));
+  await db().exec(
+    db()
+      .update(entities)
+      .set({ client: clientJson('alex@contact.example +60 12 345 6789') })
+      .where(eq(entities.id, client.id)),
+  );
   linked = await person(c, 'Samira Linked');
   stranger = await person(c, 'Bobby Stranger', { aliases: ['Bobster'] });
   rival = await person(c, 'Carol Rival', { is_client: true });
@@ -112,20 +115,22 @@ beforeAll(async () => {
     question: 'Will Alex Wong keep seeing Bobby Stranger? Lex asks. Samira Linked knows.',
     context_notes: 'Bobster is a worry.',
   });
-  await db().exec(db()
-    .update(readings)
-    .set({
-      kind: 'session',
-      session: {
-        duration_min: 50,
-        mode: 'online',
-        fee: 80,
-        currency: 'MYR',
-        booking_ref: 'ref-77',
-        client_visible_summary: 'Alex Wong should talk to Bobby Stranger.',
-      },
-    })
-    .where(eq(readings.id, readingA.reading.id)));
+  await db().exec(
+    db()
+      .update(readings)
+      .set({
+        kind: 'session',
+        session: {
+          duration_min: 50,
+          mode: 'online',
+          fee: 80,
+          currency: 'MYR',
+          booking_ref: 'ref-77',
+          client_visible_summary: 'Alex Wong should talk to Bobby Stranger.',
+        },
+      })
+      .where(eq(readings.id, readingA.reading.id)),
+  );
   await c.ok(
     c.post(`/api/readings/${readingA.reading.id}/interpretations`, {
       channel: 'paste',
@@ -152,36 +157,41 @@ beforeAll(async () => {
 
   // Consent against a text version, and the text itself.
   await c.ok(c.post(`/api/entities/${client.id}/consent`, { llm_export: true }), 201);
-  const record = await db().row(db()
-    .select()
-    .from(consentRecords)
-    .where(eq(consentRecords.entity_id, client.id)));
-  await db().exec(db()
-    .update(consentRecords)
-    .set({ text_version: 1, text_hash: sha(CONSENT_BODY), channel: 'in_person' })
-    .where(eq(consentRecords.id, record?.id ?? '')));
-  await db().exec(db()
-    .insert(consentTexts)
-    .values({
-      id: newId(),
-      user_id: owner(),
-      version: 1,
-      title: 'Consent to share',
-      body: CONSENT_BODY,
-      text_hash: sha(CONSENT_BODY),
-      created_at: '2026-10-01T09:00:00+08:00',
-    }));
-  await db().exec(db()
-    .insert(consentTexts)
-    .values({
-      id: newId(),
-      user_id: owner(),
-      version: 2,
-      title: 'Consent v2 (not cited)',
-      body: 'Version two, cited by nobody.',
-      text_hash: sha('Version two, cited by nobody.'),
-      created_at: '2026-10-02T09:00:00+08:00',
-    }));
+  const record = await db().row(
+    db().select().from(consentRecords).where(eq(consentRecords.entity_id, client.id)),
+  );
+  await db().exec(
+    db()
+      .update(consentRecords)
+      .set({ text_version: 1, text_hash: sha(CONSENT_BODY), channel: 'in_person' })
+      .where(eq(consentRecords.id, record?.id ?? '')),
+  );
+  await db().exec(
+    db()
+      .insert(consentTexts)
+      .values({
+        id: newId(),
+        user_id: owner(),
+        version: 1,
+        title: 'Consent to share',
+        body: CONSENT_BODY,
+        text_hash: sha(CONSENT_BODY),
+        created_at: '2026-10-01T09:00:00+08:00',
+      }),
+  );
+  await db().exec(
+    db()
+      .insert(consentTexts)
+      .values({
+        id: newId(),
+        user_id: owner(),
+        version: 2,
+        title: 'Consent v2 (not cited)',
+        body: 'Version two, cited by nobody.',
+        text_hash: sha('Version two, cited by nobody.'),
+        created_at: '2026-10-02T09:00:00+08:00',
+      }),
+  );
 
   // A bundle export leaves a record the audit.csv shows.
   await c.ok(
@@ -222,9 +232,8 @@ beforeAll(async () => {
     followups: [{ text: 'Call Bobster' }],
     disclaimers: [{ id: 'not-advice', title: 'Not advice', body: 'For reflection only.' }],
   };
-  await db().exec(db()
-    .insert(reports)
-    .values({
+  await db().exec(
+    db().insert(reports).values({
       id: reportId,
       user_id: owner(),
       reading_id: readingA.reading.id,
@@ -234,15 +243,15 @@ beforeAll(async () => {
       content,
       created_at: '2026-10-31T17:48:00+08:00',
       deleted_at: null,
-    }));
+    }),
+  );
   // A photo of the session reading too: it lands flat in attachments/, next to the client's own.
   const sessionPhoto = Buffer.from('photo of the session');
   const sessionSha = createHash('sha256').update(sessionPhoto).digest('hex');
   await mkdir(dirname(attachmentPath(s.ctx, sessionSha, 'webp')), { recursive: true });
   await writeFile(attachmentPath(s.ctx, sessionSha, 'webp'), sessionPhoto);
-  await db().exec(db()
-    .insert(attachments)
-    .values({
+  await db().exec(
+    db().insert(attachments).values({
       id: newId(),
       user_id: owner(),
       owner_type: 'reading',
@@ -258,15 +267,15 @@ beforeAll(async () => {
       exif_stripped: true,
       created_at: '2026-10-31T17:10:00+08:00',
       deleted_at: null,
-    }));
+    }),
+  );
   const photo = Buffer.from('photo of the client');
   const photoSha = createHash('sha256').update(photo).digest('hex');
   const file = attachmentPath(s.ctx, photoSha, 'webp');
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, photo);
-  await db().exec(db()
-    .insert(attachments)
-    .values({
+  await db().exec(
+    db().insert(attachments).values({
       id: newId(),
       user_id: owner(),
       owner_type: 'entity',
@@ -282,7 +291,8 @@ beforeAll(async () => {
       exif_stripped: true,
       created_at: '2026-10-31T17:00:00+08:00',
       deleted_at: null,
-    }));
+    }),
+  );
 }, 60_000);
 afterAll(() => s.close());
 
@@ -427,16 +437,14 @@ describe('GET /api/entities/:id/subject-export', () => {
   });
 
   it('records the export by counts only', async () => {
-    const before = (await db().rows(db()
-      .select()
-      .from(auditEvents)))
-      .filter((e) => e.action === 'entity.subject_export').length;
+    const before = (await db().rows(db().select().from(auditEvents))).filter(
+      (e) => e.action === 'entity.subject_export',
+    ).length;
     const res = await exportOf(client.id);
     const zip = new Uint8Array(await res.arrayBuffer());
-    const events = (await db().rows(db()
-      .select()
-      .from(auditEvents)))
-      .filter((e) => e.action === 'entity.subject_export');
+    const events = (await db().rows(db().select().from(auditEvents))).filter(
+      (e) => e.action === 'entity.subject_export',
+    );
     expect(events).toHaveLength(before + 1);
     const last = events.at(-1);
     expect(last).toMatchObject({ target_type: 'entity', target_id: client.id, actor: 'user' });
@@ -462,10 +470,12 @@ describe('GET /api/entities/:id/subject-export', () => {
     try {
       await bare.client.setup();
       const e = await person(bare.client, 'Locked Lee', { is_client: true });
-      await bare.ctx.db.exec(bare.ctx.db
-        .update(entities)
-        .set({ client: clientJson('lee@contact.example') })
-        .where(eq(entities.id, e.id)));
+      await bare.ctx.db.exec(
+        bare.ctx.db
+          .update(entities)
+          .set({ client: clientJson('lee@contact.example') })
+          .where(eq(entities.id, e.id)),
+      );
       const files = await unzipped(await exportOf(e.id, bare.client));
       const doc = parse(text(files, 'client.yaml'));
       expect(doc.client.contact).toBeNull();
@@ -482,10 +492,12 @@ describe('GET /api/entities/:id/subject-export', () => {
       try {
         await wrong.client.setup();
         const w = await person(wrong.client, 'Wrong Wes', { is_client: true });
-        await wrong.ctx.db.exec(wrong.ctx.db
-          .update(entities)
-          .set({ client: clientJson('wes@contact.example') })
-          .where(eq(entities.id, w.id)));
+        await wrong.ctx.db.exec(
+          wrong.ctx.db
+            .update(entities)
+            .set({ client: clientJson('wes@contact.example') })
+            .where(eq(entities.id, w.id)),
+        );
         const doc2 = parse(text(await unzipped(await exportOf(w.id, wrong.client)), 'client.yaml'));
         expect(doc2.client.contact).toBeNull();
         expect(doc2.client.contact_status).toMatch(/^locked: SESHATLAS_FIELD_KEY does not match/);
@@ -508,9 +520,11 @@ describe('GET /api/entities/:id/subject-export', () => {
     const mine = await person(c, 'Foreign Fay', { is_client: true });
     const plain = await person(c, 'Foreign Pat');
     const eve = newId();
-    await db().exec(db()
-      .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await db().exec(
+      db()
+        .insert(users)
+        .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
     await db().exec(db().update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)));
     await db().exec(db().update(entities).set({ user_id: eve }).where(eq(entities.id, plain.id)));
     await problem(await exportOf(mine.id), 404, 'NOT_FOUND');
@@ -521,37 +535,39 @@ describe('GET /api/entities/:id/subject-export', () => {
       querent: { type: 'entity', id: client.id },
       question: 'EveCanary question about Alex Wong',
     });
-    await db().exec(db()
-      .update(readings)
-      .set({ user_id: eve })
-      .where(eq(readings.id, evesReading.reading.id)));
-    await db().exec(db()
-      .insert(reports)
-      .values({
-        id: newId(),
-        user_id: eve,
-        reading_id: evesReading.reading.id,
-        entity_id: client.id,
-        template_version: 1,
-        title: 'EveCanary report',
-        content: {} as ReportContent,
-        created_at: '2026-10-31T17:48:00+08:00',
-        deleted_at: null,
-      }));
-    await db().exec(db()
-      .insert(consentTexts)
-      .values({
-        id: newId(),
-        user_id: eve,
-        version: 1,
-        title: 'EveCanary text',
-        body: 'EveCanary body',
-        text_hash: sha('EveCanary body'),
-        created_at: '2026-10-01T09:00:00+08:00',
-      }));
-    await db().exec(db()
-      .insert(auditEvents)
-      .values({
+    await db().exec(
+      db().update(readings).set({ user_id: eve }).where(eq(readings.id, evesReading.reading.id)),
+    );
+    await db().exec(
+      db()
+        .insert(reports)
+        .values({
+          id: newId(),
+          user_id: eve,
+          reading_id: evesReading.reading.id,
+          entity_id: client.id,
+          template_version: 1,
+          title: 'EveCanary report',
+          content: {} as ReportContent,
+          created_at: '2026-10-31T17:48:00+08:00',
+          deleted_at: null,
+        }),
+    );
+    await db().exec(
+      db()
+        .insert(consentTexts)
+        .values({
+          id: newId(),
+          user_id: eve,
+          version: 1,
+          title: 'EveCanary text',
+          body: 'EveCanary body',
+          text_hash: sha('EveCanary body'),
+          created_at: '2026-10-01T09:00:00+08:00',
+        }),
+    );
+    await db().exec(
+      db().insert(auditEvents).values({
         id: newId(),
         user_id: eve,
         actor: 'user',
@@ -560,7 +576,8 @@ describe('GET /api/entities/:id/subject-export', () => {
         target_id: client.id,
         details: {},
         created_at: '2026-10-31T17:49:00+08:00',
-      }));
+      }),
+    );
     const files = await unzipped(await exportOf(client.id));
     expect(allText(files)).not.toContain('EveCanary');
     expect(Object.keys(files).filter((n) => n.startsWith('reports/'))).toEqual([

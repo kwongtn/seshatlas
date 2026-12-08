@@ -5,6 +5,7 @@
 // (a coarse network label, never an address) and when.
 import type { OAuthRequestView, PermissionRequestView } from '@seshatlas/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { pinClock } from '../mcp/fixtures-a.js';
 import { rpc } from '../mcp/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
@@ -22,7 +23,6 @@ import {
   resetOAuth,
   tablesHolding,
 } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 beforeAll(async () => {

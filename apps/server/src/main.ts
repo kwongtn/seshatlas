@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   await installBuiltins(app);
   await initEphemeris({ dataDir: config.dataDir, log: app.log }); // Swiss Ephemeris, or astronomy-engine with a typed reason
   await bootAccounts(app);
-  if (config.devPassphrase && !await hasPassphrase(app.db)) {
+  if (config.devPassphrase && !(await hasPassphrase(app.db))) {
     await createUser(app, {
       name: 'Dev',
       username: 'dev',

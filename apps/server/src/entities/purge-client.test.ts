@@ -17,8 +17,8 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { encryptField } from '../auth/field-crypto.js';
 import { auditEvents, entities, readings, reports, tombstones } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 const M = 'Qzxjvclient'; // trigram `zxj` appears nowhere else
 const KEY = Buffer.alloc(32, 7);
@@ -58,18 +58,20 @@ async function clientWithSession(name: string, summary: string, booking: string)
     c.post('/api/entities', { type: 'person', name, aliases: [`${name}y`], is_client: true }),
     201,
   );
-  await db().exec(db()
-    .update(entities)
-    .set({
-      client: {
-        contact: encryptField(KEY, `${name}@contact.example`),
-        preferred_language: null,
-        intake_notes: `intake of ${name}`,
-        referral_source: null,
-        purge_after_months: 12,
-      },
-    })
-    .where(eq(entities.id, e.id)));
+  await db().exec(
+    db()
+      .update(entities)
+      .set({
+        client: {
+          contact: encryptField(KEY, `${name}@contact.example`),
+          preferred_language: null,
+          intake_notes: `intake of ${name}`,
+          referral_source: null,
+          purge_after_months: 12,
+        },
+      })
+      .where(eq(entities.id, e.id)),
+  );
   const r = await c.ok<ReadingDetail>(
     c.post(
       '/api/readings',
@@ -77,53 +79,63 @@ async function clientWithSession(name: string, summary: string, booking: string)
     ),
     201,
   );
-  await db().exec(db()
-    .update(readings)
-    .set({
-      kind: 'session',
-      session: {
-        duration_min: 50,
-        mode: 'online',
-        fee: 50,
-        currency: 'MYR',
-        booking_ref: booking,
-        client_visible_summary: summary,
-      },
-    })
-    .where(eq(readings.id, r.reading.id)));
+  await db().exec(
+    db()
+      .update(readings)
+      .set({
+        kind: 'session',
+        session: {
+          duration_min: 50,
+          mode: 'online',
+          fee: 50,
+          currency: 'MYR',
+          booking_ref: booking,
+          client_visible_summary: summary,
+        },
+      })
+      .where(eq(readings.id, r.reading.id)),
+  );
   const reportId = newId();
-  await db().exec(db()
-    .insert(reports)
-    .values({
-      id: reportId,
-      user_id: owner(),
-      reading_id: r.reading.id,
-      entity_id: e.id,
-      template_version: 1,
-      title: `Report for ${name}`,
-      content: content(name),
-      created_at: '2026-10-31T17:48:00+08:00',
-      deleted_at: null,
-    }));
+  await db().exec(
+    db()
+      .insert(reports)
+      .values({
+        id: reportId,
+        user_id: owner(),
+        reading_id: r.reading.id,
+        entity_id: e.id,
+        template_version: 1,
+        title: `Report for ${name}`,
+        content: content(name),
+        created_at: '2026-10-31T17:48:00+08:00',
+        deleted_at: null,
+      }),
+  );
   // What B2 writes next to the row: ids only.
-  await db().exec(db()
-    .insert(auditEvents)
-    .values({
-      id: newId(),
-      user_id: owner(),
-      actor: 'user',
-      action: 'report.create',
-      target_type: 'report',
-      target_id: reportId,
-      details: { entity_ids: [e.id], reading_id: r.reading.id },
-      created_at: '2026-10-31T17:48:00+08:00',
-    }));
+  await db().exec(
+    db()
+      .insert(auditEvents)
+      .values({
+        id: newId(),
+        user_id: owner(),
+        actor: 'user',
+        action: 'report.create',
+        target_type: 'report',
+        target_id: reportId,
+        details: { entity_ids: [e.id], reading_id: r.reading.id },
+        created_at: '2026-10-31T17:48:00+08:00',
+      }),
+  );
   return { e, r, reportId };
 }
 const reportsOf = async (entityId: string) =>
   await db().rows(db().select().from(reports).where(eq(reports.entity_id, entityId)));
 const sessionOf = async (readingId: string) =>
-  (await db().row(db().select({ s: readings.session }).from(readings).where(eq(readings.id, readingId))))?.s;
+  (
+    await db().row(
+      db().select({ s: readings.session }).from(readings).where(eq(readings.id, readingId)),
+    )
+  )?.s;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });
 
@@ -170,7 +182,9 @@ describe('purging a client', () => {
       booking_ref: `ref ${p} 77`,
       client_visible_summary: `${p} should rest`,
     });
-    expect((await sessionOf(keeper.r.reading.id))?.client_visible_summary).toBe('Kim should keep going');
+    expect((await sessionOf(keeper.r.reading.id))?.client_visible_summary).toBe(
+      'Kim should keep going',
+    );
 
     // No string of the client in any row, in the database file, its WAL or a snapshot.
     expect(rows().toLowerCase()).not.toContain(M.toLowerCase());
@@ -181,19 +195,22 @@ describe('purging a client', () => {
     sqliteClient(db()).prepare('VACUUM INTO ?').run(snap);
     expect((await readFile(snap)).includes('zxj')).toBe(false);
     // The ciphertext of the contact went with the row.
-    expect(await db().rows(db().select().from(entities).where(eq(entities.id, gone.e.id)))).toEqual([]);
+    expect(await db().rows(db().select().from(entities).where(eq(entities.id, gone.e.id)))).toEqual(
+      [],
+    );
 
     // The tombstone and the audit row stay: counts and the two choices, no name.
     expect(
-      await db().row(db()
-        .select({ t: tombstones.record_type })
-        .from(tombstones)
-        .where(eq(tombstones.record_id, gone.e.id))),
+      await db().row(
+        db()
+          .select({ t: tombstones.record_type })
+          .from(tombstones)
+          .where(eq(tombstones.record_id, gone.e.id)),
+      ),
     ).toEqual({ t: 'entity' });
-    const audit = await db().rows(db()
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.purge')));
+    const audit = await db().rows(
+      db().select().from(auditEvents).where(eq(auditEvents.action, 'entity.purge')),
+    );
     expect(audit.filter((a) => a.target_id === gone.e.id)).toHaveLength(1);
     expect(audit.find((a) => a.target_id === gone.e.id)?.details).toMatchObject({
       reports: 1,
@@ -203,7 +220,9 @@ describe('purging a client', () => {
     expect(JSON.stringify(audit)).not.toContain(M);
     // report.create stays too (ids only).
     expect(
-      await db().rows(db().select().from(auditEvents).where(eq(auditEvents.target_id, gone.reportId))),
+      await db().rows(
+        db().select().from(auditEvents).where(eq(auditEvents.target_id, gone.reportId)),
+      ),
     ).toHaveLength(1);
   }, 60_000);
 

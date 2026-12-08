@@ -25,39 +25,50 @@ export const sessionHandlers = {
     const now = app.clock();
     // Expired rows linger until someone presents their cookie; do not list them (and sweep them here).
     // scope: global expiry prune: removes every user's expired sessions, by design
-    await app.db.exec(app.db
-      .delete(sessions)
-      .where(or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS))));
+    await app.db.exec(
+      app.db
+        .delete(sessions)
+        .where(
+          or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS)),
+        ),
+    );
     const tz = await reqTz(req);
-    const items: SessionView[] = (await app.db.rows(app.db
-      .select()
-      .from(sessions)
-      .where(eq(sessions.user_id, uid(req)))
-      .orderBy(desc(sessions.last_seen_ms))))
-      .map((r) => ({
-        id: publicSessionId(app, r.token_hash),
-        created_at: toOffsetTimestamp(r.created_ms, tz),
-        last_seen_at: toOffsetTimestamp(r.last_seen_ms, tz),
-        expires_at: toOffsetTimestamp(r.expires_ms, tz),
-        ...summarizeUserAgent(r.user_agent),
-        network: r.ip_coarse,
-        current: r.token_hash === req.session?.tokenHash,
-      }));
+    const items: SessionView[] = (
+      await app.db.rows(
+        app.db
+          .select()
+          .from(sessions)
+          .where(eq(sessions.user_id, uid(req)))
+          .orderBy(desc(sessions.last_seen_ms)),
+      )
+    ).map((r) => ({
+      id: publicSessionId(app, r.token_hash),
+      created_at: toOffsetTimestamp(r.created_ms, tz),
+      last_seen_at: toOffsetTimestamp(r.last_seen_ms, tz),
+      expires_at: toOffsetTimestamp(r.expires_ms, tz),
+      ...summarizeUserAgent(r.user_agent),
+      network: r.ip_coarse,
+      current: r.token_hash === req.session?.tokenHash,
+    }));
     return { items };
   },
 
   'DELETE /api/sessions/:id': async ({ params }, req) => {
     const { app } = req;
-    const mine = await app.db.rows(app.db
-      .select()
-      .from(sessions)
-      .where(eq(sessions.user_id, uid(req))));
+    const mine = await app.db.rows(
+      app.db
+        .select()
+        .from(sessions)
+        .where(eq(sessions.user_id, uid(req))),
+    );
     const target = mine.find((r) => publicSessionId(app, r.token_hash) === params.id);
     if (!target) throw new AppError('NOT_FOUND', { detail: 'Session not found' });
     if (target.token_hash === req.session?.tokenHash) throw new AppError('SESSION_CURRENT');
-    await app.db.exec(app.db
-      .delete(sessions)
-      .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req)))));
+    await app.db.exec(
+      app.db
+        .delete(sessions)
+        .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req)))),
+    );
     await audit(app, {
       userId: uid(req),
       actor: 'user',

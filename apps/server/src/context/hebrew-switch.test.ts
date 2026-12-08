@@ -43,16 +43,18 @@ const VARIABLES = ['date', 'omer', 'angel'].map((k) => `hebrew.${k}`);
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { hebrew: { enabled } }));
 const stored = async () =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, entityId),
-        eq(contextSnapshots.provider_id, 'hebrew'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, entityId),
+          eq(contextSnapshots.provider_id, 'hebrew'),
+        ),
       ),
-    ));
+  );
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {

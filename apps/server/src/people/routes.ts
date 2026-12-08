@@ -85,14 +85,16 @@ export const peopleHandlers = {
   },
 
   'GET /api/people/invites': async (_i, req) => ({
-    items: await Promise.all((await req.app.db.rows(req.app.db
-      .select()
-      .from(invites)
-      .orderBy(desc(invites.id))
-      .limit(200)))
-      .filter((r) => kindOf(r.id) === 'invite')
-      .slice(0, 50)
-      .map((r) => inviteView(req, r))),
+    items: await Promise.all(
+      (
+        await req.app.db.rows(
+          req.app.db.select().from(invites).orderBy(desc(invites.id)).limit(200),
+        )
+      )
+        .filter((r) => kindOf(r.id) === 'invite')
+        .slice(0, 50)
+        .map((r) => inviteView(req, r)),
+    ),
   }),
 
   'DELETE /api/people/invites/:id': async ({ params }, req) => {
@@ -102,9 +104,12 @@ export const peopleHandlers = {
       const r = await tx.row(tx.select().from(invites).where(eq(invites.id, params.id)));
       if (!r || kindOf(r.id) !== 'invite' || r.used_at || r.revoked_at)
         throw new AppError('NOT_FOUND', { detail: 'Invitation not found' });
-      await tx.exec(tx.update(invites)
-        .set({ revoked_at: await reqNow(req) })
-        .where(eq(invites.id, r.id)));
+      await tx.exec(
+        tx
+          .update(invites)
+          .set({ revoked_at: await reqNow(req) })
+          .where(eq(invites.id, r.id)),
+      );
       await writeAudit(tx, app, {
         userId: adminId,
         action: 'invite.revoked',
@@ -138,12 +143,16 @@ export const peopleHandlers = {
       if (status === 'active' && u.status === 'disabled') await assertRoom(app, tx);
       const quota = body.quota_bytes === undefined ? u.quota_bytes : body.quota_bytes;
       if (role === u.role && status === u.status && quota === u.quota_bytes) return;
-      await tx.exec(tx.update(users)
-        .set({ role, status, quota_bytes: quota, updated_at: await reqNow(req) })
-        .where(eq(users.id, u.id)));
+      await tx.exec(
+        tx
+          .update(users)
+          .set({ role, status, quota_bytes: quota, updated_at: await reqNow(req) })
+          .where(eq(users.id, u.id)),
+      );
       const act = async (action: string, details = {}) =>
         await auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
-      if (quota !== u.quota_bytes) await act('account.quota_changed', { from: u.quota_bytes, to: quota });
+      if (quota !== u.quota_bytes)
+        await act('account.quota_changed', { from: u.quota_bytes, to: quota });
       if (role !== u.role) await act('account.role_changed', { from: u.role, to: role });
       if (status !== u.status) {
         // A disabled account is signed out at once, everywhere, and its connected apps stop working.
@@ -153,7 +162,7 @@ export const peopleHandlers = {
         } else await act('account.enabled');
       }
     });
-    return await personView(app, await accountById(app.db, params.id) ?? before, adminId);
+    return await personView(app, (await accountById(app.db, params.id)) ?? before, adminId);
   },
 
   'POST /api/people/:id/reset-link': async ({ params, body }, req) => {

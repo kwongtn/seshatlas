@@ -253,15 +253,12 @@ export async function exportEntityChart(req: Req, row: EntityRow, body: Body): P
     // The language: the request's, else the chart language setting, whose `auto` is the interface language (ADR-0058).
     const language = body.language ?? chartLanguageFor(chartLanguageChoice(s.charts), s.ui_locale);
     const source = body.language ? { ...s, charts: { ...s.charts, language: body.language } } : s;
-    const as_of = body.as_of ?? await todayOf(app, s.tz);
+    const as_of = body.as_of ?? (await todayOf(app, s.tz));
     // The active style of this picture family (ADR-0075); one that is gone falls back to the default and says so in a header.
     const look = chosenStyle(app, s.chart_styles, picture.family, language);
-    const stored = (await storedSnapshots(
-      app,
-      app.db,
-      { type: 'entity', id: row.id },
-      onIds(source),
-    )).filter((x) => !staleForPicture(body.chart, x));
+    const stored = (
+      await storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(source))
+    ).filter((x) => !staleForPicture(body.chart, x));
     const entries = await within(
       chartsAsOf(
         app,
@@ -710,8 +707,8 @@ async function record(
   const userId = uid(req);
   const bundle_hash = `sha256:${sha256Hex(r.bytes)}`;
   await req.app.db.tx(async (tx) => {
-    await tx.exec(tx.insert(exportRecords)
-      .values({
+    await tx.exec(
+      tx.insert(exportRecords).values({
         id: r.id,
         user_id: userId,
         reading_id: null,
@@ -725,9 +722,10 @@ async function record(
         prompt_ref: null,
         chart_ref: r.chart,
         created_at: now,
-      }));
-    await tx.exec(tx.insert(auditEvents)
-      .values({
+      }),
+    );
+    await tx.exec(
+      tx.insert(auditEvents).values({
         id: newId(),
         user_id: userId,
         actor: 'user',
@@ -750,6 +748,7 @@ async function record(
           bytes: r.bytes.byteLength,
         },
         created_at: now,
-      }));
+      }),
+    );
   });
 }

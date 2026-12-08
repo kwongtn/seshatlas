@@ -131,17 +131,18 @@ async function holders(db: Exec, userId: string, s: SubtreeIds): Promise<Held> {
   const users = new Set<string>();
   const parents = new Set<string>();
   // scope: asks whether the id is held by ANY account, which decides remapping; the answer is never shown
-  for (const r of await db.rows(db
-    .select({ u: readings.user_id })
-    .from(readings)
-    .where(inArray(readings.id, s.readings))))
+  for (const r of await db.rows(
+    db.select({ u: readings.user_id }).from(readings).where(inArray(readings.id, s.readings)),
+  ))
     users.add(r.u);
   if (s.attachments.length)
     // scope: as above, by id of the file's own photos
-    for (const a of await db.rows(db
-      .select({ u: attachments.user_id })
-      .from(attachments)
-      .where(inArray(attachments.id, s.attachments))))
+    for (const a of await db.rows(
+      db
+        .select({ u: attachments.user_id })
+        .from(attachments)
+        .where(inArray(attachments.id, s.attachments)),
+    ))
       users.add(a.u);
   for (const [table, ids] of [
     [placements, s.placements],
@@ -150,17 +151,21 @@ async function holders(db: Exec, userId: string, s: SubtreeIds): Promise<Held> {
     [followups, s.followups],
   ] as const)
     if (ids.length)
-      for (const row of await db.rows(db
-        .select({ r: table.reading_id })
-        .from(table)
-        .where(inArray(table.id, [...ids]))))
+      for (const row of await db.rows(
+        db
+          .select({ r: table.reading_id })
+          .from(table)
+          .where(inArray(table.id, [...ids])),
+      ))
         parents.add(row.r);
   if (parents.size)
     // scope: the owners of the readings that hold one of these child ids
-    for (const r of await db.rows(db
-      .select({ u: readings.user_id })
-      .from(readings)
-      .where(inArray(readings.id, [...parents]))))
+    for (const r of await db.rows(
+      db
+        .select({ u: readings.user_id })
+        .from(readings)
+        .where(inArray(readings.id, [...parents])),
+    ))
       users.add(r.u);
   return { mine: users.has(userId), other: [...users].some((u) => u !== userId) };
 }
@@ -172,18 +177,24 @@ async function heldIds(
 ): Promise<Set<string>> {
   const out = new Set<string>();
   for (const part of chunks(ids))
-    for (const r of await db.rows(db.select({ id: table.id }).from(table).where(inArray(table.id, part))))
+    for (const r of await db.rows(
+      db.select({ id: table.id }).from(table).where(inArray(table.id, part)),
+    ))
       out.add(r.id);
   return out;
 }
 
 async function stateOf(db: Exec, row: EntityRow): Promise<MergeState> {
-  const stories = await db.rows(db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)));
-  const links = await db.rows(db
-    .select()
-    .from(entityLinks)
-    .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(entityLinks.position));
+  const stories = await db.rows(
+    db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)),
+  );
+  const links = await db.rows(
+    db
+      .select()
+      .from(entityLinks)
+      .where(eq(entityLinks.entity_id, row.id))
+      .orderBy(entityLinks.position),
+  );
   return {
     id: row.id,
     name: row.name,
@@ -236,27 +247,37 @@ export async function plan(
   const ownById = new Map(own.map((r) => [r.id, r]));
   const purgedHere = new Set<string>();
   for (const part of chunks([...zipIds, ...zip.readings.map((r) => r.front.id)]))
-    for (const t of await db.rows(db
-      .select({ id: tombstones.record_id, type: tombstones.record_type })
-      .from(tombstones)
-      .where(and(eq(tombstones.user_id, userId), inArray(tombstones.record_id, part)))))
+    for (const t of await db.rows(
+      db
+        .select({ id: tombstones.record_id, type: tombstones.record_type })
+        .from(tombstones)
+        .where(and(eq(tombstones.user_id, userId), inArray(tombstones.record_id, part))),
+    ))
       purgedHere.add(`${t.type}:${t.id}`);
   const professional = (await settingsDoc(app, userId)).professional?.enabled === true;
   const citable = new Set(
-    (await db.rows(db
-      .select({ v: consentTexts.version, h: consentTexts.text_hash })
-      .from(consentTexts)
-      .where(eq(consentTexts.user_id, userId))))
-      .map((t) => `${t.v}:${t.h}`),
+    (
+      await db.rows(
+        db
+          .select({ v: consentTexts.version, h: consentTexts.text_hash })
+          .from(consentTexts)
+          .where(eq(consentTexts.user_id, userId)),
+      )
+    ).map((t) => `${t.v}:${t.h}`),
   );
 
   // This account's own record of an earlier import of the very same file (a hash, never a name). Only this account's rows are read.
-  const before = (await db.rows(db
-    .select({ at: auditEvents.created_at, details: auditEvents.details })
-    .from(auditEvents)
-    .where(and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'entity.transfer_import')))
-    .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))))
-    .find((r) => r.details.sha256 === zipSha256);
+  const before = (
+    await db.rows(
+      db
+        .select({ at: auditEvents.created_at, details: auditEvents.details })
+        .from(auditEvents)
+        .where(
+          and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'entity.transfer_import')),
+        )
+        .orderBy(desc(auditEvents.created_at), desc(auditEvents.id)),
+    )
+  ).find((r) => r.details.sha256 === zipSha256);
   if (before) topIssues.push(issue('ALREADY_IMPORTED', 'warning', { at: before.at }));
 
   for (const key of Object.keys(options.decisions))
@@ -289,50 +310,52 @@ export async function plan(
     keepId: boolean;
     issues: Issue[];
   }
-  const decided: Decided[] = await Promise.all(incoming.map(async (e): Promise<Decided> => {
-    const issues: Issue[] = [];
-    if (e.role === 'placeholder') issues.push(issue('PLACEHOLDER_STUB', 'info'));
-    const row = await entityRow(db, e.id);
-    const mine = row !== undefined && row.user_id === userId;
-    const purged = purgedHere.has(`entity:${e.id}`);
-    const given = options.decisions[e.id];
-    let d: ParsedDecision;
-    if (given) d = given;
-    else if (mine) {
-      d = { action: 'merge', into: e.id, prefer: 'mine' };
-      issues.push(issue('ID_EXISTS_HERE', 'info'));
-    } else d = { action: 'create' };
-    if (d.action === 'skip') return { e, action: 'skip', name: e.name, keepId: false, issues };
-    if (d.action === 'merge') {
-      // a foreign id and an unknown one are the same answer
-      const target = ownById.get(d.into);
-      if (!target) issues.push(issue('TARGET_UNKNOWN', 'blocking'));
-      else if (target.deleted_at !== null) issues.push(issue('TARGET_TRASHED', 'blocking'));
-      else if (target.type !== e.type) issues.push(issue('TYPE_MISMATCH', 'blocking'));
-      const ok = target && target.deleted_at === null && target.type === e.type;
+  const decided: Decided[] = await Promise.all(
+    incoming.map(async (e): Promise<Decided> => {
+      const issues: Issue[] = [];
+      if (e.role === 'placeholder') issues.push(issue('PLACEHOLDER_STUB', 'info'));
+      const row = await entityRow(db, e.id);
+      const mine = row !== undefined && row.user_id === userId;
+      const purged = purgedHere.has(`entity:${e.id}`);
+      const given = options.decisions[e.id];
+      let d: ParsedDecision;
+      if (given) d = given;
+      else if (mine) {
+        d = { action: 'merge', into: e.id, prefer: 'mine' };
+        issues.push(issue('ID_EXISTS_HERE', 'info'));
+      } else d = { action: 'create' };
+      if (d.action === 'skip') return { e, action: 'skip', name: e.name, keepId: false, issues };
+      if (d.action === 'merge') {
+        // a foreign id and an unknown one are the same answer
+        const target = ownById.get(d.into);
+        if (!target) issues.push(issue('TARGET_UNKNOWN', 'blocking'));
+        else if (target.deleted_at !== null) issues.push(issue('TARGET_TRASHED', 'blocking'));
+        else if (target.type !== e.type) issues.push(issue('TYPE_MISMATCH', 'blocking'));
+        const ok = target && target.deleted_at === null && target.type === e.type;
+        return {
+          e,
+          action: 'merge',
+          name: e.name,
+          prefer: d.prefer,
+          ...(ok ? { target } : {}),
+          keepId: false,
+          issues,
+        };
+      }
+      if (purged) issues.push(issue('PURGED_HERE', 'warning'));
+      const name = d.name ?? e.name;
+      // The incoming id is kept only when nothing holds it (not this account, not another, not a purge here) and the person
+      // did not ask for a new one. A held id gets a new one silently: the report cannot tell the cases apart.
+      const keepId = d.action === 'create' && row === undefined && !purged;
       return {
         e,
-        action: 'merge',
-        name: e.name,
-        prefer: d.prefer,
-        ...(ok ? { target } : {}),
-        keepId: false,
+        action: purged && d.action === 'create' ? 'create_new_id' : d.action,
+        name,
+        keepId,
         issues,
       };
-    }
-    if (purged) issues.push(issue('PURGED_HERE', 'warning'));
-    const name = d.name ?? e.name;
-    // The incoming id is kept only when nothing holds it (not this account, not another, not a purge here) and the person
-    // did not ask for a new one. A held id gets a new one silently: the report cannot tell the cases apart.
-    const keepId = d.action === 'create' && row === undefined && !purged;
-    return {
-      e,
-      action: purged && d.action === 'create' ? 'create_new_id' : d.action,
-      name,
-      keepId,
-      issues,
-    };
-  }));
+    }),
+  );
 
   // The entry each incoming id ends as, for links, readings and mentions. Null: skipped or refused.
   const finalOf = new Map<string, string | null>();
@@ -389,7 +412,7 @@ export async function plan(
 
     if (d.action === 'merge' && d.target) {
       const target = d.target;
-      const state = states.get(target.id) ?? await stateOf(db, target);
+      const state = states.get(target.id) ?? (await stateOf(db, target));
       const mapped = mapLinks(e, target.id);
       const result = mergeInto(state, {
         incoming: e,

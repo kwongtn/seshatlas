@@ -27,13 +27,19 @@ const WHY: readonly TransferRelatedWhy[] = ['link', 'querent', 'reader', 'mentio
 async function travelling(app: AppContext, userId: string, root: EntityRow) {
   const ids = await readingIdsOf(app.db, root.id);
   const rows = ids.length
-    ? await app.db.rows(app.db
-        .select()
-        .from(readings)
-        .where(
-          and(eq(readings.user_id, userId), inArray(readings.id, ids), isNull(readings.deleted_at)),
-        )
-        .orderBy(asc(readings.occurred_ms), asc(readings.id)))
+    ? await app.db.rows(
+        app.db
+          .select()
+          .from(readings)
+          .where(
+            and(
+              eq(readings.user_id, userId),
+              inArray(readings.id, ids),
+              isNull(readings.deleted_at),
+            ),
+          )
+          .orderBy(asc(readings.occurred_ms), asc(readings.id)),
+      )
     : [];
   return {
     rows: rows.filter((r) => r.kind !== 'session'),
@@ -59,7 +65,9 @@ export async function relatedOf(
     why.set(id, set);
   };
   // scope: outgoing links of the entity the caller owns (ownEntity), and each target is filtered by user_id below
-  for (const l of await db.rows(db.select().from(entityLinks).where(eq(entityLinks.entity_id, root.id))))
+  for (const l of await db.rows(
+    db.select().from(entityLinks).where(eq(entityLinks.entity_id, root.id)),
+  ))
     note(l.target_id, 'link');
   for (const r of rows) {
     if (r.querent.type === 'entity') note(r.querent.id, 'querent');
@@ -68,10 +76,12 @@ export async function relatedOf(
   }
   // Only the account's own entries (a foreign or purged id is simply not listed), trashed ones included.
   const found = why.size
-    ? await db.rows(db
-        .select()
-        .from(entities)
-        .where(and(eq(entities.user_id, userId), inArray(entities.id, [...why.keys()]))))
+    ? await db.rows(
+        db
+          .select()
+          .from(entities)
+          .where(and(eq(entities.user_id, userId), inArray(entities.id, [...why.keys()]))),
+      )
     : [];
   found.sort((a, b) => {
     const [x, y] = [foldName(a.name), foldName(b.name)];
@@ -101,30 +111,40 @@ export async function travellingAttachments(
 ) {
   const own = async (type: 'reading' | 'interpretation', ids: readonly string[]) =>
     ids.length
-      ? await app.db.rows(app.db
-          .select()
-          .from(attachments)
-          .where(
-            and(
-              eq(attachments.user_id, userId),
-              eq(attachments.owner_type, type),
-              inArray(attachments.owner_id, [...ids]),
-              isNull(attachments.deleted_at),
-            ),
-          )
-          .orderBy(asc(attachments.created_at), asc(attachments.id)))
+      ? await app.db.rows(
+          app.db
+            .select()
+            .from(attachments)
+            .where(
+              and(
+                eq(attachments.user_id, userId),
+                eq(attachments.owner_type, type),
+                inArray(attachments.owner_id, [...ids]),
+                isNull(attachments.deleted_at),
+              ),
+            )
+            .orderBy(asc(attachments.created_at), asc(attachments.id)),
+        )
       : [];
-  return [...await own('reading', readingIds), ...await own('interpretation', interpretationIds)];
+  return [
+    ...(await own('reading', readingIds)),
+    ...(await own('interpretation', interpretationIds)),
+  ];
 }
 
 /** The live interpretations of the travelling readings. */
 export async function travellingInterpretations(app: AppContext, readingIds: readonly string[]) {
   if (!readingIds.length) return [];
-  return await app.db.rows(app.db
-    .select()
-    .from(interpretations)
-    .where(
-      and(inArray(interpretations.reading_id, [...readingIds]), isNull(interpretations.deleted_at)),
-    )
-    .orderBy(asc(interpretations.created_at), asc(interpretations.id)));
+  return await app.db.rows(
+    app.db
+      .select()
+      .from(interpretations)
+      .where(
+        and(
+          inArray(interpretations.reading_id, [...readingIds]),
+          isNull(interpretations.deleted_at),
+        ),
+      )
+      .orderBy(asc(interpretations.created_at), asc(interpretations.id)),
+  );
 }

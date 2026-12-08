@@ -37,20 +37,27 @@ export async function retentionOf(
 ): Promise<RetentionList> {
   const db = app.db;
   const tz = (await settingsDoc(app, userId)).tz;
-  const clients = (await db.rows(db
-    .select({
-      id: entities.id,
-      name: entities.name,
-      created_at: entities.created_at,
-      client: entities.client,
-    })
-    .from(entities)
-    .where(
-      and(eq(entities.user_id, userId), eq(entities.is_client, true), isNull(entities.deleted_at)),
-    )))
-    .flatMap((c) =>
-      c.client?.purge_after_months ? [{ ...c, months: c.client.purge_after_months }] : [],
-    );
+  const clients = (
+    await db.rows(
+      db
+        .select({
+          id: entities.id,
+          name: entities.name,
+          created_at: entities.created_at,
+          client: entities.client,
+        })
+        .from(entities)
+        .where(
+          and(
+            eq(entities.user_id, userId),
+            eq(entities.is_client, true),
+            isNull(entities.deleted_at),
+          ),
+        ),
+    )
+  ).flatMap((c) =>
+    c.client?.purge_after_months ? [{ ...c, months: c.client.purge_after_months }] : [],
+  );
   if (!clients.length) return { due: [], upcoming: [] };
   const ids = clients.map((c) => c.id);
 
@@ -58,30 +65,34 @@ export async function retentionOf(
   const note = (id: string, ms: number | null) => {
     if (ms !== null && ms > (latest.get(id) ?? Number.NEGATIVE_INFINITY)) latest.set(id, ms);
   };
-  for (const r of await db.rows(db
-    .select({ id: readings.querent_key, ms: max(readings.occurred_ms) })
-    .from(readings)
-    .where(
-      and(
-        eq(readings.user_id, userId),
-        isNull(readings.deleted_at),
-        inArray(readings.querent_key, ids),
-      ),
-    )
-    .groupBy(readings.querent_key)))
+  for (const r of await db.rows(
+    db
+      .select({ id: readings.querent_key, ms: max(readings.occurred_ms) })
+      .from(readings)
+      .where(
+        and(
+          eq(readings.user_id, userId),
+          isNull(readings.deleted_at),
+          inArray(readings.querent_key, ids),
+        ),
+      )
+      .groupBy(readings.querent_key),
+  ))
     note(r.id, r.ms);
-  for (const r of await db.rows(db
-    .select({ id: readingMentions.entity_id, ms: max(readings.occurred_ms) })
-    .from(readingMentions)
-    .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
-    .where(
-      and(
-        eq(readings.user_id, userId),
-        isNull(readings.deleted_at),
-        inArray(readingMentions.entity_id, ids),
-      ),
-    )
-    .groupBy(readingMentions.entity_id)))
+  for (const r of await db.rows(
+    db
+      .select({ id: readingMentions.entity_id, ms: max(readings.occurred_ms) })
+      .from(readingMentions)
+      .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
+      .where(
+        and(
+          eq(readings.user_id, userId),
+          isNull(readings.deleted_at),
+          inArray(readingMentions.entity_id, ids),
+        ),
+      )
+      .groupBy(readingMentions.entity_id),
+  ))
     note(r.id, r.ms);
 
   const today = dateIn(nowMs, tz);

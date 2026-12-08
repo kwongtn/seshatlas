@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { backup } from '../backup/backup.js';
 import { exampleCopy, install } from '../context/diagram-export-fixture.js';
 import { placements, readings } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { installPackFiles } from '../packs/install.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 import { exportMirror } from './export.js';
@@ -20,7 +21,6 @@ import { fromYaml, toYaml } from './format.js';
 import { importMirror } from './import.js';
 import { NOT_SHARED_FILE, packIsShared } from './shared.js';
 import { textOf, tree } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const run = promisify(execFile);
 const PACKS = join(import.meta.dirname, '../../../../packages/packs');
@@ -393,12 +393,9 @@ describe('the mirror import', () => {
       expect(r.packs.installed).not.toContain(ref);
       expect(r.packs.unchanged).not.toContain(ref);
     }
-    expect(
-      (await t.ctx.db.rows(t.ctx.db
-        .select()
-        .from(readings)))
-        .map((x) => x.id),
-    ).toContain(privateReading);
+    expect((await t.ctx.db.rows(t.ctx.db.select().from(readings))).map((x) => x.id)).toContain(
+      privateReading,
+    );
     expect(r.readings).toBe(2);
     // a reading that cites the deck that was left out still comes in: its orientation is the file's, its canonical name waits for the deck
     const cards = await t.ctx.db.rows(t.ctx.db.select().from(placements));

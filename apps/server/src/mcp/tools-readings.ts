@@ -173,35 +173,37 @@ export async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Prom
     undefined,
     own,
   );
-  const items = await Promise.all(summaries.map(async (s, i) => {
-    const profile = page[i]?.profile ?? ctx.p.redaction;
-    const rd = await red(profile);
-    return {
-      id: s.id,
-      kind: s.kind,
-      method: s.method,
-      occurred_at: rd.date(s.occurred_at),
-      tz: s.tz,
-      question: rd.text(s.question),
-      question_category: redactNullable(rd.text, s.question_category),
-      querent: await party(ctx, rd, s.querent),
-      deck: s.deck?.name ?? null,
-      spread: s.spread?.name ?? null,
-      cards: s.cards.map((c) => ({
-        position_key: c.position_key,
-        role: c.role,
-        card_ref: c.card_ref,
-        name: c.name,
-        orientation_key: c.orientation_key,
-        orientation_label: c.orientation_label,
-      })),
-      tags: s.tags.map((t) => rd.text(t)),
-      accepted_interpretations: s.interpretation_count,
-      open_predictions: s.open_prediction_count,
-      latest_outcome: s.latest_outcome,
-      redaction_profile: profile,
-    };
-  }));
+  const items = await Promise.all(
+    summaries.map(async (s, i) => {
+      const profile = page[i]?.profile ?? ctx.p.redaction;
+      const rd = await red(profile);
+      return {
+        id: s.id,
+        kind: s.kind,
+        method: s.method,
+        occurred_at: rd.date(s.occurred_at),
+        tz: s.tz,
+        question: rd.text(s.question),
+        question_category: redactNullable(rd.text, s.question_category),
+        querent: await party(ctx, rd, s.querent),
+        deck: s.deck?.name ?? null,
+        spread: s.spread?.name ?? null,
+        cards: s.cards.map((c) => ({
+          position_key: c.position_key,
+          role: c.role,
+          card_ref: c.card_ref,
+          name: c.name,
+          orientation_key: c.orientation_key,
+          orientation_label: c.orientation_label,
+        })),
+        tags: s.tags.map((t) => rd.text(t)),
+        accepted_interpretations: s.interpretation_count,
+        open_predictions: s.open_prediction_count,
+        latest_outcome: s.latest_outcome,
+        redaction_profile: profile,
+      };
+    }),
+  );
   const lastKept = page.at(-1);
   const next =
     kept.length > a.limit && lastKept
@@ -246,7 +248,9 @@ export async function getReading(ctx: Ctx, a: Args<'get_reading'>): Promise<Outc
     tags: reading.tags.map(text),
     querent: await party(ctx, red, reading.querent),
     reader: await party(ctx, red, reading.reader),
-    mentions: await Promise.all(reading.mentions.map(async (id) => ({ id, name: await entityLabel(ctx, red, id) }))),
+    mentions: await Promise.all(
+      reading.mentions.map(async (id) => ({ id, name: await entityLabel(ctx, red, id) })),
+    ),
     deck: detail.deck ? { ref: detail.deck.ref, name: detail.deck.name } : null,
     spread: detail.spread ? { ref: detail.spread.ref, name: detail.spread.name } : null,
     placements: detail.placements.map((p) => ({
@@ -401,17 +405,20 @@ type OpenLoop = {
   author: { type: string; name?: string };
 };
 
-export async function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>): Promise<Outcome> {
+export async function listOpenPredictions(
+  ctx: Ctx,
+  a: Args<'list_open_predictions'>,
+): Promise<Outcome> {
   const SCAN = 100;
   const { kept, next } = await pageVisible(
     ctx.app,
     { cursor: a.cursor, limit: a.limit, maxPages: 10 },
     async (at) =>
-      await openLoops(ctx.req, {
+      (await openLoops(ctx.req, {
         limit: SCAN,
         ...(a.until ? { until: a.until } : {}),
         ...(at ? { cursor: at } : {}),
-      } as never) as { items: OpenLoop[]; next_cursor: string | null },
+      } as never)) as { items: OpenLoop[]; next_cursor: string | null },
     async (it) => {
       const r = await loadReading(ctx.app.db, it.reading.id);
       if (!r || readingHidden(ctx, r)) return undefined;
@@ -422,26 +429,28 @@ export async function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictio
   );
   const profiles: RedactionProfile[] = [ctx.p.redaction, ...kept.map((k) => k.profile)];
   const entityIds = new Set(kept.flatMap((k) => entityRefs(k.r)));
-  const items = await Promise.all(kept.map(async ({ it, profile }) => {
-    const rd = await ctx.redactor(profile);
-    return {
-      prediction: {
-        id: it.prediction.id,
-        text: rd.text(it.prediction.text),
-        horizon: redactHorizon(rd, it.prediction.horizon),
-        confidence: it.prediction.confidence,
-        check_in_at: redactDate(rd, it.prediction.check_in_at),
-        status: it.prediction.status,
-      },
-      reading: {
-        id: it.reading.id,
-        occurred_at: rd.date(it.reading.occurred_at),
-        tz: it.reading.tz,
-        question: rd.text(it.reading.question),
-      },
-      author: { type: it.author.type, name: it.author.name },
-    };
-  }));
+  const items = await Promise.all(
+    kept.map(async ({ it, profile }) => {
+      const rd = await ctx.redactor(profile);
+      return {
+        prediction: {
+          id: it.prediction.id,
+          text: rd.text(it.prediction.text),
+          horizon: redactHorizon(rd, it.prediction.horizon),
+          confidence: it.prediction.confidence,
+          check_in_at: redactDate(rd, it.prediction.check_in_at),
+          status: it.prediction.status,
+        },
+        reading: {
+          id: it.reading.id,
+          occurred_at: rd.date(it.reading.occurred_at),
+          tz: it.reading.tz,
+          question: rd.text(it.reading.question),
+        },
+        author: { type: it.author.type, name: it.author.name },
+      };
+    }),
+  );
   return {
     text: json({ items, next_cursor: next }),
     target: { type: 'prediction', ids: kept.map((k) => k.it.prediction.id) },
@@ -465,16 +474,20 @@ export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>)
   // consented to LLM export, is not something it can answer.
   await gateReading(ctx, reading);
   const waiting =
-    (await app.db.row(app.db
-      .select({ n: count() })
-      .from(interpretations)
-      .where(
-        and(
-          eq(interpretations.status, 'pending'),
-          isNull(interpretations.deleted_at),
-          sql`json_extract(${interpretations.author}, '$.client_id') = ${ctx.p.clientId}`,
-        ),
-      )))?.n ?? 0;
+    (
+      await app.db.row(
+        app.db
+          .select({ n: count() })
+          .from(interpretations)
+          .where(
+            and(
+              eq(interpretations.status, 'pending'),
+              isNull(interpretations.deleted_at),
+              sql`json_extract(${interpretations.author}, '$.client_id') = ${ctx.p.clientId}`,
+            ),
+          ),
+      )
+    )?.n ?? 0;
   if (waiting >= MAX_PENDING_PER_CLIENT)
     throw new ToolError(
       'UNAVAILABLE',
@@ -493,23 +506,24 @@ export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>)
   let exportRow: typeof exportRecords.$inferSelect | undefined;
   if (a.bundle_hash)
     // scope: by id of the caller's reading and this client's own destination
-    exportRow = await app.db.row(app.db
-      .select()
-      .from(exportRecords)
-      .where(
-        and(
-          eq(exportRecords.reading_id, reading.id),
-          eq(exportRecords.bundle_hash, a.bundle_hash),
-          eq(exportRecords.destination, `mcp:${ctx.p.clientId}`),
-        ),
-      )
-      .orderBy(desc(exportRecords.created_at)));
+    exportRow = await app.db.row(
+      app.db
+        .select()
+        .from(exportRecords)
+        .where(
+          and(
+            eq(exportRecords.reading_id, reading.id),
+            eq(exportRecords.bundle_hash, a.bundle_hash),
+            eq(exportRecords.destination, `mcp:${ctx.p.clientId}`),
+          ),
+        )
+        .orderBy(desc(exportRecords.created_at)),
+    );
   const now = await userNow(app, ctx.userId);
   const invented = inventedCards(app, reading, structured);
   const id = newId();
-  await app.db.exec(app.db
-    .insert(interpretations)
-    .values({
+  await app.db.exec(
+    app.db.insert(interpretations).values({
       id,
       reading_id: reading.id,
       reading_revision: exportRow?.reading_revision ?? reading.revision,
@@ -536,7 +550,8 @@ export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>)
       created_at: now,
       updated_at: now,
       deleted_at: null,
-    }));
+    }),
+  );
   return {
     text: json({
       id,

@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachmentPath } from '../../attachments/files.js';
 import { reencode } from '../../attachments/image.js';
 import { decryptField, encryptField } from '../../auth/field-crypto.js';
+import type { Exec } from '../../db/exec.js';
 import {
   attachments,
   consentRecords,
@@ -19,10 +20,9 @@ import {
   readings,
   tombstones,
 } from '../../db/schema.js';
+import { sqliteClient } from '../../db/sqlite.js';
 import { type TestClient, type TestServer, testServer } from '../../test/harness.js';
 import { dump, importOk, importZip, photo, sha, transferZip, tree } from './testing.js';
-import { sqliteClient } from '../../db/sqlite.js';
-import type { Exec } from '../../db/exec.js';
 
 const KEY = Buffer.alloc(32, 7);
 let s: TestServer;
@@ -40,10 +40,11 @@ const make = async (cl: TestClient, body: Record<string, unknown>) =>
 const row = async (srv: TestServer, id: string) =>
   await srv.ctx.db.row(srv.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const aliasesOf = async (srv: TestServer, id: string) =>
-  (await srv.ctx.db.rows(srv.ctx.db
-    .select()
-    .from(entityAliases)
-    .where(eq(entityAliases.entity_id, id))))
+  (
+    await srv.ctx.db.rows(
+      srv.ctx.db.select().from(entityAliases).where(eq(entityAliases.entity_id, id)),
+    )
+  )
     .sort((a, b) => a.position - b.position)
     .map((a) => a.alias);
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
@@ -119,10 +120,9 @@ describe('a merge', () => {
     // the incoming entry itself is not here: its id is not in this account
     expect(await row(s, i)).toBeUndefined();
     // a story under a new id, not the incoming one
-    const stories = await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(entityStories)
-      .where(eq(entityStories.entity_id, t)));
+    const stories = await s.ctx.db.rows(
+      s.ctx.db.select().from(entityStories).where(eq(entityStories.entity_id, t)),
+    );
     expect(stories).toHaveLength(1);
     expect(stories[0]?.id).not.toBe(storyId);
     // the full-text index follows (the new alias and the story)
@@ -207,7 +207,9 @@ describe('a merge', () => {
       params: { count: 2 },
     });
     await importOk(c, zip, options, false);
-    const links = await s.ctx.db.rows(s.ctx.db.select().from(entityLinks).where(eq(entityLinks.entity_id, t)));
+    const links = await s.ctx.db.rows(
+      s.ctx.db.select().from(entityLinks).where(eq(entityLinks.entity_id, t)),
+    );
     expect(links.map((l) => [l.target_id, l.relation, l.note])).toEqual([[friend, 'friend', 'n']]);
   });
 
@@ -255,11 +257,11 @@ describe('a merge', () => {
     const r = await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, rid)));
     expect(r).toMatchObject({ user_id: uid, querent_key: t, mentions: [t] });
     expect(
-      (await s.ctx.db.rows(s.ctx.db
-        .select()
-        .from(readingMentions)
-        .where(eq(readingMentions.reading_id, rid))))
-        .map((m) => m.entity_id),
+      (
+        await s.ctx.db.rows(
+          s.ctx.db.select().from(readingMentions).where(eq(readingMentions.reading_id, rid)),
+        )
+      ).map((m) => m.entity_id),
     ).toEqual([t]);
     // both names were folded into the one target
     expect((await aliasesOf(s, t)).sort()).toEqual(['Q. Merge', 'Quentin']);
@@ -295,10 +297,14 @@ describe('skipped entries and the readings option', () => {
     });
     expect(dry.entities.filter((e) => e.action === 'skip')).toHaveLength(2);
     await importOk(c, zip, options, false);
-    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, r1)))).toMatchObject({
+    expect(
+      await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, r1))),
+    ).toMatchObject({
       mentions: [],
     });
-    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, r2)))).toBeUndefined();
+    expect(
+      await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, r2))),
+    ).toBeUndefined();
     expect(await row(s, m)).toBeUndefined();
     expect(await row(s, q)).toBeUndefined();
   });
@@ -403,13 +409,19 @@ describe('a hostile placeholder', () => {
     });
     expect(await aliasesOf(s, stub)).toEqual([]);
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(entityStories).where(eq(entityStories.entity_id, stub))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(entityStories).where(eq(entityStories.entity_id, stub)),
+      ),
     ).toEqual([]);
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, stub))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, stub)),
+      ),
     ).toEqual([]);
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(entityLinks).where(eq(entityLinks.entity_id, stub))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(entityLinks).where(eq(entityLinks.entity_id, stub)),
+      ),
     ).toEqual([]);
   });
 });
@@ -463,10 +475,9 @@ describe('consent', () => {
     });
     await importOk(c, zip, {}, false);
     expect((await row(s, i))?.consent).toBeNull();
-    const rows = await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(consentRecords)
-      .where(eq(consentRecords.entity_id, i)));
+    const rows = await s.ctx.db.rows(
+      s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, i)),
+    );
     expect(rows).toHaveLength(2);
     const first = rows.find((r) => r.note === 'on paper');
     const second = rows.find((r) => r.note === 'withdrawn');
@@ -589,7 +600,11 @@ describe('clients and the contact', () => {
       severity: 'warning',
     });
     await importOk(c, clientFile(id), { decisions: { [id]: merge(t, 'theirs') } }, false);
-    expect(await row(s, t)).toMatchObject({ is_client: false, client: null, privacy_class: 'private' });
+    expect(await row(s, t)).toMatchObject({
+      is_client: false,
+      client: null,
+      privacy_class: 'private',
+    });
   });
 });
 
@@ -660,7 +675,8 @@ describe('a commit that fails', () => {
     // and the account is not stuck busy
     expect((await importZip(c, zip, {}, true)).status).toBe(200);
     expect(
-      (await s.ctx.db.rows(s.ctx.db.select().from(attachments).where(eq(attachments.user_id, uid)))).length,
+      (await s.ctx.db.rows(s.ctx.db.select().from(attachments).where(eq(attachments.user_id, uid))))
+        .length,
     ).toBeGreaterThan(0);
   });
 });
@@ -745,7 +761,7 @@ describe('the other decisions and the hints', () => {
 
 describe('the account changes while the import runs', () => {
   /** Runs `during` just before the commit's transaction, as another request of the same account could. */
-  async function racing<T>(during: () => void | Promise<unknown>, go: () => Promise<T>): Promise<T> {
+  async function racing<T>(during: () => unknown, go: () => Promise<T>): Promise<T> {
     const db = s.ctx.db;
     const original = db.tx.bind(db);
     (db as unknown as { tx: unknown }).tx = async (fn: (tx: Exec) => Promise<unknown>) => {
@@ -776,10 +792,12 @@ describe('the account changes while the import runs', () => {
     const files = tree(s);
     const res = await racing(
       async () =>
-        await s.ctx.db.exec(s.ctx.db
-          .update(entities)
-          .set({ deleted_at: '2026-10-31T17:48:00+08:00' })
-          .where(eq(entities.id, t))),
+        await s.ctx.db.exec(
+          s.ctx.db
+            .update(entities)
+            .set({ deleted_at: '2026-10-31T17:48:00+08:00' })
+            .where(eq(entities.id, t)),
+        ),
       () => importZip(c, zip, { decisions: { [i]: merge(t) } }, false),
     );
     expect(res.status).toBe(422);
@@ -872,15 +890,15 @@ describe('a reading purged here', () => {
   it('is already here: a purge is not undone by a file', async () => {
     const i = newId();
     const rid = newId();
-    await s.ctx.db.exec(s.ctx.db
-      .insert(tombstones)
-      .values({
+    await s.ctx.db.exec(
+      s.ctx.db.insert(tombstones).values({
         id: newId(),
         record_type: 'reading',
         record_id: rid,
         purged_at: '2026-10-01T00:00:00+08:00',
         user_id: uid,
-      }));
+      }),
+    );
     const zip = transferZip({
       root: i,
       entities: [{ id: i, name: 'Purged Reading Person' }],
@@ -888,6 +906,8 @@ describe('a reading purged here', () => {
     });
     const done = await importOk(c, zip, {}, false);
     expect(done.readings).toEqual({ in_zip: 1, to_import: 0, already_here: 1, unresolved: 0 });
-    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, rid)))).toBeUndefined();
+    expect(
+      await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, rid))),
+    ).toBeUndefined();
   });
 });

@@ -7,8 +7,8 @@ import {
   shortId,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;

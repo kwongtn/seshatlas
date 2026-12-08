@@ -12,11 +12,11 @@ import { type EntityDetail, type EntityView, type ReadingDetail, shortId } from 
 import Database from 'better-sqlite3';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { backup } from '../backup/backup.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import { tokenFor } from '../mcp/fixtures-b.js';
 import { callTool } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 // Tokens that appear nowhere else: a scan for them is a scan for the spelling.
 const LATIN = 'Quorvath Illimbrook';
@@ -368,7 +368,9 @@ describe('purge', () => {
       )
     ).reading;
     expect(
-      JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM entities WHERE id = ?').get(e.id)),
+      JSON.stringify(
+        sqliteClient(s.ctx.db).prepare('SELECT * FROM entities WHERE id = ?').get(e.id),
+      ),
     ).toContain('Marcellus Hartigan-Roe');
     await c.ok(c.delete(`/api/entities/${e.id}`));
     await c.ok(
@@ -412,10 +414,16 @@ describe('purge', () => {
       }),
     );
     expect(
-      sqliteClient(s.ctx.db).prepare('SELECT question FROM readings WHERE id = ?').pluck().get(note.id),
+      sqliteClient(s.ctx.db)
+        .prepare('SELECT question FROM readings WHERE id = ?')
+        .pluck()
+        .get(note.id),
     ).toBe('About Leopold Wexcombe');
     expect(
-      sqliteClient(s.ctx.db).prepare('SELECT count(*) FROM entities WHERE id = ?').pluck().get(e.id),
+      sqliteClient(s.ctx.db)
+        .prepare('SELECT count(*) FROM entities WHERE id = ?')
+        .pluck()
+        .get(e.id),
     ).toBe(0);
   });
 });

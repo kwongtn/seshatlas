@@ -82,8 +82,10 @@ const LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
 export const chartSource = async (app: AppContext, userId: string | null): Promise<ChartSource> =>
   await settingsDoc(app, userId);
 
-export const chartSettings = async (app: AppContext, userId: string | null): Promise<ChartSettings> =>
-  resolveChartSettings((await settingsDoc(app, userId)).charts);
+export const chartSettings = async (
+  app: AppContext,
+  userId: string | null,
+): Promise<ChartSettings> => resolveChartSettings((await settingsDoc(app, userId)).charts);
 
 /**
  * What a chart reads of an entity. `type` and `property` are required keys (the entity row carries both): a subject built by hand
@@ -103,7 +105,8 @@ export interface ChartSubject {
 export const noonOf = (date: string, tz: string) => zonedTimestamp(`${date}T12:00:00`, tz);
 
 /** Today's date in the owner's zone. */
-export const todayOf = async (app: AppContext, tz: string) => (await serverNow(app, tz)).slice(0, 10);
+export const todayOf = async (app: AppContext, tz: string) =>
+  (await serverNow(app, tz)).slice(0, 10);
 
 /** Every error code has a reason: a code added to `ChartErrorCode` without a row here fails the type check. */
 export const REASON: Record<ChartErrorCode, ChartReason> = {
@@ -486,10 +489,9 @@ export async function ensureEntitySnapshots(
   const fresh = await entitySnapshots(app, src, row, stored, force);
   // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots.
   // scope: by id: purge-race check of the entity the caller just computed charts for
-  const alive = await app.db.row(app.db
-    .select({ id: entities.id })
-    .from(entities)
-    .where(eq(entities.id, row.id)));
+  const alive = await app.db.row(
+    app.db.select({ id: entities.id }).from(entities).where(eq(entities.id, row.id)),
+  );
   if (fresh.changed && alive) await writeSnapshots(app.db, owner, fresh.snapshots);
   return fresh;
 }

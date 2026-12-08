@@ -24,12 +24,12 @@ import {
   predictions,
   tags,
 } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { reindexReading } from '../readings/store.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { attrValue, escapeText, MirrorError, unescapeText } from './format.js';
 import { importMirror } from './import.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 /** Every file of a tree, path -> bytes; index.yaml without its exported_at line. */
 async function tree(root: string): Promise<Map<string, string>> {
@@ -263,8 +263,8 @@ describe('mirror round trip', () => {
       bundle_variant: 'full' as const,
     };
     const exportId = newId();
-    await db.exec(db.insert(exportRecords)
-      .values([
+    await db.exec(
+      db.insert(exportRecords).values([
         {
           id: exportId,
           user_id: userId,
@@ -293,7 +293,8 @@ describe('mirror round trip', () => {
           prompt_ref: null,
           created_at: ts(2),
         },
-      ]));
+      ]),
+    );
     const base = {
       reading_id: r1,
       reading_revision: 2,
@@ -316,8 +317,8 @@ describe('mirror round trip', () => {
     };
     const accepted = newId();
     const pending = newId();
-    await db.exec(db.insert(interpretations)
-      .values([
+    await db.exec(
+      db.insert(interpretations).values([
         {
           ...base,
           id: accepted,
@@ -379,10 +380,11 @@ describe('mirror round trip', () => {
           created_at: ts(7),
           deleted_at: ts(8),
         },
-      ]));
+      ]),
+    );
     const p1 = newId();
-    await db.exec(db.insert(predictions)
-      .values([
+    await db.exec(
+      db.insert(predictions).values([
         {
           id: p1,
           interpretation_id: accepted,
@@ -416,9 +418,10 @@ describe('mirror round trip', () => {
           updated_at: ts(9),
           deleted_at: ts(10),
         },
-      ]));
-    await db.exec(db.insert(followups)
-      .values([
+      ]),
+    );
+    await db.exec(
+      db.insert(followups).values([
         {
           id: newId(),
           reading_id: r1,
@@ -445,14 +448,15 @@ describe('mirror round trip', () => {
           updated_at: ts(12),
           deleted_at: null,
         },
-      ]));
+      ]),
+    );
     const photo = Buffer.from('not really a webp, but bytes are bytes');
     const sha = createHash('sha256').update(photo).digest('hex');
     const file = attachmentPath(a.ctx, sha, 'webp');
     await mkdir(join(file, '..'), { recursive: true });
     await writeFile(file, photo);
-    await db.exec(db.insert(attachments)
-      .values([
+    await db.exec(
+      db.insert(attachments).values([
         {
           id: newId(),
           user_id: userId,
@@ -504,17 +508,22 @@ describe('mirror round trip', () => {
           created_at: ts(16),
           deleted_at: null,
         },
-      ]));
-    await db.exec(db.update(tags)
-      .set({ color: '#aa3300', description: 'Day job' })
-      .where(eq(tags.name, 'work')));
-    await db.exec(db.insert(packOverlays)
-      .values({
+      ]),
+    );
+    await db.exec(
+      db
+        .update(tags)
+        .set({ color: '#aa3300', description: 'Day job' })
+        .where(eq(tags.name, 'work')),
+    );
+    await db.exec(
+      db.insert(packOverlays).values({
         user_id: userId,
         deck_id: 'rws-1909',
         doc: { locale: 'en', cards: { 'major-00': { keywords: ['leap'] } }, position_meanings: {} },
         updated_at: ts(17),
-      }));
+      }),
+    );
 
     await reindexReading(a.ctx, db, r1); // as the interpretation routes do
 

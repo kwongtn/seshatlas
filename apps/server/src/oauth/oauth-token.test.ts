@@ -3,6 +3,7 @@
 // refresh token rotation and reuse detection, revocation, audience binding, token endpoint limits.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { sha256Hex } from '../auth/crypto.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { verifyBearer } from './store.js';
 import {
@@ -21,7 +22,6 @@ import {
   resetOAuth,
   token,
 } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 beforeAll(async () => {
@@ -37,7 +37,8 @@ const tokens = async (res: Response) => {
   expect(res.status).toBe(200);
   return (await res.json()) as Tokens;
 };
-const valid = async (access: string) => await verifyBearer(srv.ctx, access, RESOURCE) !== undefined;
+const valid = async (access: string) =>
+  (await verifyBearer(srv.ctx, access, RESOURCE)) !== undefined;
 const count = (sql: string, ...args: unknown[]) =>
   (dbAll<{ n: number }>(srv, sql, ...args)[0] as { n: number }).n;
 const actions = () =>
@@ -259,7 +260,9 @@ describe('refresh tokens', () => {
       await refresh(srv.app, g.client_id, g.refresh_token, { scope: 'packs:read' }),
     );
     expect(narrow.scope).toBe('packs:read');
-    expect((await verifyBearer(srv.ctx, narrow.access_token, RESOURCE))?.scopes).toEqual(['packs:read']);
+    expect((await verifyBearer(srv.ctx, narrow.access_token, RESOURCE))?.scopes).toEqual([
+      'packs:read',
+    ]);
     // Narrowing sticks: the new refresh token cannot get back the scope that was dropped.
     await expectOAuthError(
       refresh(srv.app, g.client_id, narrow.refresh_token, { scope: 'packs:read readings:read' }),
@@ -268,7 +271,9 @@ describe('refresh tokens', () => {
     );
     const again = await tokens(await refresh(srv.app, g.client_id, narrow.refresh_token));
     expect(again.scope).toBe('packs:read');
-    expect((await verifyBearer(srv.ctx, again.access_token, RESOURCE))?.scopes).toEqual(['packs:read']);
+    expect((await verifyBearer(srv.ctx, again.access_token, RESOURCE))?.scopes).toEqual([
+      'packs:read',
+    ]);
   });
 
   it('a refresh with resource of another audience is invalid_target', async () => {
@@ -330,7 +335,9 @@ describe('audience binding', () => {
       return t;
     };
     // Control: the same row with the right resource is accepted (the helper builds valid rows).
-    expect((await verifyBearer(srv.ctx, insert(RESOURCE), RESOURCE))?.scopes).toEqual(['packs:read']);
+    expect((await verifyBearer(srv.ctx, insert(RESOURCE), RESOURCE))?.scopes).toEqual([
+      'packs:read',
+    ]);
     expect(await verifyBearer(srv.ctx, insert(`${RESOURCE}/`), RESOURCE)).toBeDefined();
     for (const resource of [
       'http://localhost/other',
@@ -341,16 +348,25 @@ describe('audience binding', () => {
       '',
       null,
     ])
-      expect(await verifyBearer(srv.ctx, insert(resource), RESOURCE), String(resource)).toBeUndefined();
+      expect(
+        await verifyBearer(srv.ctx, insert(resource), RESOURCE),
+        String(resource),
+      ).toBeUndefined();
     // The server also asks for its own audience: a good token is no good for another one, or for none.
     const good = insert(RESOURCE);
     expect(await verifyBearer(srv.ctx, good, 'http://evil.example/mcp')).toBeUndefined();
     expect(await verifyBearer(srv.ctx, good, 'http://localhost/other')).toBeUndefined();
     expect(await verifyBearer(srv.ctx, good, null)).toBeUndefined();
     // Other ways a row is not a live access token.
-    expect(await verifyBearer(srv.ctx, insert(RESOURCE, { kind: 'refresh' }), RESOURCE)).toBeUndefined();
-    expect(await verifyBearer(srv.ctx, insert(RESOURCE, { expires: now }), RESOURCE)).toBeUndefined();
-    expect(await verifyBearer(srv.ctx, insert(RESOURCE, { revoked: now }), RESOURCE)).toBeUndefined();
+    expect(
+      await verifyBearer(srv.ctx, insert(RESOURCE, { kind: 'refresh' }), RESOURCE),
+    ).toBeUndefined();
+    expect(
+      await verifyBearer(srv.ctx, insert(RESOURCE, { expires: now }), RESOURCE),
+    ).toBeUndefined();
+    expect(
+      await verifyBearer(srv.ctx, insert(RESOURCE, { revoked: now }), RESOURCE),
+    ).toBeUndefined();
     expect(await verifyBearer(srv.ctx, `sla_${'a'.repeat(300)}`, RESOURCE)).toBeUndefined();
     expect(await verifyBearer(srv.ctx, '', RESOURCE)).toBeUndefined();
   });

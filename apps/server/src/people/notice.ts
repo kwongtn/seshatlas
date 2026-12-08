@@ -7,25 +7,32 @@ import type { Exec } from '../db/exec.js';
 import { auditEvents } from '../db/schema.js';
 import { writeAudit } from './audit.js';
 
-async function pendingReset(db: Exec, userId: string): Promise<{ id: string; created_at: string } | undefined> {
-  const last = await db.row(db
-    .select({ id: auditEvents.id, created_at: auditEvents.created_at })
-    .from(auditEvents)
-    .where(and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'account.reset')))
-    .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
-    .limit(1));
+async function pendingReset(
+  db: Exec,
+  userId: string,
+): Promise<{ id: string; created_at: string } | undefined> {
+  const last = await db.row(
+    db
+      .select({ id: auditEvents.id, created_at: auditEvents.created_at })
+      .from(auditEvents)
+      .where(and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'account.reset')))
+      .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
+      .limit(1),
+  );
   if (!last) return undefined;
-  const seen = await db.row(db
-    .select({ id: auditEvents.id })
-    .from(auditEvents)
-    .where(
-      and(
-        eq(auditEvents.user_id, userId),
-        eq(auditEvents.action, 'account.reset_dismissed'),
-        eq(auditEvents.target_id, last.id),
-      ),
-    )
-    .limit(1));
+  const seen = await db.row(
+    db
+      .select({ id: auditEvents.id })
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.user_id, userId),
+          eq(auditEvents.action, 'account.reset_dismissed'),
+          eq(auditEvents.target_id, last.id),
+        ),
+      )
+      .limit(1),
+  );
   return seen ? undefined : last;
 }
 

@@ -3,11 +3,11 @@
 // pending text, the canonical card lookup). Nothing here draws or casts (P1, P2).
 import type { ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { ALL_GRANTABLE, failure, okJson, tokenWith } from './fixtures-a.js';
 import { addPending, tokenFor } from './fixtures-b.js';
 import { callTool } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 let owner: TestClient;

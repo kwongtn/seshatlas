@@ -1,10 +1,10 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 // Which zone a server-written stamp is in (MU.1): the caller's (`reqNow`), a given person's (`userTz`), or the instance's.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { sqliteClient } from './db/sqlite.js';
 import type { Req } from './http/request.js';
 import { type TestClient, type TestServer, testServer } from './test/harness.js';
 import { instanceTz, reqNow, reqTz, serverNow, userTz } from './time.js';
-import { sqliteClient } from './db/sqlite.js';
 
 // The harness clock is 2026-10-31T09:48:00Z: 17:48 in Kuala Lumpur, 05:48 in New York (daylight time until 1 November).
 let s: TestServer;
@@ -50,7 +50,9 @@ describe('reqNow', () => {
     const user = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string };
     const req = { app: s.ctx, session: { userId: user.id, role: 'admin' } } as unknown as Req;
     expect(await reqTz(req)).toBe('Asia/Kuala_Lumpur');
-    sqliteClient(s.ctx.db).prepare("UPDATE settings SET data = json_set(data, '$.tz', 'UTC')").run();
+    sqliteClient(s.ctx.db)
+      .prepare("UPDATE settings SET data = json_set(data, '$.tz', 'UTC')")
+      .run();
     expect(await reqNow(req)).toBe('2026-10-31T17:48:00+08:00'); // still the zone read first
     expect(await reqTz(req)).toBe('Asia/Kuala_Lumpur'); // cached on the request, not read again
     expect(await userTz(s.ctx, user.id)).toBe('UTC'); // a new request reads it afresh

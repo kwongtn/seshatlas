@@ -70,18 +70,18 @@ export async function createRequest(
     // Nothing else sweeps between registrations and visits to Connected apps: an app that asks again and again must not
     // grow the table without end (K9). An hour after a request ended it is of no use to anyone.
     // scope: global expiry prune of requests that ended an hour ago, every account's
-    await tx.exec(tx.delete(oauthRequests)
-      .where(lt(oauthRequests.expires_ms, now - 3_600_000)));
+    await tx.exec(tx.delete(oauthRequests).where(lt(oauthRequests.expires_ms, now - 3_600_000)));
     // scope: a new request has no account until a session opens it (claimRequest, MU.4)
-    await tx.exec(tx.insert(oauthRequests)
-      .values({
+    await tx.exec(
+      tx.insert(oauthRequests).values({
         ...r,
         id,
         created_ms: now,
         expires_ms: now + REQUEST_TTL_MS,
         status: 'open',
         user_id: null,
-      }));
+      }),
+    );
     // Defaults are the server's choice, not something the app asked for.
     if (!r.scope_defaulted) await noteRequested(tx, r.client_id, r.scopes);
   });
@@ -93,31 +93,48 @@ export async function createRequest(
  * on nobody else can read or decide it. A foreign request and an unknown id are the same answer (undefined), so a request id
  * proves nothing to another account. Any state of the request is returned (open, decided or expired).
  */
-export async function claimRequest(app: AppContext, id: string, userId: string): Promise<RequestRow | undefined> {
+export async function claimRequest(
+  app: AppContext,
+  id: string,
+  userId: string,
+): Promise<RequestRow | undefined> {
   return await app.db.tx(async (tx) => {
-    await tx.exec(tx.update(oauthRequests)
-      .set({ user_id: userId })
-      .where(and(eq(oauthRequests.id, id), isNull(oauthRequests.user_id))));
-    return await tx.row(tx
-      .select()
-      .from(oauthRequests)
-      .where(and(eq(oauthRequests.id, id), eq(oauthRequests.user_id, userId))));
+    await tx.exec(
+      tx
+        .update(oauthRequests)
+        .set({ user_id: userId })
+        .where(and(eq(oauthRequests.id, id), isNull(oauthRequests.user_id))),
+    );
+    return await tx.row(
+      tx
+        .select()
+        .from(oauthRequests)
+        .where(and(eq(oauthRequests.id, id), eq(oauthRequests.user_id, userId))),
+    );
   });
 }
 
 /** The account that opened a request gives it up (the person switches account); only an open request, only by its holder. */
-export async function releaseRequest(app: AppContext, id: string, userId: string): Promise<boolean> {
+export async function releaseRequest(
+  app: AppContext,
+  id: string,
+  userId: string,
+): Promise<boolean> {
   return (
-    (await app.db.exec(app.db
-      .update(oauthRequests)
-      .set({ user_id: null })
-      .where(
-        and(
-          eq(oauthRequests.id, id),
-          eq(oauthRequests.user_id, userId),
-          eq(oauthRequests.status, 'open'),
-        ),
-      ))).changes === 1
+    (
+      await app.db.exec(
+        app.db
+          .update(oauthRequests)
+          .set({ user_id: null })
+          .where(
+            and(
+              eq(oauthRequests.id, id),
+              eq(oauthRequests.user_id, userId),
+              eq(oauthRequests.status, 'open'),
+            ),
+          ),
+      )
+    ).changes === 1
   );
 }
 
@@ -135,17 +152,21 @@ async function decideRequest(
   now: number,
 ): Promise<boolean> {
   return (
-    (await db.exec(db
-      .update(oauthRequests)
-      .set({ status })
-      .where(
-        and(
-          eq(oauthRequests.id, id),
-          eq(oauthRequests.user_id, userId),
-          eq(oauthRequests.status, 'open'),
-          gt(oauthRequests.expires_ms, now),
-        ),
-      ))).changes === 1
+    (
+      await db.exec(
+        db
+          .update(oauthRequests)
+          .set({ status })
+          .where(
+            and(
+              eq(oauthRequests.id, id),
+              eq(oauthRequests.user_id, userId),
+              eq(oauthRequests.status, 'open'),
+              gt(oauthRequests.expires_ms, now),
+            ),
+          ),
+      )
+    ).changes === 1
   );
 }
 
@@ -174,40 +195,41 @@ export async function approveRequest(
   const now = app.clock();
   return await app.db.tx(async (tx) => {
     // scope: the client the request names; it is bound to its first approver below, and a foreign one is refused (T8)
-    const client = await tx.row(tx
-      .select()
-      .from(oauthClients)
-      .where(eq(oauthClients.id, request.client_id)));
+    const client = await tx.row(
+      tx.select().from(oauthClients).where(eq(oauthClients.id, request.client_id)),
+    );
     if (!client || client.status === 'revoked') return undefined;
     // Before anything is claimed or written: an app set up by another account keeps its owner, scopes and redaction.
     assertClientUsable(client, userId);
     const first = client.status === 'pending';
     // An unapproved registration past its 24 h is gone, even if the sweep has not run yet.
     if (first && (client.expires_ms ?? 0) <= now) return undefined;
-    if (!await decideRequest(tx, request.id, userId, 'approved', now)) return undefined;
+    if (!(await decideRequest(tx, request.id, userId, 'approved', now))) return undefined;
     // The first approver binds the client; the same account approving again keeps today's behaviour. The owner test is in
     // the statement as well, so a client bound between the read above and here is still not taken over.
-    const bound = await tx.exec(tx
-      .update(oauthClients)
-      .set({
-        status: 'approved',
-        user_id: userId,
-        approved_at: client.approved_at ?? await userNow(app, userId),
-        expires_ms: null,
-        redaction_profile: a.redaction_profile,
-        can_see_clients: a.can_see_clients,
-      })
-      .where(
-        and(
-          eq(oauthClients.id, client.id),
-          or(isNull(oauthClients.user_id), eq(oauthClients.user_id, userId)),
+    const bound = await tx.exec(
+      tx
+        .update(oauthClients)
+        .set({
+          status: 'approved',
+          user_id: userId,
+          approved_at: client.approved_at ?? (await userNow(app, userId)),
+          expires_ms: null,
+          redaction_profile: a.redaction_profile,
+          can_see_clients: a.can_see_clients,
+        })
+        .where(
+          and(
+            eq(oauthClients.id, client.id),
+            or(isNull(oauthClients.user_id), eq(oauthClients.user_id, userId)),
+          ),
         ),
-      ));
+    );
     if (bound.changes !== 1) throw new AppError('APP_FOREIGN_USER');
     await setClientScopes(app, tx, client.id, a.scopes);
     const grantId = newGrantId();
-    await tx.exec(tx.insert(oauthGrants)
-      .values({
+    await tx.exec(
+      tx.insert(oauthGrants).values({
         id: grantId,
         client_id: client.id,
         user_id: userId,
@@ -215,10 +237,11 @@ export async function approveRequest(
         resource: request.resource,
         created_ms: now,
         revoked_ms: null,
-      }));
+      }),
+    );
     const code = newSecret('code');
-    await tx.exec(tx.insert(oauthCodes)
-      .values({
+    await tx.exec(
+      tx.insert(oauthCodes).values({
         code_hash: sha256Hex(code),
         grant_id: grantId,
         client_id: client.id,
@@ -228,7 +251,8 @@ export async function approveRequest(
         scopes: a.scopes,
         expires_ms: now + CODE_TTL_MS,
         used_ms: null,
-      }));
+      }),
+    );
     await recordAudit(app, tx, {
       userId,
       actor: 'user',
@@ -251,9 +275,13 @@ export async function approveRequest(
   });
 }
 
-export async function denyRequest(app: AppContext, userId: string, request: RequestRow): Promise<boolean> {
+export async function denyRequest(
+  app: AppContext,
+  userId: string,
+  request: RequestRow,
+): Promise<boolean> {
   return await app.db.tx(async (tx) => {
-    if (!await decideRequest(tx, request.id, userId, 'denied', app.clock())) return false;
+    if (!(await decideRequest(tx, request.id, userId, 'denied', app.clock()))) return false;
     await recordAudit(app, tx, {
       userId,
       actor: 'user',
@@ -288,8 +316,8 @@ async function issuePair(
     revoked_ms: null,
   };
   // scope: base is built above with user_id: grant.user_id
-  await db.exec(db.insert(oauthTokens)
-    .values([
+  await db.exec(
+    db.insert(oauthTokens).values([
       { ...base, token_hash: sha256Hex(access), kind: 'access', expires_ms: now + ACCESS_TTL_MS },
       {
         ...base,
@@ -297,7 +325,8 @@ async function issuePair(
         kind: 'refresh',
         expires_ms: now + REFRESH_TTL_MS,
       },
-    ]));
+    ]),
+  );
   return {
     access_token: access,
     token_type: 'Bearer',
@@ -310,26 +339,42 @@ async function issuePair(
 export async function revokeGrant(app: AppContext, db: Exec, grantId: string): Promise<void> {
   const now = app.clock();
   // scope: by grant id taken from a presented code or refresh token
-  await db.exec(db.update(oauthGrants)
-    .set({ revoked_ms: now })
-    .where(and(eq(oauthGrants.id, grantId), isNull(oauthGrants.revoked_ms))));
+  await db.exec(
+    db
+      .update(oauthGrants)
+      .set({ revoked_ms: now })
+      .where(and(eq(oauthGrants.id, grantId), isNull(oauthGrants.revoked_ms))),
+  );
   // scope: tokens of the grant id taken from a presented code or refresh token
-  await db.exec(db.update(oauthTokens)
-    .set({ revoked_ms: now })
-    .where(and(eq(oauthTokens.grant_id, grantId), isNull(oauthTokens.revoked_ms))));
+  await db.exec(
+    db
+      .update(oauthTokens)
+      .set({ revoked_ms: now })
+      .where(and(eq(oauthTokens.grant_id, grantId), isNull(oauthTokens.revoked_ms))),
+  );
 }
 
 /** Revokes a client and everything it holds; later calls with its tokens fail at once. */
-export async function revokeClientTokens(app: AppContext, db: Exec, clientId: string): Promise<void> {
+export async function revokeClientTokens(
+  app: AppContext,
+  db: Exec,
+  clientId: string,
+): Promise<void> {
   const now = app.clock();
   // scope: by client id after own(clientById, userId) in the revoke and delete routes
-  await db.exec(db.update(oauthGrants)
-    .set({ revoked_ms: now })
-    .where(and(eq(oauthGrants.client_id, clientId), isNull(oauthGrants.revoked_ms))));
+  await db.exec(
+    db
+      .update(oauthGrants)
+      .set({ revoked_ms: now })
+      .where(and(eq(oauthGrants.client_id, clientId), isNull(oauthGrants.revoked_ms))),
+  );
   // scope: by client id after own(clientById, userId) in the revoke and delete routes
-  await db.exec(db.update(oauthTokens)
-    .set({ revoked_ms: now })
-    .where(and(eq(oauthTokens.client_id, clientId), isNull(oauthTokens.revoked_ms))));
+  await db.exec(
+    db
+      .update(oauthTokens)
+      .set({ revoked_ms: now })
+      .where(and(eq(oauthTokens.client_id, clientId), isNull(oauthTokens.revoked_ms))),
+  );
 }
 
 // ---- authorization_code grant ----
@@ -349,24 +394,32 @@ export async function exchangeCode(app: AppContext, x: CodeExchange): Promise<To
   const bad = () =>
     new OAuthFailure('invalid_grant', 'The authorization code is invalid or expired.');
   const hash = sha256Hex(x.code);
-  const row = await app.db.row(app.db.select().from(oauthCodes).where(eq(oauthCodes.code_hash, hash)));
+  const row = await app.db.row(
+    app.db.select().from(oauthCodes).where(eq(oauthCodes.code_hash, hash)),
+  );
   if (!row || row.client_id !== x.client.id) throw bad();
   // Claim the code first, in its own statement: a replay or a wrong verifier burns it for good.
   const claimed =
-    (await app.db.exec(app.db
-      .update(oauthCodes)
-      .set({ used_ms: now })
-      .where(and(eq(oauthCodes.code_hash, hash), isNull(oauthCodes.used_ms))))).changes === 1;
+    (
+      await app.db.exec(
+        app.db
+          .update(oauthCodes)
+          .set({ used_ms: now })
+          .where(and(eq(oauthCodes.code_hash, hash), isNull(oauthCodes.used_ms))),
+      )
+    ).changes === 1;
   if (!claimed) {
     // RFC 6749 section 4.1.2 / RFC 9700 section 4.5: a reused code revokes what it produced.
     await app.db.tx(async (tx) => {
       await revokeGrant(app, tx, row.grant_id);
       // The account whose grant this is sees the event on its own audit page (MU.6): a row with no account is on nobody's.
       // scope: grant of the authorization code being replayed; the code row is bound to it
-      const owner = await tx.row(tx
-        .select({ user_id: oauthGrants.user_id })
-        .from(oauthGrants)
-        .where(eq(oauthGrants.id, row.grant_id)));
+      const owner = await tx.row(
+        tx
+          .select({ user_id: oauthGrants.user_id })
+          .from(oauthGrants)
+          .where(eq(oauthGrants.id, row.grant_id)),
+      );
       await recordAudit(app, tx, {
         userId: owner?.user_id ?? null,
         actor: `oauth:${x.client.id}`,
@@ -394,7 +447,9 @@ export async function exchangeCode(app: AppContext, x: CodeExchange): Promise<To
     throw new OAuthFailure('invalid_target', 'resource does not match the authorization request.');
   return await app.db.tx(async (tx) => {
     // scope: grant of the authorization code being exchanged; the code row is bound to its user
-    const grant = await tx.row(tx.select().from(oauthGrants).where(eq(oauthGrants.id, row.grant_id)));
+    const grant = await tx.row(
+      tx.select().from(oauthGrants).where(eq(oauthGrants.id, row.grant_id)),
+    );
     if (!grant || grant.revoked_ms !== null) throw bad();
     const scopes = intersect(row.scopes, x.client.scopes);
     if (scopes.length === 0) throw new OAuthFailure('invalid_scope', 'No scope is granted.');
@@ -428,17 +483,21 @@ export async function refreshTokens(app: AppContext, x: RefreshExchange): Promis
     new OAuthFailure('invalid_grant', 'The refresh token is invalid or expired.');
   const hash = sha256Hex(x.refreshToken);
   // scope: refresh-token lookup by hash before the user is known; the client is compared next
-  const row = await app.db.row(app.db
-    .select()
-    .from(oauthTokens)
-    .where(and(eq(oauthTokens.token_hash, hash), eq(oauthTokens.kind, 'refresh'))));
+  const row = await app.db.row(
+    app.db
+      .select()
+      .from(oauthTokens)
+      .where(and(eq(oauthTokens.token_hash, hash), eq(oauthTokens.kind, 'refresh'))),
+  );
   if (!row || row.client_id !== x.client.id || !row.grant_id) throw invalid();
   const grantId = row.grant_id;
   // scope: grant of the refresh token just found
-  const grant = await app.db.row(app.db.select().from(oauthGrants).where(eq(oauthGrants.id, grantId)));
+  const grant = await app.db.row(
+    app.db.select().from(oauthGrants).where(eq(oauthGrants.id, grantId)),
+  );
   if (!grant || grant.revoked_ms !== null || row.revoked_ms !== null) throw invalid();
   // A disabled or removed account cannot mint new tokens from an old refresh token.
-  if (!await accountActive(app, grant.user_id)) throw invalid();
+  if (!(await accountActive(app, grant.user_id))) throw invalid();
   // OAuth 2.1 section 4.3.1 / RFC 9700 section 4.14: a rotated token came back, so one copy is stolen.
   const reuse = async () => {
     await app.db.tx(async (tx) => {
@@ -471,10 +530,14 @@ export async function refreshTokens(app: AppContext, x: RefreshExchange): Promis
   const pair = await app.db.tx(async (tx) => {
     // scope: rotates the refresh token found by its hash above
     const claimed =
-      (await tx.exec(tx
-        .update(oauthTokens)
-        .set({ used_ms: now })
-        .where(and(eq(oauthTokens.token_hash, hash), isNull(oauthTokens.used_ms))))).changes === 1;
+      (
+        await tx.exec(
+          tx
+            .update(oauthTokens)
+            .set({ used_ms: now })
+            .where(and(eq(oauthTokens.token_hash, hash), isNull(oauthTokens.used_ms))),
+        )
+      ).changes === 1;
     return claimed ? await issuePair(app, tx, grant, x.client, scopes) : undefined;
   });
   if (!pair) throw await reuse();
@@ -484,21 +547,30 @@ export async function refreshTokens(app: AppContext, x: RefreshExchange): Promis
 // ---- RFC 7009 revocation ----
 
 /** Revokes a token the client owns; unknown tokens and other clients' tokens are ignored (RFC 7009 section 2.2). */
-export async function revokeToken(app: AppContext, client: ClientRow, token: string): Promise<void> {
+export async function revokeToken(
+  app: AppContext,
+  client: ClientRow,
+  token: string,
+): Promise<void> {
   await app.db.tx(async (tx) => {
     // scope: token lookup by hash (RFC 7009); the client is compared next
-    const row = await tx.row(tx
-      .select()
-      .from(oauthTokens)
-      .where(eq(oauthTokens.token_hash, sha256Hex(token))));
+    const row = await tx.row(
+      tx
+        .select()
+        .from(oauthTokens)
+        .where(eq(oauthTokens.token_hash, sha256Hex(token))),
+    );
     if (!row || row.client_id !== client.id || row.kind === 'pat') return;
     // A refresh token revokes the whole grant; an access token only itself.
     // scope: revokes the token found by its hash above
     if (row.kind === 'refresh' && row.grant_id) await revokeGrant(app, tx, row.grant_id);
     else
-      await tx.exec(tx.update(oauthTokens)
-        .set({ revoked_ms: app.clock() })
-        .where(eq(oauthTokens.token_hash, row.token_hash)));
+      await tx.exec(
+        tx
+          .update(oauthTokens)
+          .set({ revoked_ms: app.clock() })
+          .where(eq(oauthTokens.token_hash, row.token_hash)),
+      );
     await recordAudit(app, tx, {
       userId: row.user_id,
       actor: `oauth:${client.id}`,
@@ -530,8 +602,11 @@ const LAST_USED_EVERY_MS = 60_000;
 /** The account exists and is active (a disabled account keeps its rows, and none of them works). */
 async function accountActive(app: AppContext, userId: string): Promise<boolean> {
   return (
-    (await app.db.row(app.db.select({ status: users.status }).from(users).where(eq(users.id, userId))))
-      ?.status === 'active'
+    (
+      await app.db.row(
+        app.db.select({ status: users.status }).from(users).where(eq(users.id, userId)),
+      )
+    )?.status === 'active'
   );
 }
 
@@ -547,34 +622,42 @@ export async function verifyBearer(
   if (token.length > 256) return undefined;
   const now = app.clock();
   // scope: bearer lookup by token hash before the user is known
-  const t = await app.db.row(app.db
-    .select()
-    .from(oauthTokens)
-    .where(eq(oauthTokens.token_hash, sha256Hex(token))));
+  const t = await app.db.row(
+    app.db
+      .select()
+      .from(oauthTokens)
+      .where(eq(oauthTokens.token_hash, sha256Hex(token))),
+  );
   if (!t || t.kind === 'refresh' || t.revoked_ms !== null || t.expires_ms <= now) return undefined;
   if (t.kind === 'access') {
     // RFC 8707 / MCP authorization: only tokens issued for this resource.
     if (!resource || !t.resource || !sameResource(t.resource, resource)) return undefined;
   }
   // scope: client of the token just found
-  const client = await app.db.row(app.db.select().from(oauthClients).where(eq(oauthClients.id, t.client_id)));
+  const client = await app.db.row(
+    app.db.select().from(oauthClients).where(eq(oauthClients.id, t.client_id)),
+  );
   if (client?.status !== 'approved') return undefined;
   // A disabled or removed account has no live token, even while its rows are still valid (revoking them is the account's
   // disable, reset and delete; this check is the backstop that makes it hold at once).
-  if (!await accountActive(app, t.user_id)) return undefined;
+  if (!(await accountActive(app, t.user_id))) return undefined;
   if (t.grant_id) {
     // scope: grant of the token just found
-    const g = await app.db.row(app.db.select().from(oauthGrants).where(eq(oauthGrants.id, t.grant_id)));
+    const g = await app.db.row(
+      app.db.select().from(oauthGrants).where(eq(oauthGrants.id, t.grant_id)),
+    );
     if (!g || g.revoked_ms !== null) return undefined;
   }
   const scopes = intersect(t.scopes, client.scopes);
   if (scopes.length === 0) return undefined;
   if (client.last_used_ms === null || now - client.last_used_ms >= LAST_USED_EVERY_MS)
     // scope: client of the token just found: stamps last use
-    await app.db.exec(app.db
-      .update(oauthClients)
-      .set({ last_used_ms: now, last_used_at: await userNow(app, t.user_id) })
-      .where(eq(oauthClients.id, client.id)));
+    await app.db.exec(
+      app.db
+        .update(oauthClients)
+        .set({ last_used_ms: now, last_used_at: await userNow(app, t.user_id) })
+        .where(eq(oauthClients.id, client.id)),
+    );
   return {
     clientId: client.id,
     clientName: client.name,
@@ -608,8 +691,8 @@ export async function createLocalToken(
   const now = app.clock();
   const token = newSecret('pat');
   await app.db.tx(async (tx) => {
-    await tx.exec(tx.insert(oauthClients)
-      .values({
+    await tx.exec(
+      tx.insert(oauthClients).values({
         id: clientId,
         user_id: userId,
         kind: 'local',
@@ -632,9 +715,10 @@ export async function createLocalToken(
         revoked_at: null,
         last_used_at: null,
         last_used_ms: null,
-      }));
-    await tx.exec(tx.insert(oauthTokens)
-      .values({
+      }),
+    );
+    await tx.exec(
+      tx.insert(oauthTokens).values({
         token_hash: sha256Hex(token),
         kind: 'pat',
         grant_id: null,
@@ -646,7 +730,8 @@ export async function createLocalToken(
         expires_ms: now + input.expires_in_days * 86_400_000,
         used_ms: null,
         revoked_ms: null,
-      }));
+      }),
+    );
     await recordAudit(app, tx, {
       userId,
       actor: 'user',

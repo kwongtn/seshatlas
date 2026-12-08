@@ -5,6 +5,7 @@
 // on the cookie-authenticated /api surface.
 import { TOOLS } from '@seshatlas/mcp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { connect, RESOURCE } from '../oauth/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import {
@@ -23,7 +24,6 @@ import {
 } from './fixtures-a.js';
 import { hostAllowed, originAllowed } from './http.js';
 import { callTool, HEADERS, localToken, rpc } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const METADATA = 'http://localhost/.well-known/oauth-protected-resource/mcp';
 const MISSING = '01a1915b-e080-7257-b9b2-4b8f561d0000';

@@ -45,9 +45,8 @@ export async function exportEntity(req: Req, id: string): Promise<Response> {
     files[path] = [await readFile(from), { level: 0 }]; // photos are already compressed
   const zip = zipSync(files, { mtime: MTIME });
   const sha256 = createHash('sha256').update(zip).digest('hex');
-  await app.db.exec(app.db
-    .insert(auditEvents)
-    .values({
+  await app.db.exec(
+    app.db.insert(auditEvents).values({
       id: newId(),
       user_id: uid(req),
       actor: 'user',
@@ -61,7 +60,8 @@ export async function exportEntity(req: Req, id: string): Promise<Response> {
         sha256,
       },
       created_at: await reqNow(req),
-    }));
+    }),
+  );
   return new Response(zip, {
     headers: {
       'content-type': 'application/zip',

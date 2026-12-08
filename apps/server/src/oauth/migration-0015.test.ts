@@ -11,9 +11,9 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { afterAll, describe, expect, it } from 'vitest';
 import { bootAccounts } from '../auth/accounts.js';
 import { migrationsDir } from '../db/open.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { storedInstanceMcp } from '../settings/mcp.js';
 import { testServer } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'seshatlas-m15-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

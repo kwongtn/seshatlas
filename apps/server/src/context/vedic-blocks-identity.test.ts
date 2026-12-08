@@ -50,16 +50,18 @@ const INPUT = { occurred_at: WHEN.at, tz: WHEN.tz, birth: SUBJECT.birth, gender:
 const opts = (v?: Parameters<typeof source>[0]) => chartOptionsFor(f.s.ctx, 'vedic', source(v));
 const key = (v?: Parameters<typeof source>[0]) => inputHash(vedic(), INPUT, opts(v));
 const stored = async () =>
-  await f.s.ctx.db.rows(f.s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, f.entityId),
-        eq(contextSnapshots.provider_id, 'vedic'),
+  await f.s.ctx.db.rows(
+    f.s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, f.entityId),
+          eq(contextSnapshots.provider_id, 'vedic'),
+        ),
       ),
-    ));
+  );
 const HEADINGS = ['### Divisional charts', '### Ashtakavarga', '### Rule held'];
 const BLOCK_OPTION_KEYS = [...BLOCK_KEYS];
 const text = (p: unknown) => chartText('vedic', p, 'en', []);

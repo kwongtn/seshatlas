@@ -17,8 +17,8 @@ export interface AuditInput {
 
 export async function recordAudit(app: AppContext, db: Exec, e: AuditInput): Promise<string> {
   const id = newId();
-  await db.exec(db.insert(auditEvents)
-    .values({
+  await db.exec(
+    db.insert(auditEvents).values({
       id,
       user_id: e.userId,
       actor: e.actor,
@@ -27,6 +27,7 @@ export async function recordAudit(app: AppContext, db: Exec, e: AuditInput): Pro
       target_id: e.targetId ?? null,
       details: e.details ?? {},
       created_at: await userNow(app, e.userId),
-    }));
+    }),
+  );
   return id;
 }

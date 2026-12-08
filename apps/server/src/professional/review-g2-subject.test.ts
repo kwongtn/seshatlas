@@ -9,8 +9,8 @@ import { unzipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachmentPath } from '../attachments/files.js';
 import { attachments } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -47,9 +47,8 @@ async function photoOf(readingId: string, bytes: Buffer) {
   await mkdir(dirname(attachmentPath(s.ctx, real, 'webp')), { recursive: true });
   await writeFile(attachmentPath(s.ctx, real, 'webp'), bytes);
   const owner = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').pluck().get() as string;
-  await s.ctx.db.exec(s.ctx.db
-    .insert(attachments)
-    .values({
+  await s.ctx.db.exec(
+    s.ctx.db.insert(attachments).values({
       id: newId(),
       user_id: owner,
       owner_type: 'reading',
@@ -65,7 +64,8 @@ async function photoOf(readingId: string, bytes: Buffer) {
       exif_stripped: true,
       created_at: '2026-10-31T17:10:00+08:00',
       deleted_at: null,
-    }));
+    }),
+  );
   return real;
 }
 

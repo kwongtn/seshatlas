@@ -11,6 +11,7 @@ import {
 } from '@seshatlas/core';
 import { TOOLS } from '@seshatlas/mcp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import {
   authorize,
   connect,
@@ -33,7 +34,6 @@ import {
   tokenWith,
 } from './fixtures-a.js';
 import { callTool, rpc } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const METADATA = 'http://localhost/.well-known/oauth-protected-resource/mcp';
 const MISSING = '01a1915b-e080-7257-b9b2-4b8f561d0000';

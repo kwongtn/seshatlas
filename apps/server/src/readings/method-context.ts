@@ -67,7 +67,10 @@ export async function pickMethodPack(
   const choices = methodChoices(app);
   let r = resolveMethodPack(choices, method, { recorded });
   if (r.substituted)
-    r = resolveMethodPack(choices, method, { recorded, active: await activeMethodPacks(app, userId) });
+    r = resolveMethodPack(choices, method, {
+      recorded,
+      active: await activeMethodPacks(app, userId),
+    });
   return { row: r.pack?.row, recorded: r.recorded, substituted: r.substituted };
 }
 
@@ -92,7 +95,11 @@ export async function methodDataFor(
 }
 
 /** The pack ref a new reading of `method` is saved with: the person's active pack; null if none serves it. */
-export async function activeMethodRef(app: AppContext, userId: string, method: string): Promise<string | null> {
+export async function activeMethodRef(
+  app: AppContext,
+  userId: string,
+  method: string,
+): Promise<string | null> {
   const p = activeMethodPack(methodChoices(app), method, await activeMethodPacks(app, userId));
   return p ? refOf(p.row) : null;
 }
@@ -172,7 +179,11 @@ export async function adapterContext(
 }
 
 /** The reading view's adapter output: facts as in the bundle sidecar (`{ adapter, ...facts }`) and warnings. */
-export async function readingMethodView(app: AppContext, r: ReadingForContext, userId: string | null) {
+export async function readingMethodView(
+  app: AppContext,
+  r: ReadingForContext,
+  userId: string | null,
+) {
   const ctx = await adapterContext(app, r, userId);
   const facts = deriveFacts(r, ctx);
   return {

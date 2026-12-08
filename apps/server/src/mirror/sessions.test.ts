@@ -7,10 +7,10 @@ import { join } from 'node:path';
 import type { EntityView, ReadingDetail, ReportView } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readings } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { importMirror } from './import.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const SESSION = {
   duration_min: 50,
@@ -88,7 +88,11 @@ describe('sessions in the mirror', () => {
       if (text.includes(reportId)) mentions.push(f);
     }
     expect(mentions).toEqual(['records.yaml']);
-    expect(sqliteClient(b.ctx.db).prepare('SELECT count(*) AS n FROM reports').get()).toEqual({ n: 0 });
-    expect(sqliteClient(a.ctx.db).prepare('SELECT count(*) AS n FROM reports').get()).toEqual({ n: 1 });
+    expect(sqliteClient(b.ctx.db).prepare('SELECT count(*) AS n FROM reports').get()).toEqual({
+      n: 0,
+    });
+    expect(sqliteClient(a.ctx.db).prepare('SELECT count(*) AS n FROM reports').get()).toEqual({
+      n: 1,
+    });
   });
 });

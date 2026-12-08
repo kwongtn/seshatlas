@@ -4,6 +4,7 @@
 // trashed records do not exist for an app; birth data is coarsened; an app cannot choose its own profile.
 import type { EntityView } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { buildWorld, EMAIL, errorCode, leak, tokenFor, type World } from './fixtures-b.js';
 import {
@@ -16,7 +17,6 @@ import {
   scopesExcept,
   withTrailer,
 } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 let w: World;
@@ -530,7 +530,9 @@ describe('birth data', () => {
 describe('an app cannot choose its profile', () => {
   it('rejects a redaction_profile argument as unknown, and writes no export for it', async () => {
     const { token } = await tokenFor(srv, { redaction_profile: 'pseudonymize' });
-    const before = sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as {
+    const before = sqliteClient(srv.ctx.db)
+      .prepare('SELECT count(*) AS n FROM export_records')
+      .get() as {
       n: number;
     };
     const flat = await tool(token, 'get_context_bundle', {
@@ -556,7 +558,9 @@ describe('an app cannot choose its profile', () => {
       expect(r.isError, name).toBe(true);
       expect(leak(r.rpc.raw), name).toBeUndefined();
     }
-    const after = sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as {
+    const after = sqliteClient(srv.ctx.db)
+      .prepare('SELECT count(*) AS n FROM export_records')
+      .get() as {
       n: number;
     };
     expect(after.n).toBe(before.n);
@@ -582,8 +586,11 @@ describe('client entities with can_see_clients', () => {
   let seerPseudo: string;
   let clara: EntityView;
   const exportCount = () =>
-    (sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as { n: number })
-      .n;
+    (
+      sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as {
+        n: number;
+      }
+    ).n;
 
   beforeAll(async () => {
     seer = (await tokenFor(srv, { redaction_profile: 'none', can_see_clients: true })).token;

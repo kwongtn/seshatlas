@@ -4,10 +4,10 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { seedAccount, textOf } from '../mirror/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportAccountToDir } from './export.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {
@@ -107,7 +107,9 @@ describe('seshatctl users export', () => {
   it('writes the same files to a new directory, for any account, and records it as the operator’s', async () => {
     const bea = await s.addUser({ name: 'Bea' });
     const mine = await seedAccount(bea, 'B', 2);
-    sqliteClient(s.ctx.db).prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
+    sqliteClient(s.ctx.db)
+      .prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'")
+      .run();
     await seedAccount(s.client, 'A', 1);
     const dir = join(s.dir, 'handover');
     const counts = await exportAccountToDir(s.ctx, 'Bea', dir);

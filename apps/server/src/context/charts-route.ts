@@ -18,7 +18,7 @@ export async function entityCharts(
 ): Promise<EntityCharts | Response> {
   const { app } = req;
   const s = await chartSource(app, uid(req));
-  const as_of = query.as_of ?? await todayOf(app, s.tz);
+  const as_of = query.as_of ?? (await todayOf(app, s.tz));
   const as_of_at = noonOf(as_of, s.tz);
   const when = { at: as_of_at, tz: s.tz };
   const packs = chartPackStatuses(app, s.charts, s.method_packs?.active);

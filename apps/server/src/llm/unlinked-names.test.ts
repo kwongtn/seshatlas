@@ -5,9 +5,9 @@
 // `none` never touches anything. Trashed and client entities count, and nothing here gates a bundle.
 import type { BundleRender, EntityView, ExportResult, ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { callTool, localToken } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;

@@ -5,10 +5,10 @@ import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type BackupStatus, toOffsetTimestamp } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { backupStatus, runBackup, runMirror, runRetention } from './run.js';
 import { Scheduler } from './scheduler.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const failFor = vi.hoisted(() => ({ id: '' }));
 vi.mock('../professional/retention.js', async (importOriginal) => {

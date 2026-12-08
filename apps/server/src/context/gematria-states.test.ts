@@ -142,7 +142,9 @@ describe('the options: OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', (
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess; the other systems are not touched', async () => {
-    const before = await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'gematria-default')));
+    const before = await s.ctx.db.rows(
+      s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'gematria-default')),
+    );
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'gematria-default')));
     await s.ctx.packs.reload();

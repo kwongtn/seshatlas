@@ -13,11 +13,11 @@ import {
   shortId,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { placeholderFor } from './purge.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const NONE = { mentions: false, plain_names: false };
 let s: TestServer;

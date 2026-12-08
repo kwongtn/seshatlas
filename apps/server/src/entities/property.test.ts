@@ -7,11 +7,11 @@ import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { type EntityDetail, type EntityView, type ReadingDetail, shortId } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import { tokenFor } from '../mcp/fixtures-b.js';
 import { callTool } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 // Digits that appear nowhere else: a scan for them is a scan for the facing.
 const FACING = 287.654321;
@@ -275,7 +275,9 @@ describe('purge', () => {
       property: { facing_degrees: 111.222333, period: 5 },
     });
     expect(
-      JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM entities WHERE id = ?').get(e.id)),
+      JSON.stringify(
+        sqliteClient(s.ctx.db).prepare('SELECT * FROM entities WHERE id = ?').get(e.id),
+      ),
     ).toContain('111.222333');
     await c.ok(c.delete(`/api/entities/${e.id}`));
     await c.ok(

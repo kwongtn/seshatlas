@@ -60,18 +60,22 @@ export async function renderCaseFiles(
   entityPaths: ReadonlyMap<string, string>,
 ): Promise<Map<string, string>> {
   const db = app.db;
-  const rows = await db.rows(db
-    .select()
-    .from(rectificationCases)
-    .where(eq(rectificationCases.user_id, userId))
-    .orderBy(asc(rectificationCases.created_at), asc(rectificationCases.id)));
+  const rows = await db.rows(
+    db
+      .select()
+      .from(rectificationCases)
+      .where(eq(rectificationCases.user_id, userId))
+      .orderBy(asc(rectificationCases.created_at), asc(rectificationCases.id)),
+  );
   const versions = new Map<string, VersionRow[]>();
-  for (const v of await db.rows(db
-    .select(getTableColumns(rectificationCaseRevisions))
-    .from(rectificationCaseRevisions)
-    .innerJoin(rectificationCases, eq(rectificationCases.id, rectificationCaseRevisions.case_id))
-    .where(eq(rectificationCases.user_id, userId))
-    .orderBy(asc(rectificationCaseRevisions.case_id), asc(rectificationCaseRevisions.revision))))
+  for (const v of await db.rows(
+    db
+      .select(getTableColumns(rectificationCaseRevisions))
+      .from(rectificationCaseRevisions)
+      .innerJoin(rectificationCases, eq(rectificationCases.id, rectificationCaseRevisions.case_id))
+      .where(eq(rectificationCases.user_id, userId))
+      .orderBy(asc(rectificationCaseRevisions.case_id), asc(rectificationCaseRevisions.revision)),
+  ))
     versions.set(v.case_id, [...(versions.get(v.case_id) ?? []), v]);
 
   const files = new Map<string, string>();
@@ -251,11 +255,15 @@ export function parseCases(
 // ------------------------------------------------------------------------------------------------ write
 
 /** Inside the import transaction, after the entities (a case points at one). The cache is not carried: `summary` is null. */
-export async function writeCases(tx: Exec, userId: string, cases: readonly ParsedCase[]): Promise<void> {
+export async function writeCases(
+  tx: Exec,
+  userId: string,
+  cases: readonly ParsedCase[],
+): Promise<void> {
   for (const c of cases) {
     const f = c.front;
-    await tx.exec(tx.insert(rectificationCases)
-      .values({
+    await tx.exec(
+      tx.insert(rectificationCases).values({
         id: f.id,
         user_id: userId,
         entity_id: f.entity_id,
@@ -274,16 +282,18 @@ export async function writeCases(tx: Exec, userId: string, cases: readonly Parse
         updated_at: f.updated_at,
         updated_ms: epochMs(f.updated_at),
         deleted_at: f.deleted_at,
-      }));
+      }),
+    );
     for (const v of c.versions)
-      await tx.exec(tx.insert(rectificationCaseRevisions)
-        .values({
+      await tx.exec(
+        tx.insert(rectificationCaseRevisions).values({
           id: v.id,
           case_id: f.id,
           revision: v.revision,
           snapshot: v.snapshot,
           reason: v.reason,
           created_at: v.created_at,
-        }));
+        }),
+      );
   }
 }

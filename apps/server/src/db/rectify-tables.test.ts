@@ -24,8 +24,8 @@ async function fresh(name: string): Promise<Db> {
   const db = await openDb(join(dir, `${name}.sqlite`));
   opened.push(db);
   await db.exec(db.insert(s.users).values({ id: 'u1', created_at: T, updated_at: T }));
-  await db.exec(db.insert(s.entities)
-    .values({
+  await db.exec(
+    db.insert(s.entities).values({
       id: 'e1',
       user_id: 'u1',
       type: 'person',
@@ -38,9 +38,10 @@ async function fresh(name: string): Promise<Db> {
       is_client: false,
       created_at: T,
       updated_at: T,
-    }));
-  await db.exec(db.insert(s.rectificationCases)
-    .values({
+    }),
+  );
+  await db.exec(
+    db.insert(s.rectificationCases).values({
       id: 'c1',
       user_id: 'u1',
       entity_id: 'e1',
@@ -59,9 +60,10 @@ async function fresh(name: string): Promise<Db> {
       updated_at: T,
       updated_ms: 1,
       deleted_at: null,
-    }));
-  await db.exec(db.insert(s.rectificationCaseRevisions)
-    .values({
+    }),
+  );
+  await db.exec(
+    db.insert(s.rectificationCaseRevisions).values({
       id: 'r1',
       case_id: 'c1',
       revision: 1,
@@ -74,7 +76,8 @@ async function fresh(name: string): Promise<Db> {
       },
       reason: 'leave',
       created_at: T,
-    }));
+    }),
+  );
   return db;
 }
 
@@ -101,17 +104,21 @@ describe('MRE case tables', () => {
       reason: null,
       created_at: T,
     };
-    await expect(db.exec(db.insert(s.rectificationCaseRevisions).values(again))).rejects.toThrow(/UNIQUE/);
+    await expect(db.exec(db.insert(s.rectificationCaseRevisions).values(again))).rejects.toThrow(
+      /UNIQUE/,
+    );
   });
 
   it('deleting the person sets the case entity_id to null and keeps the case', async () => {
     const db = await fresh('purge');
     await db.exec(db.delete(s.entities).where(eq(s.entities.id, 'e1')));
     expect(
-      await db.row(db
-        .select({ entity_id: s.rectificationCases.entity_id, title: s.rectificationCases.title })
-        .from(s.rectificationCases)
-        .where(eq(s.rectificationCases.id, 'c1'))),
+      await db.row(
+        db
+          .select({ entity_id: s.rectificationCases.entity_id, title: s.rectificationCases.title })
+          .from(s.rectificationCases)
+          .where(eq(s.rectificationCases.id, 'c1')),
+      ),
     ).toEqual({ entity_id: null, title: 'Case' });
   });
 });

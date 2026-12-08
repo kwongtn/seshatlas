@@ -72,11 +72,9 @@ export async function listEntities(
   // scope: ids come from the user-filtered key query above
   const byId = new Map(
     ids.length
-      ? (await app.db.rows(app.db
-          .select()
-          .from(entities)
-          .where(inArray(entities.id, ids))))
-          .map((r) => [r.id, r])
+      ? (await app.db.rows(app.db.select().from(entities).where(inArray(entities.id, ids)))).map(
+          (r) => [r.id, r],
+        )
       : [],
   );
   const page = ids.flatMap((id) => byId.get(id) ?? []);
@@ -84,12 +82,15 @@ export async function listEntities(
   const readingsOf = await readingCounts(app.db, ids);
   const stories = new Map(
     ids.length
-      ? (await app.db.rows(app.db
-          .select({ id: entityStories.entity_id, n: count() })
-          .from(entityStories)
-          .where(and(inArray(entityStories.entity_id, ids), isNull(entityStories.deleted_at)))
-          .groupBy(entityStories.entity_id)))
-          .map((s) => [s.id, s.n])
+      ? (
+          await app.db.rows(
+            app.db
+              .select({ id: entityStories.entity_id, n: count() })
+              .from(entityStories)
+              .where(and(inArray(entityStories.entity_id, ids), isNull(entityStories.deleted_at)))
+              .groupBy(entityStories.entity_id),
+          )
+        ).map((s) => [s.id, s.n])
       : [],
   );
   return {
@@ -127,10 +128,12 @@ export async function suggestEntities(
   query: z.output<typeof EntitySuggestQuery>,
 ): Promise<EntitySuggestion[]> {
   const q = foldName(query.q ?? '');
-  const rows = await app.db.rows(app.db
-    .select({ id: entities.id, type: entities.type, updated_at: entities.updated_at })
-    .from(entities)
-    .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))));
+  const rows = await app.db.rows(
+    app.db
+      .select({ id: entities.id, type: entities.type, updated_at: entities.updated_at })
+      .from(entities)
+      .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))),
+  );
   const meta = new Map(rows.map((r) => [r.id, r]));
   const scored = (await mentionTargets(app.db, userId)).flatMap((t) => {
     const keys = [t.name, ...t.aliases].map(foldName);

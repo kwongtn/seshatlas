@@ -37,16 +37,18 @@ afterAll(async () => {
 
 /** The stored Feng Shui snapshot rows of an entity, straight from the table. */
 const stored = async (srv: TestServer, id: string) =>
-  await srv.ctx.db.rows(srv.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, id),
-        eq(contextSnapshots.provider_id, 'feng-shui'),
+  await srv.ctx.db.rows(
+    srv.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, id),
+          eq(contextSnapshots.provider_id, 'feng-shui'),
+        ),
       ),
-    ));
+  );
 const flying = (row: { payload: unknown } | undefined) =>
   (
     (row?.payload ?? {}) as {

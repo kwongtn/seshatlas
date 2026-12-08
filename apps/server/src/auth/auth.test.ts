@@ -7,9 +7,9 @@ import {
   routeEntries,
 } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { SESSION_ABSOLUTE_MS, SESSION_IDLE_MS } from './session.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {

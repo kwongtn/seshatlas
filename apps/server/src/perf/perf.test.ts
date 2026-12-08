@@ -2,9 +2,9 @@
 // Opt-in: SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/perf
 // SPEC §14.6 targets: 10 000 readings / 100 000 placements, search p95 < 200 ms, bundle < 300 ms.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { seedReadings } from './seed.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const ON = process.env.SESHATLAS_PERF === '1';
 const N = Number(process.env.SESHATLAS_PERF_READINGS ?? 10_000);
@@ -77,7 +77,9 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
 
   it('renders bundles within the target', async () => {
     const ids = (
-      sqliteClient(s.ctx.db).prepare('SELECT id FROM readings ORDER BY seq DESC LIMIT 20').all() as {
+      sqliteClient(s.ctx.db)
+        .prepare('SELECT id FROM readings ORDER BY seq DESC LIMIT 20')
+        .all() as {
         id: string;
       }[]
     ).map((r) => r.id);

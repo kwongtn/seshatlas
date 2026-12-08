@@ -10,8 +10,8 @@ import {
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { interpretations, predictions } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -256,9 +256,9 @@ describe('predictions, follow-ups, open loops and the ICS feed', () => {
     expect(ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75)).toBe(true);
     const settings = await c.ok<{ ics_feed_url: string }>(c.get('/api/settings'));
     expect(settings.ics_feed_url).toBe(feed);
-    expect(JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM settings').all())).not.toContain(
-      new URL(feed).searchParams.get('token'),
-    );
+    expect(
+      JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM settings').all()),
+    ).not.toContain(new URL(feed).searchParams.get('token'));
     await c.ok(c.post('/api/settings/ics-feed')); // rotate
     expect((await anon.get(path)).status).toBe(404);
     await c.ok(c.delete('/api/settings/ics-feed'));
@@ -293,12 +293,13 @@ describe('P10: only accepted, non-deleted interpretations are read', () => {
     };
     for (const status of ['pending', 'rejected'] as const) {
       const id = newId();
-      await s.ctx.db.exec(s.ctx.db
-        .insert(interpretations)
-        .values({ ...base, id, status, body_markdown: `${status} text` }));
-      await s.ctx.db.exec(s.ctx.db
-        .insert(predictions)
-        .values({
+      await s.ctx.db.exec(
+        s.ctx.db
+          .insert(interpretations)
+          .values({ ...base, id, status, body_markdown: `${status} text` }),
+      );
+      await s.ctx.db.exec(
+        s.ctx.db.insert(predictions).values({
           id: newId(),
           interpretation_id: id,
           reading_id: r.reading.id,
@@ -311,7 +312,8 @@ describe('P10: only accepted, non-deleted interpretations are read', () => {
           created_at: now,
           updated_at: now,
           deleted_at: null,
-        }));
+        }),
+      );
     }
     const manual = await c.ok<CreatedInterpretation>(
       c.post(`/api/readings/${r.reading.id}/interpretations`, {

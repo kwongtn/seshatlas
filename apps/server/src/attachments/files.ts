@@ -47,10 +47,9 @@ export async function removeUnreferencedFiles(
   for (const { sha, ext } of files)
     await withFileLock(sha, async () => {
       // scope: content-addressed files: any row of any user keeps the shared file alive (deliberate)
-      const still = await app.db.row(app.db
-        .select({ id: attachments.id })
-        .from(attachments)
-        .where(eq(attachments.sha256, sha)));
+      const still = await app.db.row(
+        app.db.select({ id: attachments.id }).from(attachments).where(eq(attachments.sha256, sha)),
+      );
       if (still) return;
       await rm(attachmentPath(app, sha, ext), { force: true });
       await rm(thumbPath(app, sha), { force: true });
@@ -84,17 +83,22 @@ export async function assertDiskRoom(app: AppContext): Promise<void> {
  * whether another account holds the same photo (T14).
  */
 export async function assertQuota(app: AppContext, userId: string, adding: number): Promise<void> {
-  const own = (await app.db.row(app.db
-    .select({ q: users.quota_bytes })
-    .from(users)
-    .where(eq(users.id, userId))))?.q;
+  const own = (
+    await app.db.row(
+      app.db.select({ q: users.quota_bytes }).from(users).where(eq(users.id, userId)),
+    )
+  )?.q;
   const limit = own ?? (await instanceDoc(app)).default_quota_bytes;
   if (limit === null || limit === undefined) return;
   const held = Number(
-    (await app.db.row(app.db
-      .select({ n: sum(attachments.bytes) })
-      .from(attachments)
-      .where(eq(attachments.user_id, userId))))?.n ?? 0,
+    (
+      await app.db.row(
+        app.db
+          .select({ n: sum(attachments.bytes) })
+          .from(attachments)
+          .where(eq(attachments.user_id, userId)),
+      )
+    )?.n ?? 0,
   );
   if (held + adding > limit) throw new AppError('QUOTA_EXCEEDED');
 }

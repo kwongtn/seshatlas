@@ -1,8 +1,9 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 // Raw-database helpers of the cross-user matrix: a digest of every table, and a SAVEPOINT around an attack. They are test support
 // (the portability guard allows raw handles in `testing.ts` files, like mcp/testing.ts); nothing here ships.
-import type { TestServer } from '../harness.js';
+
 import { sqliteClient } from '../../db/sqlite.js';
+import type { TestServer } from '../harness.js';
 
 // ---- database digest and the savepoint ----
 

@@ -59,11 +59,13 @@ export async function ownEntity(req: Req, id: string, live = false): Promise<Ent
 export async function aliasesOf(db: Exec, ids: readonly string[]): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>(ids.map((id) => [id, []]));
   if (!ids.length) return out;
-  for (const a of await db.rows(db
-    .select()
-    .from(entityAliases)
-    .where(inArray(entityAliases.entity_id, [...ids]))
-    .orderBy(asc(entityAliases.entity_id), asc(entityAliases.position))))
+  for (const a of await db.rows(
+    db
+      .select()
+      .from(entityAliases)
+      .where(inArray(entityAliases.entity_id, [...ids]))
+      .orderBy(asc(entityAliases.entity_id), asc(entityAliases.position)),
+  ))
     out.get(a.entity_id)?.push(a.alias);
   return out;
 }
@@ -160,12 +162,18 @@ function nextClient(
   };
 }
 
-export async function entityView(db: Exec, row: EntityRow, key: Buffer | null): Promise<EntityView> {
-  const links = await db.rows(db
-    .select()
-    .from(entityLinks)
-    .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(asc(entityLinks.position)));
+export async function entityView(
+  db: Exec,
+  row: EntityRow,
+  key: Buffer | null,
+): Promise<EntityView> {
+  const links = await db.rows(
+    db
+      .select()
+      .from(entityLinks)
+      .where(eq(entityLinks.entity_id, row.id))
+      .orderBy(asc(entityLinks.position)),
+  );
   return {
     id: row.id,
     type: row.type,
@@ -204,23 +212,32 @@ export async function redactableEntities(
   const out = new Map<string, RedactableEntity & { deleted: boolean }>();
   if (!ids.length) return out;
   // scope: ids come from the caller's own readings, entities and bundles
-  const rows = await db.rows(db
-    .select()
-    .from(entities)
-    .where(inArray(entities.id, [...ids])));
+  const rows = await db.rows(
+    db
+      .select()
+      .from(entities)
+      .where(inArray(entities.id, [...ids])),
+  );
   const aliases = await aliasesOf(
     db,
     rows.map((r) => r.id),
   );
   for (const r of rows) {
     const stories = withStories
-      ? (await db.rows(db
-          .select()
-          .from(entityStories)
-          .where(and(eq(entityStories.entity_id, r.id), isNull(entityStories.deleted_at)))
-          .orderBy(desc(entityStories.date), desc(entityStories.created_at), desc(entityStories.id))
-          .limit(STORY_LIMIT)))
-          .map((s) => ({ id: s.id, date: s.date, text: s.text, tags: s.tags }))
+      ? (
+          await db.rows(
+            db
+              .select()
+              .from(entityStories)
+              .where(and(eq(entityStories.entity_id, r.id), isNull(entityStories.deleted_at)))
+              .orderBy(
+                desc(entityStories.date),
+                desc(entityStories.created_at),
+                desc(entityStories.id),
+              )
+              .limit(STORY_LIMIT),
+          )
+        ).map((s) => ({ id: s.id, date: s.date, text: s.text, tags: s.tags }))
       : [];
     out.set(r.id, {
       id: r.id,
@@ -244,10 +261,12 @@ export async function redactableEntities(
 
 /** Live entities' names and aliases, for `@` matching. */
 export async function mentionTargets(db: Exec, userId: string): Promise<MentionTarget[]> {
-  const rows = await db.rows(db
-    .select({ id: entities.id, name: entities.name })
-    .from(entities)
-    .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))));
+  const rows = await db.rows(
+    db
+      .select({ id: entities.id, name: entities.name })
+      .from(entities)
+      .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))),
+  );
   const aliases = await aliasesOf(
     db,
     rows.map((r) => r.id),
@@ -260,11 +279,15 @@ export async function reindexEntity(db: Exec, id: string): Promise<void> {
   const row = await entityRow(db, id);
   if (!row) return;
   await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`);
-  const stories = (await db.rows(db
-    .select({ text: entityStories.text, tags: entityStories.tags })
-    .from(entityStories)
-    .where(and(eq(entityStories.entity_id, id), isNull(entityStories.deleted_at)))
-    .orderBy(asc(entityStories.date), asc(entityStories.id))))
+  const stories = (
+    await db.rows(
+      db
+        .select({ text: entityStories.text, tags: entityStories.tags })
+        .from(entityStories)
+        .where(and(eq(entityStories.entity_id, id), isNull(entityStories.deleted_at)))
+        .orderBy(asc(entityStories.date), asc(entityStories.id)),
+    )
+  )
     .map((s) => [s.text, ...s.tags].join('\n'))
     .join('\n\n');
   const aliases = ((await aliasesOf(db, [id])).get(id) ?? []).join('\n');
@@ -277,17 +300,21 @@ export async function reindexEntity(db: Exec, id: string): Promise<void> {
 /** Every reading (trashed ones too) where the entity is querent, reader or mentioned. */
 export async function readingIdsOf(db: Exec, entityId: string): Promise<string[]> {
   // scope: readings naming an entity the caller owns; mentions are checked at write time
-  return (await db
-    .rawRows<{ id: string }>(
+  return (
+    await db.rawRows<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE r.querent_key = ${entityId}
           OR json_extract(r.reader, '$.id') = ${entityId}
           OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId})`,
-    ))
-    .map((r) => r.id);
+    )
+  ).map((r) => r.id);
 }
 
 /** Readings whose FTS `entities` column shows this entity's names. */
-export async function reindexReadingsOf(app: AppContext, db: Exec, entityId: string): Promise<void> {
+export async function reindexReadingsOf(
+  app: AppContext,
+  db: Exec,
+  entityId: string,
+): Promise<void> {
   for (const id of await readingIdsOf(db, entityId)) await reindexReading(app, db, id);
 }
 
@@ -310,36 +337,55 @@ function letters(n: number): string {
 }
 
 /** Next free "Person A/B/…" for the type; the counter never goes back, so purged ones are not reused. */
-export async function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): Promise<string> {
+export async function allocatePseudonym(
+  db: Exec,
+  userId: string,
+  type: EntityRow['type'],
+): Promise<string> {
   const at =
-    (await db.row(db
-      .select({ next: pseudonymCounters.next })
-      .from(pseudonymCounters)
-      .where(and(eq(pseudonymCounters.user_id, userId), eq(pseudonymCounters.type, type)))))?.next ?? 0;
+    (
+      await db.row(
+        db
+          .select({ next: pseudonymCounters.next })
+          .from(pseudonymCounters)
+          .where(and(eq(pseudonymCounters.user_id, userId), eq(pseudonymCounters.type, type))),
+      )
+    )?.next ?? 0;
   let n = at;
   let label = `${TYPE_WORD[type]} ${letters(n)}`;
-  while (await pseudonymTaken(db, userId, label, null)) label = `${TYPE_WORD[type]} ${letters(++n)}`;
-  await db.exec(db.insert(pseudonymCounters)
-    .values({ user_id: userId, type, next: n + 1 })
-    .onConflictDoUpdate({
-      target: [pseudonymCounters.user_id, pseudonymCounters.type],
-      set: { next: n + 1 },
-    }));
+  while (await pseudonymTaken(db, userId, label, null))
+    label = `${TYPE_WORD[type]} ${letters(++n)}`;
+  await db.exec(
+    db
+      .insert(pseudonymCounters)
+      .values({ user_id: userId, type, next: n + 1 })
+      .onConflictDoUpdate({
+        target: [pseudonymCounters.user_id, pseudonymCounters.type],
+        set: { next: n + 1 },
+      }),
+  );
   return label;
 }
 
-async function pseudonymTaken(db: Exec, userId: string, label: string, self: string | null): Promise<boolean> {
+async function pseudonymTaken(
+  db: Exec,
+  userId: string,
+  label: string,
+  self: string | null,
+): Promise<boolean> {
   const key = foldName(label);
-  return !!await db.row(db
-    .select({ id: entities.id })
-    .from(entities)
-    .where(
-      and(
-        eq(entities.user_id, userId),
-        eq(entities.pseudonym_key, key),
-        ...(self ? [ne(entities.id, self)] : []),
+  return !!(await db.row(
+    db
+      .select({ id: entities.id })
+      .from(entities)
+      .where(
+        and(
+          eq(entities.user_id, userId),
+          eq(entities.pseudonym_key, key),
+          ...(self ? [ne(entities.id, self)] : []),
+        ),
       ),
-    ));
+  ));
 }
 
 /**
@@ -357,10 +403,14 @@ async function checkPseudonym(
   if (await pseudonymTaken(db, userId, label, self)) throw new AppError('PSEUDONYM_TAKEN');
   const key = foldName(label);
   const spelled = others
-    ? (await db.rows(db
-        .select({ id: entities.id, spellings: entities.spellings })
-        .from(entities)
-        .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at)))))
+    ? (
+        await db.rows(
+          db
+            .select({ id: entities.id, spellings: entities.spellings })
+            .from(entities)
+            .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))),
+        )
+      )
         .filter((r) => r.id !== self)
         .flatMap((r) => spellingTerms(r.spellings))
     : [];
@@ -386,8 +436,11 @@ async function checkPseudonym(
 async function writeAliases(db: Exec, id: string, aliases: readonly string[]) {
   await db.exec(db.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
-    await db.exec(db.insert(entityAliases)
-      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position }))));
+    await db.exec(
+      db
+        .insert(entityAliases)
+        .values(aliases.map((alias, position) => ({ entity_id: id, alias, position }))),
+    );
 }
 
 /** The provider input of an entity's derived charts: the birth instant when its time is known. */
@@ -402,7 +455,11 @@ function checkProperty(type: EntityRow['type'], property: EntityRow['property'])
   if (property && type !== 'property') throw new AppError('PROPERTY_NOT_ALLOWED');
 }
 
-export async function createEntity(app: AppContext, userId: string, body: CreateBody): Promise<string> {
+export async function createEntity(
+  app: AppContext,
+  userId: string,
+  body: CreateBody,
+): Promise<string> {
   const id = newId();
   const now = await userNow(app, userId);
   checkProperty(body.type, body.property);
@@ -415,9 +472,9 @@ export async function createEntity(app: AppContext, userId: string, body: Create
         ...body.aliases,
         ...spellingTerms(body.spellings),
       ]);
-    const pseudonym = body.pseudonym ?? await allocatePseudonym(tx, userId, body.type);
-    await tx.exec(tx.insert(entities)
-      .values({
+    const pseudonym = body.pseudonym ?? (await allocatePseudonym(tx, userId, body.type));
+    await tx.exec(
+      tx.insert(entities).values({
         id,
         user_id: userId,
         type: body.type,
@@ -439,7 +496,8 @@ export async function createEntity(app: AppContext, userId: string, body: Create
         created_at: now,
         updated_at: now,
         deleted_at: null,
-      }));
+      }),
+    );
     await writeAliases(tx, id, body.aliases);
     await reindexEntity(tx, id);
   });
@@ -466,58 +524,73 @@ export async function patchEntity(app: AppContext, row: EntityRow, body: PatchBo
       ...aliases,
       ...spellingTerms(body.spellings === undefined ? row.spellings : body.spellings),
     ];
-    if (body.pseudonym !== undefined) await checkPseudonym(tx, row.user_id, body.pseudonym, row.id, own);
+    if (body.pseudonym !== undefined)
+      await checkPseudonym(tx, row.user_id, body.pseudonym, row.id, own);
     else if (body.name !== undefined || body.aliases !== undefined || body.spellings !== undefined)
       await checkPseudonym(tx, row.user_id, row.pseudonym, row.id, own, false);
     // scope: by id of the caller's entity (row.user_id is used just above)
-    await tx.exec(tx.update(entities)
-      .set({
-        ...(body.type !== undefined ? { type: body.type } : {}),
-        ...(body.name !== undefined ? { name: body.name, name_key: foldName(body.name) } : {}),
-        ...(body.relationship !== undefined ? { relationship: body.relationship } : {}),
-        ...(body.summary !== undefined ? { summary: body.summary } : {}),
-        ...(body.pseudonym !== undefined
-          ? { pseudonym: body.pseudonym, pseudonym_key: foldName(body.pseudonym) }
-          : {}),
-        ...(body.privacy_class !== undefined ? { privacy_class: body.privacy_class } : {}),
-        ...(body.is_client !== undefined ? { is_client: body.is_client } : {}),
-        ...(client !== undefined ? { client } : {}),
-        ...(body.gender !== undefined ? { gender: body.gender } : {}),
-        ...(body.spellings !== undefined ? { spellings: spellingsOrNull(body.spellings) } : {}),
-        ...(birth !== undefined
-          ? { birth: birth?.birth ?? null, birth_lunar: birth?.lunar ?? null }
-          : {}),
-        ...(body.property !== undefined ? { property: body.property } : {}),
-        updated_at: now,
-      })
-      .where(eq(entities.id, row.id)));
+    await tx.exec(
+      tx
+        .update(entities)
+        .set({
+          ...(body.type !== undefined ? { type: body.type } : {}),
+          ...(body.name !== undefined ? { name: body.name, name_key: foldName(body.name) } : {}),
+          ...(body.relationship !== undefined ? { relationship: body.relationship } : {}),
+          ...(body.summary !== undefined ? { summary: body.summary } : {}),
+          ...(body.pseudonym !== undefined
+            ? { pseudonym: body.pseudonym, pseudonym_key: foldName(body.pseudonym) }
+            : {}),
+          ...(body.privacy_class !== undefined ? { privacy_class: body.privacy_class } : {}),
+          ...(body.is_client !== undefined ? { is_client: body.is_client } : {}),
+          ...(client !== undefined ? { client } : {}),
+          ...(body.gender !== undefined ? { gender: body.gender } : {}),
+          ...(body.spellings !== undefined ? { spellings: spellingsOrNull(body.spellings) } : {}),
+          ...(birth !== undefined
+            ? { birth: birth?.birth ?? null, birth_lunar: birth?.lunar ?? null }
+            : {}),
+          ...(body.property !== undefined ? { property: body.property } : {}),
+          updated_at: now,
+        })
+        .where(eq(entities.id, row.id)),
+    );
     if (body.aliases !== undefined) await writeAliases(tx, row.id, body.aliases);
     await reindexEntity(tx, row.id);
-    if (body.name !== undefined || body.aliases !== undefined) await reindexReadingsOf(app, tx, row.id);
+    if (body.name !== undefined || body.aliases !== undefined)
+      await reindexReadingsOf(app, tx, row.id);
   });
 }
 
 /** Ids that do not name a live entity of the user (deleted ones count as missing). */
-export async function missingEntities(db: Exec, userId: string, ids: readonly string[]): Promise<string[]> {
+export async function missingEntities(
+  db: Exec,
+  userId: string,
+  ids: readonly string[],
+): Promise<string[]> {
   if (!ids.length) return [];
   const live = new Set(
-    (await db.rows(db
-      .select({ id: entities.id })
-      .from(entities)
-      .where(
-        and(
-          eq(entities.user_id, userId),
-          inArray(entities.id, [...ids]),
-          isNull(entities.deleted_at),
-        ),
-      )))
-      .map((r) => r.id),
+    (
+      await db.rows(
+        db
+          .select({ id: entities.id })
+          .from(entities)
+          .where(
+            and(
+              eq(entities.user_id, userId),
+              inArray(entities.id, [...ids]),
+              isNull(entities.deleted_at),
+            ),
+          ),
+      )
+    ).map((r) => r.id),
   );
   return ids.filter((id) => !live.has(id));
 }
 
 /** Reading counts per entity (live readings where it is querent, reader or mentioned). */
-export async function readingCounts(db: Exec, ids: readonly string[]): Promise<Map<string, number>> {
+export async function readingCounts(
+  db: Exec,
+  ids: readonly string[],
+): Promise<Map<string, number>> {
   if (!ids.length) return new Map();
   const list = sql.join(
     ids.map((id) => sql`${id}`),
@@ -525,8 +598,8 @@ export async function readingCounts(db: Exec, ids: readonly string[]): Promise<M
   );
   // scope: by ids of entities the caller owns
   return new Map(
-    (await db
-      .rawRows<{ id: string; n: number }>(
+    (
+      await db.rawRows<{ id: string; n: number }>(
         sql`SELECT entity_id AS id, count(DISTINCT reading_id) AS n FROM (
               SELECT r.querent_key AS entity_id, r.id AS reading_id FROM readings r
                 WHERE r.deleted_at IS NULL AND r.querent_key IN (${list})
@@ -536,7 +609,7 @@ export async function readingCounts(db: Exec, ids: readonly string[]): Promise<M
                 JOIN ${readings} r ON r.id = m.reading_id
                 WHERE r.deleted_at IS NULL AND m.entity_id IN (${list})
             ) GROUP BY entity_id`,
-      ))
-      .map((r) => [r.id, r.n]),
+      )
+    ).map((r) => [r.id, r.n]),
   );
 }

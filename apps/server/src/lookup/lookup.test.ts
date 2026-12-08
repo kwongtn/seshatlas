@@ -1,8 +1,8 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 import { type EntityName, type EntityView, type LunarToSolar, Problem } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -149,6 +149,8 @@ describe('GET /api/birth/lunar-to-solar', () => {
       401,
       'UNAUTHENTICATED',
     );
-    expect(sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM entities').get()).toEqual(before);
+    expect(sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM entities').get()).toEqual(
+      before,
+    );
   });
 });

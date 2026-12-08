@@ -8,11 +8,11 @@ import type { EntityDetail, EntityView } from '@seshatlas/core';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { MirrorError } from './format.js';
 import { importMirror } from './import.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let a: TestServer;
 let b: TestServer;

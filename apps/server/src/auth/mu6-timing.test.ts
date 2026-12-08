@@ -38,7 +38,9 @@ const median = (xs: number[]): number => {
 /** Gives an account a hash at `cost` (the harness accounts are hashed cheaply). */
 async function rehash(userId: string, passphrase: string, cost: typeof DEFAULT_ARGON_COST) {
   const h = await hash(passphrase.normalize('NFC'), cost);
-  await s.ctx.db.exec(s.ctx.db.update(users).set({ passphrase_hash: h }).where(eq(users.id, userId)));
+  await s.ctx.db.exec(
+    s.ctx.db.update(users).set({ passphrase_hash: h }).where(eq(users.id, userId)),
+  );
   return h;
 }
 

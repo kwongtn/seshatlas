@@ -226,20 +226,25 @@ export async function buildTransfer(
   )
     throw tooLarge();
   const predictionRows = readingIds.length
-    ? (await db.rows(db
-        .select()
-        .from(predictions)
-        .where(and(inArray(predictions.reading_id, readingIds), isNull(predictions.deleted_at)))
-        .orderBy(asc(predictions.created_at), asc(predictions.id))))
-        .filter((p) => kept.has(p.interpretation_id))
+    ? (
+        await db.rows(
+          db
+            .select()
+            .from(predictions)
+            .where(and(inArray(predictions.reading_id, readingIds), isNull(predictions.deleted_at)))
+            .orderBy(asc(predictions.created_at), asc(predictions.id)),
+        )
+      ).filter((p) => kept.has(p.interpretation_id))
     : [];
   const keptPredictions = new Set(predictionRows.map((p) => p.id));
   const followupRows = readingIds.length
-    ? await db.rows(db
-        .select()
-        .from(followups)
-        .where(and(inArray(followups.reading_id, readingIds), isNull(followups.deleted_at)))
-        .orderBy(asc(followups.recorded_ms), asc(followups.id)))
+    ? await db.rows(
+        db
+          .select()
+          .from(followups)
+          .where(and(inArray(followups.reading_id, readingIds), isNull(followups.deleted_at)))
+          .orderBy(asc(followups.recorded_ms), asc(followups.id)),
+      )
     : [];
   const sha = new Map(attachmentRows.map((a) => [a.id, a.sha256]));
   const out = new Map<string, string | Uint8Array>();
@@ -428,9 +433,8 @@ export async function exportTransfer(
 ): Promise<Response> {
   const built = await buildTransfer(req, root, body);
   const sha256 = createHash('sha256').update(built.zip).digest('hex');
-  await req.app.db.exec(req.app.db
-    .insert(auditEvents)
-    .values({
+  await req.app.db.exec(
+    req.app.db.insert(auditEvents).values({
       id: newId(),
       user_id: uid(req),
       actor: 'user',
@@ -440,7 +444,8 @@ export async function exportTransfer(
       // Counts and the zip's hash only: no name, no text, no placeholder name.
       details: { ...built.counts, bytes: built.zip.byteLength, sha256 },
       created_at: await reqNow(req),
-    }));
+    }),
+  );
   return new Response(built.zip, {
     headers: {
       'content-type': 'application/zip',

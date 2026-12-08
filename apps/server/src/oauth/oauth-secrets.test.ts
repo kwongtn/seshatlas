@@ -108,8 +108,13 @@ describe('confidential clients', () => {
     const ok = await redeem(g, { client_id: undefined }, basic(c.client_id, secret));
     expect(ok.status).toBe(200);
     expect(
-      (await verifyBearer(srv.ctx, ((await ok.json()) as { access_token: string }).access_token, RESOURCE))
-        ?.clientId,
+      (
+        await verifyBearer(
+          srv.ctx,
+          ((await ok.json()) as { access_token: string }).access_token,
+          RESOURCE,
+        )
+      )?.clientId,
     ).toBe(c.client_id);
   });
 

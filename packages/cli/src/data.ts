@@ -173,13 +173,16 @@ export function addDataCommands(cli: Command): void {
     )
     .action(
       async (opts: DataOpts & { name: string; days: string; scopes?: string; user?: string }) => {
-        const out = await withDataDir(opts, true, async (lib, app) =>
-          await lib.createLocalMcpToken(app, {
-            name: opts.name,
-            days: Number(opts.days),
-            scopes: opts.scopes,
-            user: opts.user,
-          }),
+        const out = await withDataDir(
+          opts,
+          true,
+          async (lib, app) =>
+            await lib.createLocalMcpToken(app, {
+              name: opts.name,
+              days: Number(opts.days),
+              scopes: opts.scopes,
+              user: opts.user,
+            }),
         );
         say(out.token);
         process.stderr.write(

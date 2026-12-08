@@ -5,11 +5,11 @@ import { PROBLEM_CONTENT_TYPE, Problem, type SessionInfo } from '@seshatlas/core
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { instanceSettings, users } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { PASSPHRASE, type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { checkUsername } from './accounts.js';
 import { DUMMY_HASH } from './passphrase.js';
 import { createUser } from './routes.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 // Count what reaches Argon2's verify, with the real implementation behind it.
 vi.mock('@node-rs/argon2', async (importOriginal) => {
@@ -106,7 +106,8 @@ describe('two accounts', () => {
 
   it('let each account change its own passphrase with its own current one', async () => {
     const bea = await two();
-    const adaHash = async () => await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')));
+    const adaHash = async () =>
+      await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')));
     const before = (await adaHash())?.passphrase_hash;
     await bea.ok(
       bea.post('/api/session/passphrase', {
@@ -123,7 +124,9 @@ describe('two accounts', () => {
 describe('an unknown name is indistinguishable from a wrong passphrase (T3)', () => {
   it('answers the same status and body for every kind of failure', async () => {
     await two();
-    sqliteClient(s.ctx.db).prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
+    sqliteClient(s.ctx.db)
+      .prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'")
+      .run();
     await s.addUser({ name: 'Cy', passphrase: 'cy has a long passphrase' });
     const failures = [
       ['wrong passphrase', 'ada', 'not the passphrase'],
@@ -155,17 +158,18 @@ describe('an unknown name is indistinguishable from a wrong passphrase (T3)', ()
       s.advance(3_600_001);
     }
     // a disabled account is no different
-    sqliteClient(s.ctx.db).prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
+    sqliteClient(s.ctx.db)
+      .prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'")
+      .run();
     verifySpy.mockClear();
     await s.newClient().login(BEA, 'bea');
     expect(verifySpy.mock.calls.map((c) => c[0])).toEqual([DUMMY_HASH]);
     // a real account is checked against its own hash, and the dummy is a valid Argon2id string at the default cost
     verifySpy.mockClear();
     await s.newClient().login('wrong', 'ada');
-    const adaHash = (await s.ctx.db.row(s.ctx.db
-      .select()
-      .from(users)
-      .where(eq(users.username, 'ada'))))?.passphrase_hash;
+    const adaHash = (
+      await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')))
+    )?.passphrase_hash;
     expect(verifySpy.mock.calls.map((c) => c[0])).toEqual([adaHash]);
     expect(DUMMY_HASH).toMatch(/^\$argon2id\$v=19\$m=65536,t=3,p=1\$/);
   });
@@ -175,7 +179,9 @@ describe('the account is read from the database on every request (T5, T6)', () =
   it('a disabled account has no session, whatever its cookie says, and cannot log in', async () => {
     const bea = await two();
     await bea.ok(bea.get('/api/settings'));
-    await s.ctx.db.exec(s.ctx.db.update(users).set({ status: 'disabled' }).where(eq(users.id, bea.userId)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(users).set({ status: 'disabled' }).where(eq(users.id, bea.userId)),
+    );
     const res = await bea.get('/api/settings');
     expect(await refusal(res)).toMatchObject({ status: 401, body: { code: 'UNAUTHENTICATED' } });
     expect(await info(bea)).toMatchObject({ state: 'logged_out' });
@@ -195,10 +201,14 @@ describe('the account is read from the database on every request (T5, T6)', () =
     expect((await info(bea)) as { user: { role: string } }).toMatchObject({
       user: { role: 'member' },
     });
-    await s.ctx.db.exec(s.ctx.db.update(users).set({ role: 'admin' }).where(eq(users.id, bea.userId)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(users).set({ role: 'admin' }).where(eq(users.id, bea.userId)),
+    );
     expect((await bea.get('/api/instance-settings')).status).toBe(200);
     expect(await info(bea)).toMatchObject({ user: { role: 'admin' } });
-    await s.ctx.db.exec(s.ctx.db.update(users).set({ role: 'member' }).where(eq(users.id, bea.userId)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(users).set({ role: 'member' }).where(eq(users.id, bea.userId)),
+    );
     expect(await admin()).toBe('ADMIN_ONLY');
   });
 });
@@ -257,7 +267,10 @@ describe('setup (ADR-0014) is unchanged on a fresh instance', () => {
     expect(done).toMatchObject({
       user: { name: 'Ada Lovelace', username: 'ada-lovelace', role: 'admin' },
     });
-    expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({ role: 'admin', status: 'active' });
+    expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({
+      role: 'admin',
+      status: 'active',
+    });
     expect(await s.ctx.db.row(s.ctx.db.select().from(instanceSettings))).toMatchObject({
       id: 'instance',
       default_tz: 'Asia/Kuala_Lumpur',
@@ -275,7 +288,9 @@ describe('setup (ADR-0014) is unchanged on a fresh instance', () => {
   });
 
   it('claims an account that a mirror import left without a passphrase, as admin', async () => {
-    await s.ctx.db.exec(s.ctx.db.insert(users).values({ id: 'imported-1', created_at: 'now', updated_at: 'now' }));
+    await s.ctx.db.exec(
+      s.ctx.db.insert(users).values({ id: 'imported-1', created_at: 'now', updated_at: 'now' }),
+    );
     expect(await info(s.client)).toMatchObject({ state: 'needs_setup' });
     await s.client.setup('Ada');
     const all = await s.ctx.db.rows(s.ctx.db.select().from(users));
@@ -304,7 +319,10 @@ describe('setup (ADR-0014) is unchanged on a fresh instance', () => {
 
   it('the development user is the admin "dev"', async () => {
     await createUser(s.ctx, { name: 'Dev', username: 'dev', passphrase: PASSPHRASE, tz: 'UTC' });
-    expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({ username: 'dev', role: 'admin' });
+    expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({
+      username: 'dev',
+      role: 'admin',
+    });
     await expect(checkUsername(s.ctx.db, 'dev')).rejects.toThrow(/already uses/);
     const c = s.newClient();
     expect(await c.ok<SessionInfo>(c.login())).toMatchObject({ user: { username: 'dev' } });

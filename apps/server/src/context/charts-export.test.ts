@@ -16,12 +16,12 @@ import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { auditEvents, entities, exportRecords, users } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { createSwissBackend } from '../ephemeris/swiss.js';
 import { ALL_SCOPES, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { inkShares, textBoxes, viewSize } from '../test/png-ink.js';
 import { exportLimits } from './charts-export.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -126,7 +126,9 @@ const send = (id: string, chart: Kind, over: Over = {}) =>
   c.post(`/api/entities/${id}/charts/export`, exportBody(chart, over));
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 
 async function setProfile(
   file: 'none' | 'pseudonymize' | 'strip',
@@ -429,9 +431,11 @@ describe('the record', () => {
       header: 'minimal',
     };
     const id = newId();
-    await s.ctx.db.exec(s.ctx.db
-      .insert(exportRecords)
-      .values({ ...mine, id, chart_ref, created_at: '2026-11-29T10:00:00+08:00' }));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(exportRecords)
+        .values({ ...mine, id, chart_ref, created_at: '2026-11-29T10:00:00+08:00' }),
+    );
     // The page answer passes the response schema (a stored `view` the enum did not know would be a 500 here).
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`));
     expect(page.left_system.exports.find((x) => x.id === id)?.chart_ref).toEqual(chart_ref);
@@ -484,19 +488,24 @@ describe('the gates, in order', () => {
     const gone = await person({ name: 'In The Bin' });
     await c.ok(c.delete(`/api/entities/${gone.id}`));
     await problem(await expectWrote(gone.id, 'western', {}, 404), 404, 'NOT_FOUND');
-    const owner = (await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, mine.id))))?.user_id;
-    await s.ctx.db.exec(s.ctx.db
-      .insert(users)
-      .values({ id: 'eve-user-0000', passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
-    await s.ctx.db.exec(s.ctx.db
-      .update(entities)
-      .set({ user_id: 'eve-user-0000' })
-      .where(eq(entities.id, mine.id)));
+    const owner = (
+      await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, mine.id)))
+    )?.user_id;
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(users)
+        .values({ id: 'eve-user-0000', passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.update(entities).set({ user_id: 'eve-user-0000' }).where(eq(entities.id, mine.id)),
+    );
     await problem(await expectWrote(mine.id, 'western', {}, 404), 404, 'NOT_FOUND');
-    await s.ctx.db.exec(s.ctx.db
-      .update(entities)
-      .set({ user_id: owner ?? '' })
-      .where(eq(entities.id, mine.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(entities)
+        .set({ user_id: owner ?? '' })
+        .where(eq(entities.id, mine.id)),
+    );
     const nobody = '0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e';
     await problem(await send(nobody, 'western'), 404, 'NOT_FOUND');
   });
@@ -753,9 +762,8 @@ describe('locales', () => {
         language: undefined,
       });
       expect(res.status).toBe(200);
-      return (await records())
-        .filter((r) => r.entity_ids.includes(e.id))
-        .at(-1)?.chart_ref?.language;
+      return (await records()).filter((r) => r.entity_ids.includes(e.id)).at(-1)?.chart_ref
+        ?.language;
     };
     await c.ok(c.patch('/api/settings/charts', { language: 'zh-TW' }));
     expect(await lang()).toBe('zh-TW');

@@ -156,7 +156,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.status).toBeLessThan(500);
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'mesoamerican-alt'))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'mesoamerican-alt')),
+      ),
     ).toHaveLength(0);
   });
 
@@ -235,10 +237,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess', async () => {
-    const before = await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(packs)
-      .where(eq(packs.pack_id, 'mesoamerican-default')));
+    const before = await s.ctx.db.rows(
+      s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'mesoamerican-default')),
+    );
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'mesoamerican-default')));
     await s.ctx.packs.reload();

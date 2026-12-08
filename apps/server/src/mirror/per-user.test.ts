@@ -4,12 +4,12 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { audit } from '../jobs/audit.js';
 import { runMirror } from '../jobs/run.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportMirror, mirrorTargets } from './export.js';
 import { type Seeded, seedAccount, textOf, tree } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {
@@ -150,7 +150,9 @@ describe('from the second account on', () => {
     await seedAccount(bea, 'B', 2);
     await runMirror(s.ctx, 'manual');
     const before = await tree(join(root(), 'bea'));
-    sqliteClient(s.ctx.db).prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
+    sqliteClient(s.ctx.db)
+      .prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'")
+      .run();
     await seedAccount(s.client, 'A', 1);
     await runMirror(s.ctx, 'manual');
     expect(await tree(join(root(), 'bea'))).toEqual(before);

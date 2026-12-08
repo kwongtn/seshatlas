@@ -156,10 +156,12 @@ describe('a session is a reading in every other respect', () => {
     );
     expect(ok.reading.kind).toBe('session');
     // A purge leaves an anonymous querent behind: such a session stays editable.
-    await s.ctx.db.exec(s.ctx.db
-      .update(readings)
-      .set({ querent: { type: 'anonymous', label: 'anonymous' }, querent_key: 'anonymous' })
-      .where(eq(readings.id, id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(readings)
+        .set({ querent: { type: 'anonymous', label: 'anonymous' }, querent_key: 'anonymous' })
+        .where(eq(readings.id, id)),
+    );
     const edited = await c.ok<ReadingDetail>(
       c.patch(`/api/readings/${id}`, { expected_revision: 1, tags: ['still-editable'] }),
     );

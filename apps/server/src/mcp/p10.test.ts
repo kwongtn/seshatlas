@@ -3,6 +3,7 @@
 // is on no surface, and only the person (cookie session + CSRF) can accept or reject it.
 import type { EntityView, ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import {
   addPending,
@@ -12,7 +13,6 @@ import {
   tokenFor,
 } from './fixtures-b.js';
 import { callTool, newEntity, parse, pasteBack, rpc, withTrailer } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const MARK = 'zebraquokka';
 let srv: TestServer;

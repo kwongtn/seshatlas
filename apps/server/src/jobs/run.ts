@@ -133,9 +133,9 @@ export async function runMirror(
     targets = await mirrorTargets(app, root);
   } catch (e) {
     // One text for every account: it must hold no account's name, whoever it is about.
-    const folders = (await app.db.rows(app.db
-      .select({ id: users.id, username: users.username })
-      .from(users)))
+    const folders = (
+      await app.db.rows(app.db.select({ id: users.id, username: users.username }).from(users))
+    )
       .map(mirrorFolderOf)
       .filter((f) => f.length > 0);
     for (const userId of (await activeUserIds(app)).length ? await activeUserIds(app) : [null])
@@ -166,7 +166,11 @@ export async function runMirror(
  * when there are any, nothing otherwise. It only reads: no client, reading or report is ever deleted or edited
  * here; purging stays the person's typed confirmation. Returns the number of clients due.
  */
-export async function runRetention(app: AppContext, trigger: Trigger, slot?: number): Promise<number> {
+export async function runRetention(
+  app: AppContext,
+  trigger: Trigger,
+  slot?: number,
+): Promise<number> {
   const actor = trigger === 'schedule' ? 'system' : 'user';
   const slotDetail = slot === undefined ? {} : { slot };
   let due = 0;
@@ -174,9 +178,8 @@ export async function runRetention(app: AppContext, trigger: Trigger, slot?: num
   // One account's failure is recorded for that account and does not stop the others.
   for (const userId of await activeUserIds(app)) {
     const write = async (action: string, details: Record<string, unknown>) =>
-      await app.db.exec(app.db
-        .insert(auditEvents)
-        .values({
+      await app.db.exec(
+        app.db.insert(auditEvents).values({
           id: newId(),
           user_id: userId,
           actor,
@@ -185,7 +188,8 @@ export async function runRetention(app: AppContext, trigger: Trigger, slot?: num
           target_id: null,
           details: { ...details, trigger, ...slotDetail },
           created_at: await userNow(app, userId),
-        }));
+        }),
+      );
     try {
       const ids = (await retentionOf(app, userId)).due.map((r) => r.entity_id);
       if (ids.length) await write(ACTIONS.retention.ok, { count: ids.length, entity_ids: ids });
@@ -213,17 +217,23 @@ async function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean, us
     ...(userId === undefined ? [] : [eq(auditEvents.user_id, userId)]),
   ];
   // scope: the scheduler's slot lookup (no `userId`) reads the newest scheduled row of any account for its slot number only
-  const row = await app.db.row(app.db
-    .select()
-    .from(auditEvents)
-    .where(and(...wanted))
-    .orderBy(desc(auditEvents.id)) // UUIDv7: newest first
-    .limit(1));
+  const row = await app.db.row(
+    app.db
+      .select()
+      .from(auditEvents)
+      .where(and(...wanted))
+      .orderBy(desc(auditEvents.id)) // UUIDv7: newest first
+      .limit(1),
+  );
   return row && { row, ok: row.action === ok, details: row.details as Details };
 }
 
 /** The last attempt of a job, manual or scheduled; the mirror's is the one of the account asking. */
-export async function lastRun(app: AppContext, kind: JobKind, userId?: string): Promise<JobRun | null> {
+export async function lastRun(
+  app: AppContext,
+  kind: JobKind,
+  userId?: string,
+): Promise<JobRun | null> {
   const r = await latest(app, kind, false, userId);
   if (!r) return null;
   return {
@@ -257,7 +267,7 @@ export async function backupStatus(app: AppContext, userId?: string): Promise<Ba
     tz,
     encrypted: app.config.backupAgeRecipients.length > 0,
     next_run_at:
-      await hasAnyUser(app.db) && s.backup_enabled
+      (await hasAnyUser(app.db)) && s.backup_enabled
         ? toOffsetTimestamp(nextSlot(app.clock(), tz, s.backup_time), tz)
         : null,
     backup: await lastRun(app, 'backup'),

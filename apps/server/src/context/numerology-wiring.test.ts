@@ -43,16 +43,18 @@ afterAll(async () => {
 
 /** The stored snapshot rows of an entity for one system, straight from the table. */
 const stored = async (srv: TestServer, id: string, provider: 'numerology' | 'gematria') =>
-  await srv.ctx.db.rows(srv.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, id),
-        eq(contextSnapshots.provider_id, provider),
+  await srv.ctx.db.rows(
+    srv.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, id),
+          eq(contextSnapshots.provider_id, provider),
+        ),
       ),
-    ));
+  );
 const num = (row: { payload: unknown } | undefined) => (row?.payload ?? {}) as NumerologyPayload;
 const gem = (row: { payload: unknown } | undefined) => (row?.payload ?? {}) as GematriaPayload;
 const make = (body: Record<string, unknown>) =>
@@ -103,7 +105,10 @@ describe('a PATCH of `spellings` refreshes the stored charts at once', () => {
     expect(none).toHaveLength(1);
     expect(num(none[0]).expression).toEqual({ status: 'unavailable', reason: 'spelling_required' });
     expect(num(none[0]).life_path).toEqual(n(5, 14));
-    expect(await stored(a, e.id, 'gematria'), 'a cleared spelling leaves no stale chart').toHaveLength(0);
+    expect(
+      await stored(a, e.id, 'gematria'),
+      'a cleared spelling leaves no stale chart',
+    ).toHaveLength(0);
     const page = await read(e.id);
     expect(page.chart_states.find((x) => x.provider_id === 'gematria')).toMatchObject({
       status: 'not_computable',
@@ -163,7 +168,9 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
       expect(now[0]?.payload).toEqual(before[0]?.payload);
       expect(now[0]?.rendered_text).toEqual(before[0]?.rendered_text);
     }
-    const spelled = await b.ctx.db.row(b.ctx.db.select().from(entities).where(eq(entities.id, both.id)));
+    const spelled = await b.ctx.db.row(
+      b.ctx.db.select().from(entities).where(eq(entities.id, both.id)),
+    );
     expect(spelled?.spellings).toEqual({ latin: 'Tobias Lindqvist', hebrew: 'שלום' });
     expect(gem((await stored(b, hebrewOnly.id, 'gematria'))[0]).values.standard).toBe(72);
   });
@@ -194,7 +201,10 @@ describe('a mirror round trip keeps the carried charts (the import recomputes th
     const t = await testServer();
     try {
       await importMirror(t.ctx, dir);
-      const text = JSON.stringify([await stored(t, e.id, 'numerology'), await stored(t, e.id, 'gematria')]);
+      const text = JSON.stringify([
+        await stored(t, e.id, 'numerology'),
+        await stored(t, e.id, 'gematria'),
+      ]);
       expect(text).toContain('| Standard | 376 |');
       expect(text).toContain('| 3 | 66 |');
       expect(text).not.toContain('999');

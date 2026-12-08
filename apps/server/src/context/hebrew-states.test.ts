@@ -236,9 +236,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     );
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.status).toBeLessThan(500);
-    expect(await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'hebrew-alt')))).toHaveLength(
-      0,
-    );
+    expect(
+      await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'hebrew-alt'))),
+    ).toHaveLength(0);
   });
 
   it('a day_begins or an angel_dating outside the closed sets is OPTION_INVALID / option_invalid, never a silent default', async () => {
@@ -307,7 +307,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess', async () => {
-    const before = await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'hebrew-default')));
+    const before = await s.ctx.db.rows(
+      s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'hebrew-default')),
+    );
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'hebrew-default')));
     await s.ctx.packs.reload();

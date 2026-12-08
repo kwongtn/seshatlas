@@ -2,9 +2,9 @@
 // A failure while the mirror's layout changes (the one-account mirror moving into its owner's folder) belongs to nobody in
 // particular, so the text every account's `mirror.failed` row gets must hold no account's name (MU.5a, advisor review).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { runMirror } from './run.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const real = await importOriginal<typeof import('node:fs/promises')>();

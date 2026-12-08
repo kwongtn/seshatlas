@@ -3,8 +3,8 @@
 // when live and visible, the reading's own wall clock, and the filter applied as core defines it.
 import { newId, type ReadingDetail, type StatsResult } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;

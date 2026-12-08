@@ -16,9 +16,13 @@ export interface ComputeAvailability {
   reason: 'operator' | 'person' | null;
 }
 
-export async function computeAvailable(app: AppContext, userId: string): Promise<ComputeAvailability> {
+export async function computeAvailable(
+  app: AppContext,
+  userId: string,
+): Promise<ComputeAvailability> {
   const operator_enabled = app.config.compute.enabled;
-  const person_enabled = ((await settingsDoc(app, userId)).compute ?? DEFAULT_COMPUTE_PERSON).server;
+  const person_enabled = ((await settingsDoc(app, userId)).compute ?? DEFAULT_COMPUTE_PERSON)
+    .server;
   return {
     available: operator_enabled && person_enabled,
     operator_enabled,

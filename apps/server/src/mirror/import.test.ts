@@ -91,9 +91,7 @@ describe('mirror import', () => {
       return join(folder, name);
     };
     const snapshotsOf = async (t: TestServer, id: string) =>
-      (await t.ctx.db.rows(t.ctx.db
-        .select()
-        .from(contextSnapshots)))
+      (await t.ctx.db.rows(t.ctx.db.select().from(contextSnapshots)))
         .filter((x) => x.owner_id === id)
         .sort((x, y) => x.provider_id.localeCompare(y.provider_id));
 
@@ -187,9 +185,7 @@ describe('mirror import', () => {
 
   describe('carried entity charts (ADR-0026)', () => {
     const chartsOf = async (t: TestServer, id: string) =>
-      (await t.ctx.db.rows(t.ctx.db
-        .select()
-        .from(contextSnapshots)))
+      (await t.ctx.db.rows(t.ctx.db.select().from(contextSnapshots)))
         .filter((x) => x.owner_type === 'entity' && x.owner_id === id)
         .sort((x, y) => x.provider_id.localeCompare(y.provider_id));
     const birth = {

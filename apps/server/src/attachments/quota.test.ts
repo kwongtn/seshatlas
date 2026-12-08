@@ -5,9 +5,9 @@
 import { routes } from '@seshatlas/core';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { disk, MIN_FREE_BYTES } from './files.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let admin: TestClient;

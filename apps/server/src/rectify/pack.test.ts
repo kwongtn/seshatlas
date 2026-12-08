@@ -214,10 +214,12 @@ describe('the retired soft pack', () => {
   const leaveChoice = async () => {
     const row = await s.ctx.db.row(s.ctx.db.select().from(settings));
     if (!row) throw new Error('no settings row');
-    await s.ctx.db.exec(s.ctx.db
-      .update(settings)
-      .set({ data: { ...row.data, method_packs: { active: { rectification: RETIRED } } } })
-      .where(eq(settings.user_id, row.user_id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(settings)
+        .set({ data: { ...row.data, method_packs: { active: { rectification: RETIRED } } } })
+        .where(eq(settings.user_id, row.user_id)),
+    );
   };
 
   it('a saved choice of it falls back to the default for new cases, for the pack route and for the capabilities', async () => {
@@ -254,10 +256,12 @@ describe('the retired soft pack', () => {
 
   it('a case that recorded it is stale, not broken: it reads, and its next edit moves it to the active pack', async () => {
     const made = await create({ title: 'Made with the soft pack' });
-    await s.ctx.db.exec(s.ctx.db
-      .update(rectificationCases)
-      .set({ packs: { rectification: { ref: RETIRED_REF, hash: '0123456789abcdef' } } })
-      .where(eq(rectificationCases.id, made.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(rectificationCases)
+        .set({ packs: { rectification: { ref: RETIRED_REF, hash: '0123456789abcdef' } } })
+        .where(eq(rectificationCases.id, made.id)),
+    );
     const before = await caseOf(made.id);
     expect(before.packs.rectification?.ref).toBe(RETIRED_REF);
     expect(before.stale).toContain('pack');

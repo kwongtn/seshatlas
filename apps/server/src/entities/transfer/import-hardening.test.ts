@@ -8,6 +8,7 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachmentPath } from '../../attachments/files.js';
 import { reencode } from '../../attachments/image.js';
+import type { Exec } from '../../db/exec.js';
 import {
   attachments,
   consentRecords,
@@ -15,18 +16,18 @@ import {
   interpretations,
   readings,
 } from '../../db/schema.js';
+import { sqliteClient } from '../../db/sqlite.js';
 import { type TestClient, type TestServer, testServer } from '../../test/harness.js';
 import { dump, importOk, importZip, photo, sha, transferZip, tree } from './testing.js';
 import { readTransferZip } from './zip-read.js';
-import { sqliteClient } from '../../db/sqlite.js';
-import type { Exec } from '../../db/exec.js';
 
 let s: TestServer;
 let c: TestClient;
 let g: TestClient & { readonly userId: string };
 let uid: string;
 
-const row = async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
+const row = async (id: string) =>
+  await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
   action: 'merge',
   into,
@@ -112,10 +113,9 @@ describe('P10: a text an agent wrote arrives pending', () => {
       severity: 'warning',
       params: { count: 4, changed: 3 },
     });
-    const rows = await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(interpretations)
-      .where(eq(interpretations.reading_id, rid)));
+    const rows = await s.ctx.db.rows(
+      s.ctx.db.select().from(interpretations).where(eq(interpretations.reading_id, rid)),
+    );
     const by = (id: string) => rows.find((r) => r.id === id);
     expect(by(ids.human)).toMatchObject({ status: 'accepted', author_type: 'human' });
     for (const id of [ids.agentAccepted, ids.agentRejected, ids.agentPending, ids.agentManual])
@@ -190,7 +190,9 @@ describe('a refusal of consent', () => {
     expect((await row(granter))?.consent).toBeNull();
     // the history is carried for both
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, refuser))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, refuser)),
+      ),
     ).toHaveLength(1);
     // the entry that refused is not exportable to a model here
     const view = await c.ok<{ entity: { consent: unknown } }>(c.get(`/api/entities/${refuser}`));
@@ -293,16 +295,18 @@ describe('client sessions never travel', () => {
     expect(dry.blocking).toBe(false);
     expect(dry.attachments).toEqual({ count: 0, bytes: 0 });
     await importOk(c, zip, {}, false);
-    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, sid)))).toBeUndefined();
-    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, plain)))).toMatchObject({
+    expect(
+      await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, sid))),
+    ).toBeUndefined();
+    expect(
+      await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, plain))),
+    ).toMatchObject({
       kind: 'reading',
     });
     expect(
-      (await s.ctx.db.rows(s.ctx.db
-        .select()
-        .from(attachments)
-        .where(eq(attachments.user_id, uid))))
-        .some((a) => a.owner_id === sid),
+      (
+        await s.ctx.db.rows(s.ctx.db.select().from(attachments).where(eq(attachments.user_id, uid)))
+      ).some((a) => a.owner_id === sid),
     ).toBe(false);
   });
 });
@@ -356,10 +360,12 @@ describe('photos', () => {
 
     const done = await importOk(c, zip, {}, false);
     expect(done.committed).toMatchObject({ readings_imported: 1, attachments_added: 1 });
-    const rows = await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(attachments)
-      .where(and(eq(attachments.owner_id, rid), eq(attachments.user_id, uid))));
+    const rows = await s.ctx.db.rows(
+      s.ctx.db
+        .select()
+        .from(attachments)
+        .where(and(eq(attachments.owner_id, rid), eq(attachments.user_id, uid))),
+    );
     expect(rows).toHaveLength(1);
     const a = rows[0];
     const out = (await reencode(Buffer.from(jpeg), false)).data;
@@ -404,10 +410,7 @@ describe('readings left out', () => {
 
 describe('the files of a commit', () => {
   /** A commit whose transaction fails after its last write, with `before` run first (as another request could). */
-  async function failing(
-    go: () => Promise<Response>,
-    before: () => void | Promise<void> = () => undefined,
-  ) {
+  async function failing(go: () => Promise<Response>, before: () => unknown = () => undefined) {
     const db = s.ctx.db;
     const original = db.tx.bind(db);
     (db as unknown as { tx: unknown }).tx = async (fn: (tx: Exec) => Promise<unknown>) => {

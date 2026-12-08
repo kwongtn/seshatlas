@@ -40,7 +40,10 @@ export const snapshotView = (r: Row): ContextSnapshot => ({
   created_at: r.created_at,
 });
 
-export async function providerOptions(app: AppContext, userId: string | null): Promise<ProviderOptions> {
+export async function providerOptions(
+  app: AppContext,
+  userId: string | null,
+): Promise<ProviderOptions> {
   const s = await settingsDoc(app, userId);
   return {
     late_zi_next_day: s.late_zi_next_day,
@@ -60,16 +63,18 @@ export async function storedSnapshots(
   ids: readonly string[] = app.config.providers,
 ): Promise<ContextSnapshot[]> {
   if (!ids.length) return [];
-  const rows = await db.rows(db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, owner.type),
-        eq(contextSnapshots.owner_id, owner.id),
-        inArray(contextSnapshots.provider_id, [...ids]),
+  const rows = await db.rows(
+    db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, owner.type),
+          eq(contextSnapshots.owner_id, owner.id),
+          inArray(contextSnapshots.provider_id, [...ids]),
+        ),
       ),
-    ));
+  );
   return ids.flatMap((id) => rows.filter((r) => r.provider_id === id).map(snapshotView));
 }
 
@@ -141,19 +146,30 @@ export async function freshSnapshots(
 }
 
 /** Replaces the owner's snapshots (all providers, so a disabled provider's old rows go too). */
-export async function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
+export async function writeSnapshots(
+  db: Exec,
+  owner: Owner,
+  snapshots: readonly ContextSnapshot[],
+) {
   await deleteSnapshots(db, owner);
   if (snapshots.length)
-    await db.exec(db.insert(contextSnapshots)
-      .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id }))));
+    await db.exec(
+      db
+        .insert(contextSnapshots)
+        .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id }))),
+    );
 }
 
 export async function deleteSnapshots(db: Exec, owner: Owner): Promise<number> {
-  return (await db.exec(db
-    .delete(contextSnapshots)
-    .where(
-      and(eq(contextSnapshots.owner_type, owner.type), eq(contextSnapshots.owner_id, owner.id)),
-    ))).changes;
+  return (
+    await db.exec(
+      db
+        .delete(contextSnapshots)
+        .where(
+          and(eq(contextSnapshots.owner_type, owner.type), eq(contextSnapshots.owner_id, owner.id)),
+        ),
+    )
+  ).changes;
 }
 
 /** Current snapshots of an owner, recomputing (and storing) stale or missing ones. */

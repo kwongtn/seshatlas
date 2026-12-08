@@ -133,7 +133,11 @@ const equalHash = (a: string, b: string) => {
 };
 
 /** Client authentication per its registered method (RFC 6749 section 2.3). */
-async function authenticateClient(app: AppContext, c: Context, form: URLSearchParams): Promise<ClientRow> {
+async function authenticateClient(
+  app: AppContext,
+  c: Context,
+  form: URLSearchParams,
+): Promise<ClientRow> {
   let id = form.get('client_id') ?? undefined;
   let secret = form.get('client_secret') ?? undefined;
   let basic = false;
@@ -263,7 +267,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   web.all(
     '/oauth/register',
     postOnly(async (c) => {
-      if (!await endpoints(app, c)) return notFound();
+      if (!(await endpoints(app, c))) return notFound();
       const tooMany = limited(app, c, 'register', REGISTER_PER_HOUR, 3_600_000);
       if (tooMany) return tooMany;
       if (c.req.header('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
@@ -282,7 +286,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
       if (!body.success)
         return oauthError('invalid_client_metadata', 'The registration metadata is not valid.');
       await sweepClients(app);
-      if (await pendingClientTotal(app) >= MAX_PENDING_CLIENTS)
+      if ((await pendingClientTotal(app)) >= MAX_PENDING_CLIENTS)
         return oauthError(
           'temporarily_unavailable',
           'Too many apps are waiting for approval. Approve or delete some in Seshatlas, then try again.',
@@ -329,7 +333,8 @@ export function mountOAuth(web: Hono, app: AppContext): void {
         seen.add(k);
       }
       const clientId = q.get('client_id');
-      const client = clientId && clientId.length <= 200 ? await usableClient(app, clientId) : undefined;
+      const client =
+        clientId && clientId.length <= 200 ? await usableClient(app, clientId) : undefined;
       if (client?.kind !== 'oauth') return errorPage('The app is not registered here.', 400);
       // The redirect URI is checked before anything can redirect (no open redirect). It must be the registered one, or
       // (loopback only, RFC 8252 section 7.3) the registered one with another port; it is stored as sent, and the token
@@ -391,7 +396,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   web.all(
     '/oauth/token',
     postOnly(async (c) => {
-      if (!await endpoints(app, c)) return notFound();
+      if (!(await endpoints(app, c))) return notFound();
       const tooMany = limited(app, c, 'token', 120, 60_000);
       if (tooMany) return tooMany;
       const basic = !!c.req.header('authorization');
@@ -399,7 +404,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
         const form = await readForm(c, 16 * 1024);
         const client = await authenticateClient(app, c, form);
         const grant = form.get('grant_type');
-        const e = await endpoints(app, c) as Endpoints;
+        const e = (await endpoints(app, c)) as Endpoints;
         const resource = form.get('resource') ?? undefined;
         if (resource !== undefined && !sameResource(resource, e.resource))
           throw new OAuthFailure(
@@ -429,7 +434,12 @@ export function mountOAuth(web: Hono, app: AppContext): void {
           if (parsed?.unknown.length)
             throw new OAuthFailure('invalid_scope', 'An unknown scope was requested.');
           return json(
-            await refreshTokens(app, { client, refreshToken: token, scope: parsed?.scopes, resource }),
+            await refreshTokens(app, {
+              client,
+              refreshToken: token,
+              scope: parsed?.scopes,
+              resource,
+            }),
           );
         }
         throw new OAuthFailure(
@@ -445,7 +455,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   web.all(
     '/oauth/revoke',
     postOnly(async (c) => {
-      if (!await endpoints(app, c)) return notFound();
+      if (!(await endpoints(app, c))) return notFound();
       const tooMany = limited(app, c, 'token', 120, 60_000);
       if (tooMany) return tooMany;
       try {

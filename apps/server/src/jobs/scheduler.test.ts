@@ -4,9 +4,9 @@ import { readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BackupStatus } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { Scheduler } from './scheduler.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 // T0 in the harness is 2026-10-31 17:48 in Kuala Lumpur; the default slot is 03:30 there.
 const HOUR = 3_600_000;

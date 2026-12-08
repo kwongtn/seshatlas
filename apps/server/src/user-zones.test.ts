@@ -5,11 +5,11 @@
 import type { EntityView, ReadingDetail, Settings } from '@seshatlas/core';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { sqliteClient } from './db/sqlite.js';
 import { audit } from './jobs/audit.js';
 import { recordAudit } from './oauth/audit.js';
 import { type TestClient, type TestServer, testServer, threeCard } from './test/harness.js';
 import { instanceTz, userNow } from './time.js';
-import { sqliteClient } from './db/sqlite.js';
 
 // The harness clock is 2026-10-31T09:48:00Z; the instance zone is Kuala Lumpur (+08:00).
 const BEA = { tz: 'America/Los_Angeles', at: '2026-10-31T02:48:00-07:00' };

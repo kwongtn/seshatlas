@@ -2,8 +2,8 @@
 // M6 independent review (docs/security-review.md, "M6 independent review"): attacks on the chart surfaces.
 import { type EntityView, shortId } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -246,7 +246,8 @@ describe('GET /api/entities/:id/charts under hostile input', () => {
     expect((await c.get(`/api/entities/${e.id}`)).status).toBe(404);
     // a computation that finishes after the purge does not write the birth data back
     const { ensureEntitySnapshots } = await import('../context/charts.js');
-    const userId = (sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string }).id;
+    const userId = (sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string })
+      .id;
     await ensureEntitySnapshots(s.ctx, userId, {
       id: e.id,
       gender: 'female',

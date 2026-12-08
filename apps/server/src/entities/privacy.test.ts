@@ -15,9 +15,9 @@ import {
   shortId,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 type ReadingPage = RouteResponse<'GET /api/readings'>;
 

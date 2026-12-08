@@ -19,10 +19,10 @@ import {
   predictions,
   readings,
 } from '../../db/schema.js';
+import { sqliteClient } from '../../db/sqlite.js';
 import { purgeAccount } from '../../people/purge.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
 import { exportZip, importOk, importZip, photo, transferZip } from './testing.js';
-import { sqliteClient } from '../../db/sqlite.js';
 
 let s: TestServer;
 let a: TestClient;
@@ -99,18 +99,22 @@ beforeAll(async () => {
     a.post(`/api/entities/${A.entity}/consent`, { llm_export: true, note: 'anna consent' }),
     201,
   );
-  A.consent = (await s.ctx.db.row(s.ctx.db
-    .select()
-    .from(consentRecords)
-    .where(eq(consentRecords.entity_id, A.entity))))?.id as string;
+  A.consent = (
+    await s.ctx.db.row(
+      s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, A.entity)),
+    )
+  )?.id as string;
   A.reading = (
     await a.ok<ReadingDetail>(
       a.post('/api/readings', threeCard({ querent: { type: 'entity', id: A.entity } })),
       201,
     )
   ).reading.id;
-  A.placement = (await s.ctx.db.row(s.ctx.db.select().from(placements).where(eq(placements.reading_id, A.reading))))
-    ?.id as string;
+  A.placement = (
+    await s.ctx.db.row(
+      s.ctx.db.select().from(placements).where(eq(placements.reading_id, A.reading)),
+    )
+  )?.id as string;
   A.interp = (
     await a.ok<{ interpretation: { id: string } }>(
       a.post(`/api/readings/${A.reading}/interpretations`, {
@@ -161,16 +165,20 @@ describe('an id another account holds', () => {
     expect(mine).toHaveLength(1);
     const e = mine[0];
     expect(e?.id).not.toBe(A.entity);
-    const story = await db.rows(db
-      .select()
-      .from(entityStories)
-      .where(eq(entityStories.entity_id, e?.id as string)));
+    const story = await db.rows(
+      db
+        .select()
+        .from(entityStories)
+        .where(eq(entityStories.entity_id, e?.id as string)),
+    );
     expect(story.map((x) => x.text)).toEqual(['Anna story.']);
     expect(story[0]?.id).not.toBe(A.story);
-    const consent = await db.rows(db
-      .select()
-      .from(consentRecords)
-      .where(eq(consentRecords.entity_id, e?.id as string)));
+    const consent = await db.rows(
+      db
+        .select()
+        .from(consentRecords)
+        .where(eq(consentRecords.entity_id, e?.id as string)),
+    );
     expect(consent).toHaveLength(1);
     expect(consent[0]?.id).not.toBe(A.consent);
     const rd = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
@@ -184,11 +192,15 @@ describe('an id another account holds', () => {
       [predictions, A.pred],
       [followups, A.followup],
     ] as const) {
-      const own = await db.rows(db.select({ id: table.id }).from(table).where(eq(table.reading_id, rid)));
+      const own = await db.rows(
+        db.select({ id: table.id }).from(table).where(eq(table.reading_id, rid)),
+      );
       expect(own.length).toBeGreaterThan(0);
       expect(own.map((r) => r.id)).not.toContain(held);
     }
-    const photos = await db.rows(db.select().from(attachments).where(eq(attachments.user_id, b.userId)));
+    const photos = await db.rows(
+      db.select().from(attachments).where(eq(attachments.user_id, b.userId)),
+    );
     expect(photos).toHaveLength(1);
     expect(photos[0]).toMatchObject({ owner_id: rid });
     expect(photos[0]?.id).not.toBe(A.photo);
@@ -223,22 +235,27 @@ describe('an id another account holds', () => {
     const db = s.ctx.db;
     // the reading is B's under a new id (the file's id was free, the children were not)
     const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
-    const probe = (await db.row(db.select().from(entities).where(eq(entities.name, 'Child Id Probe'))))
-      ?.id as string;
+    const probe = (
+      await db.row(db.select().from(entities).where(eq(entities.name, 'Child Id Probe')))
+    )?.id as string;
     const imported = mine.find((r) => r.querent_key === probe);
     expect(imported).toBeDefined();
     expect(imported?.id).not.toBe(rid);
-    const i = await db.rows(db
-      .select()
-      .from(interpretations)
-      .where(eq(interpretations.reading_id, imported?.id as string)));
+    const i = await db.rows(
+      db
+        .select()
+        .from(interpretations)
+        .where(eq(interpretations.reading_id, imported?.id as string)),
+    );
     expect(i).toHaveLength(1);
     expect(i[0]).toMatchObject({ body_markdown: 'Mine, not Anna’s.' });
     expect(i[0]?.id).not.toBe(A.interp);
-    const pr = await db.rows(db
-      .select()
-      .from(predictions)
-      .where(eq(predictions.reading_id, imported?.id as string)));
+    const pr = await db.rows(
+      db
+        .select()
+        .from(predictions)
+        .where(eq(predictions.reading_id, imported?.id as string)),
+    );
     expect(pr[0]?.interpretation_id).toBe(i[0]?.id);
   });
 
@@ -323,12 +340,16 @@ describe('prefer theirs with a story id that belongs to another entry', () => {
       false,
     );
     const db = s.ctx.db;
-    expect(await db.row(db.select().from(entityStories).where(eq(entityStories.id, story)))).toMatchObject({
+    expect(
+      await db.row(db.select().from(entityStories).where(eq(entityStories.id, story))),
+    ).toMatchObject({
       entity_id: e1,
       date: '2025-05-05',
       text: 'The original text.',
     });
-    const mine = await db.rows(db.select().from(entityStories).where(eq(entityStories.entity_id, t)));
+    const mine = await db.rows(
+      db.select().from(entityStories).where(eq(entityStories.entity_id, t)),
+    );
     expect(mine).toHaveLength(1);
     expect(mine[0]).toMatchObject({ text: 'Overwrite attempt.', date: '2025-06-06' });
     expect(mine[0]?.id).not.toBe(story);
@@ -346,21 +367,26 @@ describe('a photo file two accounts hold', () => {
       )
     ).reading.id;
     await upload(cy, cReading, 5);
-    const sha = (await s.ctx.db.row(s.ctx.db.select().from(attachments).where(eq(attachments.owner_id, cReading))))
-      ?.sha256 as string;
+    const sha = (
+      await s.ctx.db.row(
+        s.ctx.db.select().from(attachments).where(eq(attachments.owner_id, cReading)),
+      )
+    )?.sha256 as string;
     const path = attachmentPath(s.ctx, sha, 'webp');
     expect(existsSync(path)).toBe(true);
     const zip = await exportZip(cy, cEntity);
     const before = new Set(
-      (await s.ctx.db.rows(s.ctx.db
-        .select()
-        .from(attachments)
-        .where(eq(attachments.user_id, b.userId))))
-        .map((x) => x.id),
+      (
+        await s.ctx.db.rows(
+          s.ctx.db.select().from(attachments).where(eq(attachments.user_id, b.userId)),
+        )
+      ).map((x) => x.id),
     );
     const done = await importOk(b, zip, {}, false);
     expect(done.committed).toMatchObject({ readings_imported: 1, attachments_added: 1 });
-    const rows = await s.ctx.db.rows(s.ctx.db.select().from(attachments).where(eq(attachments.sha256, sha)));
+    const rows = await s.ctx.db.rows(
+      s.ctx.db.select().from(attachments).where(eq(attachments.sha256, sha)),
+    );
     expect(rows.map((r) => r.user_id).sort()).toEqual([b.userId, cy.userId].sort());
     const mine = rows.find((r) => r.user_id === b.userId);
     expect(before.has(mine?.id as string)).toBe(false);
@@ -387,10 +413,12 @@ describe('a photo file two accounts hold', () => {
     await b.ok(b.delete(`/api/readings/${bReading}`));
     await b.ok(b.post(`/api/readings/${bReading}/purge`, { confirm: bReading.slice(0, 8) }));
     expect(
-      await s.ctx.db.rows(s.ctx.db
-        .select()
-        .from(attachments)
-        .where(inArray(attachments.sha256, [sha]))),
+      await s.ctx.db.rows(
+        s.ctx.db
+          .select()
+          .from(attachments)
+          .where(inArray(attachments.sha256, [sha])),
+      ),
     ).toHaveLength(0);
     expect(existsSync(path)).toBe(false);
   });

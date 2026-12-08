@@ -39,9 +39,8 @@ const bytesOf = (s: string) => Buffer.byteLength(s, 'utf8');
 /** Writes the ExportRecord of a disclosure; returns its id. */
 export async function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): Promise<string> {
   const id = newId();
-  await ctx.app.db.exec(ctx.app.db
-    .insert(exportRecords)
-    .values({
+  await ctx.app.db.exec(
+    ctx.app.db.insert(exportRecords).values({
       id,
       user_id: ctx.userId,
       reading_id: d.reading_id,
@@ -54,7 +53,8 @@ export async function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): P
       bytes: bytesOf(text),
       prompt_ref: d.prompt_ref ?? null,
       created_at: await userNow(ctx.app, ctx.userId),
-    }));
+    }),
+  );
   return id;
 }
 

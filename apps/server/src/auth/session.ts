@@ -36,22 +36,28 @@ function cookieOptions(secure: boolean, maxAge?: number) {
  * from the database on every request (one indexed join, MU.1): a disabled or missing account has no session, whatever the
  * cookie says, and a role change takes effect on the next request.
  */
-export async function readSession(app: AppContext, c: Context, secure: boolean): Promise<SessionRef | null> {
+export async function readSession(
+  app: AppContext,
+  c: Context,
+  secure: boolean,
+): Promise<SessionRef | null> {
   const token = getCookie(c, cookieNames(secure).session);
   if (!token || token.length > 128) return null;
   const tokenHash = sha256Hex(token);
   // scope: session lookup by token hash before the user is known
-  const row = await app.db.row(app.db
-    .select({
-      user_id: sessions.user_id,
-      last_seen_ms: sessions.last_seen_ms,
-      expires_ms: sessions.expires_ms,
-      role: users.role,
-      status: users.status,
-    })
-    .from(sessions)
-    .innerJoin(users, eq(users.id, sessions.user_id))
-    .where(eq(sessions.token_hash, tokenHash)));
+  const row = await app.db.row(
+    app.db
+      .select({
+        user_id: sessions.user_id,
+        last_seen_ms: sessions.last_seen_ms,
+        expires_ms: sessions.expires_ms,
+        role: users.role,
+        status: users.status,
+      })
+      .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.user_id))
+      .where(eq(sessions.token_hash, tokenHash)),
+  );
   if (row?.status !== 'active') return null;
   const now = app.clock();
   if (now >= row.expires_ms || now - row.last_seen_ms >= SESSION_IDLE_MS) {
@@ -61,17 +67,16 @@ export async function readSession(app: AppContext, c: Context, secure: boolean):
   }
   if (now - row.last_seen_ms >= TOUCH_EVERY_MS)
     // scope: touches the session found by its own token hash
-    await app.db.exec(app.db
-      .update(sessions)
-      .set({ last_seen_ms: now })
-      .where(eq(sessions.token_hash, tokenHash)));
+    await app.db.exec(
+      app.db.update(sessions).set({ last_seen_ms: now }).where(eq(sessions.token_hash, tokenHash)),
+    );
   return { tokenHash, userId: row.user_id, role: row.role };
 }
 
 async function roleOf(app: AppContext, userId: string): Promise<SessionRef['role']> {
   return (
-    (await app.db.row(app.db.select({ role: users.role }).from(users).where(eq(users.id, userId))))?.role ??
-    'member'
+    (await app.db.row(app.db.select({ role: users.role }).from(users).where(eq(users.id, userId))))
+      ?.role ?? 'member'
   );
 }
 
@@ -82,9 +87,8 @@ export async function startSession(req: Req, userId: string): Promise<SessionRef
   const token = randomToken();
   const tokenHash = sha256Hex(token);
   const now = app.clock();
-  await app.db.exec(app.db
-    .insert(sessions)
-    .values({
+  await app.db.exec(
+    app.db.insert(sessions).values({
       token_hash: tokenHash,
       user_id: userId,
       created_ms: now,
@@ -92,7 +96,8 @@ export async function startSession(req: Req, userId: string): Promise<SessionRef
       expires_ms: now + SESSION_ABSOLUTE_MS,
       user_agent: c.req.header('user-agent')?.slice(0, 200) ?? null,
       ip_coarse: coarsenIp(req.ip),
-    }));
+    }),
+  );
   setCookie(
     c,
     cookieNames(req.secure).session,
@@ -106,7 +111,9 @@ export async function startSession(req: Req, userId: string): Promise<SessionRef
 export async function endSession(req: Req): Promise<void> {
   if (req.session)
     // scope: ends the session of the request, by its own token hash
-    await req.app.db.exec(req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)));
+    await req.app.db.exec(
+      req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)),
+    );
   deleteCookie(req.c, cookieNames(req.secure).session, cookieOptions(req.secure));
   req.session = null;
 }
@@ -114,11 +121,18 @@ export async function endSession(req: Req): Promise<void> {
 /** Revokes every other session of the user (after a passphrase change). */
 export async function revokeOtherSessions(req: Req): Promise<number> {
   if (!req.session) return 0;
-  return (await req.app.db.exec(req.app.db
-    .delete(sessions)
-    .where(
-      and(eq(sessions.user_id, req.session.userId), ne(sessions.token_hash, req.session.tokenHash)),
-    ))).changes;
+  return (
+    await req.app.db.exec(
+      req.app.db
+        .delete(sessions)
+        .where(
+          and(
+            eq(sessions.user_id, req.session.userId),
+            ne(sessions.token_hash, req.session.tokenHash),
+          ),
+        ),
+    )
+  ).changes;
 }
 
 /** The pre-session cookie value, creating one when absent (CSRF for setup and login). */

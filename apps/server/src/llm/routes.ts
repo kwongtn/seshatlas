@@ -72,7 +72,9 @@ async function softDelete(
   const now = await reqNow(req);
   const set = { deleted_at: deleted ? now : null, updated_at: now };
   if (table === 'interpretations')
-    await req.app.db.exec(req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)));
+    await req.app.db.exec(
+      req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)),
+    );
   else await req.app.db.exec(req.app.db.update(followups).set(set).where(eq(followups.id, id)));
   return { id, deleted_at: set.deleted_at };
 }
@@ -109,8 +111,8 @@ export const llmHandlers = {
     await app.db.tx(async (tx) => {
       // scope: row is built above with user_id: userId
       await tx.exec(tx.insert(exportRecords).values(row));
-      await tx.exec(tx.insert(auditEvents)
-        .values({
+      await tx.exec(
+        tx.insert(auditEvents).values({
           id: newId(),
           user_id: userId,
           actor: 'user',
@@ -126,7 +128,8 @@ export const llmHandlers = {
             bytes: row.bytes,
           },
           created_at: now,
-        }));
+        }),
+      );
     });
     return {
       export_record: exportView(row),
@@ -140,12 +143,15 @@ export const llmHandlers = {
   'GET /api/readings/:id/exports': async ({ params }, req) => {
     await liveReadingOf(req, params.id);
     // scope: by reading id after liveReadingOf(req, id)
-    return (await req.app.db.rows(req.app.db
-      .select()
-      .from(exportRecords)
-      .where(eq(exportRecords.reading_id, params.id))
-      .orderBy(desc(exportRecords.created_at), desc(exportRecords.id))))
-      .map(exportView);
+    return (
+      await req.app.db.rows(
+        req.app.db
+          .select()
+          .from(exportRecords)
+          .where(eq(exportRecords.reading_id, params.id))
+          .orderBy(desc(exportRecords.created_at), desc(exportRecords.id)),
+      )
+    ).map(exportView);
   },
 
   'GET /api/readings/:id/interpretations': async ({ params }, req) => {
@@ -189,10 +195,9 @@ export const llmHandlers = {
       let exportRow: typeof exportRecords.$inferSelect | undefined;
       if (body.export_record_id) {
         // scope: by id; the next lines require exportRow.reading_id to be the caller's reading
-        exportRow = await app.db.row(app.db
-          .select()
-          .from(exportRecords)
-          .where(eq(exportRecords.id, body.export_record_id)));
+        exportRow = await app.db.row(
+          app.db.select().from(exportRecords).where(eq(exportRecords.id, body.export_record_id)),
+        );
         if (!exportRow || exportRow.reading_id !== reading.id)
           throw new AppError('REFERENCE_INVALID', {
             errors: [
@@ -242,10 +247,12 @@ export const llmHandlers = {
       if (preds.length) await tx.exec(tx.insert(predictions).values(preds));
       await reindexReading(app, tx, reading.id);
     });
-    const stored = await app.db.row(app.db
-      .select()
-      .from(interpretations)
-      .where(eq(interpretations.id, row.id as string)));
+    const stored = await app.db.row(
+      app.db
+        .select()
+        .from(interpretations)
+        .where(eq(interpretations.id, row.id as string)),
+    );
     if (!stored) throw new AppError('INTERNAL');
     return {
       interpretation: interpretationView(app, reading, stored),
@@ -362,11 +369,16 @@ export const llmHandlers = {
       await tx.exec(tx.insert(followups).values(row));
       if (!body.prediction_id) return null;
       // Recording an outcome is the person's explicit judgement, so it applies even to a withdrawn one.
-      await tx.exec(tx.update(predictions)
-        .set({ status: predictionStatusForOutcome(body.outcome), updated_at: now })
-        .where(eq(predictions.id, body.prediction_id)));
+      await tx.exec(
+        tx
+          .update(predictions)
+          .set({ status: predictionStatusForOutcome(body.outcome), updated_at: now })
+          .where(eq(predictions.id, body.prediction_id)),
+      );
       return (
-        await tx.row(tx.select().from(predictions).where(eq(predictions.id, body.prediction_id))) ?? null
+        (await tx.row(
+          tx.select().from(predictions).where(eq(predictions.id, body.prediction_id)),
+        )) ?? null
       );
     });
     return {

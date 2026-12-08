@@ -212,10 +212,9 @@ describe.each(PROFILES)('under %s', (_name, profile, keep, leaves) => {
 describe('what was stored, recorded and logged while all of that happened', () => {
   it('the stored snapshots (payload, rendered text, hash) hold no letter of the spelling, and the numbers are there', async () => {
     await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
-    const rows = (await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(contextSnapshots)))
-      .filter((r) => r.provider_id === 'numerology' || r.provider_id === 'gematria');
+    const rows = (await s.ctx.db.rows(s.ctx.db.select().from(contextSnapshots))).filter(
+      (r) => r.provider_id === 'numerology' || r.provider_id === 'gematria',
+    );
     expect(rows.map((r) => r.provider_id).sort()).toEqual(['gematria', 'numerology']);
     for (const r of rows) {
       clean(JSON.stringify(r), `snapshot ${r.provider_id}`);

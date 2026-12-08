@@ -97,12 +97,15 @@ export async function saveAnnotation(app: AppContext, userId: string, d: Annotat
     const old = await tx.row(tx.select().from(userAnnotations).where(sameTarget(userId, d)));
     if (old) {
       // scope: by id of the row selected with sameTarget(userId, d) above
-      await tx.exec(tx.update(userAnnotations)
-        .set({ ...content, updated_at: now, deleted_at: null })
-        .where(eq(userAnnotations.id, old.id)));
+      await tx.exec(
+        tx
+          .update(userAnnotations)
+          .set({ ...content, updated_at: now, deleted_at: null })
+          .where(eq(userAnnotations.id, old.id)),
+      );
     } else {
-      await tx.exec(tx.insert(userAnnotations)
-        .values({
+      await tx.exec(
+        tx.insert(userAnnotations).values({
           id: newId(),
           user_id: userId,
           kind: d.kind,
@@ -112,7 +115,8 @@ export async function saveAnnotation(app: AppContext, userId: string, d: Annotat
           ...content,
           created_at: now,
           updated_at: now,
-        }));
+        }),
+      );
     }
     const row = await tx.row(tx.select().from(userAnnotations).where(sameTarget(userId, d)));
     if (!row) throw new Error('annotation vanished');
@@ -127,20 +131,22 @@ export async function listAnnotations(
   q: Partial<Record<'pack_id' | 'kind' | 'ref' | 'locale' | 'review', string | undefined>>,
   limit = 1000,
 ): Promise<AnnotationRow[]> {
-  return await app.db.rows(app.db
-    .select()
-    .from(userAnnotations)
-    .where(
-      and(
-        eq(userAnnotations.user_id, userId),
-        isNull(userAnnotations.deleted_at),
-        q.pack_id ? eq(userAnnotations.pack_id, q.pack_id) : undefined,
-        q.kind ? eq(userAnnotations.kind, q.kind) : undefined,
-        q.ref ? eq(userAnnotations.ref, q.ref) : undefined,
-        q.locale ? eq(userAnnotations.locale, q.locale) : undefined,
-        q.review ? eq(userAnnotations.review, q.review) : undefined,
-      ),
-    )
-    .orderBy(desc(userAnnotations.updated_at), userAnnotations.id)
-    .limit(limit));
+  return await app.db.rows(
+    app.db
+      .select()
+      .from(userAnnotations)
+      .where(
+        and(
+          eq(userAnnotations.user_id, userId),
+          isNull(userAnnotations.deleted_at),
+          q.pack_id ? eq(userAnnotations.pack_id, q.pack_id) : undefined,
+          q.kind ? eq(userAnnotations.kind, q.kind) : undefined,
+          q.ref ? eq(userAnnotations.ref, q.ref) : undefined,
+          q.locale ? eq(userAnnotations.locale, q.locale) : undefined,
+          q.review ? eq(userAnnotations.review, q.review) : undefined,
+        ),
+      )
+      .orderBy(desc(userAnnotations.updated_at), userAnnotations.id)
+      .limit(limit),
+  );
 }

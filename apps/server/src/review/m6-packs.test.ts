@@ -6,9 +6,9 @@ import type { BundleRender, ReadingDetail } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
 import { zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { ALL_SCOPES, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs/valid');
 let s: TestServer;
@@ -138,7 +138,9 @@ describe("the active pack is the person's choice only", () => {
   it('an active pack that is not installed (a hostile or stale mirror) never breaks a reading or a bundle', async () => {
     const cur = await c.ok<{ id?: string }>(c.get('/api/settings'));
     expect(cur).toBeTruthy();
-    const row = sqliteClient(s.ctx.db).prepare('SELECT data FROM settings').get() as { data: string };
+    const row = sqliteClient(s.ctx.db).prepare('SELECT data FROM settings').get() as {
+      data: string;
+    };
     const data = JSON.parse(row.data) as Record<string, unknown>;
     data.method_packs = { active: { iching: 'ghost/pack' } };
     sqliteClient(s.ctx.db).prepare('UPDATE settings SET data = ?').run(JSON.stringify(data));

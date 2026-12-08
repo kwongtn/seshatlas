@@ -38,22 +38,28 @@ const idsIn = (details: unknown): string[] => {
 };
 
 /** Newest first, ties by row id; every entry of the client, no paging. */
-export async function clientTimeline(app: AppContext, userId: string, clientId: string): Promise<TimelineEntry[]> {
+export async function clientTimeline(
+  app: AppContext,
+  userId: string,
+  clientId: string,
+): Promise<TimelineEntry[]> {
   const db = app.db;
   const out: TimelineEntry[] = [];
   const add = (key: string, item: ClientAuditItem) => out.push({ key, ms: epochMs(item.at), item });
 
-  for (const r of await db.rows(db
-    .select({
-      id: exportRecords.id,
-      reading_id: exportRecords.reading_id,
-      destination: exportRecords.destination,
-      chart_ref: exportRecords.chart_ref,
-      entity_ids: exportRecords.entity_ids,
-      created_at: exportRecords.created_at,
-    })
-    .from(exportRecords)
-    .where(eq(exportRecords.user_id, userId)))) {
+  for (const r of await db.rows(
+    db
+      .select({
+        id: exportRecords.id,
+        reading_id: exportRecords.reading_id,
+        destination: exportRecords.destination,
+        chart_ref: exportRecords.chart_ref,
+        entity_ids: exportRecords.entity_ids,
+        created_at: exportRecords.created_at,
+      })
+      .from(exportRecords)
+      .where(eq(exportRecords.user_id, userId)),
+  )) {
     if (!r.entity_ids.includes(clientId)) continue;
     const mcp = r.destination.startsWith('mcp:');
     add(r.id, {
@@ -66,14 +72,16 @@ export async function clientTimeline(app: AppContext, userId: string, clientId: 
   }
 
   // The caller has fetched the client as its own, so its consent records are the user's.
-  for (const c of await db.rows(db
-    .select({
-      id: consentRecords.id,
-      llm_export: consentRecords.llm_export,
-      created_at: consentRecords.created_at,
-    })
-    .from(consentRecords)
-    .where(eq(consentRecords.entity_id, clientId))))
+  for (const c of await db.rows(
+    db
+      .select({
+        id: consentRecords.id,
+        llm_export: consentRecords.llm_export,
+        created_at: consentRecords.created_at,
+      })
+      .from(consentRecords)
+      .where(eq(consentRecords.entity_id, clientId)),
+  ))
     add(c.id, {
       at: c.created_at,
       kind: 'consent',
@@ -82,10 +90,14 @@ export async function clientTimeline(app: AppContext, userId: string, clientId: 
       actor: 'user',
     });
 
-  for (const e of await db.rows(db
-    .select()
-    .from(auditEvents)
-    .where(and(eq(auditEvents.user_id, userId), inArray(auditEvents.action, Object.keys(EVENTS)))))) {
+  for (const e of await db.rows(
+    db
+      .select()
+      .from(auditEvents)
+      .where(
+        and(eq(auditEvents.user_id, userId), inArray(auditEvents.action, Object.keys(EVENTS))),
+      ),
+  )) {
     const spec = EVENTS[e.action];
     if (!spec || !(e.target_id === clientId || idsIn(e.details).includes(clientId))) continue;
     const reading = (e.details as { reading_id?: unknown }).reading_id;

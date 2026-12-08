@@ -26,7 +26,7 @@ import { checkSetupCode, setupCodeRequired } from './setup.js';
 
 export async function sessionInfo(req: Req): Promise<SessionInfo> {
   const { app } = req;
-  if (!await hasPassphrase(app.db))
+  if (!(await hasPassphrase(app.db)))
     return {
       state: 'needs_setup',
       csrf_token: csrfToken(req),
@@ -40,10 +40,14 @@ export async function sessionInfo(req: Req): Promise<SessionInfo> {
     };
   const s = await settingsDoc(app, req.session.userId);
   const reset = await resetNotice(app.db, req.session.userId);
-  const username = (await app.db.row(app.db
-    .select({ username: users.username })
-    .from(users)
-    .where(eq(users.id, req.session.userId))))?.username;
+  const username = (
+    await app.db.row(
+      app.db
+        .select({ username: users.username })
+        .from(users)
+        .where(eq(users.id, req.session.userId)),
+    )
+  )?.username;
   return {
     state: 'logged_in',
     csrf_token: csrfToken(req),
@@ -81,11 +85,13 @@ export async function createUser(
   return await app.db.tx(async (tx) => {
     if (await hasPassphrase(tx)) throw new AppError('SETUP_ALREADY_DONE');
     // scope: setup claims the account a mirror import left without a passphrase
-    const existing = await tx.row(tx
-      .select()
-      .from(users)
-      .where(isNull(users.passphrase_hash))
-      .orderBy(asc(users.created_at), asc(users.id)));
+    const existing = await tx.row(
+      tx
+        .select()
+        .from(users)
+        .where(isNull(users.passphrase_hash))
+        .orderBy(asc(users.created_at), asc(users.id)),
+    );
     const now = await serverNow(app, given.tz);
     const id = existing?.id ?? newId();
     const username =
@@ -95,19 +101,22 @@ export async function createUser(
           ? await checkUsername(tx, given.username, existing?.id)
           : await freeUsername(tx, slugUsername(given.name));
     if (existing)
-      await tx.exec(tx.update(users)
-        .set({
-          passphrase_hash: hash,
-          role: 'admin',
-          status: 'active',
-          username,
-          username_key: username,
-          updated_at: now,
-        })
-        .where(eq(users.id, id)));
+      await tx.exec(
+        tx
+          .update(users)
+          .set({
+            passphrase_hash: hash,
+            role: 'admin',
+            status: 'active',
+            username,
+            username_key: username,
+            updated_at: now,
+          })
+          .where(eq(users.id, id)),
+      );
     else
-      await tx.exec(tx.insert(users)
-        .values({
+      await tx.exec(
+        tx.insert(users).values({
           id,
           passphrase_hash: hash,
           role: 'admin',
@@ -115,25 +124,30 @@ export async function createUser(
           username_key: username,
           created_at: now,
           updated_at: now,
-        }));
+        }),
+      );
     const doc = defaultSettings(app.config, given, defaultDeck);
     const prior = await tx.row(tx.select().from(settings).where(eq(settings.user_id, id)));
     if (prior)
-      await tx.exec(tx.update(settings)
-        .set({
-          data: {
-            ...prior.data,
-            name: doc.name,
-            tz: doc.tz,
-            ui_locale: doc.ui_locale,
-            locale_chain: doc.locale_chain,
-          },
-          updated_at: now,
-        })
-        .where(eq(settings.user_id, id)));
+      await tx.exec(
+        tx
+          .update(settings)
+          .set({
+            data: {
+              ...prior.data,
+              name: doc.name,
+              tz: doc.tz,
+              ui_locale: doc.ui_locale,
+              locale_chain: doc.locale_chain,
+            },
+            updated_at: now,
+          })
+          .where(eq(settings.user_id, id)),
+      );
     else
-      await tx.exec(tx.insert(settings)
-        .values({ user_id: id, data: doc, ics_feed_id: null, updated_at: now }));
+      await tx.exec(
+        tx.insert(settings).values({ user_id: id, data: doc, ics_feed_id: null, updated_at: now }),
+      );
     await ensureInstanceRow(tx, app, { tz: doc.tz, ui_locale: doc.ui_locale }, now);
     return id;
   });
@@ -156,7 +170,7 @@ export const authHandlers = {
   'POST /api/login': async ({ body }, req) => {
     const { app } = req;
     const accounts = await loginAccounts(app);
-    if (!accounts.length && !await hasPassphrase(app.db)) throw new AppError('SETUP_REQUIRED');
+    if (!accounts.length && !(await hasPassphrase(app.db))) throw new AppError('SETUP_REQUIRED');
     // The username may be left out while exactly one account can log in; with two or more it is required.
     const given = body.username?.trim() ? foldUsername(body.username) : undefined;
     const user =
@@ -178,7 +192,9 @@ export const authHandlers = {
       throw new AppError('AUTH_FAILED');
     }
     app.throttle.succeed(keys, false);
-    await app.db.exec(app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)));
+    await app.db.exec(
+      app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)),
+    );
     await endSession(req); // rotate: the old cookie dies with the old session
     await startSession(req, user.id);
     return await sessionInfo(req);
@@ -196,16 +212,17 @@ export const authHandlers = {
     app.throttle.succeed(keys, false);
     const hash = await hashPassphrase(body.passphrase, app.argon);
     const now = await reqNow(req);
-    await app.db.exec(app.db
-      .update(users)
-      .set({ passphrase_hash: hash, updated_at: now })
-      .where(eq(users.id, user.id)));
+    await app.db.exec(
+      app.db
+        .update(users)
+        .set({ passphrase_hash: hash, updated_at: now })
+        .where(eq(users.id, user.id)),
+    );
     await revokeOtherSessions(req);
     await endSession(req);
     await startSession(req, user.id);
-    await app.db.exec(app.db
-      .insert(auditEvents)
-      .values({
+    await app.db.exec(
+      app.db.insert(auditEvents).values({
         id: newId(),
         user_id: user.id,
         actor: 'user',
@@ -214,7 +231,8 @@ export const authHandlers = {
         target_id: user.id,
         details: {},
         created_at: now,
-      }));
+      }),
+    );
     return await sessionInfo(req);
   },
 

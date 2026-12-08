@@ -18,13 +18,21 @@ export async function revokeAccess(app: AppContext, db: Exec, userId: string): P
   await db.exec(db.update(settings).set({ ics_feed_id: null }).where(eq(settings.user_id, userId)));
   return {
     sessions: (await db.exec(db.delete(sessions).where(eq(sessions.user_id, userId)))).changes,
-    tokens: (await db.exec(db
-      .update(oauthTokens)
-      .set({ revoked_ms: now })
-      .where(and(eq(oauthTokens.user_id, userId), isNull(oauthTokens.revoked_ms))))).changes,
-    grants: (await db.exec(db
-      .update(oauthGrants)
-      .set({ revoked_ms: now })
-      .where(and(eq(oauthGrants.user_id, userId), isNull(oauthGrants.revoked_ms))))).changes,
+    tokens: (
+      await db.exec(
+        db
+          .update(oauthTokens)
+          .set({ revoked_ms: now })
+          .where(and(eq(oauthTokens.user_id, userId), isNull(oauthTokens.revoked_ms))),
+      )
+    ).changes,
+    grants: (
+      await db.exec(
+        db
+          .update(oauthGrants)
+          .set({ revoked_ms: now })
+          .where(and(eq(oauthGrants.user_id, userId), isNull(oauthGrants.revoked_ms))),
+      )
+    ).changes,
   };
 }

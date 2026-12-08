@@ -197,16 +197,18 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
   ).id;
 }
 const stored = async (provider: string, id = entityId) =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, id),
-        eq(contextSnapshots.provider_id, provider),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, id),
+          eq(contextSnapshots.provider_id, provider),
+        ),
       ),
-    ));
+  );
 
 type Profile = 'none' | 'pseudonymize' | 'strip';
 interface Case {
@@ -331,7 +333,9 @@ async function configure(
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 
 type Over = Record<string, unknown>;
 /** No `as_of`: the picture is made for today, which is the day the snapshots of the owner page were stored for, so a stored one is "current". */
@@ -699,7 +703,9 @@ describe('the Ashtakavarga is wholly the place: it is refused where the place ma
     expect(await records()).toHaveLength(r0);
     expect(await audits()).toHaveLength(a0);
     // Nothing was served from, or written to, the stored snapshot; the other Vedic pictures are not refused for it.
-    expect(JSON.stringify((await stored('vedic')).find((x) => x.id === row?.id)?.payload)).toBe(before);
+    expect(JSON.stringify((await stored('vedic')).find((x) => x.id === row?.id)?.payload)).toBe(
+      before,
+    );
     expect((await send('vedic-dasha', { preview: true })).status).toBe(200);
     // The place open again: drawn, and a request that was refused did not poison the next one.
     await configure(OPEN_WITH_PLACE);
@@ -1028,10 +1034,14 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
     id = entityId,
   ) {
     for (const row of await stored(provider, id))
-      await s.ctx.db.exec(s.ctx.db
-        .update(contextSnapshots)
-        .set({ payload: change(structuredClone(row.payload) as Record<string, unknown>) as never })
-        .where(eq(contextSnapshots.id, row.id)));
+      await s.ctx.db.exec(
+        s.ctx.db
+          .update(contextSnapshots)
+          .set({
+            payload: change(structuredClone(row.payload) as Record<string, unknown>) as never,
+          })
+          .where(eq(contextSnapshots.id, row.id)),
+      );
   }
   const labelsOf = (p: Record<string, unknown>) => p.labels as Record<string, unknown>;
   let originals: Record<string, unknown[]>;
@@ -1048,10 +1058,12 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
     // Put the stored rows back as the owner page wrote them.
     for (const id of Object.keys(originals)) {
       for (const [i, row] of (await stored(id)).entries())
-        await s.ctx.db.exec(s.ctx.db
-          .update(contextSnapshots)
-          .set({ payload: structuredClone(originals[id]?.[i]) as never })
-          .where(eq(contextSnapshots.id, row.id)));
+        await s.ctx.db.exec(
+          s.ctx.db
+            .update(contextSnapshots)
+            .set({ payload: structuredClone(originals[id]?.[i]) as never })
+            .where(eq(contextSnapshots.id, row.id)),
+        );
     }
   });
   const rows = async (id: string) => JSON.stringify((await stored(id)).map((r) => r.payload));
@@ -1316,7 +1328,10 @@ describe('PNG and outlined text', () => {
         }
     for (const kind of KINDS) {
       expect((await send(kind, { text_mode: undefined })).status).toBe(200);
-      expect((await records()).at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
+      expect((await records()).at(-1)?.chart_ref).toMatchObject({
+        view: kind,
+        text_mode: 'outlined',
+      });
     }
   });
 
@@ -1337,14 +1352,22 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the families `vedic`, `western` and `cycles`', () => {
-  const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = async () =>
+    (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
   async function forceStyles(styles: Record<string, string>) {
-    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
-    await s.ctx.db.exec(s.ctx.db
-      .update(settings)
-      .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, await userId())));
+    const row = await s.ctx.db.row(
+      s.ctx.db
+        .select()
+        .from(settings)
+        .where(eq(settings.user_id, await userId())),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(settings)
+        .set({ data: { ...row?.data, chart_styles: styles } as never })
+        .where(eq(settings.user_id, await userId())),
+    );
   }
 
   it('each kind takes the style of ITS family; a style that is gone falls back to the default and says so, only for the kinds of that family', async () => {
@@ -1361,7 +1384,9 @@ describe('the style of the families `vedic`, `western` and `cycles`', () => {
           expect(res.headers.get('x-chart-style-fallback'), `${family} ${kind}`).toBe(
             FAMILY[kind] === family ? 'not_installed:vanished-style' : null,
           );
-          expect((await records()).at(-1)?.chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+          expect((await records()).at(-1)?.chart_ref?.style, kind).toBe(
+            'chart-style-default@1.0.0',
+          );
         }
       }
     } finally {

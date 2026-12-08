@@ -11,10 +11,10 @@ import {
   searchScore,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { openDb } from '../db/open.js';
 import type { Db } from '../db/exec.js';
-import { ftsRowids, snippet, tokenize } from './fts.js';
+import { openDb } from '../db/open.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { ftsRowids, snippet, tokenize } from './fts.js';
 
 const ch = (...cp: number[]) => String.fromCodePoint(...cp);
 const [ZWSP, ZWNJ, ZWJ, SHY, BOM, VS16, NUL] = [
@@ -418,7 +418,12 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     const overlap = async (q: string) => {
       const f = ftsRowids('readings_fts', q);
       const bm25 = new Map(
-        f ? (await db.rawRows<{ rowid: number; rank: number }>(f.sql)).map((r) => [r.rowid - 1, r.rank]) : [],
+        f
+          ? (await db.rawRows<{ rowid: number; rank: number }>(f.sql)).map((r) => [
+              r.rowid - 1,
+              r.rank,
+            ])
+          : [],
       );
       const toks = foldTokens(q);
       const both = [...byFold(q)].filter((i) => bm25.has(i));

@@ -16,9 +16,8 @@ export async function audit(
     details: Record<string, string | number | boolean | null>;
   },
 ): Promise<void> {
-  await app.db.exec(app.db
-    .insert(auditEvents)
-    .values({
+  await app.db.exec(
+    app.db.insert(auditEvents).values({
       id: newId(),
       user_id: e.userId,
       actor: e.actor,
@@ -27,5 +26,6 @@ export async function audit(
       target_id: e.target_id ?? null,
       details: e.details,
       created_at: await userNow(app, e.userId),
-    }));
+    }),
+  );
 }

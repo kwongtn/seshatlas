@@ -7,16 +7,18 @@ import { userAnnotations } from '../db/schema.js';
 
 /** The person's own wordings, as the index every name is resolved through. One small query. */
 export async function personalNames(app: AppContext, userId: string): Promise<PersonalNames> {
-  const rows = await app.db.rows(app.db
-    .select()
-    .from(userAnnotations)
-    .where(
-      and(
-        eq(userAnnotations.user_id, userId),
-        isNull(userAnnotations.deleted_at),
-        sql`${userAnnotations.name} IS NOT NULL`,
+  const rows = await app.db.rows(
+    app.db
+      .select()
+      .from(userAnnotations)
+      .where(
+        and(
+          eq(userAnnotations.user_id, userId),
+          isNull(userAnnotations.deleted_at),
+          sql`${userAnnotations.name} IS NOT NULL`,
+        ),
       ),
-    ));
+  );
   return new PersonalNames(
     rows.map((r) => ({
       kind: r.kind as NameKind,

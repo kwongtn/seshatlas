@@ -3,6 +3,7 @@
 import { Writable } from 'node:stream';
 import { type ConnectedApp, type PermissionRequestView, routes } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import {
   authorize,
@@ -18,7 +19,6 @@ import {
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { count, newReading, pinClock, sql, tick, tokenWith } from './fixtures-a.js';
 import { localToken, rpc } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 afterAll(() => Promise.all(servers.map((s) => s.close())));
@@ -738,7 +738,9 @@ describe('migration 0006 on a populated database', () => {
         requested_scopes: '["context:read","packs:read"]',
       });
       for (const t of ['permission_requests', 'client_scope_usage'])
-        expect(sqliteClient(ctx.db).prepare(`select count(*) as n from ${t}`).get()).toEqual({ n: 0 });
+        expect(sqliteClient(ctx.db).prepare(`select count(*) as n from ${t}`).get()).toEqual({
+          n: 0,
+        });
       // 0007: an app registered before the column existed has no network label ("unknown"), never a made-up one.
       expect(
         sqliteClient(ctx.db)

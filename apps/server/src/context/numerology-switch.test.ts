@@ -63,16 +63,18 @@ const SET = {
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { numerology: { enabled } }));
 const storedOf = async (id: string) =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, id),
-        eq(contextSnapshots.provider_id, 'numerology'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, id),
+          eq(contextSnapshots.provider_id, 'numerology'),
+        ),
       ),
-    ));
+  );
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
@@ -271,9 +273,10 @@ describe('switching on, then off again', () => {
     const compute = vi.spyOn(numerologyProvider, 'compute');
     const p = await probe().finally(() => compute.mockRestore());
     expect(compute, 'not computed while it is off, a stored row or not').not.toHaveBeenCalled();
-    expect(await storedOf(entityId), 'the row stays until the next write of the snapshots').toHaveLength(
-      1,
-    );
+    expect(
+      await storedOf(entityId),
+      'the row stays until the next write of the snapshots',
+    ).toHaveLength(1);
     expect(p.charts.charts.map((x) => x.provider_id)).toEqual(BUILTIN);
     expect(p.page.chart_states.map((x) => x.provider_id)).toEqual(BUILTIN);
     expect(p.page.derived_charts.map((x) => x.provider_id)).not.toContain('numerology');

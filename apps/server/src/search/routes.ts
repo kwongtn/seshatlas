@@ -37,24 +37,26 @@ function listQuery(q: Partial<ListQuery>): ListQuery {
 
 async function tagCounts(app: AppContext, userId: string, contains?: string) {
   const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
-  return await app.db.rows(app.db
-    .select({
-      name: tags.name,
-      color: tags.color,
-      description: tags.description,
-      count: count(readings.id),
-    })
-    .from(tags)
-    .innerJoin(readingTags, eq(readingTags.name, tags.name))
-    .innerJoin(readings, and(eq(readings.id, readingTags.reading_id), live))
-    .where(
-      and(
-        eq(tags.user_id, userId),
-        contains ? sql`instr(${tags.name}, ${fold(contains)}) > 0` : undefined,
-      ),
-    )
-    .groupBy(tags.name)
-    .orderBy(sql`count(${readings.id}) DESC`, tags.name));
+  return await app.db.rows(
+    app.db
+      .select({
+        name: tags.name,
+        color: tags.color,
+        description: tags.description,
+        count: count(readings.id),
+      })
+      .from(tags)
+      .innerJoin(readingTags, eq(readingTags.name, tags.name))
+      .innerJoin(readings, and(eq(readings.id, readingTags.reading_id), live))
+      .where(
+        and(
+          eq(tags.user_id, userId),
+          contains ? sql`instr(${tags.name}, ${fold(contains)}) > 0` : undefined,
+        ),
+      )
+      .groupBy(tags.name)
+      .orderBy(sql`count(${readings.id}) DESC`, tags.name),
+  );
 }
 
 /** Newest version of each deck only, so one card is not listed once per installed version. */
@@ -174,10 +176,12 @@ export const searchHandlers = {
       listQuery({ ...filter, cursor: query.cursor, limit: query.limit }),
     );
     const total =
-      (await app.db.rawRow<{ n: number }>(
-        sql`SELECT count(DISTINCT r.id) AS n FROM readings r JOIN placements p ON p.reading_id = r.id
+      (
+        await app.db.rawRow<{ n: number }>(
+          sql`SELECT count(DISTINCT r.id) AS n FROM readings r JOIN placements p ON p.reading_id = r.id
             WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND ${byCard}`,
-      ))?.n ?? 0;
+        )
+      )?.n ?? 0;
     const out: CardPage = {
       card: view,
       deck: packLabel(app.packs, refOf(deck), chain, names) ?? {

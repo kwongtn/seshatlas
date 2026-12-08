@@ -207,18 +207,22 @@ async function configure(
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 const storedVedic = async () =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, entityId),
-        eq(contextSnapshots.provider_id, 'vedic'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, entityId),
+          eq(contextSnapshots.provider_id, 'vedic'),
+        ),
       ),
-    ));
+  );
 
 type Over = Record<string, unknown>;
 const body = (chart: Kind, over: Over = {}) => ({
@@ -368,7 +372,10 @@ describe.each(CASES)('the picture export, $name', (k) => {
 
 describe('the place withheld: South is drawn without the Ascendant, nothing replaces it; North is refused with the fixed sentence', () => {
   it('South without the place is the South with it minus the Ascendant mark, though a snapshot with the place is stored', async () => {
-    expect((await storedVedic()).length, 'the stored snapshot with the place is there').toBeGreaterThan(0);
+    expect(
+      (await storedVedic()).length,
+      'the stored snapshot with the place is there',
+    ).toBeGreaterThan(0);
     await configure(OPEN_WITH_PLACE);
     const withPlace = await (await send('vedic-south', { options: { density: 'full' } })).text();
     await configure(OPEN_NO_PLACE);

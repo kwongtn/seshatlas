@@ -30,13 +30,16 @@ export const EMPTY_PERSONAL: PersonalPrompts = { blocks: [], templates: [] };
 
 export async function loadPersonal(app: AppContext, userId: string): Promise<PersonalPrompts> {
   return (
-    (await app.db.row(app.db.select().from(userPrompts).where(eq(userPrompts.user_id, userId))))?.doc ??
-    EMPTY_PERSONAL
+    (await app.db.row(app.db.select().from(userPrompts).where(eq(userPrompts.user_id, userId))))
+      ?.doc ?? EMPTY_PERSONAL
   );
 }
 
 /** The pack as the bundle and the catalog read it: live blocks and template versions only; null while empty. */
-export async function personalPack(app: AppContext, userId: string): Promise<Installed<LoadedPrompts> | null> {
+export async function personalPack(
+  app: AppContext,
+  userId: string,
+): Promise<Installed<LoadedPrompts> | null> {
   const doc = await loadPersonal(app, userId);
   const blocks: PromptBlock[] = doc.blocks
     .filter((b) => !b.deleted_at)
@@ -127,9 +130,12 @@ async function edit<T>(
   if (Buffer.byteLength(JSON.stringify(doc), 'utf8') > PersonalLimits.doc_bytes)
     throw new AppError('PAYLOAD_TOO_LARGE');
   await app.db.tx(async (tx) => {
-    await tx.exec(tx.insert(userPrompts)
-      .values({ user_id: userId, doc, updated_at: now })
-      .onConflictDoUpdate({ target: userPrompts.user_id, set: { doc, updated_at: now } }));
+    await tx.exec(
+      tx
+        .insert(userPrompts)
+        .values({ user_id: userId, doc, updated_at: now })
+        .onConflictDoUpdate({ target: userPrompts.user_id, set: { doc, updated_at: now } }),
+    );
     await recordAudit(app, tx, {
       userId,
       actor: 'user',
@@ -232,13 +238,18 @@ export const personalPromptHandlers = {
 } satisfies Partial<Handlers>;
 
 async function setDeleted(req: Req, kind: 'blocks' | 'templates', id: string, deleted: boolean) {
-  return await edit(req, deleted ? `prompt.${kind}.trash` : `prompt.${kind}.restore`, {}, (doc, now) => {
-    const rows: { id: string; deleted_at: string | null }[] =
-      kind === 'blocks' ? doc.blocks : doc.templates;
-    const hit = rows.filter((r) => r.id === id);
-    if (!hit.length) throw notFound('Prompt');
-    const stamp = deleted ? now : null;
-    for (const r of hit) r.deleted_at = stamp;
-    return { id, deleted_at: stamp };
-  });
+  return await edit(
+    req,
+    deleted ? `prompt.${kind}.trash` : `prompt.${kind}.restore`,
+    {},
+    (doc, now) => {
+      const rows: { id: string; deleted_at: string | null }[] =
+        kind === 'blocks' ? doc.blocks : doc.templates;
+      const hit = rows.filter((r) => r.id === id);
+      if (!hit.length) throw notFound('Prompt');
+      const stamp = deleted ? now : null;
+      for (const r of hit) r.deleted_at = stamp;
+      return { id, deleted_at: stamp };
+    },
+  );
 }

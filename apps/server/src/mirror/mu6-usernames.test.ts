@@ -8,12 +8,12 @@ import { join } from 'node:path';
 import { foldUsername, isUsername } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkUsername, freeUsername, slugUsername } from '../auth/accounts.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { safeJoin } from '../fs.js';
 import { purgeAccount } from '../people/purge.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { mirrorFolderOf } from './export.js';
 import { seedAccount } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const NAMES = [
   '',

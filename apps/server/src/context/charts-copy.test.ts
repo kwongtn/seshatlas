@@ -41,7 +41,9 @@ const copy = (id: string, body: Record<string, unknown> = {}) =>
   });
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const copies = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')),
+  );
 
 async function setProfile(
   clipboard: 'none' | 'pseudonymize' | 'strip',
@@ -208,10 +210,14 @@ describe('the gates', () => {
 
     const mine = await person({ name: 'Not Yours' });
     const eve = 'eve-user-0000';
-    await s.ctx.db.exec(s.ctx.db
-      .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
-    await s.ctx.db.exec(s.ctx.db.update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(users)
+        .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)),
+    );
     const r0 = (await records()).length;
     await problem(await copy(mine.id), 404, 'NOT_FOUND');
     expect(await records()).toHaveLength(r0);

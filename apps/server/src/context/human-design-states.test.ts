@@ -243,7 +243,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     );
   const notImported = async () =>
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'human-design-alt'))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'human-design-alt')),
+      ),
     ).toHaveLength(0);
   let person: EntityView;
   beforeAll(async () => {
@@ -341,10 +343,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess', async () => {
-    const before = await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(packs)
-      .where(eq(packs.pack_id, 'human-design-default')));
+    const before = await s.ctx.db.rows(
+      s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'human-design-default')),
+    );
     expect(before).toHaveLength(1);
     await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'human-design-default')));
     await s.ctx.packs.reload();

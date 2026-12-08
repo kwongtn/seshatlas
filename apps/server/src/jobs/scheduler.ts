@@ -89,7 +89,7 @@ export class Scheduler {
    */
   private async settle() {
     // The schedule is the instance's (MU.1); it runs once any account exists, as it did once any user row existed.
-    if (!await hasAnyUser(this.app.db)) return null;
+    if (!(await hasAnyUser(this.app.db))) return null;
     const s = await instanceDoc(this.app);
     const now = this.app.clock();
     const slot = lastSlot(now, s.default_tz, s.backup_time);

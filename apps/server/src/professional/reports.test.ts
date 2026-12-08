@@ -15,8 +15,8 @@ import {
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readings, reports, users } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -326,7 +326,9 @@ describe('audit and delete', () => {
     });
     expect(created?.details).not.toMatch(/AUDITSECRET|Clara|take it slowly|98765/i);
     expect(await c.ok(c.delete(`/api/reports/${r.id}`))).toEqual({ id: r.id });
-    expect(await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, r.id)))).toEqual([]);
+    expect(
+      await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, r.id))),
+    ).toEqual([]);
     const gone = audits().find((a) => a.action === 'report.delete' && a.target_id === r.id);
     expect(gone).toMatchObject({ target_type: 'report' });
     expect(JSON.parse(gone?.details ?? '{}')).toEqual({ entity_ids: [client.id], reading_id: id });
@@ -339,7 +341,9 @@ describe('audit and delete', () => {
     const r = await c.ok<ReportView>(make(id, {}), 201);
     await c.ok(c.delete(`/api/readings/${id}`));
     await c.ok(c.post(`/api/readings/${id}/purge`, { confirm: shortId(id) }));
-    expect(await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, r.id)))).toEqual([]);
+    expect(
+      await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, r.id))),
+    ).toEqual([]);
   });
 });
 
@@ -351,11 +355,17 @@ describe('scoped by the owner', () => {
     const theirs = await newSession();
     const report = await c.ok<ReportView>(make(theirs, {}), 201);
     const eve = newId();
-    await s.ctx.db.exec(s.ctx.db
-      .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
-    await s.ctx.db.exec(s.ctx.db.update(readings).set({ user_id: eve }).where(eq(readings.id, theirs)));
-    await s.ctx.db.exec(s.ctx.db.update(reports).set({ user_id: eve }).where(eq(reports.id, report.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(users)
+        .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.update(readings).set({ user_id: eve }).where(eq(readings.id, theirs)),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.update(reports).set({ user_id: eve }).where(eq(reports.id, report.id)),
+    );
     const unknown = newId();
     for (const [method, path] of [
       ['GET', `/api/readings/${theirs}/reports`],
@@ -377,9 +387,13 @@ describe('scoped by the owner', () => {
       );
       expect(foreign.code).toBe(missing.code);
     }
-    expect(await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, report.id)))).toHaveLength(1);
+    expect(
+      await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, report.id))),
+    ).toHaveLength(1);
     // A report of theirs on my own reading is not in my list either.
-    await s.ctx.db.exec(s.ctx.db.update(reports).set({ reading_id: mine }).where(eq(reports.id, report.id)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(reports).set({ reading_id: mine }).where(eq(reports.id, report.id)),
+    );
     const list = await c.ok<ReportList>(c.get(`/api/readings/${mine}/reports`));
     expect(list.items.map((i) => i.id)).toEqual([keep.id]);
     expect(JSON.stringify(list)).not.toContain(report.id);

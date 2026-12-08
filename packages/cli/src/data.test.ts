@@ -69,7 +69,9 @@ test('export mirror -> import mirror -> export mirror round-trips; backup writes
     code: 2,
     stderr: expect.stringContaining('no database'),
   });
-  await closeDataDir(await openDataDir(a, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  await closeDataDir(
+    await openDataDir(a, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }),
+  );
 
   const exported = await seshatctl('export', 'mirror', join(tmp, 'm1'), '--data-dir', a);
   expect(exported).toMatchObject({ code: 0, stdout: expect.stringContaining('mirror written to') });
@@ -97,7 +99,9 @@ test('import mirror names the packs that the mirror leaves out (not shared) and 
   const src = join(tmp, 'stub-src');
   const dest = join(tmp, 'stub-dest');
   const m = join(tmp, 'stub-mirror');
-  await closeDataDir(await openDataDir(src, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  await closeDataDir(
+    await openDataDir(src, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }),
+  );
   expect((await seshatctl('export', 'mirror', m, '--data-dir', src)).code).toBe(0);
   const plain = await seshatctl('import', 'mirror', m, '--data-dir', join(tmp, 'stub-plain'));
   expect(plain.stdout).not.toContain('not installed');
@@ -127,7 +131,9 @@ test('import mirror names the packs that the mirror leaves out (not shared) and 
 
 test('backup honours the age recipient; backup decrypt restores it, and refuses a wrong key', async () => {
   const data = join(tmp, 'enc-data');
-  await closeDataDir(await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }));
+  await closeDataDir(
+    await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' }),
+  );
   const identity = await generateIdentity();
   const recipient = await identityToRecipient(identity);
   const dest = join(tmp, 'enc-backups');
@@ -219,7 +225,9 @@ test('mcp token acts for the only account, and with two accounts must be told wh
   expect(named).toMatchObject({ code: 0, stdout: expect.stringMatching(/^slp_/) });
   const check = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
   expect(
-    sqliteClient(check.db).prepare('SELECT DISTINCT user_id FROM oauth_clients ORDER BY user_id').all(),
+    sqliteClient(check.db)
+      .prepare('SELECT DISTINCT user_id FROM oauth_clients ORDER BY user_id')
+      .all(),
   ).toEqual([{ user_id: 'u-ada' }, { user_id: 'u-bea' }]);
   await closeDataDir(check);
 

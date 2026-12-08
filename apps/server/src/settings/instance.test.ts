@@ -272,7 +272,9 @@ describe('the mirror carries the instance values', () => {
         backup_enabled: false,
         default_tz: 'Asia/Kuala_Lumpur',
       });
-      expect((await target.ctx.db.row(target.ctx.db.select().from(users)))?.passphrase_hash).toBeNull(); // setup still claims it
+      expect(
+        (await target.ctx.db.row(target.ctx.db.select().from(users)))?.passphrase_hash,
+      ).toBeNull(); // setup still claims it
     } finally {
       await solo.close();
       await target.close();

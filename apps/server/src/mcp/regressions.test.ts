@@ -1,10 +1,10 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 // Bugs the first test pass found in the MCP server (ADR-0022). Each test failed before its fix.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { buildWorld, call, errorCode, leak, tokenFor, type World } from './fixtures-b.js';
 import { hostAllowed } from './http.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 let w: World;

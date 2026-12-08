@@ -12,8 +12,8 @@ import type {
 } from '@seshatlas/core';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -29,7 +29,11 @@ const entity = (b: Record<string, unknown>) => c.ok<EntityView>(c.post('/api/ent
 const reading = async (o: Record<string, unknown>) =>
   (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard(o)), 201)).reading.id;
 const exportCount = () =>
-  (sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as { n: number }).n;
+  (
+    sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as {
+      n: number;
+    }
+  ).n;
 
 async function refused(res: Response, ids: string[]) {
   expect(res.status).toBe(409);

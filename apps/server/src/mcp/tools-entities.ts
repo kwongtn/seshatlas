@@ -76,16 +76,19 @@ async function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, se
     relationship: redactNullable(red.text, row.relationship),
   };
   if (profile === 'strip') return { view: base, linked: [] as string[] };
-  const linkRows = (await app.db.rows(app.db
-    .select()
-    .from(entityLinks)
-    .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(asc(entityLinks.position))))
-    .map(async (l) => {
-      if (ctx.hidden.includes(l.target_id)) return [];
-      const g = await profileFor(ctx, [l.target_id]);
-      return g.ok ? [{ l, profile: strictestProfile(profile, g.profile) }] : [];
-    });
+  const linkRows = (
+    await app.db.rows(
+      app.db
+        .select()
+        .from(entityLinks)
+        .where(eq(entityLinks.entity_id, row.id))
+        .orderBy(asc(entityLinks.position)),
+    )
+  ).map(async (l) => {
+    if (ctx.hidden.includes(l.target_id)) return [];
+    const g = await profileFor(ctx, [l.target_id]);
+    return g.ok ? [{ l, profile: strictestProfile(profile, g.profile) }] : [];
+  });
   const links = (await Promise.all(linkRows)).flat();
   const names = await redactableEntities(
     app.db,
@@ -96,16 +99,18 @@ async function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, se
     ...base,
     aliases: profile === 'none' ? e.aliases : [],
     summary: red.text(row.summary),
-    links: await Promise.all(links.map(async ({ l, profile: lp }) => {
-      const t = names.get(l.target_id);
-      const rl = await ctx.redactor(lp);
-      return {
-        entity_id: l.target_id,
-        name: t && !t.deleted ? rl.entityName(t) : null,
-        relation: rl.text(l.relation),
-        note: l.note ? rl.text(l.note) : null,
-      };
-    })),
+    links: await Promise.all(
+      links.map(async ({ l, profile: lp }) => {
+        const t = names.get(l.target_id);
+        const rl = await ctx.redactor(lp);
+        return {
+          entity_id: l.target_id,
+          name: t && !t.deleted ? rl.entityName(t) : null,
+          relation: rl.text(l.relation),
+          note: l.note ? rl.text(l.note) : null,
+        };
+      }),
+    ),
     ...(sensitive
       ? {
           gender: row.gender,
@@ -268,7 +273,7 @@ export async function getEntityChart(ctx: Ctx, a: Args<'get_entity_chart'>): Pro
     );
   const { app } = ctx;
   const s = await chartSource(app, ctx.userId);
-  const as_of = a.as_of ?? await todayOf(app, s.tz);
+  const as_of = a.as_of ?? (await todayOf(app, s.tz));
   const periods = (a.periods ?? []) as ChartPeriod[];
   const locale = (await localeChain(app, ctx.userId))[0] ?? 'en';
   const entries = await chartsAsOf(
@@ -326,7 +331,7 @@ export async function getStatistics(ctx: Ctx, a: Args<'get_statistics'>): Promis
     }),
     granularity: a.granularity,
   } as Parameters<typeof statsReadings>[2];
-  const excluded = hiddenSql([...ctx.hidden, ...await blockedByConsent(ctx)]);
+  const excluded = hiddenSql([...ctx.hidden, ...(await blockedByConsent(ctx))]);
   const red: Redactor = await ctx.redactor(ctx.p.redaction);
   // A tag filter is a name oracle ("tags: ['Alexandra Quill']" confirms the name): under redaction, tags
   // are compared as the client sees them (case-insensitively, like the tag names themselves).

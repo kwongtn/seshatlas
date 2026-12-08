@@ -10,9 +10,9 @@ import type {
   StatsResult,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { ALL_SCOPES, callTool, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;

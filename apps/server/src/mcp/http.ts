@@ -118,7 +118,11 @@ export function mountMcp(web: Hono, app: AppContext): void {
     const gate = requireBearerAuth({
       verifier: {
         verifyAccessToken: async (token) => {
-          const p = await verifyBearer(app, token, 'endpoints' in eps ? eps.endpoints.resource : null);
+          const p = await verifyBearer(
+            app,
+            token,
+            'endpoints' in eps ? eps.endpoints.resource : null,
+          );
           if (!p)
             throw new OAuthError(
               OAuthErrorCode.InvalidToken,

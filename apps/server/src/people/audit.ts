@@ -19,8 +19,8 @@ export async function writeAudit(
     details: Details;
   },
 ): Promise<void> {
-  await db.exec(db.insert(auditEvents)
-    .values({
+  await db.exec(
+    db.insert(auditEvents).values({
       id: newId(),
       user_id: e.userId,
       actor: 'user',
@@ -29,7 +29,8 @@ export async function writeAudit(
       target_id: e.targetId,
       details: e.details,
       created_at: await userNow(app, e.userId),
-    }));
+    }),
+  );
 }
 
 /** An administrator's action on an account: one line in the member's audit and one in the administrator's own. */

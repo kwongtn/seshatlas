@@ -98,16 +98,18 @@ const ownerText = async () => {
   return d.charts.find((x) => x.provider_id === 'vedic')?.rendered_text?.en ?? '';
 };
 const storedVedic = async () =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, entityId),
-        eq(contextSnapshots.provider_id, 'vedic'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, entityId),
+          eq(contextSnapshots.provider_id, 'vedic'),
+        ),
       ),
-    ));
+  );
 
 beforeAll(async () => {
   setEphemerisBackend(
@@ -280,7 +282,9 @@ async function configure(k: Case) {
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const copyAudits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')),
+  );
 const copy = (id = entityId, language = 'en') =>
   c.post(`/api/entities/${id}/charts/copy`, { provider_id: 'vedic', language, as_of: AS_OF });
 async function tool(profile: Profile, args: Record<string, unknown>) {

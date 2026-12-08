@@ -48,10 +48,12 @@ async function row(req: Req) {
 
 async function setFeed(req: Req, feedId: string | null) {
   const updated_at = await reqNow(req);
-  await req.app.db.exec(req.app.db
-    .update(settings)
-    .set({ ics_feed_id: feedId, updated_at })
-    .where(eq(settings.user_id, uid(req))));
+  await req.app.db.exec(
+    req.app.db
+      .update(settings)
+      .set({ ics_feed_id: feedId, updated_at })
+      .where(eq(settings.user_id, uid(req))),
+  );
   return { url: icsUrl(req, feedId) };
 }
 
@@ -242,17 +244,23 @@ export const settingsHandlers = {
     );
     if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
     const updated_at = await serverNow(req.app, body.tz);
-    await req.app.db.exec(req.app.db
-      .update(settings)
-      .set({ data: body, updated_at })
-      .where(eq(settings.user_id, uid(req))));
+    await req.app.db.exec(
+      req.app.db
+        .update(settings)
+        .set({ data: body, updated_at })
+        .where(eq(settings.user_id, uid(req))),
+    );
     // A one-person instance keeps one zone: the sole account's zone is also what the nightly slot and server stamps use.
     const patch = {
       ...Object.fromEntries(changed.map((k) => [k, body[k]])),
-      ...(body.tz !== r.data.tz && await soleAccount(req.app) ? { default_tz: body.tz } : {}),
+      ...(body.tz !== r.data.tz && (await soleAccount(req.app)) ? { default_tz: body.tz } : {}),
     };
     if (Object.keys(patch).length) await saveInstance(req.app, patch);
-    return await settingsView(req.app, { ...r, data: body, updated_at }, icsUrl(req, r.ics_feed_id));
+    return await settingsView(
+      req.app,
+      { ...r, data: body, updated_at },
+      icsUrl(req, r.ics_feed_id),
+    );
   },
 
   'GET /api/settings/charts': async (_i, req) => {
@@ -270,10 +278,12 @@ export const settingsHandlers = {
     if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
     const charts = mergeCharts(r.data.charts, body);
     const updated_at = await serverNow(req.app, r.data.tz);
-    await req.app.db.exec(req.app.db
-      .update(settings)
-      .set({ data: { ...r.data, charts }, updated_at })
-      .where(eq(settings.user_id, uid(req))));
+    await req.app.db.exec(
+      req.app.db
+        .update(settings)
+        .set({ data: { ...r.data, charts }, updated_at })
+        .where(eq(settings.user_id, uid(req))),
+    );
     return chartsView(req.app, charts, active);
   },
 

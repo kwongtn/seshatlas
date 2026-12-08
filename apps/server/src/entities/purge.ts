@@ -111,7 +111,12 @@ interface Plan {
   cases: CasePurgePlan;
 }
 
-async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeScrub): Promise<Plan> {
+async function plan(
+  req: Req,
+  row: EntityRow,
+  replace: PurgeReplacement,
+  scrub: PurgeScrub,
+): Promise<Plan> {
   const { app } = req;
   const db = app.db;
   const id = row.id;
@@ -120,23 +125,32 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
   const anonymous = { type: 'anonymous' as const, label: replacement };
 
   // Names of everyone else (live or trashed): shared terms are left alone, longer names are guarded.
-  const others = (await db.rows(db
-    .select({ n: entities.name, p: entities.pseudonym, a: entityAliases.alias })
-    .from(entities)
-    .leftJoin(entityAliases, eq(entityAliases.entity_id, entities.id))
-    .where(and(eq(entities.user_id, user), ne(entities.id, id)))))
-    .flatMap((r) => [r.n, r.p, ...(r.a ? [r.a] : [])]);
-  const spelled = (await db.rows(db
-    .select({ s: entities.spellings })
-    .from(entities)
-    .where(and(eq(entities.user_id, user), ne(entities.id, id)))))
-    .flatMap((r) => spellingTerms(r.s));
-  const aliases = (await db.rows(db
-    .select({ alias: entityAliases.alias })
-    .from(entityAliases)
-    .where(eq(entityAliases.entity_id, id))
-    .orderBy(entityAliases.position)))
-    .map((a) => a.alias);
+  const others = (
+    await db.rows(
+      db
+        .select({ n: entities.name, p: entities.pseudonym, a: entityAliases.alias })
+        .from(entities)
+        .leftJoin(entityAliases, eq(entityAliases.entity_id, entities.id))
+        .where(and(eq(entities.user_id, user), ne(entities.id, id))),
+    )
+  ).flatMap((r) => [r.n, r.p, ...(r.a ? [r.a] : [])]);
+  const spelled = (
+    await db.rows(
+      db
+        .select({ s: entities.spellings })
+        .from(entities)
+        .where(and(eq(entities.user_id, user), ne(entities.id, id))),
+    )
+  ).flatMap((r) => spellingTerms(r.s));
+  const aliases = (
+    await db.rows(
+      db
+        .select({ alias: entityAliases.alias })
+        .from(entityAliases)
+        .where(eq(entityAliases.entity_id, id))
+        .orderBy(entityAliases.position),
+    )
+  ).map((a) => a.alias);
   const fix: TextScrubber = textScrubber(
     { name: row.name, aliases, spellings: spellingTerms(row.spellings), pseudonym: row.pseudonym },
     [...new Set([...others, ...spelled])],
@@ -188,20 +202,22 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
     sql`json_extract(${readings.reader}, '$.id') = ${id}`,
     sql`EXISTS (SELECT 1 FROM json_each(${readings.mentions}) j WHERE j.value = ${id})`,
   );
-  for (const r of await db.rows(db
-    .select({
-      id: readings.id,
-      querent: readings.querent,
-      reader: readings.reader,
-      mentions: readings.mentions,
-      question: readings.question,
-      question_category: readings.question_category,
-      context_notes: readings.context_notes,
-      cast: readings.cast,
-      session: readings.session,
-    })
-    .from(readings)
-    .where(and(eq(readings.user_id, user), fix.idle ? refers : undefined)))) {
+  for (const r of await db.rows(
+    db
+      .select({
+        id: readings.id,
+        querent: readings.querent,
+        reader: readings.reader,
+        mentions: readings.mentions,
+        question: readings.question,
+        question_category: readings.question_category,
+        context_notes: readings.context_notes,
+        cast: readings.cast,
+        session: readings.session,
+      })
+      .from(readings)
+      .where(and(eq(readings.user_id, user), fix.idle ? refers : undefined)),
+  )) {
     const set: Plan['readings'][number]['set'] = {};
     if (r.querent.type === 'entity' && r.querent.id === id) {
       set.querent = anonymous;
@@ -231,10 +247,12 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
   }
 
   if (!fix.idle) {
-    for (const p of await db.rows(db
-      .select({ id: placements.id, reading: placements.reading_id, note: placements.note })
-      .from(placements)
-      .where(and(isNotNull(placements.note), inArray(placements.reading_id, mine))))) {
+    for (const p of await db.rows(
+      db
+        .select({ id: placements.id, reading: placements.reading_id, note: placements.note })
+        .from(placements)
+        .where(and(isNotNull(placements.note), inArray(placements.reading_id, mine))),
+    )) {
       const note = text(p.note ?? '');
       if (note === p.note) continue;
       out.notes.push({ id: p.id, note });
@@ -244,15 +262,17 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
 
   // Every revision snapshot: the querent (a revision may hold it after the reading moved on) and, when
   // scrubbing, the question and card notes. Revision rows are history; this is the P3 exception.
-  for (const v of await db.rows(db
-    .select()
-    .from(revisions)
-    .where(
-      and(
-        inArray(revisions.reading_id, mine),
-        fix.idle ? sql`json_extract(${revisions.snapshot}, '$.querent.id') = ${id}` : undefined,
+  for (const v of await db.rows(
+    db
+      .select()
+      .from(revisions)
+      .where(
+        and(
+          inArray(revisions.reading_id, mine),
+          fix.idle ? sql`json_extract(${revisions.snapshot}, '$.querent.id') = ${id}` : undefined,
+        ),
       ),
-    ))) {
+  )) {
     const s = v.snapshot;
     const snapshot: ReadingCore = {
       ...s,
@@ -268,15 +288,17 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
   }
 
   if (!fix.idle) {
-    for (const i of await db.rows(db
-      .select({
-        id: interpretations.id,
-        reading: interpretations.reading_id,
-        body: interpretations.body_markdown,
-        structured: interpretations.structured,
-      })
-      .from(interpretations)
-      .where(inArray(interpretations.reading_id, mine)))) {
+    for (const i of await db.rows(
+      db
+        .select({
+          id: interpretations.id,
+          reading: interpretations.reading_id,
+          body: interpretations.body_markdown,
+          structured: interpretations.structured,
+        })
+        .from(interpretations)
+        .where(inArray(interpretations.reading_id, mine)),
+    )) {
       const body = text(i.body);
       const structured = i.structured && fix.json(i.structured);
       if (body === i.body && JSON.stringify(structured) === JSON.stringify(i.structured)) continue;
@@ -285,10 +307,12 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
       touched.add(i.reading);
       out.changes.interpretations++;
     }
-    for (const r of await db.rows(db
-      .select({ id: predictions.id, text: predictions.text, horizon: predictions.horizon })
-      .from(predictions)
-      .where(inArray(predictions.reading_id, mine)))) {
+    for (const r of await db.rows(
+      db
+        .select({ id: predictions.id, text: predictions.text, horizon: predictions.horizon })
+        .from(predictions)
+        .where(inArray(predictions.reading_id, mine)),
+    )) {
       const next = text(r.text);
       // The horizon's own phrase ("after Alex returns") is free text too.
       const horizon = scrubHorizon(text, r.horizon);
@@ -296,25 +320,29 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
       out.predictions.push({ id: r.id, text: next, horizon });
       out.changes.predictions++;
     }
-    for (const r of await db.rows(db
-      .select({ id: followups.id, text: followups.text })
-      .from(followups)
-      .where(inArray(followups.reading_id, mine)))) {
+    for (const r of await db.rows(
+      db
+        .select({ id: followups.id, text: followups.text })
+        .from(followups)
+        .where(inArray(followups.reading_id, mine)),
+    )) {
       const next = text(r.text);
       if (next === r.text) continue;
       out.followups.push({ id: r.id, text: next });
       out.changes.followups++;
     }
-    for (const a of await db.rows(db
-      .select({ id: attachments.id, caption: attachments.caption })
-      .from(attachments)
-      .where(
-        and(
-          eq(attachments.user_id, user),
-          inArray(attachments.owner_type, ['reading', 'interpretation']),
-          isNotNull(attachments.caption),
+    for (const a of await db.rows(
+      db
+        .select({ id: attachments.id, caption: attachments.caption })
+        .from(attachments)
+        .where(
+          and(
+            eq(attachments.user_id, user),
+            inArray(attachments.owner_type, ['reading', 'interpretation']),
+            isNotNull(attachments.caption),
+          ),
         ),
-      ))) {
+    )) {
       const caption = text(a.caption ?? '');
       if (caption === a.caption) continue;
       out.captions.push({ id: a.id, caption });
@@ -323,15 +351,17 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
 
     // Other entries: summary, relationship, stories and link notes.
     const changedEntities = new Set<string>();
-    for (const e of await db.rows(db
-      .select({
-        id: entities.id,
-        summary: entities.summary,
-        relationship: entities.relationship,
-        client: entities.client,
-      })
-      .from(entities)
-      .where(and(eq(entities.user_id, user), ne(entities.id, id))))) {
+    for (const e of await db.rows(
+      db
+        .select({
+          id: entities.id,
+          summary: entities.summary,
+          relationship: entities.relationship,
+          client: entities.client,
+        })
+        .from(entities)
+        .where(and(eq(entities.user_id, user), ne(entities.id, id))),
+    )) {
       const summary = text(e.summary);
       const relationship = e.relationship === null ? null : text(e.relationship);
       // A client's free text (M9): who sent them and what they said at intake. `contact` stays as the ciphertext it is.
@@ -349,10 +379,12 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
       changedEntities.add(e.id);
     }
     // The frozen reports of OTHER clients are text the person wrote or ticked, so a name in them goes too.
-    for (const r of await db.rows(db
-      .select({ id: reports.id, content: reports.content })
-      .from(reports)
-      .where(and(eq(reports.user_id, user), ne(reports.entity_id, id))))) {
+    for (const r of await db.rows(
+      db
+        .select({ id: reports.id, content: reports.content })
+        .from(reports)
+        .where(and(eq(reports.user_id, user), ne(reports.entity_id, id))),
+    )) {
       const c = r.content;
       const content: ReportContent = {
         ...c,
@@ -364,27 +396,31 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
       if (JSON.stringify(content) !== JSON.stringify(c)) out.reports.push({ id: r.id, content });
     }
     if (out.reports.length) out.changes.reports = out.reports.length;
-    for (const s of await db.rows(db
-      .select({ id: entityStories.id, entity: entityStories.entity_id, text: entityStories.text })
-      .from(entityStories)
-      .innerJoin(entities, eq(entities.id, entityStories.entity_id))
-      .where(and(eq(entities.user_id, user), ne(entities.id, id))))) {
+    for (const s of await db.rows(
+      db
+        .select({ id: entityStories.id, entity: entityStories.entity_id, text: entityStories.text })
+        .from(entityStories)
+        .innerJoin(entities, eq(entities.id, entityStories.entity_id))
+        .where(and(eq(entities.user_id, user), ne(entities.id, id))),
+    )) {
       const next = text(s.text);
       if (next === s.text) continue;
       out.stories.push({ id: s.id, text: next });
       changedEntities.add(s.entity);
       out.changes.stories++;
     }
-    for (const l of await db.rows(db
-      .select()
-      .from(entityLinks)
-      .where(
-        and(
-          ne(entityLinks.entity_id, id),
-          ne(entityLinks.target_id, id),
-          isNotNull(entityLinks.note),
+    for (const l of await db.rows(
+      db
+        .select()
+        .from(entityLinks)
+        .where(
+          and(
+            ne(entityLinks.entity_id, id),
+            ne(entityLinks.target_id, id),
+            isNotNull(entityLinks.note),
+          ),
         ),
-      ))) {
+    )) {
       const note = text(l.note ?? '');
       if (note === l.note) continue;
       out.notesOfLinks.push({
@@ -406,35 +442,52 @@ async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: 
     (await db.row(db.select({ n: count() }).from(t).where(eq(t.entity_id, id))))?.n ?? 0;
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, id));
   // scope: owner_id is the entity ownEntity returned for the caller
-  out.files = await db.rows(db
-    .select({ sha: attachments.sha256, ext: attachments.ext })
-    .from(attachments)
-    .where(owned));
+  out.files = await db.rows(
+    db.select({ sha: attachments.sha256, ext: attachments.ext }).from(attachments).where(owned),
+  );
   out.removed = {
     stories: await n(entityStories),
     links:
-      (await db.row(db
-        .select({ n: count() })
-        .from(entityLinks)
-        .where(or(eq(entityLinks.entity_id, id), eq(entityLinks.target_id, id)))))?.n ?? 0,
+      (
+        await db.row(
+          db
+            .select({ n: count() })
+            .from(entityLinks)
+            .where(or(eq(entityLinks.entity_id, id), eq(entityLinks.target_id, id))),
+        )
+      )?.n ?? 0,
     consent_records: await n(consentRecords),
     reports:
-      (await db.row(db
-        .select({ n: count() })
-        .from(reports)
-        .where(and(eq(reports.entity_id, id), eq(reports.user_id, user)))))?.n ?? 0,
+      (
+        await db.row(
+          db
+            .select({ n: count() })
+            .from(reports)
+            .where(and(eq(reports.entity_id, id), eq(reports.user_id, user))),
+        )
+      )?.n ?? 0,
     snapshots:
-      (await db.row(db
-        .select({ n: count() })
-        .from(contextSnapshots)
-        .where(and(eq(contextSnapshots.owner_type, 'entity'), eq(contextSnapshots.owner_id, id)))))?.n ?? 0,
+      (
+        await db.row(
+          db
+            .select({ n: count() })
+            .from(contextSnapshots)
+            .where(
+              and(eq(contextSnapshots.owner_type, 'entity'), eq(contextSnapshots.owner_id, id)),
+            ),
+        )
+      )?.n ?? 0,
     attachments: out.files.length,
     cases_detached: out.cases.detached,
   };
   return out;
 }
 
-export async function previewPurge(req: Req, id: string, scrub: PurgeScrub): Promise<EntityPurgePreview> {
+export async function previewPurge(
+  req: Req,
+  id: string,
+  scrub: PurgeScrub,
+): Promise<EntityPurgePreview> {
   const row = await ownEntity(req, id);
   if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
   const p = await plan(req, row, 'placeholder', scrub);
@@ -461,52 +514,75 @@ export async function purgeEntity(
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, row.id));
   await app.db.tx(async (tx) => {
     // scope: by id; plan() selected these rows with user_id above
-    for (const r of p.readings) await tx.exec(tx.update(readings).set(r.set).where(eq(readings.id, r.id)));
+    for (const r of p.readings)
+      await tx.exec(tx.update(readings).set(r.set).where(eq(readings.id, r.id)));
     for (const x of p.notes)
       await tx.exec(tx.update(placements).set({ note: x.note }).where(eq(placements.id, x.id)));
     for (const x of p.revisions)
-      await tx.exec(tx.update(revisions)
-        .set({ snapshot: x.snapshot, reason: x.reason })
-        .where(eq(revisions.id, x.id)));
+      await tx.exec(
+        tx
+          .update(revisions)
+          .set({ snapshot: x.snapshot, reason: x.reason })
+          .where(eq(revisions.id, x.id)),
+      );
     for (const x of p.interpretations)
-      await tx.exec(tx.update(interpretations)
-        .set({ body_markdown: x.body, structured: x.structured })
-        .where(eq(interpretations.id, x.id)));
+      await tx.exec(
+        tx
+          .update(interpretations)
+          .set({ body_markdown: x.body, structured: x.structured })
+          .where(eq(interpretations.id, x.id)),
+      );
     for (const x of p.predictions)
-      await tx.exec(tx.update(predictions)
-        .set({ text: x.text, horizon: x.horizon })
-        .where(eq(predictions.id, x.id)));
+      await tx.exec(
+        tx
+          .update(predictions)
+          .set({ text: x.text, horizon: x.horizon })
+          .where(eq(predictions.id, x.id)),
+      );
     for (const x of p.followups)
       await tx.exec(tx.update(followups).set({ text: x.text }).where(eq(followups.id, x.id)));
     // scope: by id; plan() selected these captions with attachments.user_id above
     for (const x of p.captions)
-      await tx.exec(tx.update(attachments).set({ caption: x.caption }).where(eq(attachments.id, x.id)));
+      await tx.exec(
+        tx.update(attachments).set({ caption: x.caption }).where(eq(attachments.id, x.id)),
+      );
     // scope: by id; plan() selected these entities with entities.user_id above
     for (const x of p.entities)
-      await tx.exec(tx.update(entities)
-        .set({
-          summary: x.summary,
-          relationship: x.relationship,
-          ...(x.client ? { client: x.client } : {}),
-        })
-        .where(eq(entities.id, x.id)));
+      await tx.exec(
+        tx
+          .update(entities)
+          .set({
+            summary: x.summary,
+            relationship: x.relationship,
+            ...(x.client ? { client: x.client } : {}),
+          })
+          .where(eq(entities.id, x.id)),
+      );
     // scope: by id; plan() selected these reports with reports.user_id above
     for (const x of p.reports)
-      await tx.exec(tx.update(reports)
-        .set({ title: x.content.title, content: x.content })
-        .where(eq(reports.id, x.id)));
+      await tx.exec(
+        tx
+          .update(reports)
+          .set({ title: x.content.title, content: x.content })
+          .where(eq(reports.id, x.id)),
+      );
     for (const x of p.stories)
-      await tx.exec(tx.update(entityStories).set({ text: x.text }).where(eq(entityStories.id, x.id)));
+      await tx.exec(
+        tx.update(entityStories).set({ text: x.text }).where(eq(entityStories.id, x.id)),
+      );
     for (const x of p.notesOfLinks)
-      await tx.exec(tx.update(entityLinks)
-        .set({ note: x.note })
-        .where(
-          and(
-            eq(entityLinks.entity_id, x.entity_id),
-            eq(entityLinks.target_id, x.target_id),
-            eq(entityLinks.relation, x.relation),
+      await tx.exec(
+        tx
+          .update(entityLinks)
+          .set({ note: x.note })
+          .where(
+            and(
+              eq(entityLinks.entity_id, x.entity_id),
+              eq(entityLinks.target_id, x.target_id),
+              eq(entityLinks.relation, x.relation),
+            ),
           ),
-        ));
+      );
     // The id leaves the export records too: a record naming "entities in this bundle" must not outlive them.
     await tx.rawExec(sql`UPDATE export_records
       SET entity_ids = (SELECT json_group_array(j.value) FROM json_each(export_records.entity_ids) j WHERE j.value <> ${row.id})
@@ -517,26 +593,31 @@ export async function purgeEntity(
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)
     // scope: owner_id is the entity ownEntity returned for the caller
     await tx.exec(tx.delete(attachments).where(owned));
-    await tx.exec(tx.delete(reports)
-      .where(and(eq(reports.entity_id, row.id), eq(reports.user_id, row.user_id))));
+    await tx.exec(
+      tx
+        .delete(reports)
+        .where(and(eq(reports.entity_id, row.id), eq(reports.user_id, row.user_id))),
+    );
     await applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
     await tx.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
     // scope: by id of the entity ownEntity returned for the caller
-    await tx.exec(tx.delete(entities)
-      .where(and(eq(entities.id, row.id), isNotNull(entities.deleted_at))));
+    await tx.exec(
+      tx.delete(entities).where(and(eq(entities.id, row.id), isNotNull(entities.deleted_at))),
+    );
     for (const e of p.reindexEntities) await reindexEntity(tx, e);
     for (const readingId of p.reindexReadings) await reindexReading(app, tx, readingId);
-    await tx.exec(tx.insert(tombstones)
-      .values({
+    await tx.exec(
+      tx.insert(tombstones).values({
         id: newId(),
         record_type: 'entity',
         record_id: row.id,
         purged_at: now,
         user_id: row.user_id,
-      }));
-    await tx.exec(tx.insert(auditEvents)
-      .values({
+      }),
+    );
+    await tx.exec(
+      tx.insert(auditEvents).values({
         id: newId(),
         user_id: row.user_id,
         actor: 'user',
@@ -552,7 +633,8 @@ export async function purgeEntity(
           changed: p.changes,
         },
         created_at: now,
-      }));
+      }),
+    );
   });
   await removeUnreferencedFiles(app, p.files);
   // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it.

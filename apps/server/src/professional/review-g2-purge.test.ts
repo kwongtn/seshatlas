@@ -17,8 +17,8 @@ import {
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { entities, reports } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
 // Two names with the trigram `zxj`, which appears nowhere else in the database.
 const NAME_A = 'Qzxjvmom Lina';
@@ -113,7 +113,8 @@ const db = () => s.ctx.db;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });
 const stored = async (id: string) =>
-  (await db().row(db().select({ c: entities.client }).from(entities).where(eq(entities.id, id))))?.c;
+  (await db().row(db().select({ c: entities.client }).from(entities).where(eq(entities.id, id))))
+    ?.c;
 const frozen = async (id: string) =>
   (await db().row(db().select({ c: reports.content }).from(reports).where(eq(reports.id, id))))?.c;
 
@@ -177,6 +178,8 @@ describe('G1: purging a person scrubs the M9 text of other clients', () => {
     expect(done.changed.reports).toBeUndefined();
     expect((await stored(b.client.id))?.intake_notes).toBe(`Her mother ${NAME_B} is ill`);
     expect((await frozen(b.report.id))?.summary).toBe(`We talked about ${NAME_B}`);
-    expect(await db().rows(db().select().from(reports).where(eq(reports.id, b.report.id)))).toHaveLength(1);
+    expect(
+      await db().rows(db().select().from(reports).where(eq(reports.id, b.report.id))),
+    ).toHaveLength(1);
   }, 60_000);
 });

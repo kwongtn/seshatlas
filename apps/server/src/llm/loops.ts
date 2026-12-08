@@ -112,11 +112,13 @@ const utc = (ms: number) =>
 export async function checkinsFeed(req: Req, token: string): Promise<Response> {
   // scope: feed-token lookup before the user is known; the owner found by it scopes every later read
   // A disabled account has no live secret: its calendar link answers like an unknown one until it is enabled again (MU.6).
-  const rows = await req.app.db.rows(req.app.db
-    .select({ user_id: settings.user_id, feed: settings.ics_feed_id })
-    .from(settings)
-    .innerJoin(users, eq(users.id, settings.user_id))
-    .where(eq(users.status, 'active')));
+  const rows = await req.app.db.rows(
+    req.app.db
+      .select({ user_id: settings.user_id, feed: settings.ics_feed_id })
+      .from(settings)
+      .innerJoin(users, eq(users.id, settings.user_id))
+      .where(eq(users.status, 'active')),
+  );
   const owner = rows.find(
     (r) => r.feed !== null && safeEqual(token, icsToken(req.app.secret, r.feed)),
   );
@@ -146,23 +148,25 @@ export async function checkinsFeed(req: Req, token: string): Promise<Response> {
   }
   // M9 6.1: one event per live session from a week ago on. Nothing of it leaves but the time, the length and a
   // link back (no name, question, fee or summary: calendar apps sync to third parties, P7).
-  const sessions = await req.app.db.rows(req.app.db
-    .select({
-      id: readings.id,
-      ms: readings.occurred_ms,
-      session: readings.session,
-      updated_at: readings.updated_at,
-    })
-    .from(readings)
-    .where(
-      and(
-        eq(readings.user_id, owner.user_id),
-        eq(readings.kind, 'session'),
-        isNull(readings.deleted_at),
-        gte(readings.occurred_ms, req.app.clock() - WEEK_MS),
-      ),
-    )
-    .orderBy(asc(readings.occurred_ms), asc(readings.id)));
+  const sessions = await req.app.db.rows(
+    req.app.db
+      .select({
+        id: readings.id,
+        ms: readings.occurred_ms,
+        session: readings.session,
+        updated_at: readings.updated_at,
+      })
+      .from(readings)
+      .where(
+        and(
+          eq(readings.user_id, owner.user_id),
+          eq(readings.kind, 'session'),
+          isNull(readings.deleted_at),
+          gte(readings.occurred_ms, req.app.clock() - WEEK_MS),
+        ),
+      )
+      .orderBy(asc(readings.occurred_ms), asc(readings.id)),
+  );
   for (const s of sessions) {
     lines.push(
       'BEGIN:VEVENT',

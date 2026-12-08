@@ -6,9 +6,9 @@
 import { strFromU8, unzipSync } from 'fflate';
 import sharp from 'sharp';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { seedAccount } from '../mirror/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const reads = vi.hoisted(() => ({ photos: 0 }));
 vi.mock('node:fs/promises', async (original) => {

@@ -34,11 +34,11 @@ describe('ALREADY_IMPORTED', () => {
     expect(codes(await importOk(b, zip))).not.toContain('ALREADY_IMPORTED');
     const first = await importOk(b, zip, {}, false);
     expect(codes(first)).not.toContain('ALREADY_IMPORTED');
-    const audit = (await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.transfer_import'))))
-      .filter((r) => r.user_id === b.userId);
+    const audit = (
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.transfer_import')),
+      )
+    ).filter((r) => r.user_id === b.userId);
     expect(audit).toHaveLength(1);
     // the audit line holds the hash of the zip, and nothing of a name
     expect(audit[0]?.details.sha256).toBe(sha(zip));
@@ -60,11 +60,11 @@ describe('ALREADY_IMPORTED', () => {
     ).toHaveLength(1);
     // the newest earlier import is the one named
     const third = await importOk(b, zip);
-    const lines = (await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.transfer_import'))))
-      .filter((r) => r.user_id === b.userId);
+    const lines = (
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.transfer_import')),
+      )
+    ).filter((r) => r.user_id === b.userId);
     expect(third.issues[0]?.params).toEqual({
       at: lines
         .map((l) => l.created_at)

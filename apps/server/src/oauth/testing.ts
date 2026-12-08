@@ -4,10 +4,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Hono } from 'hono';
 import { expect } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import type { TestClient, TestServer } from '../test/harness.js';
 import { oauthState } from './issuer.js';
 import { SlidingWindow } from './ratelimit.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 export const ORIGIN = 'http://localhost';
 export const RESOURCE = `${ORIGIN}/mcp`;
@@ -237,7 +237,9 @@ export function dbAll<T = Record<string, unknown>>(
   sql: string,
   ...args: unknown[]
 ): T[] {
-  return sqliteClient(srv.ctx.db).prepare(sql).all(...args) as T[];
+  return sqliteClient(srv.ctx.db)
+    .prepare(sql)
+    .all(...args) as T[];
 }
 
 /** Names of the tables with a column value that contains `needle`. */

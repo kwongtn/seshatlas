@@ -38,7 +38,7 @@ export function getPolicy(): Outcome {
 }
 
 export async function listDecks(ctx: Ctx): Promise<Outcome> {
-  const decks = await packHandlers['GET /api/decks']({} as never, ctx.req) as {
+  const decks = (await packHandlers['GET /api/decks']({} as never, ctx.req)) as {
     id: string;
     version: string;
     name: string;
@@ -63,9 +63,10 @@ export async function listDecks(ctx: Ctx): Promise<Outcome> {
 }
 
 export async function getDeck(ctx: Ctx, a: Args<'get_deck'>): Promise<Outcome> {
-  const d = await guard(async () =>
-    await packHandlers['GET /api/decks/:ref']({ params: { ref: a.deck_id } } as never, ctx.req),
-  ) as {
+  const d = (await guard(
+    async () =>
+      await packHandlers['GET /api/decks/:ref']({ params: { ref: a.deck_id } } as never, ctx.req),
+  )) as {
     id: string;
     version: string;
     name: string;
@@ -112,7 +113,7 @@ export async function getDeck(ctx: Ctx, a: Args<'get_deck'>): Promise<Outcome> {
 }
 
 export async function listSpreads(ctx: Ctx): Promise<Outcome> {
-  const spreads = await packHandlers['GET /api/spreads']({} as never, ctx.req) as {
+  const spreads = (await packHandlers['GET /api/spreads']({} as never, ctx.req)) as {
     id: string;
     version: string;
     name: string;
@@ -137,15 +138,16 @@ export async function listSpreads(ctx: Ctx): Promise<Outcome> {
 }
 
 export async function getSpread(ctx: Ctx, a: Args<'get_spread'>): Promise<Outcome> {
-  const s = await guard(async () =>
-    await packHandlers['GET /api/spreads/:ref'](
-      {
-        params: { ref: a.spread_id },
-        query: { cards: a.card_count },
-      } as never,
-      ctx.req,
-    ),
-  ) as {
+  const s = (await guard(
+    async () =>
+      await packHandlers['GET /api/spreads/:ref'](
+        {
+          params: { ref: a.spread_id },
+          query: { cards: a.card_count },
+        } as never,
+        ctx.req,
+      ),
+  )) as {
     id: string;
     version: string;
     name: string;
@@ -224,21 +226,26 @@ export async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Outcome> {
     notes: m.notes.map((n) => ({ ...n, text: text(n.text) })),
   });
   const meanings = Object.fromEntries(
-    await Promise.all(keys.map(async (k) => [
-      k,
-      redactMeaning(
-        await meaningFor(app, ctx.userId, deck, {
-          cardKey,
-          orientationKey: k,
-          localeChain: chain,
-          spread:
-            a.spread_id && a.position_key
-              ? { id: a.spread_id, position_key: a.position_key }
-              : undefined,
-          includeOverlays: a.include_overlays,
-        }),
+    await Promise.all(
+      keys.map(
+        async (k) =>
+          [
+            k,
+            redactMeaning(
+              await meaningFor(app, ctx.userId, deck, {
+                cardKey,
+                orientationKey: k,
+                localeChain: chain,
+                spread:
+                  a.spread_id && a.position_key
+                    ? { id: a.spread_id, position_key: a.position_key }
+                    : undefined,
+                includeOverlays: a.include_overlays,
+              }),
+            ),
+          ] as const,
       ),
-    ] as const)),
+    ),
   );
   return out('card', [`${deck.pack_id}/${cardKey}`], {
     card_ref: `${deck.pack_id}/${cardKey}`,

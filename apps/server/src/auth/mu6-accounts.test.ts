@@ -85,7 +85,9 @@ describe('single use holds under a race (T2)', () => {
     const row = await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id)));
     expect(row?.used_by).toBe((await accounts()).find((a) => a.username === names[winner])?.id);
     expect(
-      await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'account.created'))),
+      await s.ctx.db.rows(
+        s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'account.created')),
+      ),
     ).toHaveLength(1);
     // only the winner's browser holds a session; the losers' are logged out
     for (const [i, c] of clients.entries()) {
@@ -164,7 +166,9 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
     ]);
     expect([r1.status, r2.status].sort()).toEqual([200, 409]);
     expect((await problem(r1.status === 409 ? r1 : r2)).code).toBe('LAST_ADMIN');
-    expect((await accounts()).filter((u) => u.role === 'admin' && u.status === 'active')).toHaveLength(1);
+    expect(
+      (await accounts()).filter((u) => u.role === 'admin' && u.status === 'active'),
+    ).toHaveLength(1);
   });
 
   it('two administrators disable each other, and one of each pair is refused', async () => {
@@ -175,7 +179,9 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
       bea.patch(`/api/people/${ada}`, { status: 'disabled' }),
     ]);
     expect([r1.status, r2.status].sort()).toEqual([200, 409]);
-    expect((await accounts()).filter((u) => u.role === 'admin' && u.status === 'active')).toHaveLength(1);
+    expect(
+      (await accounts()).filter((u) => u.role === 'admin' && u.status === 'active'),
+    ).toHaveLength(1);
   });
 
   it('three administrators race to leave: one is always left', async () => {
@@ -246,9 +252,10 @@ describe('an invitation or a reset link is dead at its time and not a millisecon
       expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/); // 32 bytes in base64url
       expect(seen.has(token)).toBe(false);
       seen.add(token);
-      expect((await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id))))?.token_hash).toBe(
-        sha256Hex(token),
-      );
+      expect(
+        (await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id))))
+          ?.token_hash,
+      ).toBe(sha256Hex(token));
       await s.client.delete(`/api/people/invites/${inv.id}`); // keep under the open-invitation cap
     }
   });
@@ -258,10 +265,12 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
   const PLANTED = 'planted-by-someone-else-0123456789abcdefghijklmnop';
   const plant = (c: TestClient) => c.cookies.set(SESSION_COOKIE, PLANTED);
   const planted = async () =>
-    await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(sessions)
-      .where(eq(sessions.token_hash, sha256Hex(PLANTED))));
+    await s.ctx.db.rows(
+      s.ctx.db
+        .select()
+        .from(sessions)
+        .where(eq(sessions.token_hash, sha256Hex(PLANTED))),
+    );
   const fresh = async (c: TestClient) => {
     const now = c.cookies.get(SESSION_COOKIE);
     expect(now, 'a session cookie was issued').toBeTruthy();
@@ -298,10 +307,12 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
       await c.setup('Eve');
       expect(c.cookies.get(SESSION_COOKIE)).not.toBe(PLANTED);
       expect(
-        await fresh0.ctx.db.rows(fresh0.ctx.db
-          .select()
-          .from(sessions)
-          .where(eq(sessions.token_hash, sha256Hex(PLANTED)))),
+        await fresh0.ctx.db.rows(
+          fresh0.ctx.db
+            .select()
+            .from(sessions)
+            .where(eq(sessions.token_hash, sha256Hex(PLANTED))),
+        ),
       ).toHaveLength(0);
     } finally {
       await fresh0.close();

@@ -60,17 +60,19 @@ export const reportHandlers = {
     const q = reading.querent;
     const client =
       q.type === 'entity'
-        ? await app.db.row(app.db
-            .select({ id: entities.id, name: entities.name })
-            .from(entities)
-            .where(
-              and(
-                eq(entities.id, q.id),
-                eq(entities.user_id, userId),
-                eq(entities.is_client, true),
-                isNull(entities.deleted_at),
+        ? await app.db.row(
+            app.db
+              .select({ id: entities.id, name: entities.name })
+              .from(entities)
+              .where(
+                and(
+                  eq(entities.id, q.id),
+                  eq(entities.user_id, userId),
+                  eq(entities.is_client, true),
+                  isNull(entities.deleted_at),
+                ),
               ),
-            ))
+          )
         : undefined;
     if (!client)
       throw new AppError('SESSION_CLIENT_REQUIRED', {
@@ -151,8 +153,8 @@ export const reportHandlers = {
     });
     const id = newId();
     await app.db.tx(async (tx) => {
-      await tx.exec(tx.insert(reports)
-        .values({
+      await tx.exec(
+        tx.insert(reports).values({
           id,
           user_id: userId,
           reading_id: reading.id,
@@ -162,7 +164,8 @@ export const reportHandlers = {
           content,
           created_at: now,
           deleted_at: null,
-        }));
+        }),
+      );
       // Counts and ids only, never text. `entity_ids` is what the client's audit timeline reads (section 8).
       await recordAudit(app, tx, {
         userId,
@@ -186,22 +189,25 @@ export const reportHandlers = {
   // M9: scoped by uid
   'GET /api/readings/:id/reports': async ({ params }, req) => {
     await ownReading(req, params.id);
-    const items = await req.app.db.rows(req.app.db
-      .select()
-      .from(reports)
-      .where(
-        and(
-          eq(reports.user_id, uid(req)),
-          eq(reports.reading_id, params.id),
-          isNull(reports.deleted_at),
-        ),
-      )
-      .orderBy(desc(reports.created_at), desc(reports.id)));
+    const items = await req.app.db.rows(
+      req.app.db
+        .select()
+        .from(reports)
+        .where(
+          and(
+            eq(reports.user_id, uid(req)),
+            eq(reports.reading_id, params.id),
+            isNull(reports.deleted_at),
+          ),
+        )
+        .orderBy(desc(reports.created_at), desc(reports.id)),
+    );
     return { items: items.map(view) };
   },
 
   // M9: scoped by uid
-  'GET /api/reports/:id': async ({ params }, req) => view(await ownReport(req.app, uid(req), params.id)),
+  'GET /api/reports/:id': async ({ params }, req) =>
+    view(await ownReport(req.app, uid(req), params.id)),
 
   // M9: scoped by uid
   'DELETE /api/reports/:id': async ({ params }, req) => {

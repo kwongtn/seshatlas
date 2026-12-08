@@ -4,6 +4,7 @@
 // behaviour; where today's single-user code differs, the scenario is in OAUTH_HOLES (slice MU.4) and is expected to fail with
 // exactly the kinds named there, and the test fails the day it starts to pass (the discipline of the HTTP matrix).
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../../db/sqlite.js';
 import { pinClock } from '../../mcp/fixtures-a.js';
 import { callTool } from '../../mcp/testing.js';
 import { type Approve, authorize, decide, pkce, requestId } from '../../oauth/testing.js';
@@ -24,7 +25,6 @@ import {
 import type { Slice } from './known-holes.js';
 import { buildWorld, type World } from './run.js';
 import { canary } from './seed.js';
-import { sqliteClient } from '../../db/sqlite.js';
 
 export interface OAuthHole {
   slice: Slice;

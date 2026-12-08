@@ -63,16 +63,18 @@ beforeAll(async () => {
 afterAll(() => f.close());
 
 const stored = async () =>
-  await f.s.ctx.db.rows(f.s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, f.entityId),
-        eq(contextSnapshots.provider_id, 'western-astrology'),
+  await f.s.ctx.db.rows(
+    f.s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, f.entityId),
+          eq(contextSnapshots.provider_id, 'western-astrology'),
+        ),
       ),
-    ));
+  );
 
 it('has markers that tell a lot, a pattern block, a parallel block and a star row apart from the rest of the chart', async () => {
   expect(LOT_ROW).toMatch(/^\| Lot of Fortune \| .+ \| \d+ \|$/);
@@ -131,10 +133,11 @@ describe.each(CASES)('$name', (k: Case) => {
   it('the copy on the entity page leaves with an ExportRecord of its own, or not at all', async () => {
     await configure(f.c, k);
     const r0 = (await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords))).length;
-    const a0 = (await f.s.ctx.db.rows(f.s.ctx.db
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.chart_copy')))).length;
+    const a0 = (
+      await f.s.ctx.db.rows(
+        f.s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')),
+      )
+    ).length;
     const res = await f.c.post(`/api/entities/${f.entityId}/charts/copy`, {
       provider_id: 'western-astrology',
       language: 'en',
@@ -160,15 +163,16 @@ describe.each(CASES)('$name', (k: Case) => {
     // Neither the record nor the audit line holds a lot, the name or the place.
     const held = JSON.stringify([
       await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords)),
-      await f.s.ctx.db.rows(f.s.ctx.db
-        .select()
-        .from(auditEvents)
-        .where(eq(auditEvents.action, 'entity.chart_copy'))),
+      await f.s.ctx.db.rows(
+        f.s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')),
+      ),
     ]);
     for (const secret of [LOT_ROW, '2000-08-16', 'Lindqvist', '101.6869']) {
       expect(held).not.toContain(secret);
     }
-    expect((await f.s.ctx.db.rows(f.s.ctx.db.select().from(auditEvents))).length).toBeGreaterThan(a0);
+    expect((await f.s.ctx.db.rows(f.s.ctx.db.select().from(auditEvents))).length).toBeGreaterThan(
+      a0,
+    );
   });
 
   it('the file export of the wheel is refused with the chart gate, and never draws a block', async () => {

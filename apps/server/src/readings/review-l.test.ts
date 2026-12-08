@@ -272,8 +272,8 @@ describe('card_ref deck prefixes that name object-prototype members', () => {
 
 // ---- Method packs from outside -------------------------------------------------------------------------------
 import { kingWenLines } from '@seshatlas/core';
-import { installPackFiles } from '../packs/install.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { installPackFiles } from '../packs/install.js';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const tableYaml = (label: string) =>

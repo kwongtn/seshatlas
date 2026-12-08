@@ -10,15 +10,17 @@ import { uid } from '../http/util.js';
 export const lookupHandlers = {
   'GET /api/entity-names': async ({ query }, req) => {
     const ids = [...new Set(query.ids)];
-    const rows = await req.app.db.rows(req.app.db
-      .select({
-        id: entities.id,
-        type: entities.type,
-        name: entities.name,
-        deleted_at: entities.deleted_at,
-      })
-      .from(entities)
-      .where(and(eq(entities.user_id, uid(req)), inArray(entities.id, ids))));
+    const rows = await req.app.db.rows(
+      req.app.db
+        .select({
+          id: entities.id,
+          type: entities.type,
+          name: entities.name,
+          deleted_at: entities.deleted_at,
+        })
+        .from(entities)
+        .where(and(eq(entities.user_id, uid(req)), inArray(entities.id, ids))),
+    );
     const aliases = await aliasesOf(
       req.app.db,
       rows.map((r) => r.id),

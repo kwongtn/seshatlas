@@ -10,12 +10,12 @@ import { is } from 'drizzle-orm';
 import { getTableConfig, type SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as schema from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { pinClock } from '../mcp/fixtures-a.js';
 import { recordScopeUse } from '../oauth/permissions.js';
 import { purgeAccount } from '../people/purge.js';
 import { buildWorld, type World } from '../test/cross-user/run.js';
 import { PASSPHRASE } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 /** Tables no account owns. A new one is a decision: add it here with the reason, or give it a `user_id` or a foreign key. */
 const GLOBAL: Record<string, string> = {

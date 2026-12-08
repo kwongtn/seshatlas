@@ -6,12 +6,12 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { InviteCreated, PeopleList, ResetLink } from '@seshatlas/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { seedAccount } from '../mirror/testing.js';
 import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { enableAccount } from './cli.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 afterEach(async () => {
@@ -25,7 +25,9 @@ async function world(max: number) {
 }
 const active = (s: TestServer) =>
   (
-    sqliteClient(s.ctx.db).prepare(`SELECT COUNT(*) AS n FROM users WHERE status = 'active'`).get() as {
+    sqliteClient(s.ctx.db)
+      .prepare(`SELECT COUNT(*) AS n FROM users WHERE status = 'active'`)
+      .get() as {
       n: number;
     }
   ).n;

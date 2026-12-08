@@ -86,12 +86,13 @@ afterAll(async () => {
 
 const create = (c: TestClient, body: object) => c.ok<CaseView>(c.post(BASE, body), 201);
 const rawCase = async (s: TestServer, id: string) =>
-  await s.ctx.db.row(s.ctx.db.select().from(rectificationCases).where(eq(rectificationCases.id, id)));
+  await s.ctx.db.row(
+    s.ctx.db.select().from(rectificationCases).where(eq(rectificationCases.id, id)),
+  );
 const rectifyAudit = async (s: TestServer) =>
-  (await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(auditEvents)))
-    .filter((a) => a.action.startsWith('rectify.'));
+  (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).filter((a) =>
+    a.action.startsWith('rectify.'),
+  );
 const problem = async (res: Response, status: number, code: string) => {
   const body = (await res.json()) as { code: string };
   expect([res.status, body.code]).toEqual([status, code]);
@@ -118,13 +119,17 @@ describe('the 22 routes', () => {
     const c = s.client;
     const mine = await create(c, { title: 'Mine', answers: { weekday: weekday(2) } });
     await c.ok(c.post(`${BASE}/${mine.id}/revisions`, {}), 201);
-    await s.ctx.db.exec(s.ctx.db
-      .insert(users)
-      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
-    await s.ctx.db.exec(s.ctx.db
-      .update(rectificationCases)
-      .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, mine.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(users)
+        .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(rectificationCases)
+        .set({ user_id: EVE })
+        .where(eq(rectificationCases.id, mine.id)),
+    );
     const before = await rawCase(s, mine.id);
     const audits = (await rectifyAudit(s)).length;
 
@@ -157,10 +162,12 @@ describe('the 22 routes', () => {
 
     expect(await rawCase(s, mine.id)).toEqual(before);
     expect(
-      await s.ctx.db.rows(s.ctx.db
-        .select()
-        .from(rectificationCaseRevisions)
-        .where(eq(rectificationCaseRevisions.case_id, mine.id))),
+      await s.ctx.db.rows(
+        s.ctx.db
+          .select()
+          .from(rectificationCaseRevisions)
+          .where(eq(rectificationCaseRevisions.case_id, mine.id)),
+      ),
     ).toHaveLength(1);
     expect(await s.ctx.db.rows(s.ctx.db.select().from(tombstones))).toEqual([]);
     expect(await rectifyAudit(s)).toHaveLength(audits);
@@ -354,7 +361,8 @@ describe('what a log line or an audit row holds', () => {
     await c.ok(c.delete(`${BASE}/${made.id}`));
     await c.ok(c.post(`${BASE}/${made.id}/purge`, { confirm: shortId(made.id) }));
 
-    const logged = lines.join('') + JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
+    const logged =
+      lines.join('') + JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     expect(lines.length).toBeGreaterThan(10);
     expect((await rectifyAudit(s)).length).toBeGreaterThanOrEqual(7);
     for (const secret of [MARK, PLACE.tz, hash, '1990-05-17'])

@@ -96,7 +96,9 @@ describe('OPTION_INVALID: an id the pack in use lacks is a typed state with a fi
 
 describe('CHART_DATA_INVALID: a hostile block file is refused at import, and a chart reads a file only while its block is on', () => {
   const notImported = async (id: string) =>
-    expect(await f.s.ctx.db.rows(f.s.ctx.db.select().from(packs).where(eq(packs.pack_id, id)))).toHaveLength(0);
+    expect(
+      await f.s.ctx.db.rows(f.s.ctx.db.select().from(packs).where(eq(packs.pack_id, id))),
+    ).toHaveLength(0);
 
   it.each([
     [

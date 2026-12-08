@@ -108,70 +108,87 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
 
   // ---- the client's own rows ----
   const aliases = (await aliasesOf(db, [row.id])).get(row.id) ?? [];
-  const links = await db.rows(db
-    .select()
-    .from(entityLinks)
-    .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(asc(entityLinks.position)));
-  const stories = await db.rows(db
-    .select()
-    .from(entityStories)
-    .where(eq(entityStories.entity_id, row.id))
-    .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id)));
-  const consents = await db.rows(db
-    .select()
-    .from(consentRecords)
-    .where(eq(consentRecords.entity_id, row.id))
-    .orderBy(asc(consentRecords.created_at), asc(consentRecords.id)));
-  const photos = await db.rows(db
-    .select()
-    .from(attachments)
-    .where(
-      and(
-        eq(attachments.user_id, userId),
-        eq(attachments.owner_type, 'entity'),
-        eq(attachments.owner_id, row.id),
-      ),
-    )
-    .orderBy(asc(attachments.created_at), asc(attachments.id)));
-  const reportRows = await db.rows(db
-    .select()
-    .from(reports)
-    .where(
-      and(eq(reports.user_id, userId), eq(reports.entity_id, row.id), isNull(reports.deleted_at)),
-    )
-    .orderBy(asc(reports.created_at), asc(reports.id)));
+  const links = await db.rows(
+    db
+      .select()
+      .from(entityLinks)
+      .where(eq(entityLinks.entity_id, row.id))
+      .orderBy(asc(entityLinks.position)),
+  );
+  const stories = await db.rows(
+    db
+      .select()
+      .from(entityStories)
+      .where(eq(entityStories.entity_id, row.id))
+      .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id)),
+  );
+  const consents = await db.rows(
+    db
+      .select()
+      .from(consentRecords)
+      .where(eq(consentRecords.entity_id, row.id))
+      .orderBy(asc(consentRecords.created_at), asc(consentRecords.id)),
+  );
+  const photos = await db.rows(
+    db
+      .select()
+      .from(attachments)
+      .where(
+        and(
+          eq(attachments.user_id, userId),
+          eq(attachments.owner_type, 'entity'),
+          eq(attachments.owner_id, row.id),
+        ),
+      )
+      .orderBy(asc(attachments.created_at), asc(attachments.id)),
+  );
+  const reportRows = await db.rows(
+    db
+      .select()
+      .from(reports)
+      .where(
+        and(eq(reports.user_id, userId), eq(reports.entity_id, row.id), isNull(reports.deleted_at)),
+      )
+      .orderBy(asc(reports.created_at), asc(reports.id)),
+  );
   const cited = [
     ...new Set(consents.flatMap((c) => (c.text_version === null ? [] : [c.text_version]))),
   ];
   const texts = cited.length
-    ? await db.rows(db
-        .select()
-        .from(consentTexts)
-        .where(and(eq(consentTexts.user_id, userId), inArray(consentTexts.version, cited)))
-        .orderBy(asc(consentTexts.version)))
+    ? await db.rows(
+        db
+          .select()
+          .from(consentTexts)
+          .where(and(eq(consentTexts.user_id, userId), inArray(consentTexts.version, cited)))
+          .orderBy(asc(consentTexts.version)),
+      )
     : [];
 
   // ---- who keeps their name: the client and the people linked to it ----
   const linked = new Set([
     ...links.map((l) => l.target_id),
-    ...(await db.rows(db
-      .select({ id: entityLinks.entity_id })
-      .from(entityLinks)
-      .where(eq(entityLinks.target_id, row.id))))
-      .map((l) => l.id),
+    ...(
+      await db.rows(
+        db
+          .select({ id: entityLinks.entity_id })
+          .from(entityLinks)
+          .where(eq(entityLinks.target_id, row.id)),
+      )
+    ).map((l) => l.id),
   ]);
-  const people = await db.rows(db
-    .select({
-      id: entities.id,
-      type: entities.type,
-      name: entities.name,
-      pseudonym: entities.pseudonym,
-      relationship: entities.relationship,
-      spellings: entities.spellings,
-    })
-    .from(entities)
-    .where(eq(entities.user_id, userId)));
+  const people = await db.rows(
+    db
+      .select({
+        id: entities.id,
+        type: entities.type,
+        name: entities.name,
+        pseudonym: entities.pseudonym,
+        relationship: entities.relationship,
+        spellings: entities.spellings,
+      })
+      .from(entities)
+      .where(eq(entities.user_id, userId)),
+  );
   const aliasesBy = await aliasesOf(
     db,
     people.map((p) => p.id),
@@ -182,32 +199,38 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
 
   // ---- the readings: live ones with the client as querent or mention ----
   const asQuerent = new Set(
-    (await db.rows(db
-      .select({ id: readings.id })
-      .from(readings)
-      .where(
-        and(
-          eq(readings.user_id, userId),
-          isNull(readings.deleted_at),
-          eq(readings.querent_key, row.id),
-        ),
-      )))
-      .map((r) => r.id),
+    (
+      await db.rows(
+        db
+          .select({ id: readings.id })
+          .from(readings)
+          .where(
+            and(
+              eq(readings.user_id, userId),
+              isNull(readings.deleted_at),
+              eq(readings.querent_key, row.id),
+            ),
+          ),
+      )
+    ).map((r) => r.id),
   );
   const mine = new Set([
     ...asQuerent,
-    ...(await db.rows(db
-      .select({ id: readingMentions.reading_id })
-      .from(readingMentions)
-      .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
-      .where(
-        and(
-          eq(readings.user_id, userId),
-          isNull(readings.deleted_at),
-          eq(readingMentions.entity_id, row.id),
-        ),
-      )))
-      .map((r) => r.id),
+    ...(
+      await db.rows(
+        db
+          .select({ id: readingMentions.reading_id })
+          .from(readingMentions)
+          .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
+          .where(
+            and(
+              eq(readings.user_id, userId),
+              isNull(readings.deleted_at),
+              eq(readingMentions.entity_id, row.id),
+            ),
+          ),
+      )
+    ).map((r) => r.id),
   ]);
   // The `Querent: [[entities/…]]` line of a reading file names people by path: others get their pseudonym's.
   const paths = new Map([
@@ -391,8 +414,8 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
     zipped[path] = [data, { level: path.startsWith('attachments/') ? 0 : 6 }];
   const zip = zipSync(zipped, { mtime: MTIME });
   const sha256 = createHash('sha256').update(zip).digest('hex');
-  await db.exec(db.insert(auditEvents)
-    .values({
+  await db.exec(
+    db.insert(auditEvents).values({
       id: newId(),
       user_id: userId,
       actor: 'user',
@@ -412,7 +435,8 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
         sha256,
       },
       created_at: await reqNow(req),
-    }));
+    }),
+  );
   return new Response(zip, {
     headers: {
       'content-type': 'application/zip',

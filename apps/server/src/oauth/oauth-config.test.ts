@@ -2,6 +2,7 @@
 // OAuth server, configuration gates: MCP switched off, remote OAuth refusing to run without an https
 // public URL, the issuer never taken from the Host header, loopback port flexibility (any port by default).
 import { afterAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { parseMcpConfig } from './config.js';
 import {
@@ -14,7 +15,6 @@ import {
   redirectParams,
   register,
 } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 async function server(env: Record<string, string> = {}): Promise<TestServer> {

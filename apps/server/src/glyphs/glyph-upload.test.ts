@@ -78,10 +78,9 @@ const install = (bytes: Uint8Array, fields: Record<string, string> = { ack: 'tru
   post(c, '/api/glyph-sets', bytes, fields);
 
 const audit = async () =>
-  (await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(auditEvents)))
-    .filter((r) => r.target_type === 'glyph_set');
+  (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).filter(
+    (r) => r.target_type === 'glyph_set',
+  );
 const listed = async (c = admin) => (await c.ok<GlyphSetList>(c.get('/api/glyph-sets'))).items;
 /** What is in the glyph-sets folder: nothing at all (not even a staging folder) when the folder is absent or empty. */
 const onDisk = () => (existsSync(root()) ? readdirSync(root()).sort() : []);
@@ -454,9 +453,7 @@ describe('POST /api/glyph-sets: the install', () => {
     expect(await res.json()).toEqual({ id: 'mine', replaced: true });
     expect(await (await admin.get('/api/glyph-sets/mine/tzolkin-imix')).text()).toBe(svg(100));
     expect(onDisk()).toEqual(['mine']);
-    const actions = (await audit())
-      .map((r) => r.action)
-      .sort();
+    const actions = (await audit()).map((r) => r.action).sort();
     expect(actions).toEqual(['glyph_set.install', 'glyph_set.replace']);
     expect((await audit()).find((r) => r.action === 'glyph_set.replace')?.details).toMatchObject({
       sha256: createHash('sha256').update(z).digest('hex'),

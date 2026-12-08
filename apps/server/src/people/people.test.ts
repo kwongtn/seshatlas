@@ -13,10 +13,10 @@ import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import { sha256Hex } from '../auth/crypto.js';
 import { oauthGrants, oauthTokens, sessions, users } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import { createLocalMcpToken } from '../mcp/cli.js';
 import { PASSPHRASE, type TestClient, type TestServer, testServer } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const MANY = { SESHATLAS_MAX_USERS: '10' };
 const BEA_PASS = 'bea keeps a long passphrase';
@@ -426,25 +426,31 @@ describe('changing an account', () => {
     const s = await world();
     const { client, id } = await join(s);
     const { id: clientId } = await createLocalMcpToken(s.ctx, { user: 'bea' });
-    await s.ctx.db.exec(s.ctx.db
-      .insert(oauthGrants)
-      .values({
+    await s.ctx.db.exec(
+      s.ctx.db.insert(oauthGrants).values({
         id: 'grant-1',
         client_id: clientId,
         user_id: id,
         scopes: ['packs:read'],
         resource: 'http://localhost/mcp',
         created_ms: s.ctx.clock(),
-      }));
+      }),
+    );
     const out = await s.client.ok<Person>(
       s.client.patch(`/api/people/${id}`, { status: 'disabled' }),
     );
     expect(out).toMatchObject({ status: 'disabled', sessions: 0 });
     expect((await client.get('/api/readings')).status).toBe(401);
-    expect(await s.ctx.db.rows(s.ctx.db.select().from(sessions).where(eq(sessions.user_id, id)))).toEqual([]);
-    for (const t of await s.ctx.db.rows(s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id))))
+    expect(
+      await s.ctx.db.rows(s.ctx.db.select().from(sessions).where(eq(sessions.user_id, id))),
+    ).toEqual([]);
+    for (const t of await s.ctx.db.rows(
+      s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id)),
+    ))
       expect(t.revoked_ms).not.toBeNull();
-    for (const g of await s.ctx.db.rows(s.ctx.db.select().from(oauthGrants).where(eq(oauthGrants.user_id, id))))
+    for (const g of await s.ctx.db.rows(
+      s.ctx.db.select().from(oauthGrants).where(eq(oauthGrants.user_id, id)),
+    ))
       expect(g.revoked_ms).not.toBeNull();
     // A disabled account cannot log in; enabling it does not revive the old cookie.
     expect((await s.newClient().login(BEA_PASS, 'bea')).status).toBe(401);
@@ -593,7 +599,9 @@ describe('removing an account', () => {
     ).toMatchObject({ body: { code: 'AUTH_FAILED' } });
     expect(await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.id, id)))).toBeTruthy(); // every refusal left it
     await s.client.ok(s.client.delete(`/api/people/${id}`, { json: body() }));
-    expect(await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.id, id)))).toBeUndefined();
+    expect(
+      await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.id, id))),
+    ).toBeUndefined();
   });
 });
 
@@ -642,7 +650,9 @@ describe('reset links', () => {
     expect((await second.get('/api/readings')).status).toBe(401);
     expect((await s.newClient().login(BEA_PASS, 'bea')).status).toBe(401);
     expect((await s.newClient().login('a brand new long passphrase', 'bea')).status).toBe(200);
-    for (const t of await s.ctx.db.rows(s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id))))
+    for (const t of await s.ctx.db.rows(
+      s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id)),
+    ))
       expect(t.revoked_ms).not.toBeNull();
     // The member sees it in their own audit; the admin's names who issued it.
     const mine = await fresh.ok<{ items: { action: string; details: Record<string, unknown> }[] }>(

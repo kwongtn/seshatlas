@@ -22,9 +22,8 @@ async function addInterpretation(
   deleted = false,
 ) {
   const now = '2026-10-31T18:00:00+08:00';
-  await s.ctx.db.exec(s.ctx.db
-    .insert(interpretations)
-    .values({
+  await s.ctx.db.exec(
+    s.ctx.db.insert(interpretations).values({
       id: newId(),
       reading_id: readingId,
       reading_revision: 1,
@@ -44,7 +43,8 @@ async function addInterpretation(
       created_at: now,
       updated_at: now,
       deleted_at: deleted ? now : null,
-    }));
+    }),
+  );
   await reindexReading(s.ctx, s.ctx.db, readingId);
 }
 

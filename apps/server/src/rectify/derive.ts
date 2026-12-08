@@ -94,7 +94,9 @@ async function gate(app: AppContext, userId: string): Promise<void> {
 async function packOf(app: AppContext, userId: string, row: CaseRow): Promise<QuestionPack> {
   const recorded = row.packs.rectification;
   const ref =
-    recorded && !isRetiredRef(recorded.ref) ? recorded.ref : (await activePackRef(app, userId))?.ref;
+    recorded && !isRetiredRef(recorded.ref)
+      ? recorded.ref
+      : (await activePackRef(app, userId))?.ref;
   const pack = ref ? loadQuestionPack(app, ref) : null;
   if (!pack)
     throw invalid(finding('PACK_UNAVAILABLE', 'The question pack of this case is not installed'));
@@ -123,17 +125,21 @@ async function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): 
   const today = now.slice(0, 10);
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
   const used =
-    (await app.db.row(app.db
-      .select({ n: count() })
-      .from(auditEvents)
-      .where(
-        and(
-          eq(auditEvents.user_id, userId),
-          eq(auditEvents.action, ACTION),
-          gte(auditEvents.created_at, today),
-          lt(auditEvents.created_at, tomorrow),
-        ),
-      )))?.n ?? 0;
+    (
+      await app.db.row(
+        app.db
+          .select({ n: count() })
+          .from(auditEvents)
+          .where(
+            and(
+              eq(auditEvents.user_id, userId),
+              eq(auditEvents.action, ACTION),
+              gte(auditEvents.created_at, today),
+              lt(auditEvents.created_at, tomorrow),
+            ),
+          ),
+      )
+    )?.n ?? 0;
   if (used + running >= q.jobs_per_day) {
     const [h = 0, m = 0, s = 0] = now.slice(11, 19).split(':').map(Number);
     throw busy(
@@ -210,7 +216,12 @@ async function view(app: AppContext, rec: JobRecord): Promise<JobView> {
  * case has not changed since it started, the small summary cache. The cache is the person's recomputable convenience; an edit that
  * happened meanwhile leaves it unwritten, so it never describes answers the case no longer holds. Never throws.
  */
-async function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: JobRecord): Promise<void> {
+async function settle(
+  app: AppContext,
+  started: CaseRow,
+  stage: 'hard' | 'soft',
+  rec: JobRecord,
+): Promise<void> {
   try {
     const ms = Math.max(0, (rec.finishedMs ?? rec.startedMs) - rec.startedMs);
     await audit(app, {
@@ -266,10 +277,12 @@ async function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft',
     if (!summary.success) return;
     // `updated_at` stays as it is: a cache write is not an edit (as `PUT summary`).
     // scope: by the case id of a job started through ownCase
-    await app.db.exec(app.db
-      .update(rectificationCases)
-      .set({ summary: summary.data, input_hash: summary.data.input_hash })
-      .where(and(eq(rectificationCases.id, rec.caseId), isNull(rectificationCases.deleted_at))));
+    await app.db.exec(
+      app.db
+        .update(rectificationCases)
+        .set({ summary: summary.data, input_hash: summary.data.input_hash })
+        .where(and(eq(rectificationCases.id, rec.caseId), isNull(rectificationCases.deleted_at))),
+    );
   } catch {
     app.log.error(
       { route: 'rectify.derive', job: rec.id, code: 'SETTLE_FAILED' },

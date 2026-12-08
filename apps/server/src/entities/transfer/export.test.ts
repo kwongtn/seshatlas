@@ -31,12 +31,12 @@ import {
   placements,
   readings,
 } from '../../db/schema.js';
+import { sqliteClient } from '../../db/sqlite.js';
 import { parseEntityFile } from '../../mirror/entity-file.js';
 import { parseReadingFile } from '../../mirror/format.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
 import { overLimits } from './export.js';
 import { placeholderId } from './placeholders.js';
-import { sqliteClient } from '../../db/sqlite.js';
 
 const KEY = Buffer.alloc(32, 7);
 // Trigrams that appear nowhere else in the zip, so a scan for them is a scan for the person.
@@ -114,25 +114,28 @@ beforeAll(async () => {
   const gone = await story(id.root as string, `Trashed story naming ${R.alias}.`);
   await c.ok(c.delete(`/api/stories/${gone.id}`));
   await story(id.B as string, `Finch story with ${R.pseudonym}.`);
-  await db.exec(db.update(entities)
-    .set({
-      client: {
-        contact: encryptField(KEY, 'finch@contact.example'),
-        preferred_language: null,
-        intake_notes: `Referred by ${R.name}.`,
-        referral_source: R.alias,
-        purge_after_months: 12,
-      },
-      consent: {
-        llm_export: true,
-        redaction_min: 'pseudonymize',
-        recorded_at: '2026-09-01T10:00:00+08:00',
-        note: `Agreed after ${R.alias} spoke`,
-      },
-    })
-    .where(eq(entities.id, id.B as string)));
-  await db.exec(db.insert(consentRecords)
-    .values({
+  await db.exec(
+    db
+      .update(entities)
+      .set({
+        client: {
+          contact: encryptField(KEY, 'finch@contact.example'),
+          preferred_language: null,
+          intake_notes: `Referred by ${R.name}.`,
+          referral_source: R.alias,
+          purge_after_months: 12,
+        },
+        consent: {
+          llm_export: true,
+          redaction_min: 'pseudonymize',
+          recorded_at: '2026-09-01T10:00:00+08:00',
+          note: `Agreed after ${R.alias} spoke`,
+        },
+      })
+      .where(eq(entities.id, id.B as string)),
+  );
+  await db.exec(
+    db.insert(consentRecords).values({
       id: newId(),
       entity_id: id.B as string,
       llm_export: true,
@@ -143,7 +146,8 @@ beforeAll(async () => {
       text_hash: null,
       channel: null,
       created_at: '2026-09-01T10:00:00+08:00',
-    }));
+    }),
+  );
 
   // r1: the root asks about R, with R in every field a reading has.
   reading.r1 = await read({
@@ -158,14 +162,20 @@ beforeAll(async () => {
       { role: 'position', position_key: 'p1', card_ref: 'rws-1909/pentacles-08', sequence: 1 },
     ],
   });
-  await db.exec(db.update(readings)
-    .set({
-      cast: { note: `${R.alias} cast note`, lines: [7, 8, 9] },
-    })
-    .where(eq(readings.id, reading.r1 as string)));
-  await db.exec(db.update(placements)
-    .set({ note: `${R.name} card note` })
-    .where(eq(placements.reading_id, reading.r1 as string)));
+  await db.exec(
+    db
+      .update(readings)
+      .set({
+        cast: { note: `${R.alias} cast note`, lines: [7, 8, 9] },
+      })
+      .where(eq(readings.id, reading.r1 as string)),
+  );
+  await db.exec(
+    db
+      .update(placements)
+      .set({ note: `${R.name} card note` })
+      .where(eq(placements.reading_id, reading.r1 as string)),
+  );
   const made = await c.ok<{ interpretation: { id: string } }>(
     c.post(`/api/readings/${reading.r1}/interpretations`, {
       channel: 'manual',
@@ -174,27 +184,30 @@ beforeAll(async () => {
     201,
   );
   id.interpretation = made.interpretation.id;
-  await db.exec(db.update(interpretations)
-    .set({
-      author: {
-        type: 'llm',
-        name: `${R.alias} Model`,
-        provider: 'local',
-        model: 'x',
-        client_id: null,
-      },
-      structured: {
-        seshatlas_trailer: 1,
-        summary: `${R.name} will call.`,
-        themes: [R.alias],
-        advice: [`Ask ${R.pseudonym}`],
-        predictions: [{ text: `${R.alias} calls on Friday` }],
-        card_notes: [{ position: 'p1', card: 'rws-1909/pentacles-08', note: R.name }],
-        cards_referenced: ['rws-1909/pentacles-08'],
-      },
-      trailer_error: `no ${R.alias}`,
-    })
-    .where(eq(interpretations.id, id.interpretation)));
+  await db.exec(
+    db
+      .update(interpretations)
+      .set({
+        author: {
+          type: 'llm',
+          name: `${R.alias} Model`,
+          provider: 'local',
+          model: 'x',
+          client_id: null,
+        },
+        structured: {
+          seshatlas_trailer: 1,
+          summary: `${R.name} will call.`,
+          themes: [R.alias],
+          advice: [`Ask ${R.pseudonym}`],
+          predictions: [{ text: `${R.alias} calls on Friday` }],
+          card_notes: [{ position: 'p1', card: 'rws-1909/pentacles-08', note: R.name }],
+          cards_referenced: ['rws-1909/pentacles-08'],
+        },
+        trailer_error: `no ${R.alias}`,
+      })
+      .where(eq(interpretations.id, id.interpretation)),
+  );
   await c.ok(
     c.post(`/api/interpretations/${id.interpretation}/predictions`, {
       text: `${R.name} calls on Friday.`,
@@ -234,11 +247,14 @@ beforeAll(async () => {
     created_at: '2026-10-31T18:00:00+08:00',
     deleted_at: null,
   });
-  await db.exec(db.insert(attachments)
-    .values([
-      photoRow('reading', reading.r1 as string, `${R.name} at the door`),
-      photoRow('interpretation', id.interpretation as string, `${R.alias} again`),
-    ]));
+  await db.exec(
+    db
+      .insert(attachments)
+      .values([
+        photoRow('reading', reading.r1 as string, `${R.name} at the door`),
+        photoRow('interpretation', id.interpretation as string, `${R.alias} again`),
+      ]),
+  );
 
   // r2: R was the querent first (revision 1 names R and the old question), then the root took over.
   reading.r2 = await read({
@@ -265,19 +281,22 @@ beforeAll(async () => {
     question: `Session of Kay about @Rowan Pike and ${R.name}`,
     mentions: [id.root],
   });
-  await db.exec(db.update(readings)
-    .set({
-      kind: 'session',
-      session: {
-        duration_min: 50,
-        mode: 'online',
-        fee: 50,
-        currency: 'MYR',
-        booking_ref: 'KAYBOOK-77',
-        client_visible_summary: `${R.name} summary for Kay`,
-      },
-    })
-    .where(eq(readings.id, reading.session as string)));
+  await db.exec(
+    db
+      .update(readings)
+      .set({
+        kind: 'session',
+        session: {
+          duration_min: 50,
+          mode: 'online',
+          fee: 50,
+          currency: 'MYR',
+          booking_ref: 'KAYBOOK-77',
+          client_visible_summary: `${R.name} summary for Kay`,
+        },
+      })
+      .where(eq(readings.id, reading.session as string)),
+  );
   // Left behind: a trashed reading and an unrelated one.
   reading.trashed = await read({ question: 'Trashed one', mentions: [id.root] });
   await c.ok(c.delete(`/api/readings/${reading.trashed}`));
@@ -617,10 +636,9 @@ describe('POST /api/entities/:id/transfer/export', () => {
     const before = (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length;
     const res = await post(id.root as string, choose());
     const zip = new Uint8Array(await res.arrayBuffer());
-    const events = (await s.ctx.db.rows(s.ctx.db
-      .select()
-      .from(auditEvents)))
-      .filter((e) => e.action === 'entity.transfer_export');
+    const events = (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).filter(
+      (e) => e.action === 'entity.transfer_export',
+    );
     const last = events.at(-1);
     expect((await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length).toBe(before + 1);
     expect(last).toMatchObject({
@@ -667,20 +685,22 @@ describe('what the export refuses or counts', () => {
       question: 'Only a session mentions @Host Sessions',
       mentions: [host],
     });
-    await s.ctx.db.exec(s.ctx.db
-      .update(readings)
-      .set({
-        kind: 'session',
-        session: {
-          duration_min: 30,
-          mode: 'online',
-          fee: 9,
-          currency: 'MYR',
-          booking_ref: 'ONLYBOOK-1',
-          client_visible_summary: 'what the client was told',
-        },
-      })
-      .where(eq(readings.id, session)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(readings)
+        .set({
+          kind: 'session',
+          session: {
+            duration_min: 30,
+            mode: 'online',
+            fee: 9,
+            currency: 'MYR',
+            booking_ref: 'ONLYBOOK-1',
+            client_visible_summary: 'what the client was told',
+          },
+        })
+        .where(eq(readings.id, session)),
+    );
     expect(await related(host)).toEqual({
       entities: [],
       readings: 0,
@@ -732,10 +752,12 @@ describe('what the export refuses or counts', () => {
 
   it('refuses what the importer would refuse, with the importer’s own answer', async () => {
     const host = await create({ type: 'person', name: 'Host Big' });
-    await s.ctx.db.exec(s.ctx.db
-      .update(entities)
-      .set({ summary: 'x'.repeat(TRANSFER_LIMITS.text_bytes + 1) })
-      .where(eq(entities.id, host)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(entities)
+        .set({ summary: 'x'.repeat(TRANSFER_LIMITS.text_bytes + 1) })
+        .where(eq(entities.id, host)),
+    );
     const audits = (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length;
     const res = await post(host, {});
     expect(res.status).toBe(422);
@@ -782,10 +804,9 @@ describe('cross-user', () => {
     expect(z.everything).not.toContain(mine2.id);
     // Nothing of the owner's was written for the attacker.
     expect(
-      (await s.ctx.db.rows(s.ctx.db
-        .select()
-        .from(auditEvents)))
-        .filter((e) => e.user_id === other.userId && e.action === 'entity.transfer_export'),
+      (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).filter(
+        (e) => e.user_id === other.userId && e.action === 'entity.transfer_export',
+      ),
     ).toEqual([]);
   });
 });

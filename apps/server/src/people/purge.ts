@@ -76,11 +76,14 @@ export async function purgeAccount(
   if (!account) throw new AppError('NOT_FOUND', { detail: 'Account not found' });
   // What nothing can be read from once the rows are gone: the files to look at afterwards and the mirror folder.
   const files = new Map(
-    (await app.db.rows(app.db
-      .select({ sha: attachments.sha256, ext: attachments.ext })
-      .from(attachments)
-      .where(eq(attachments.user_id, userId))))
-      .map((f) => [`${f.sha}.${f.ext}`, f]),
+    (
+      await app.db.rows(
+        app.db
+          .select({ sha: attachments.sha256, ext: attachments.ext })
+          .from(attachments)
+          .where(eq(attachments.user_id, userId)),
+      )
+    ).map((f) => [`${f.sha}.${f.ext}`, f]),
   );
   const folder = mirrorFolderOf({ id: account.id, username: account.username });
 
@@ -88,10 +91,12 @@ export async function purgeAccount(
     const n = async (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
       (await tx.row(tx.select({ n: count() }).from(t).where(eq(t.user_id, userId))))?.n ?? 0;
     const mine = await tx.rows(tx.select().from(readings).where(eq(readings.user_id, userId)));
-    const people = await tx.rows(tx
-      .select({ id: entities.id, seq: entities.seq })
-      .from(entities)
-      .where(eq(entities.user_id, userId)));
+    const people = await tx.rows(
+      tx
+        .select({ id: entities.id, seq: entities.seq })
+        .from(entities)
+        .where(eq(entities.user_id, userId)),
+    );
     const counts: AccountPurged = {
       readings: mine.length,
       entities: people.length,
@@ -102,22 +107,29 @@ export async function purgeAccount(
     };
     // Authorization requests this account opened have no foreign key. An app nobody approved that only this account looked at
     // goes too: its name was shown on this account's consent page.
-    const asked = await tx.rows(tx
-      .select({ client: oauthRequests.client_id })
-      .from(oauthRequests)
-      .where(eq(oauthRequests.user_id, userId)));
+    const asked = await tx.rows(
+      tx
+        .select({ client: oauthRequests.client_id })
+        .from(oauthRequests)
+        .where(eq(oauthRequests.user_id, userId)),
+    );
     await tx.exec(tx.delete(oauthRequests).where(eq(oauthRequests.user_id, userId)));
     const askedByOthers = async (client: string) =>
       // scope: a request of any account keeps the app; only one nobody else asked about goes
-      await tx.row(tx
-        .select({ id: oauthRequests.id })
-        .from(oauthRequests)
-        .where(eq(oauthRequests.client_id, client)));
+      await tx.row(
+        tx
+          .select({ id: oauthRequests.id })
+          .from(oauthRequests)
+          .where(eq(oauthRequests.client_id, client)),
+      );
     for (const { client } of new Map(asked.map((r) => [r.client, r])).values())
-      if (!await askedByOthers(client))
+      if (!(await askedByOthers(client)))
         // scope: an app with no owner (nobody approved it) whose last request was this account's
-        await tx.exec(tx.delete(oauthClients)
-          .where(and(eq(oauthClients.id, client), isNull(oauthClients.user_id))));
+        await tx.exec(
+          tx
+            .delete(oauthClients)
+            .where(and(eq(oauthClients.id, client), isNull(oauthClients.user_id))),
+        );
     await tx.exec(tx.delete(oauthClients).where(eq(oauthClients.user_id, userId))); // its grants, tokens, codes, requests and usage with it
     await tx.exec(tx.delete(rectificationCases).where(eq(rectificationCases.user_id, userId))); // revisions with them
     for (const r of mine) await deleteReadingRows(tx, r, { trashedOnly: false, sweepTags: false });

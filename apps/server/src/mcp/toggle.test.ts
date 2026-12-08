@@ -7,11 +7,11 @@
 import { Writable } from 'node:stream';
 import type { McpStatus } from '@seshatlas/core';
 import { afterAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import { authorize, expectMcpOff, pkce, REDIRECT, register, requestId } from '../oauth/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { callTool, localToken } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 const lines: string[] = [];
@@ -87,8 +87,11 @@ describe('off by default', () => {
     const t = await localToken(s.client); // the owner can still create a token; it is just not usable
     await expectEverythingOff(s, t.token);
     expect(
-      (sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM oauth_clients').get() as { n: number })
-        .n,
+      (
+        sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM oauth_clients').get() as {
+          n: number;
+        }
+      ).n,
     ).toBe(1); // the local token's own record; the registration attempts created nothing
     expect(await status(s.client)).toMatchObject({
       enabled: false,

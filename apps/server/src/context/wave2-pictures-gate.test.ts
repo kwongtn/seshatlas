@@ -147,16 +147,18 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
   ).id;
 }
 const stored = async (provider: string, id = entityId) =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, id),
-        eq(contextSnapshots.provider_id, provider),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, id),
+          eq(contextSnapshots.provider_id, provider),
+        ),
       ),
-    ));
+  );
 
 type Profile = 'none' | 'pseudonymize' | 'strip';
 interface Case {
@@ -292,7 +294,9 @@ const setDay = (day_begins: 'midnight' | 'sunset') =>
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 
 type Over = Record<string, unknown>;
 /** No `as_of`: the picture is made for today, which is the day the snapshots of the owner page were stored for, so a stored one is "current". */
@@ -767,7 +771,9 @@ describe('the Hebrew year: the provider is place-gated under `sunset`, and only 
         // The picture of the same chart in the midnight convention is not what a withheld sunset date turns into either.
       }
     // Nothing was served from, or written to, the stored snapshot.
-    expect(JSON.stringify((await stored('hebrew')).find((x) => x.id === row?.id)?.payload)).toBe(before);
+    expect(JSON.stringify((await stored('hebrew')).find((x) => x.id === row?.id)?.payload)).toBe(
+      before,
+    );
     // A request that was refused or made without the place did not poison the next one: the open picture is the same bytes again.
     await configure(OPEN_WITH_PLACE);
     expect(
@@ -780,7 +786,9 @@ describe('the Hebrew year: the provider is place-gated under `sunset`, and only 
     await configure(OPEN_NO_PLACE);
     const fresh = await mk({ name: 'Fresh Sunset' });
     // Creating the person stored the snapshots (computed with the place); take them away, so the export has none to look at.
-    await s.ctx.db.exec(s.ctx.db.delete(contextSnapshots).where(eq(contextSnapshots.owner_id, fresh)));
+    await s.ctx.db.exec(
+      s.ctx.db.delete(contextSnapshots).where(eq(contextSnapshots.owner_id, fresh)),
+    );
     expect(await stored('hebrew', fresh)).toHaveLength(0);
     const svg = await svgOf('hebrew-year', {}, fresh);
     expect(faceTexts(svg).some((t) => t.startsWith(NOT_SHOWN))).toBe(true);
@@ -810,10 +818,14 @@ describe('a snapshot stored before rounds R-5a2 and R-3b3 is not served: the fil
   /** Rewrites the stored payload of a provider (the snapshot keeps its version and its input hash, so it is "current"). */
   async function rewrite(provider: string, change: (payload: Record<string, unknown>) => unknown) {
     for (const row of await stored(provider))
-      await s.ctx.db.exec(s.ctx.db
-        .update(contextSnapshots)
-        .set({ payload: change(structuredClone(row.payload) as Record<string, unknown>) as never })
-        .where(eq(contextSnapshots.id, row.id)));
+      await s.ctx.db.exec(
+        s.ctx.db
+          .update(contextSnapshots)
+          .set({
+            payload: change(structuredClone(row.payload) as Record<string, unknown>) as never,
+          })
+          .where(eq(contextSnapshots.id, row.id)),
+      );
   }
   const labelsOf = (p: Record<string, unknown>) => p.labels as Record<string, unknown>;
   let nakshatraNames: string[];
@@ -1077,7 +1089,10 @@ describe('PNG and outlined text', () => {
         }
     for (const kind of KINDS) {
       expect((await send(kind, { text_mode: undefined })).status).toBe(200);
-      expect((await records()).at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
+      expect((await records()).at(-1)?.chart_ref).toMatchObject({
+        view: kind,
+        text_mode: 'outlined',
+      });
     }
   });
 
@@ -1098,14 +1113,22 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the families `vedic` and `cycles`', () => {
-  const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = async () =>
+    (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
   async function forceStyles(styles: Record<string, string>) {
-    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
-    await s.ctx.db.exec(s.ctx.db
-      .update(settings)
-      .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, await userId())));
+    const row = await s.ctx.db.row(
+      s.ctx.db
+        .select()
+        .from(settings)
+        .where(eq(settings.user_id, await userId())),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(settings)
+        .set({ data: { ...row?.data, chart_styles: styles } as never })
+        .where(eq(settings.user_id, await userId())),
+    );
   }
 
   it('each kind takes the style of ITS family: the dasha and the ring the `vedic` one, the pinnacles and the year the `cycles` one; a style that is gone falls back and says so', async () => {
@@ -1123,7 +1146,9 @@ describe('the style of the families `vedic` and `cycles`', () => {
           expect(res.headers.get('x-chart-style-fallback'), `${family} ${kind}`).toBe(
             FAMILY[kind] === family ? 'not_installed:vanished-style' : null,
           );
-          expect((await records()).at(-1)?.chart_ref?.style, kind).toBe('chart-style-default@1.0.0');
+          expect((await records()).at(-1)?.chart_ref?.style, kind).toBe(
+            'chart-style-default@1.0.0',
+          );
         }
       }
     } finally {

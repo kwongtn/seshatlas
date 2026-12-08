@@ -24,16 +24,18 @@ type Payload = {
 };
 
 const stored = async () =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, entityId),
-        eq(contextSnapshots.provider_id, 'mesoamerican'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, entityId),
+          eq(contextSnapshots.provider_id, 'mesoamerican'),
+        ),
       ),
-    ));
+  );
 const read = async () =>
   (await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`))).derived_charts.find(
     (x) => x.provider_id === 'mesoamerican',
@@ -68,13 +70,15 @@ describe('the Dreamspell block and the stored snapshots', () => {
     if (!row) throw new Error('no stored snapshot');
     const { dreamspell: _gone, ...rest } = row.payload as unknown as Payload;
     const { dreamspell: _labels, ...labels } = rest.labels as Record<string, unknown>;
-    await s.ctx.db.exec(s.ctx.db
-      .update(contextSnapshots)
-      .set({
-        input_hash: 'made-before-the-dreamspell-file',
-        payload: { ...rest, labels, pack: { ...rest.pack, hash: '2f01c9f8571479f7' } } as never,
-      })
-      .where(eq(contextSnapshots.id, row.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(contextSnapshots)
+        .set({
+          input_hash: 'made-before-the-dreamspell-file',
+          payload: { ...rest, labels, pack: { ...rest.pack, hash: '2f01c9f8571479f7' } } as never,
+        })
+        .where(eq(contextSnapshots.id, row.id)),
+    );
     expect((await stored())[0]?.payload).not.toHaveProperty('dreamspell');
     const m = await read();
     const p = m?.payload as unknown as Payload;
@@ -92,10 +96,12 @@ describe('the Dreamspell block and the stored snapshots', () => {
     const row = (await stored())[0];
     if (!row) throw new Error('no stored snapshot');
     const { dreamspell: _gone, ...rest } = row.payload as unknown as Payload;
-    await s.ctx.db.exec(s.ctx.db
-      .update(contextSnapshots)
-      .set({ payload: rest as never })
-      .where(eq(contextSnapshots.id, row.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(contextSnapshots)
+        .set({ payload: rest as never })
+        .where(eq(contextSnapshots.id, row.id)),
+    );
     const m = await read();
     expect(m?.id).toBe(row.id);
     expect(m?.payload as unknown as Payload).not.toHaveProperty('dreamspell');

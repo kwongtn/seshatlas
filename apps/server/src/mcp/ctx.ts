@@ -68,19 +68,22 @@ export async function makeCtx(app: AppContext, p: Principal): Promise<Ctx> {
   const settings = await settingsDoc(app, userId);
   const hidden = p.canSeeClients
     ? []
-    : (await app.db.rows(app.db
-        .select({ id: entities.id })
-        .from(entities)
-        .where(and(eq(entities.user_id, userId), eq(entities.is_client, true)))))
-        .map((e) => e.id);
+    : (
+        await app.db.rows(
+          app.db
+            .select({ id: entities.id })
+            .from(entities)
+            .where(and(eq(entities.user_id, userId), eq(entities.is_client, true))),
+        )
+      ).map((e) => e.id);
   let all: RedactableEntity[] | undefined;
   const everyone = async () => {
     if (!all) {
-      const ids = (await app.db.rows(app.db
-        .select({ id: entities.id })
-        .from(entities)
-        .where(eq(entities.user_id, userId))))
-        .map((e) => e.id);
+      const ids = (
+        await app.db.rows(
+          app.db.select({ id: entities.id }).from(entities).where(eq(entities.user_id, userId)),
+        )
+      ).map((e) => e.id);
       all = [...(await redactableEntities(app.db, ids, false)).values()];
     }
     return all;
@@ -117,7 +120,9 @@ export async function profileFor(
   ctx: Ctx,
   entityIds: readonly string[],
 ): Promise<{ ok: true; profile: RedactionProfile } | { ok: false }> {
-  const found = [...(await redactableEntities(ctx.app.db, [...new Set(entityIds)], false)).values()];
+  const found = [
+    ...(await redactableEntities(ctx.app.db, [...new Set(entityIds)], false)).values(),
+  ];
   const r = resolveProfile('none', ctx.p.redaction, found);
   return r.ok ? { ok: true, profile: r.profile } : { ok: false };
 }
@@ -159,10 +164,14 @@ export function toolFromApp(e: unknown): ToolError {
 
 /** Entities whose data may not leave at all (clients without consent), trashed ones included. */
 export async function blockedByConsent(ctx: Ctx): Promise<string[]> {
-  return (await ctx.app.db.rows(ctx.app.db
-    .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
-    .from(entities)
-    .where(eq(entities.user_id, ctx.userId))))
+  return (
+    await ctx.app.db.rows(
+      ctx.app.db
+        .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
+        .from(entities)
+        .where(eq(entities.user_id, ctx.userId)),
+    )
+  )
     .filter((e) => !exportAllowed(e))
     .map((e) => e.id);
 }

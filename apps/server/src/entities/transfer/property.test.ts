@@ -10,7 +10,8 @@ import { dump, importOk, importZip, transferZip } from './testing.js';
 let s: TestServer;
 let c: TestClient;
 
-const row = async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
+const row = async (id: string) =>
+  await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const make = async (body: Record<string, unknown>) =>
   (await c.ok<{ id: string }>(c.post('/api/entities', body), 201)).id;
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
@@ -88,7 +89,9 @@ describe('import', () => {
     });
     await importOk(c, zip, {}, false);
     expect(JSON.stringify(await dump(s))).not.toContain('287.654');
-    const made = await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.name, 'Stand In House')));
+    const made = await s.ctx.db.row(
+      s.ctx.db.select().from(entities).where(eq(entities.name, 'Stand In House')),
+    );
     expect(made).toBeDefined();
     expect(made?.property).toBeNull();
   });

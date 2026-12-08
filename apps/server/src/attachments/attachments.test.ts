@@ -314,11 +314,17 @@ describe('access', () => {
     await problem(await upload(jpeg, { id: other }), 404, 'NOT_FOUND');
 
     const eve = newId();
-    await s.ctx.db.exec(s.ctx.db
-      .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
-    await s.ctx.db.exec(s.ctx.db.update(readings).set({ user_id: eve }).where(eq(readings.id, readingId)));
-    await s.ctx.db.exec(s.ctx.db.update(attachments).set({ user_id: eve }).where(eq(attachments.id, a.id)));
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(users)
+        .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.update(readings).set({ user_id: eve }).where(eq(readings.id, readingId)),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.update(attachments).set({ user_id: eve }).where(eq(attachments.id, a.id)),
+    );
     await problem(await c.get(a.url), 404, 'NOT_FOUND');
     await problem(await c.get(a.thumb_url), 404, 'NOT_FOUND');
     await problem(await c.delete(`/api/attachments/${a.id}`), 404, 'NOT_FOUND');

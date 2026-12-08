@@ -113,7 +113,9 @@ async function mcpStatus(req: Req) {
     instance_enabled: state.instance,
     personal_enabled: state.personal,
     // Only an administrator is told whether the instance is a one-person one; nobody else learns how many accounts there are.
-    ...(req.session?.role === 'admin' ? { only_account: (await activeUserIds(app)).length === 1 } : {}),
+    ...(req.session?.role === 'admin'
+      ? { only_account: (await activeUserIds(app)).length === 1 }
+      : {}),
     source,
     locked_by_operator,
     default_scopes: [...DEFAULT_OAUTH_SCOPES],
@@ -160,8 +162,8 @@ export const oauthApiHandlers = {
     if ((await mcpState(app)).locked_by_operator) throw lockedByOperator();
     await app.db.tx(async (tx) => {
       const alone = (await activeUserIds(app)).length === 1;
-      const instanceChange = await storedInstanceMcp(app) !== body.enabled;
-      const ownChange = alone && await storedMcpEnabled(app, userId) !== body.enabled;
+      const instanceChange = (await storedInstanceMcp(app)) !== body.enabled;
+      const ownChange = alone && (await storedMcpEnabled(app, userId)) !== body.enabled;
       if (!instanceChange && !ownChange) return;
       if (instanceChange) await saveInstance(app, { mcp_available: body.enabled });
       if (ownChange) await setStoredMcpEnabled(tx, userId, body.enabled);
@@ -183,7 +185,7 @@ export const oauthApiHandlers = {
     const userId = uid(req);
     if ((await mcpState(app)).locked_by_operator) throw lockedByOperator();
     await app.db.tx(async (tx) => {
-      if (await storedMcpEnabled(app, userId) === body.enabled) return;
+      if ((await storedMcpEnabled(app, userId)) === body.enabled) return;
       await setStoredMcpEnabled(tx, userId, body.enabled);
       await recordAudit(app, tx, {
         userId,
@@ -202,12 +204,17 @@ export const oauthApiHandlers = {
     const userId = uid(req);
     await sweepClients(app);
     // An app nobody has approved has no owner and is not listed: its consent page is the only place it is shown.
-    return await Promise.all((await app.db.rows(app.db
-      .select()
-      .from(oauthClients)
-      .where(eq(oauthClients.user_id, userId))
-      .orderBy(desc(oauthClients.created_ms))))
-      .map((c) => appView(app, c)));
+    return await Promise.all(
+      (
+        await app.db.rows(
+          app.db
+            .select()
+            .from(oauthClients)
+            .where(eq(oauthClients.user_id, userId))
+            .orderBy(desc(oauthClients.created_ms)),
+        )
+      ).map((c) => appView(app, c)),
+    );
   },
 
   'GET /api/connected-apps/:id': async ({ params }, req) =>
@@ -260,9 +267,12 @@ export const oauthApiHandlers = {
     const c = own(await clientById(app.db, params.id), userId);
     await app.db.tx(async (tx) => {
       // scope: by id after own(clientById, userId): the client is this account's own
-      await tx.exec(tx.update(oauthClients)
-        .set({ status: 'revoked', revoked_at: await reqNow(req), expires_ms: null })
-        .where(eq(oauthClients.id, c.id)));
+      await tx.exec(
+        tx
+          .update(oauthClients)
+          .set({ status: 'revoked', revoked_at: await reqNow(req), expires_ms: null })
+          .where(eq(oauthClients.id, c.id)),
+      );
       await revokeClientTokens(app, tx, c.id);
       // A revoked app has nothing left to ask for.
       await tx.exec(tx.delete(permissionRequests).where(eq(permissionRequests.client_id, c.id)));
@@ -372,7 +382,8 @@ export const oauthApiHandlers = {
     // Another account's request and an unknown id are both "closed": a request id proves nothing to anyone but its holder.
     const held = await claimRequest(app, params.id, userId);
     const request = held && liveRequest(app, held);
-    if (!request || !(await mcpState(app, userId)).enabled) throw new AppError('OAUTH_REQUEST_CLOSED');
+    if (!request || !(await mcpState(app, userId)).enabled)
+      throw new AppError('OAUTH_REQUEST_CLOSED');
     const to = new URL(request.redirect_uri);
     const eps = await oauthEndpoints(app, req.origin);
     const iss = 'endpoints' in eps ? eps.endpoints.issuer : null;
@@ -386,7 +397,7 @@ export const oauthApiHandlers = {
     if (body.decision === 'deny') {
       const named = await clientById(app.db, request.client_id);
       if (named) assertClientUsable(named, userId);
-      if (!await denyRequest(app, userId, request)) throw new AppError('OAUTH_REQUEST_CLOSED');
+      if (!(await denyRequest(app, userId, request))) throw new AppError('OAUTH_REQUEST_CLOSED');
       return finish({ error: 'access_denied', error_description: 'The owner denied the request.' });
     }
     // The owner decides: fewer scopes than the app asked for, or more ("grant more"). The body schema
@@ -403,7 +414,7 @@ export const oauthApiHandlers = {
 
   'POST /api/oauth/requests/:id/release': async ({ params }, req) => {
     // "Not you? Switch account": the account that opened the request lets go of it, so the one the person logs in as next can.
-    if (!await releaseRequest(req.app, params.id, uid(req)))
+    if (!(await releaseRequest(req.app, params.id, uid(req))))
       throw new AppError('NOT_FOUND', { detail: 'Authorization request not found' });
     return { id: params.id };
   },
@@ -437,7 +448,10 @@ export const oauthApiHandlers = {
       });
       return out;
     });
-    return { request: await permissionRequestView(app, row, client), app: await appView(app, client) };
+    return {
+      request: await permissionRequestView(app, row, client),
+      app: await appView(app, client),
+    };
   },
 
   'POST /api/permission-requests/:id/deny': async ({ params, body }, req) => {

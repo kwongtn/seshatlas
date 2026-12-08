@@ -28,10 +28,10 @@ import {
   tombstones,
   users,
 } from '../../db/schema.js';
+import { sqliteClient } from '../../db/sqlite.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
 import { takeImportSlot } from './slot.js';
 import { dump, exportZip, importOk, importZip, tree } from './testing.js';
-import { sqliteClient } from '../../db/sqlite.js';
 
 let s: TestServer; // two accounts of one instance
 let a: TestClient;
@@ -148,9 +148,8 @@ beforeAll(async () => {
   id.photo = (await photo(a, id.reading, 1)).id;
   // a pending interpretation an agent left (P10): it must stay pending wherever it goes
   id.pending = newId();
-  await s.ctx.db.exec(s.ctx.db
-    .insert(interpretations)
-    .values({
+  await s.ctx.db.exec(
+    s.ctx.db.insert(interpretations).values({
       id: id.pending,
       reading_id: id.reading,
       reading_revision: 1,
@@ -177,7 +176,8 @@ beforeAll(async () => {
       created_at: '2026-10-31T10:00:00+08:00',
       updated_at: '2026-10-31T10:00:00+08:00',
       deleted_at: null,
-    }));
+    }),
+  );
   zip = await exportZip(a, id.root, {
     related: { [id.M]: { mode: 'placeholder', name: 'Stand In' } },
   });
@@ -281,21 +281,22 @@ describe('the defaults', () => {
     const rd = await db.row(db.select().from(readings).where(eq(readings.id, id.reading)));
     expect(rd).toMatchObject({ user_id: c2Id, querent_key: id.root });
     expect(
-      (await db.rows(db
-        .select()
-        .from(readingMentions)
-        .where(eq(readingMentions.reading_id, id.reading))))
-        .map((m) => m.entity_id),
+      (
+        await db.rows(
+          db.select().from(readingMentions).where(eq(readingMentions.reading_id, id.reading)),
+        )
+      ).map((m) => m.entity_id),
     ).toHaveLength(1);
-    expect(await db.row(db.select().from(attachments).where(eq(attachments.id, id.photo)))).toMatchObject({
+    expect(
+      await db.row(db.select().from(attachments).where(eq(attachments.id, id.photo))),
+    ).toMatchObject({
       user_id: c2Id,
       owner_id: id.reading,
     });
     // a record of the import: counts only
-    const audit = await db.rows(db
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.transfer_import')));
+    const audit = await db.rows(
+      db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.transfer_import')),
+    );
     expect(audit).toHaveLength(1);
     expect(audit[0]).toMatchObject({ user_id: c2Id, actor: 'user', target_id: id.root });
     expect(JSON.stringify(audit[0]?.details)).not.toMatch(/Rowan|Stand In|Marguerite/);
@@ -325,10 +326,14 @@ describe('the defaults', () => {
       expect(held).toEqual(free);
       const done = await importOk(b, zip, {}, false);
       expect(done.committed?.root_id).not.toBe(id.root);
-      const mine = await s.ctx.db.rows(s.ctx.db.select().from(entities).where(eq(entities.user_id, b.userId)));
+      const mine = await s.ctx.db.rows(
+        s.ctx.db.select().from(entities).where(eq(entities.user_id, b.userId)),
+      );
       expect(mine.map((e) => e.name).sort()).toEqual(['Rowan Pike', 'Stand In']);
       // A's entry is exactly as it was
-      expect(await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id.root)))).toMatchObject({
+      expect(
+        await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id.root))),
+      ).toMatchObject({
         user_id: aId,
       });
     } finally {
@@ -341,15 +346,15 @@ describe('the defaults', () => {
     try {
       await fresh.client.setup('Eve');
       const uid = owner(fresh);
-      await fresh.ctx.db.exec(fresh.ctx.db
-        .insert(tombstones)
-        .values({
+      await fresh.ctx.db.exec(
+        fresh.ctx.db.insert(tombstones).values({
           id: newId(),
           record_type: 'entity',
           record_id: id.root,
           purged_at: '2026-10-01T00:00:00+08:00',
           user_id: uid,
-        }));
+        }),
+      );
       const dry = await importOk(fresh.client, zip);
       const root = dry.entities.find((e) => e.id === id.root);
       expect(root).toMatchObject({ action: 'create_new_id' });
@@ -366,7 +371,9 @@ describe('the defaults', () => {
       );
       expect(done.committed?.root_id).not.toBe(id.root);
       expect(
-        await fresh.ctx.db.row(fresh.ctx.db.select().from(entities).where(eq(entities.id, id.root))),
+        await fresh.ctx.db.row(
+          fresh.ctx.db.select().from(entities).where(eq(entities.id, id.root)),
+        ),
       ).toBeUndefined();
     } finally {
       await fresh.close();
@@ -389,12 +396,16 @@ describe('the defaults', () => {
 describe('moving between two accounts of one instance', () => {
   let rid: string;
   it('gives the reading and every row under it new ids and repoints every reference', async () => {
-    const before = await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, id.reading)));
+    const before = await s.ctx.db.row(
+      s.ctx.db.select().from(readings).where(eq(readings.id, id.reading)),
+    );
     expect(before?.user_id).toBe(aId);
     const done = await importOk(b, zip, {}, false);
     // B imported already above (the defaults test); a second import is the same subtree again under yet newer ids
     expect(done.readings.to_import).toBe(1);
-    const mine = await s.ctx.db.rows(s.ctx.db.select().from(readings).where(eq(readings.user_id, b.userId)));
+    const mine = await s.ctx.db.rows(
+      s.ctx.db.select().from(readings).where(eq(readings.user_id, b.userId)),
+    );
     expect(mine.length).toBeGreaterThanOrEqual(1);
     const r = mine[mine.length - 1];
     rid = r?.id ?? '';
@@ -402,10 +413,14 @@ describe('moving between two accounts of one instance', () => {
     const db = s.ctx.db;
     // every child row belongs to the new reading and none carries an id of A's
     const ps = await db.rows(db.select().from(placements).where(eq(placements.reading_id, rid)));
-    const is_ = await db.rows(db.select().from(interpretations).where(eq(interpretations.reading_id, rid)));
+    const is_ = await db.rows(
+      db.select().from(interpretations).where(eq(interpretations.reading_id, rid)),
+    );
     const pr = await db.rows(db.select().from(predictions).where(eq(predictions.reading_id, rid)));
     const fu = await db.rows(db.select().from(followups).where(eq(followups.reading_id, rid)));
-    const at = await db.rows(db.select().from(attachments).where(eq(attachments.user_id, b.userId)));
+    const at = await db.rows(
+      db.select().from(attachments).where(eq(attachments.user_id, b.userId)),
+    );
     expect(ps).toHaveLength(3);
     expect(is_).toHaveLength(2);
     const theirs = new Set([id.reading, id.interp, id.pred, id.followup, id.photo, id.pending]);
@@ -420,13 +435,19 @@ describe('moving between two accounts of one instance', () => {
     expect(photoRow).toBeDefined();
     // A's reading and its children are untouched
     expect(
-      await db.rows(db.select().from(interpretations).where(eq(interpretations.reading_id, id.reading))),
+      await db.rows(
+        db.select().from(interpretations).where(eq(interpretations.reading_id, id.reading)),
+      ),
     ).toHaveLength(2);
-    expect(await db.row(db.select().from(attachments).where(eq(attachments.id, id.photo)))).toMatchObject({
+    expect(
+      await db.row(db.select().from(attachments).where(eq(attachments.id, id.photo))),
+    ).toMatchObject({
       user_id: aId,
       owner_id: id.reading,
     });
-    expect(await db.row(db.select().from(followups).where(eq(followups.id, id.followup)))).toMatchObject({
+    expect(
+      await db.row(db.select().from(followups).where(eq(followups.id, id.followup))),
+    ).toMatchObject({
       reading_id: id.reading,
     });
   });
@@ -435,10 +456,9 @@ describe('moving between two accounts of one instance', () => {
     const db = s.ctx.db;
     const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
     for (const r of mine) {
-      const list = await db.rows(db
-        .select()
-        .from(interpretations)
-        .where(eq(interpretations.reading_id, r.id)));
+      const list = await db.rows(
+        db.select().from(interpretations).where(eq(interpretations.reading_id, r.id)),
+      );
       const agent = list.filter((i) => i.channel === 'mcp');
       expect(agent).toHaveLength(1);
       expect(agent[0]).toMatchObject({
@@ -578,10 +598,12 @@ describe('quota and the busy slot', () => {
     const fresh = await testServer();
     try {
       await fresh.client.setup('Ivy');
-      await fresh.ctx.db.exec(fresh.ctx.db
-        .update(users)
-        .set({ quota_bytes: 10 })
-        .where(eq(users.id, owner(fresh))));
+      await fresh.ctx.db.exec(
+        fresh.ctx.db
+          .update(users)
+          .set({ quota_bytes: 10 })
+          .where(eq(users.id, owner(fresh))),
+      );
       const dry = await importOk(fresh.client, zip);
       expect(dry.blocking).toBe(true);
       expect(dry.issues).toContainEqual({ code: 'QUOTA_EXCEEDED', severity: 'blocking' });

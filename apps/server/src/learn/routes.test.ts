@@ -30,12 +30,12 @@ import { sha256Hex } from '../auth/crypto.js';
 import { chartOptionsFor } from '../context/chart-options.js';
 import { chartSource } from '../context/charts.js';
 import * as schema from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { bundledEphemerisDir } from '../ephemeris/files.js';
 import { createSwissBackend } from '../ephemeris/swiss.js';
 import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { learnCache } from './cache.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const lines: string[] = [];
 let sw: EphemerisBackend;
@@ -89,7 +89,8 @@ const codes = (p: { body: Problem }) => (p.body.errors ?? []).map((e) => e.code)
 async function rowCounts(): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   for (const [name, t] of Object.entries(schema))
-    if (is(t, SQLiteTable)) out[name] = (await s.ctx.db.row(s.ctx.db.select({ n: count() }).from(t)))?.n ?? -1;
+    if (is(t, SQLiteTable))
+      out[name] = (await s.ctx.db.row(s.ctx.db.select({ n: count() }).from(t)))?.n ?? -1;
   return out;
 }
 /** Names of the tables whose rows contain `needle` as text. */
@@ -827,20 +828,21 @@ describe('options come from the person, and may be overridden only from the enum
     const doc = await s.ctx.db.row(s.ctx.db.select().from(schema.settings).limit(1));
     if (!mine || !doc) throw new Error('no first user');
     const now = new Date(s.ctx.clock()).toISOString();
-    await s.ctx.db.exec(s.ctx.db
-      .insert(schema.users)
-      .values({ id: 'user-b', passphrase_hash: null, created_at: now, updated_at: now }));
-    await s.ctx.db.exec(s.ctx.db
-      .insert(schema.settings)
-      .values({
+    await s.ctx.db.exec(
+      s.ctx.db
+        .insert(schema.users)
+        .values({ id: 'user-b', passphrase_hash: null, created_at: now, updated_at: now }),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db.insert(schema.settings).values({
         user_id: 'user-b',
         data: { ...doc.data, charts: { western: { house_system: 'whole-sign', lilith: 'true' } } },
         updated_at: now,
-      }));
+      }),
+    );
     const token = 'session-token-of-user-b';
-    await s.ctx.db.exec(s.ctx.db
-      .insert(schema.sessions)
-      .values({
+    await s.ctx.db.exec(
+      s.ctx.db.insert(schema.sessions).values({
         token_hash: sha256Hex(token),
         user_id: 'user-b',
         created_ms: s.ctx.clock(),
@@ -848,7 +850,8 @@ describe('options come from the person, and may be overridden only from the enum
         expires_ms: s.ctx.clock() + 3_600_000,
         user_agent: null,
         ip_coarse: null,
-      }));
+      }),
+    );
     const b = s.newClient();
     b.cookies.set('seshatlas', token);
     await b.get('/api/session');
@@ -887,7 +890,10 @@ describe('flow: the items are what the providers return, through the route', () 
     location: { lat: 3.139, lon: 101.6869 },
   };
   const owner = async () =>
-    await chartSource(s.ctx, (await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1)))?.id ?? null);
+    await chartSource(
+      s.ctx,
+      (await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1)))?.id ?? null,
+    );
   const instants = [
     '2024-02-10T20:15:00+08:00',
     '2025-03-01T00:30:00+08:00',

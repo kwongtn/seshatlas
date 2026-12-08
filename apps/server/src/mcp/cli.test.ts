@@ -1,10 +1,10 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 import { DEFAULT_CLIENT_SCOPES } from '@seshatlas/core';
 import { describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { testServer } from '../test/harness.js';
 import { createLocalMcpToken } from './cli.js';
 import { callTool } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 describe('seshatctl mcp token', () => {
   it('creates a working, revocable token that is stored hashed', async () => {
@@ -26,7 +26,9 @@ describe('seshatctl mcp token', () => {
       kind: 'local',
       scopes: [...DEFAULT_CLIENT_SCOPES], // the minimal default, not every scope
     });
-    const stored = JSON.stringify(sqliteClient(srv.ctx.db).prepare('SELECT * FROM oauth_tokens').all());
+    const stored = JSON.stringify(
+      sqliteClient(srv.ctx.db).prepare('SELECT * FROM oauth_tokens').all(),
+    );
     expect(stored).not.toContain(token);
     await srv.client.ok(srv.client.post(`/api/connected-apps/${id}/revoke`));
     expect((await callTool(srv.app, token, 'get_policy')).status).toBe(401);
@@ -45,7 +47,9 @@ describe('seshatctl mcp token', () => {
     await expect(createLocalMcpToken(srv.ctx, { scopes: 'readings:raed' })).rejects.toThrow(
       /unknown scope readings:raed/,
     );
-    await expect(createLocalMcpToken(srv.ctx, { scopes: ' ' })).rejects.toThrow(/at least one scope/);
+    await expect(createLocalMcpToken(srv.ctx, { scopes: ' ' })).rejects.toThrow(
+      /at least one scope/,
+    );
     await srv.close();
   });
 });

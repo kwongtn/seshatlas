@@ -23,16 +23,14 @@ export interface AccountLine {
 
 /** Metadata only, oldest account first. */
 export async function listAccounts(app: AppContext): Promise<AccountLine[]> {
-  return (await app.db.rows(app.db
-    .select()
-    .from(users)
-    .orderBy(asc(users.created_at), asc(users.id))))
-    .map((u) => ({
-      username: u.username ?? u.id,
-      role: u.role,
-      status: u.status,
-      last_login_ms: u.last_login_ms,
-    }));
+  return (
+    await app.db.rows(app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)))
+  ).map((u) => ({
+    username: u.username ?? u.id,
+    role: u.role,
+    status: u.status,
+    last_login_ms: u.last_login_ms,
+  }));
 }
 
 async function named(app: AppContext, username: string) {
@@ -63,9 +61,12 @@ export async function disableAccount(
   const a = await named(app, username);
   return await app.db.tx(async (tx) => {
     await assertNotLastAdmin(tx, a.id);
-    await tx.exec(tx.update(users)
-      .set({ status: 'disabled', updated_at: await userNow(app, a.id) })
-      .where(eq(users.id, a.id)));
+    await tx.exec(
+      tx
+        .update(users)
+        .set({ status: 'disabled', updated_at: await userNow(app, a.id) })
+        .where(eq(users.id, a.id)),
+    );
     const gone = await revokeAccess(app, tx, a.id);
     await operatorAudit(app, tx, a.id, 'account.disabled', {
       sessions: gone.sessions,
@@ -80,9 +81,12 @@ export async function enableAccount(app: AppContext, username: string): Promise<
   await app.db.tx(async (tx) => {
     if (a.status === 'active') return;
     await assertRoom(app, tx);
-    await tx.exec(tx.update(users)
-      .set({ status: 'active', updated_at: await userNow(app, a.id) })
-      .where(eq(users.id, a.id)));
+    await tx.exec(
+      tx
+        .update(users)
+        .set({ status: 'active', updated_at: await userNow(app, a.id) })
+        .where(eq(users.id, a.id)),
+    );
     await operatorAudit(app, tx, a.id, 'account.enabled');
   });
 }
@@ -104,13 +108,16 @@ export async function resetAccount(
   const hash = await hashPassphrase(passphrase, app.argon);
   const promote = o.makeAdmin === true && a.role !== 'admin';
   await app.db.tx(async (tx) => {
-    await tx.exec(tx.update(users)
-      .set({
-        passphrase_hash: hash,
-        ...(promote ? { role: 'admin' as const } : {}),
-        updated_at: await userNow(app, a.id),
-      })
-      .where(eq(users.id, a.id)));
+    await tx.exec(
+      tx
+        .update(users)
+        .set({
+          passphrase_hash: hash,
+          ...(promote ? { role: 'admin' as const } : {}),
+          updated_at: await userNow(app, a.id),
+        })
+        .where(eq(users.id, a.id)),
+    );
     await revokeAccess(app, tx, a.id);
     await operatorAudit(app, tx, a.id, 'account.reset');
     if (promote)

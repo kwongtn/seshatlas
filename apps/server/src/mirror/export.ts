@@ -168,24 +168,31 @@ export async function renderJournal(
   const files = new Map<string, string>();
   const copies = new Map<string, string>();
   // The children of a reading carry no user id of their own: each is read through its reading's owner.
-  const readingRows = (await db.rows(db
-    .select()
-    .from(readings)
-    .where(eq(readings.user_id, userId))
-    .orderBy(asc(readings.occurred_ms), asc(readings.id))))
-    .filter((r) => keep(r.id));
+  const readingRows = (
+    await db.rows(
+      db
+        .select()
+        .from(readings)
+        .where(eq(readings.user_id, userId))
+        .orderBy(asc(readings.occurred_ms), asc(readings.id)),
+    )
+  ).filter((r) => keep(r.id));
   const readingIds = new Set(readingRows.map((r) => r.id));
-  const attachmentRows = await db.rows(db
-    .select()
-    .from(attachments)
-    .where(eq(attachments.user_id, userId))
-    .orderBy(asc(attachments.created_at), asc(attachments.id)));
-  const interpretationRows = await db.rows(db
-    .select(getTableColumns(interpretations))
-    .from(interpretations)
-    .innerJoin(readings, eq(readings.id, interpretations.reading_id))
-    .where(eq(readings.user_id, userId))
-    .orderBy(asc(interpretations.created_at), asc(interpretations.id)));
+  const attachmentRows = await db.rows(
+    db
+      .select()
+      .from(attachments)
+      .where(eq(attachments.user_id, userId))
+      .orderBy(asc(attachments.created_at), asc(attachments.id)),
+  );
+  const interpretationRows = await db.rows(
+    db
+      .select(getTableColumns(interpretations))
+      .from(interpretations)
+      .innerJoin(readings, eq(readings.id, interpretations.reading_id))
+      .where(eq(readings.user_id, userId))
+      .orderBy(asc(interpretations.created_at), asc(interpretations.id)),
+  );
   const readingOfInterpretation = new Map(interpretationRows.map((i) => [i.id, i.reading_id]));
   const sha = new Map(attachmentRows.map((a) => [a.id, a.sha256]));
   // Attachments of a reading or of one of its interpretations go in the reading file; the rest
@@ -203,51 +210,61 @@ export async function renderJournal(
     if (reading !== null && !bare(reading)) for (const a of rows) copyAttachment(app, copies, a);
   const interpretationsBy = groupBy(interpretationRows, (i) => i.reading_id);
   const predictionsBy = groupBy(
-    await db.rows(db
-      .select(getTableColumns(predictions))
-      .from(predictions)
-      .innerJoin(readings, eq(readings.id, predictions.reading_id))
-      .where(eq(readings.user_id, userId))
-      .orderBy(asc(predictions.created_at), asc(predictions.id))),
+    await db.rows(
+      db
+        .select(getTableColumns(predictions))
+        .from(predictions)
+        .innerJoin(readings, eq(readings.id, predictions.reading_id))
+        .where(eq(readings.user_id, userId))
+        .orderBy(asc(predictions.created_at), asc(predictions.id)),
+    ),
     (p) => p.reading_id,
   );
   const followupsBy = groupBy(
-    await db.rows(db
-      .select(getTableColumns(followups))
-      .from(followups)
-      .innerJoin(readings, eq(readings.id, followups.reading_id))
-      .where(eq(readings.user_id, userId))
-      .orderBy(asc(followups.recorded_ms), asc(followups.id))),
+    await db.rows(
+      db
+        .select(getTableColumns(followups))
+        .from(followups)
+        .innerJoin(readings, eq(readings.id, followups.reading_id))
+        .where(eq(readings.user_id, userId))
+        .orderBy(asc(followups.recorded_ms), asc(followups.id)),
+    ),
     (f) => f.reading_id,
   );
   const revisionsBy = groupBy(
-    await db.rows(db
-      .select(getTableColumns(revisions))
-      .from(revisions)
-      .innerJoin(readings, eq(readings.id, revisions.reading_id))
-      .where(eq(readings.user_id, userId))
-      .orderBy(asc(revisions.reading_id), asc(revisions.revision))),
+    await db.rows(
+      db
+        .select(getTableColumns(revisions))
+        .from(revisions)
+        .innerJoin(readings, eq(readings.id, revisions.reading_id))
+        .where(eq(readings.user_id, userId))
+        .orderBy(asc(revisions.reading_id), asc(revisions.revision)),
+    ),
     (r) => r.reading_id,
   );
   const exportsBy = groupBy(
-    await db.rows(db
-      .select()
-      .from(exportRecords)
-      .where(eq(exportRecords.user_id, userId))
-      .orderBy(asc(exportRecords.created_at), asc(exportRecords.id))),
+    await db.rows(
+      db
+        .select()
+        .from(exportRecords)
+        .where(eq(exportRecords.user_id, userId))
+        .orderBy(asc(exportRecords.created_at), asc(exportRecords.id)),
+    ),
     (e) => (e.reading_id !== null && readingIds.has(e.reading_id) ? e.reading_id : null),
   );
   // Every stored row, whichever providers are on now: the importer decides what is still current.
   const snapshotsBy = groupBy(
-    await db.rows(db
-      .select(getTableColumns(contextSnapshots))
-      .from(contextSnapshots)
-      .innerJoin(
-        readings,
-        and(eq(readings.id, contextSnapshots.owner_id), eq(readings.user_id, userId)),
-      )
-      .where(eq(contextSnapshots.owner_type, 'reading'))
-      .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id))),
+    await db.rows(
+      db
+        .select(getTableColumns(contextSnapshots))
+        .from(contextSnapshots)
+        .innerJoin(
+          readings,
+          and(eq(readings.id, contextSnapshots.owner_id), eq(readings.user_id, userId)),
+        )
+        .where(eq(contextSnapshots.owner_type, 'reading'))
+        .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id)),
+    ),
     (x) => x.owner_id,
   );
 
@@ -316,47 +333,61 @@ export interface EntityDoc {
  * adds the stored derived charts (the mirror carries them, the per-entity export does not). Children carry no user id:
  * each is read through its entity's owner.
  */
-export async function entityDocs(app: AppContext, userId: string, withCharts = false): Promise<EntityDoc[]> {
+export async function entityDocs(
+  app: AppContext,
+  userId: string,
+  withCharts = false,
+): Promise<EntityDoc[]> {
   const db = app.db;
-  const rows = await db.rows(db
-    .select()
-    .from(entities)
-    .where(eq(entities.user_id, userId))
-    .orderBy(asc(entities.created_at), asc(entities.id)));
-  const aliases = groupBy(
-    await db.rows(db
-      .select(getTableColumns(entityAliases))
-      .from(entityAliases)
-      .innerJoin(entities, eq(entities.id, entityAliases.entity_id))
+  const rows = await db.rows(
+    db
+      .select()
+      .from(entities)
       .where(eq(entities.user_id, userId))
-      .orderBy(asc(entityAliases.position))),
+      .orderBy(asc(entities.created_at), asc(entities.id)),
+  );
+  const aliases = groupBy(
+    await db.rows(
+      db
+        .select(getTableColumns(entityAliases))
+        .from(entityAliases)
+        .innerJoin(entities, eq(entities.id, entityAliases.entity_id))
+        .where(eq(entities.user_id, userId))
+        .orderBy(asc(entityAliases.position)),
+    ),
     (a) => a.entity_id,
   );
   const links = groupBy(
-    await db.rows(db
-      .select(getTableColumns(entityLinks))
-      .from(entityLinks)
-      .innerJoin(entities, eq(entities.id, entityLinks.entity_id))
-      .where(eq(entities.user_id, userId))
-      .orderBy(asc(entityLinks.position))),
+    await db.rows(
+      db
+        .select(getTableColumns(entityLinks))
+        .from(entityLinks)
+        .innerJoin(entities, eq(entities.id, entityLinks.entity_id))
+        .where(eq(entities.user_id, userId))
+        .orderBy(asc(entityLinks.position)),
+    ),
     (l) => l.entity_id,
   );
   const stories = groupBy(
-    await db.rows(db
-      .select(getTableColumns(entityStories))
-      .from(entityStories)
-      .innerJoin(entities, eq(entities.id, entityStories.entity_id))
-      .where(eq(entities.user_id, userId))
-      .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id))),
+    await db.rows(
+      db
+        .select(getTableColumns(entityStories))
+        .from(entityStories)
+        .innerJoin(entities, eq(entities.id, entityStories.entity_id))
+        .where(eq(entities.user_id, userId))
+        .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id)),
+    ),
     (s) => s.entity_id,
   );
   const consents = groupBy(
-    await db.rows(db
-      .select(getTableColumns(consentRecords))
-      .from(consentRecords)
-      .innerJoin(entities, eq(entities.id, consentRecords.entity_id))
-      .where(eq(entities.user_id, userId))
-      .orderBy(asc(consentRecords.created_at), asc(consentRecords.id))),
+    await db.rows(
+      db
+        .select(getTableColumns(consentRecords))
+        .from(consentRecords)
+        .innerJoin(entities, eq(entities.id, consentRecords.entity_id))
+        .where(eq(entities.user_id, userId))
+        .orderBy(asc(consentRecords.created_at), asc(consentRecords.id)),
+    ),
     (c) => c.entity_id,
   );
   // A stored snapshot of a chart system that is switched off is never exported (SPEC §5.13): it is left out here, whatever
@@ -365,16 +396,19 @@ export async function entityDocs(app: AppContext, userId: string, withCharts = f
   const off = new Set<string>(CHART_PROVIDER_IDS.filter((id) => !on.has(id)));
   const charts = withCharts
     ? groupBy(
-        (await db.rows(db
-          .select(getTableColumns(contextSnapshots))
-          .from(contextSnapshots)
-          .innerJoin(
-            entities,
-            and(eq(entities.id, contextSnapshots.owner_id), eq(entities.user_id, userId)),
+        (
+          await db.rows(
+            db
+              .select(getTableColumns(contextSnapshots))
+              .from(contextSnapshots)
+              .innerJoin(
+                entities,
+                and(eq(entities.id, contextSnapshots.owner_id), eq(entities.user_id, userId)),
+              )
+              .where(eq(contextSnapshots.owner_type, 'entity'))
+              .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id)),
           )
-          .where(eq(contextSnapshots.owner_type, 'entity'))
-          .orderBy(asc(contextSnapshots.owner_id), asc(contextSnapshots.provider_id))))
-          .filter((x) => !off.has(x.provider_id)),
+        ).filter((x) => !off.has(x.provider_id)),
         (x) => x.owner_id,
       )
     : null;
@@ -404,7 +438,7 @@ export async function renderMirror(
   const db = app.db;
   const userId = forUser ?? ''; // no user id is empty: nothing matches
   const sole = ((await db.row(db.select({ n: count() }).from(users)))?.n ?? 0) === 1;
-  const user = await db.row(db.select().from(users).where(eq(users.id, userId))) ?? null;
+  const user = (await db.row(db.select().from(users).where(eq(users.id, userId)))) ?? null;
   const settingsRow = await db.row(db.select().from(settings).where(eq(settings.user_id, userId)));
   const docs = await entityDocs(app, userId, true);
   const paths = entityPaths(docs.map((d) => d.row));
@@ -441,16 +475,19 @@ export async function renderMirror(
       ...(share.shared ? {} : { shared: false }),
     };
   });
-  const tombstoneRows = (await db.rows(db
-    .select()
-    .from(tombstones)
-    .where(
-      sole
-        ? or(eq(tombstones.user_id, userId), isNull(tombstones.user_id))
-        : eq(tombstones.user_id, userId),
+  const tombstoneRows = (
+    await db.rows(
+      db
+        .select()
+        .from(tombstones)
+        .where(
+          sole
+            ? or(eq(tombstones.user_id, userId), isNull(tombstones.user_id))
+            : eq(tombstones.user_id, userId),
+        )
+        .orderBy(asc(tombstones.purged_at), asc(tombstones.id)),
     )
-    .orderBy(asc(tombstones.purged_at), asc(tombstones.id))))
-    .map(({ user_id: _owner, ...t }) => t);
+  ).map(({ user_id: _owner, ...t }) => t);
   const counts = {
     readings: journal.readings,
     entities: docs.length,
@@ -470,34 +507,40 @@ export async function renderMirror(
       tombstones: tombstoneRows,
     }),
   );
-  const personalPrompts = await db.row(db
-    .select({ updated_at: userPrompts.updated_at, doc: userPrompts.doc })
-    .from(userPrompts)
-    .where(eq(userPrompts.user_id, userId)));
+  const personalPrompts = await db.row(
+    db
+      .select({ updated_at: userPrompts.updated_at, doc: userPrompts.doc })
+      .from(userPrompts)
+      .where(eq(userPrompts.user_id, userId)),
+  );
   // Own wording, notes and review flags (ADR-0043), deleted ones included so an undo survives a restore.
   const { user_id: _owner, ...annotationColumns } = getTableColumns(userAnnotations);
-  const personalAnnotations = await db.rows(db
-    .select(annotationColumns)
-    .from(userAnnotations)
-    .where(eq(userAnnotations.user_id, userId))
-    .orderBy(
-      asc(userAnnotations.pack_id),
-      asc(userAnnotations.kind),
-      asc(userAnnotations.ref),
-      asc(userAnnotations.locale),
-    ));
-  const consentTextRows = await db.rows(db
-    .select({
-      id: consentTexts.id,
-      version: consentTexts.version,
-      title: consentTexts.title,
-      body: consentTexts.body,
-      text_hash: consentTexts.text_hash,
-      created_at: consentTexts.created_at,
-    })
-    .from(consentTexts)
-    .where(eq(consentTexts.user_id, userId))
-    .orderBy(asc(consentTexts.version)));
+  const personalAnnotations = await db.rows(
+    db
+      .select(annotationColumns)
+      .from(userAnnotations)
+      .where(eq(userAnnotations.user_id, userId))
+      .orderBy(
+        asc(userAnnotations.pack_id),
+        asc(userAnnotations.kind),
+        asc(userAnnotations.ref),
+        asc(userAnnotations.locale),
+      ),
+  );
+  const consentTextRows = await db.rows(
+    db
+      .select({
+        id: consentTexts.id,
+        version: consentTexts.version,
+        title: consentTexts.title,
+        body: consentTexts.body,
+        text_hash: consentTexts.text_hash,
+        created_at: consentTexts.created_at,
+      })
+      .from(consentTexts)
+      .where(eq(consentTexts.user_id, userId))
+      .orderBy(asc(consentTexts.version)),
+  );
   // (a variable, not `files.set(...)`: the user-scope guard reads a `.set(` call as a drizzle update)
   const settingsFile = toYaml({
     user: user ? { id: user.id, created_at: user.created_at, updated_at: user.updated_at } : null,
@@ -509,45 +552,53 @@ export async function renderMirror(
           data: { ...settingsRow.data, ...backupFieldsOf(await instanceDoc(app)) },
         }
       : null,
-    tags: await db.rows(db
-      .select({ name: tags.name, color: tags.color, description: tags.description })
-      .from(tags)
-      .where(eq(tags.user_id, userId))
-      .orderBy(asc(tags.name))),
-    personal_overlays: await db.rows(db
-      .select({
-        deck_id: packOverlays.deck_id,
-        updated_at: packOverlays.updated_at,
-        doc: packOverlays.doc,
-      })
-      .from(packOverlays)
-      .where(eq(packOverlays.user_id, userId))
-      .orderBy(asc(packOverlays.deck_id))),
+    tags: await db.rows(
+      db
+        .select({ name: tags.name, color: tags.color, description: tags.description })
+        .from(tags)
+        .where(eq(tags.user_id, userId))
+        .orderBy(asc(tags.name)),
+    ),
+    personal_overlays: await db.rows(
+      db
+        .select({
+          deck_id: packOverlays.deck_id,
+          updated_at: packOverlays.updated_at,
+          doc: packOverlays.doc,
+        })
+        .from(packOverlays)
+        .where(eq(packOverlays.user_id, userId))
+        .orderBy(asc(packOverlays.deck_id)),
+    ),
     // The personal prompt pack (ADR-0041); absent until the person saves a block or a template.
     ...(personalPrompts ? { personal_prompts: personalPrompts } : {}),
     ...(personalAnnotations.length ? { personal_annotations: personalAnnotations } : {}),
     // M9: the library of consent texts the consent records cite (policy, not personal data: D5). Absent until one exists.
     ...(consentTextRows.length ? { consent_texts: consentTextRows } : {}),
     // A rebuilt journal must not hand a purged entity's pseudonym to someone new.
-    pseudonym_counters: await db.rows(db
-      .select({ type: pseudonymCounters.type, next: pseudonymCounters.next })
-      .from(pseudonymCounters)
-      .where(eq(pseudonymCounters.user_id, userId))
-      .orderBy(asc(pseudonymCounters.type))),
+    pseudonym_counters: await db.rows(
+      db
+        .select({ type: pseudonymCounters.type, next: pseudonymCounters.next })
+        .from(pseudonymCounters)
+        .where(eq(pseudonymCounters.user_id, userId))
+        .orderBy(asc(pseudonymCounters.type)),
+    ),
   });
   files.set('settings.yaml', settingsFile);
   const recordsFile = toYaml({
     export_records: journal.looseExports,
     attachments: journal.looseAttachments,
-    audit_events: await db.rows(db
-      .select()
-      .from(auditEvents)
-      .where(
-        sole
-          ? or(eq(auditEvents.user_id, userId), isNull(auditEvents.user_id))
-          : eq(auditEvents.user_id, userId),
-      )
-      .orderBy(asc(auditEvents.created_at), asc(auditEvents.id))),
+    audit_events: await db.rows(
+      db
+        .select()
+        .from(auditEvents)
+        .where(
+          sole
+            ? or(eq(auditEvents.user_id, userId), isNull(auditEvents.user_id))
+            : eq(auditEvents.user_id, userId),
+        )
+        .orderBy(asc(auditEvents.created_at), asc(auditEvents.id)),
+    ),
   });
   files.set('records.yaml', recordsFile);
   return { files, copies, stubs, counts, userId: user?.id ?? null };
@@ -668,10 +719,12 @@ async function holdsPersonFolders(root: string): Promise<boolean> {
  */
 export function mirrorTargets(app: AppContext, root: string): Promise<MirrorTarget[]> {
   return inQueue(async () => {
-    const accounts = await app.db.rows(app.db
-      .select({ id: users.id, username: users.username, status: users.status })
-      .from(users)
-      .orderBy(asc(users.created_at), asc(users.id)));
+    const accounts = await app.db.rows(
+      app.db
+        .select({ id: users.id, username: users.username, status: users.status })
+        .from(users)
+        .orderBy(asc(users.created_at), asc(users.id)),
+    );
     const active = accounts.filter((a) => a.status === 'active');
     const flat = (await mirrorSchemaOf(root).catch(() => null)) === MIRROR_SCHEMA;
     if (accounts.length <= 1 && !(await holdsPersonFolders(root)))
@@ -733,9 +786,8 @@ async function exportNow(
   const rel = relative(app.paths.data, dir);
   const path =
     rel === '' || rel.startsWith('..') || isAbsolute(rel) ? dir : rel.split('\\').join('/');
-  await app.db.exec(app.db
-    .insert(auditEvents)
-    .values({
+  await app.db.exec(
+    app.db.insert(auditEvents).values({
       id: newId(),
       user_id: rendered.userId,
       actor: opts.actor ?? 'user',
@@ -749,7 +801,8 @@ async function exportNow(
         ...(opts.slot === undefined ? {} : { slot: opts.slot }),
       },
       created_at: exportedAt,
-    }));
+    }),
+  );
   // The path holds the username in the per-person layout; the log keeps the id.
   app.log.info({ userId: rendered.userId, counts: rendered.counts }, 'mirror exported');
   return { path, exported_at: exportedAt, counts: rendered.counts };

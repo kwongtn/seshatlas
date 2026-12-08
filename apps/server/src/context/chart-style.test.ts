@@ -92,14 +92,22 @@ async function putStyles(styles: Record<string, string> | undefined, expectStatu
     return r;
   });
 }
-const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+const userId = async () =>
+  (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
 /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
 async function forceStyles(styles: Record<string, string>) {
-  const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
-  await s.ctx.db.exec(s.ctx.db
-    .update(settings)
-    .set({ data: { ...row?.data, chart_styles: styles } as never })
-    .where(eq(settings.user_id, await userId())));
+  const row = await s.ctx.db.row(
+    s.ctx.db
+      .select()
+      .from(settings)
+      .where(eq(settings.user_id, await userId())),
+  );
+  await s.ctx.db.exec(
+    s.ctx.db
+      .update(settings)
+      .set({ data: { ...row?.data, chart_styles: styles } as never })
+      .where(eq(settings.user_id, await userId())),
+  );
 }
 
 function zip(files: Record<string, string>) {
@@ -256,20 +264,18 @@ describe('an export uses the active style of its family and records it', () => {
     expect(await res.text()).toContain('style chart-style-default@1.0.0');
     expect((await lastRecord()).chart_ref?.style).toBe('chart-style-default@1.0.0');
     // A disabled pack is a different reason.
-    await s.ctx.db.exec(s.ctx.db
-      .update(packs)
-      .set({ enabled: false })
-      .where(eq(packs.pack_id, 'chart-style-print')));
+    await s.ctx.db.exec(
+      s.ctx.db.update(packs).set({ enabled: false }).where(eq(packs.pack_id, 'chart-style-print')),
+    );
     await s.ctx.packs.reload();
     try {
       await forceStyles({ western: 'chart-style-print' });
       const off = await exported(id, 'western');
       expect(off.headers.get('x-chart-style-fallback')).toBe('disabled:chart-style-print');
     } finally {
-      await s.ctx.db.exec(s.ctx.db
-        .update(packs)
-        .set({ enabled: true })
-        .where(eq(packs.pack_id, 'chart-style-print')));
+      await s.ctx.db.exec(
+        s.ctx.db.update(packs).set({ enabled: true }).where(eq(packs.pack_id, 'chart-style-print')),
+      );
       await s.ctx.packs.reload();
       await putStyles(undefined);
     }

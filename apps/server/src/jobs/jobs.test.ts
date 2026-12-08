@@ -3,8 +3,8 @@ import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type BackupStatus, CSRF_HEADER, Problem } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 
 let s: TestServer;
 beforeEach(async () => {

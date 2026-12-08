@@ -1,10 +1,10 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 import { CSRF_HEADER, Problem, SessionList } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { PASSPHRASE, type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { coarsenIp, summarizeUserAgent } from './device.js';
 import { SESSION_IDLE_MS } from './session.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const CHROME_MAC =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
@@ -65,7 +65,9 @@ describe('GET /api/sessions', () => {
 
     // nothing that could be used as a credential, and never a full address
     const token = c.cookies.get('seshatlas') ?? '';
-    const row = sqliteClient(s.ctx.db).prepare('SELECT token_hash, ip_coarse FROM sessions').get() as {
+    const row = sqliteClient(s.ctx.db)
+      .prepare('SELECT token_hash, ip_coarse FROM sessions')
+      .get() as {
       token_hash: string;
       ip_coarse: string;
     };
@@ -75,9 +77,9 @@ describe('GET /api/sessions', () => {
     expect(text).not.toContain('203.0.113.77');
     expect(items[0]?.id).not.toBe(row.token_hash.slice(0, 32));
     expect(row.ip_coarse).toBe('203.0.113.0/24');
-    expect(JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM sessions').all())).not.toContain(
-      '203.0.113.77',
-    );
+    expect(
+      JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM sessions').all()),
+    ).not.toContain('203.0.113.77');
   });
 
   test('needs a session; ids are stable per session and differ between sessions', async () => {

@@ -95,17 +95,18 @@ export async function sweepClients(app: AppContext, db: Exec = app.db): Promise<
   const now = app.clock();
   const hour = 3_600_000;
   // scope: global expiry prune of requests that ended an hour ago, every account's
-  await db.exec(db.delete(oauthRequests)
-    .where(lt(oauthRequests.expires_ms, now - hour)));
-  await db.exec(db.delete(oauthCodes)
-    .where(lt(oauthCodes.expires_ms, now - hour)));
+  await db.exec(db.delete(oauthRequests).where(lt(oauthRequests.expires_ms, now - hour)));
+  await db.exec(db.delete(oauthCodes).where(lt(oauthCodes.expires_ms, now - hour)));
   // scope: global expiry prune of spent OAuth tokens, every user's
-  await db.exec(db.delete(oauthTokens)
-    .where(lt(oauthTokens.expires_ms, now - 7 * 24 * hour)));
+  await db.exec(db.delete(oauthTokens).where(lt(oauthTokens.expires_ms, now - 7 * 24 * hour)));
   // scope: global expiry prune of unapproved registrations (they have no user yet)
-  return (await db.exec(db
-    .delete(oauthClients)
-    .where(and(eq(oauthClients.status, 'pending'), lt(oauthClients.expires_ms, now))))).changes;
+  return (
+    await db.exec(
+      db
+        .delete(oauthClients)
+        .where(and(eq(oauthClients.status, 'pending'), lt(oauthClients.expires_ms, now))),
+    )
+  ).changes;
 }
 
 /**
@@ -113,19 +114,21 @@ export async function sweepClients(app: AppContext, db: Exec = app.db): Promise<
  * its (still open) authorization request, and for nobody else.
  */
 export async function pendingClientCount(app: AppContext, userId: string): Promise<number> {
-  const rows = await app.db.rows(app.db
-    .select({ client: oauthRequests.client_id })
-    .from(oauthRequests)
-    .innerJoin(oauthClients, eq(oauthClients.id, oauthRequests.client_id))
-    .where(
-      and(
-        eq(oauthRequests.user_id, userId),
-        eq(oauthRequests.status, 'open'),
-        gt(oauthRequests.expires_ms, app.clock()),
-        eq(oauthClients.status, 'pending'),
-        eq(oauthClients.kind, 'oauth'),
+  const rows = await app.db.rows(
+    app.db
+      .select({ client: oauthRequests.client_id })
+      .from(oauthRequests)
+      .innerJoin(oauthClients, eq(oauthClients.id, oauthRequests.client_id))
+      .where(
+        and(
+          eq(oauthRequests.user_id, userId),
+          eq(oauthRequests.status, 'open'),
+          gt(oauthRequests.expires_ms, app.clock()),
+          eq(oauthClients.status, 'pending'),
+          eq(oauthClients.kind, 'oauth'),
+        ),
       ),
-    ));
+  );
   return new Set(rows.map((r) => r.client)).size;
 }
 
@@ -133,10 +136,14 @@ export async function pendingClientCount(app: AppContext, userId: string): Promi
 export async function pendingClientTotal(app: AppContext): Promise<number> {
   // scope: the cap on anonymous registrations (ADR-0021) counts every pending client, whoever may decide it
   return (
-    (await app.db.row(app.db
-      .select({ n: count() })
-      .from(oauthClients)
-      .where(and(eq(oauthClients.status, 'pending'), eq(oauthClients.kind, 'oauth')))))?.n ?? 0
+    (
+      await app.db.row(
+        app.db
+          .select({ n: count() })
+          .from(oauthClients)
+          .where(and(eq(oauthClients.status, 'pending'), eq(oauthClients.kind, 'oauth'))),
+      )
+    )?.n ?? 0
   );
 }
 
@@ -223,29 +230,36 @@ export async function appView(app: AppContext, c: ClientRow): Promise<ConnectedA
   const now = app.clock();
   const at = async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
   // scope: tokens of the one client c being shown; which clients are listed is MU.4's (see GET /api/connected-apps)
-  const tokens = (await app.db.rows(app.db
-    .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })
-    .from(oauthTokens)
-    // a rotated refresh token (used) is spent: it is not an active token
-    .where(
-      and(
-        eq(oauthTokens.client_id, c.id),
-        isNull(oauthTokens.revoked_ms),
-        isNull(oauthTokens.used_ms),
-      ),
-    )))
-    .filter((t) => t.expires_ms > now);
-  const waiting =
-    (await app.db.row(app.db
-      .select({ n: count() })
-      .from(interpretations)
-      .where(
-        and(
-          eq(interpretations.status, 'pending'),
-          isNull(interpretations.deleted_at),
-          sql`json_extract(${interpretations.author}, '$.client_id') = ${c.id}`,
+  const tokens = (
+    await app.db.rows(
+      app.db
+        .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })
+        .from(oauthTokens)
+        // a rotated refresh token (used) is spent: it is not an active token
+        .where(
+          and(
+            eq(oauthTokens.client_id, c.id),
+            isNull(oauthTokens.revoked_ms),
+            isNull(oauthTokens.used_ms),
+          ),
         ),
-      )))?.n ?? 0;
+    )
+  ).filter((t) => t.expires_ms > now);
+  const waiting =
+    (
+      await app.db.row(
+        app.db
+          .select({ n: count() })
+          .from(interpretations)
+          .where(
+            and(
+              eq(interpretations.status, 'pending'),
+              isNull(interpretations.deleted_at),
+              sql`json_extract(${interpretations.author}, '$.client_id') = ${c.id}`,
+            ),
+          ),
+      )
+    )?.n ?? 0;
   const pat = tokens.find((t) => t.kind === 'pat');
   return {
     id: c.id,

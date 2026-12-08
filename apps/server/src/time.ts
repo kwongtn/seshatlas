@@ -9,22 +9,25 @@ import type { Req } from './http/request.js';
 /** The instance's default zone (`instance_settings.default_tz`), else the operator's `SESHATLAS_DEFAULT_TZ`. */
 export async function instanceTz(app: AppContext): Promise<string> {
   return (
-    (await app.db.row(app.db
-      .select({ tz: instanceSettings.default_tz })
-      .from(instanceSettings)
-      .where(eq(instanceSettings.id, INSTANCE_ID))))?.tz ?? app.config.defaultTz
+    (
+      await app.db.row(
+        app.db
+          .select({ tz: instanceSettings.default_tz })
+          .from(instanceSettings)
+          .where(eq(instanceSettings.id, INSTANCE_ID)),
+      )
+    )?.tz ?? app.config.defaultTz
   );
 }
 
 /** A person's zone from their settings, else the instance's. */
 export async function userTz(app: AppContext, userId: string | null | undefined): Promise<string> {
   const row = userId
-    ? await app.db.row(app.db
-        .select({ data: settings.data })
-        .from(settings)
-        .where(eq(settings.user_id, userId)))
+    ? await app.db.row(
+        app.db.select({ data: settings.data }).from(settings).where(eq(settings.user_id, userId)),
+      )
     : undefined;
-  return row?.data.tz ?? await instanceTz(app);
+  return row?.data.tz ?? (await instanceTz(app));
 }
 
 /** The caller's zone, read once per request. */

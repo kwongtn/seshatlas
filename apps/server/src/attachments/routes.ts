@@ -18,10 +18,12 @@ import { assertDiskRoom, assertQuota, attachmentPath, thumbPath, withFileLock } 
 import { MAX_PIXELS, reencode, THUMB_EDGE } from './image.js';
 
 async function ownAttachment(req: Req, id: string, includeDeleted = false) {
-  const row = await req.app.db.row(req.app.db
-    .select()
-    .from(attachments)
-    .where(and(eq(attachments.id, id), eq(attachments.user_id, uid(req)))));
+  const row = await req.app.db.row(
+    req.app.db
+      .select()
+      .from(attachments)
+      .where(and(eq(attachments.id, id), eq(attachments.user_id, uid(req)))),
+  );
   if (!row || (!includeDeleted && row.deleted_at !== null)) throw notFound('Attachment');
   return row;
 }
@@ -147,5 +149,6 @@ export const attachmentHandlers = {
   },
 
   'DELETE /api/attachments/:id': async ({ params }, req) => await setDeleted(req, params.id, true),
-  'POST /api/attachments/:id/restore': async ({ params }, req) => await setDeleted(req, params.id, false),
+  'POST /api/attachments/:id/restore': async ({ params }, req) =>
+    await setDeleted(req, params.id, false),
 } satisfies Partial<Handlers>;

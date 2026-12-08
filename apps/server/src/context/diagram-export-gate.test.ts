@@ -193,7 +193,9 @@ async function configure(
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 
 type Over = Record<string, unknown>;
 const body = (chart: string, over: Over = {}) => ({
@@ -768,11 +770,15 @@ describe('the file name, the style family, the slot and the budget', () => {
     await configure(OPEN_WITH_PLACE);
     const userId = (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
     const force = async (chart_styles: Record<string, string>) => {
-      const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId)));
-      await s.ctx.db.exec(s.ctx.db
-        .update(settings)
-        .set({ data: { ...row?.data, chart_styles } as never })
-        .where(eq(settings.user_id, userId)));
+      const row = await s.ctx.db.row(
+        s.ctx.db.select().from(settings).where(eq(settings.user_id, userId)),
+      );
+      await s.ctx.db.exec(
+        s.ctx.db
+          .update(settings)
+          .set({ data: { ...row?.data, chart_styles } as never })
+          .where(eq(settings.user_id, userId)),
+      );
     };
     const pack = EXAMPLE_PACKS[0];
     try {

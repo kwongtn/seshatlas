@@ -4,12 +4,12 @@
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { MirrorError } from './format.js';
 import { importMirror } from './import.js';
 import { type Seeded, seedAccount, textOf, tree } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 let x: TestServer; // the source: Ada and Bea
 let ada: Seeded;
@@ -27,7 +27,9 @@ beforeAll(async () => {
   ada = await seedAccount(x.client, 'A', 1);
   await seedAccount(b, 'B', 2);
   adaId = (
-    sqliteClient(x.ctx.db).prepare("SELECT id FROM users WHERE username = 'ada'").get() as { id: string }
+    sqliteClient(x.ctx.db).prepare("SELECT id FROM users WHERE username = 'ada'").get() as {
+      id: string;
+    }
   ).id;
   beaId = b.userId;
   dirA = join(x.dir, 'out-a');
@@ -46,7 +48,9 @@ async function target(): Promise<{ t: TestServer; bob: Seeded; bobId: string }> 
   await t.client.setup('Bob');
   const bob = await seedAccount(t.client, 'T', 5);
   const bobId = (
-    sqliteClient(t.ctx.db).prepare("SELECT id FROM users WHERE username = 'bob'").get() as { id: string }
+    sqliteClient(t.ctx.db).prepare("SELECT id FROM users WHERE username = 'bob'").get() as {
+      id: string;
+    }
   ).id;
   return { t, bob, bobId };
 }
@@ -119,7 +123,9 @@ describe('import --as', () => {
     expect(await textOf(bobAfter)).not.toContain('CANARY_question_A');
     expect(await textOf(bobAfter)).toContain(bob.canaries[1]);
     // the instance's own settings are Bob's instance's, not A's file's
-    expect(sqliteClient(t.ctx.db).prepare('SELECT default_tz FROM instance_settings').get()).toEqual({
+    expect(
+      sqliteClient(t.ctx.db).prepare('SELECT default_tz FROM instance_settings').get(),
+    ).toEqual({
       default_tz: 'Asia/Kuala_Lumpur',
     });
   });

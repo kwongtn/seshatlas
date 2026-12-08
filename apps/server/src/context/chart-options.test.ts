@@ -611,7 +611,9 @@ describe('chart-data packs for the three adapters', () => {
     const ok = await charts(e.id);
     expect(chart(ok, 'ziwei')?.notes ?? []).toEqual([]);
 
-    await s.ctx.db.exec(s.ctx.db.update(packs).set({ enabled: false }).where(eq(packs.pack_id, 'ziwei-alt')));
+    await s.ctx.db.exec(
+      s.ctx.db.update(packs).set({ enabled: false }).where(eq(packs.pack_id, 'ziwei-alt')),
+    );
     await s.ctx.packs.reload();
     const off = await charts(e.id);
     expect(off.packs?.[0]).toEqual({

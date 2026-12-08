@@ -11,11 +11,11 @@ import { eq } from 'drizzle-orm';
 import { zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { packs } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { installPackFiles } from '../packs/install.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs/valid');
 const ALT = 'fixture/iching-alt';
@@ -302,10 +302,14 @@ describe('several I Ching packs', () => {
     await expect(
       installPackFiles(s.ctx, files, { source: 'import', onConflict: 'replace' }),
     ).rejects.toMatchObject({ code: 'PACK_CONFLICT' });
-    await s.ctx.db.exec(s.ctx.db.update(packs).set({ source: 'builtin' }).where(eq(packs.pack_id, ALT)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(packs).set({ source: 'builtin' }).where(eq(packs.pack_id, ALT)),
+    );
     await s.ctx.packs.reload();
     await installPackFiles(s.ctx, files, { source: 'builtin', onConflict: 'replace' });
-    await s.ctx.db.exec(s.ctx.db.update(packs).set({ source: 'import' }).where(eq(packs.pack_id, ALT)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(packs).set({ source: 'import' }).where(eq(packs.pack_id, ALT)),
+    );
     await s.ctx.packs.reload();
     expect(await ids('Second gloss')).toEqual([newReading.reading.id]);
     expect(await ids('Alt gloss')).toEqual([]);

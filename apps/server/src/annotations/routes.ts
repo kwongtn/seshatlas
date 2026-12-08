@@ -55,18 +55,20 @@ async function log(req: Req, action: string, r: AnnotationRow): Promise<void> {
 }
 
 async function own(req: Req, id: string, deleted: boolean): Promise<AnnotationRow> {
-  const row = await req.app.db.row(req.app.db
-    .select()
-    .from(userAnnotations)
-    .where(
-      and(
-        eq(userAnnotations.id, id),
-        eq(userAnnotations.user_id, uid(req)),
-        deleted
-          ? isNotNull(userAnnotations.deleted_at)
-          : sql`${userAnnotations.deleted_at} IS NULL`,
+  const row = await req.app.db.row(
+    req.app.db
+      .select()
+      .from(userAnnotations)
+      .where(
+        and(
+          eq(userAnnotations.id, id),
+          eq(userAnnotations.user_id, uid(req)),
+          deleted
+            ? isNotNull(userAnnotations.deleted_at)
+            : sql`${userAnnotations.deleted_at} IS NULL`,
+        ),
       ),
-    ));
+  );
   if (!row) throw notFound('Annotation');
   return row;
 }
@@ -75,7 +77,9 @@ export const annotationHandlers = {
   'GET /api/annotations': async ({ query }, req) => {
     const c = await chain(req);
     return {
-      items: (await listAnnotations(req.app, uid(req), query)).map((r) => annotationView(req.app, r, c)),
+      items: (await listAnnotations(req.app, uid(req), query)).map((r) =>
+        annotationView(req.app, r, c),
+      ),
     };
   },
 
@@ -92,10 +96,9 @@ export const annotationHandlers = {
     const row = await own(req, params.id, false);
     const deleted_at = await reqNow(req);
     // scope: by id of the row own(req, id) just returned
-    await req.app.db.exec(req.app.db
-      .update(userAnnotations)
-      .set({ deleted_at })
-      .where(eq(userAnnotations.id, row.id)));
+    await req.app.db.exec(
+      req.app.db.update(userAnnotations).set({ deleted_at }).where(eq(userAnnotations.id, row.id)),
+    );
     await log(req, 'annotation.deleted', row);
     if (row.name !== null) await reindexFor(req, row.kind, row.pack_id, row.ref);
     return { id: row.id, deleted_at };
@@ -104,10 +107,12 @@ export const annotationHandlers = {
   'POST /api/annotations/:id/restore': async ({ params }, req) => {
     const row = await own(req, params.id, true);
     // scope: by id of the row own(req, id, true) just returned
-    await req.app.db.exec(req.app.db
-      .update(userAnnotations)
-      .set({ deleted_at: null })
-      .where(eq(userAnnotations.id, row.id)));
+    await req.app.db.exec(
+      req.app.db
+        .update(userAnnotations)
+        .set({ deleted_at: null })
+        .where(eq(userAnnotations.id, row.id)),
+    );
     await log(req, 'annotation.restored', row);
     if (row.name !== null) await reindexFor(req, row.kind, row.pack_id, row.ref);
     return annotationView(req.app, { ...row, deleted_at: null }, await chain(req));

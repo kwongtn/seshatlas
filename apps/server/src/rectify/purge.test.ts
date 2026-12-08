@@ -22,8 +22,8 @@ import {
   rectificationCases,
   users,
 } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 
 const NONE = { mentions: false, plain_names: false };
 const ALL = { mentions: true, plain_names: true };
@@ -92,35 +92,43 @@ async function addCase(over: Partial<typeof rectificationCases.$inferInsert> & {
     ...rest,
   };
   await db().exec(db().insert(rectificationCases).values(row));
-  await db().exec(db()
-    .insert(rectificationCaseRevisions)
-    .values({
-      id: newId(),
-      case_id: id,
-      revision: 1,
-      snapshot: CaseRevisionSnapshot.parse({
-        answers: row.answers,
-        settings: row.settings,
-        packs: row.packs,
-        engine_version: row.engine_version,
-        selection: null,
-        previous_birth: { datetime: '1990-01-01T12:00:00', source: `${name}'s mother` },
+  await db().exec(
+    db()
+      .insert(rectificationCaseRevisions)
+      .values({
+        id: newId(),
+        case_id: id,
+        revision: 1,
+        snapshot: CaseRevisionSnapshot.parse({
+          answers: row.answers,
+          settings: row.settings,
+          packs: row.packs,
+          engine_version: row.engine_version,
+          selection: null,
+          previous_birth: { datetime: '1990-01-01T12:00:00', source: `${name}'s mother` },
+        }),
+        reason: 'adopt',
+        created_at: T,
       }),
-      reason: 'adopt',
-      created_at: T,
-    }));
+  );
   return id;
 }
 const row = async (id: string) => {
-  const r = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
+  const r = await db().row(
+    db().select().from(rectificationCases).where(eq(rectificationCases.id, id)),
+  );
   if (!r) throw new Error('case is gone');
   return r;
 };
 const snapshot = async (id: string) =>
-  (await db().row(db()
-    .select()
-    .from(rectificationCaseRevisions)
-    .where(eq(rectificationCaseRevisions.case_id, id))))?.snapshot;
+  (
+    await db().row(
+      db()
+        .select()
+        .from(rectificationCaseRevisions)
+        .where(eq(rectificationCaseRevisions.case_id, id)),
+    )
+  )?.snapshot;
 const person = (name: string, extra: Record<string, unknown> = {}) =>
   c.ok<EntityView>(c.post('/api/entities', { type: 'person', name, ...extra }), 201);
 const trash = (id: string) => c.ok(c.delete(`/api/entities/${id}`));
@@ -221,7 +229,9 @@ describe('a person with cases', () => {
     await trash(dot.id);
     const dry = await preview(dot, ALL);
     const done = await purged(dot, ALL);
-    const audit = await db().rows(db().select().from(auditEvents).where(eq(auditEvents.target_id, dot.id)));
+    const audit = await db().rows(
+      db().select().from(auditEvents).where(eq(auditEvents.target_id, dot.id)),
+    );
     expect(audit).toHaveLength(1);
     const details = audit[0]?.details as Record<string, unknown>;
     expect(details.cases_detached).toBe(2);

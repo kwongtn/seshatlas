@@ -13,6 +13,7 @@ import { loadConfig } from '../config.js';
 import { createContext } from '../context.js';
 import { migrationsDir } from '../db/open.js';
 import { instanceSettings, users } from '../db/schema.js';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLocalMcpToken } from '../mcp/cli.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import {
@@ -25,7 +26,6 @@ import {
   resolveAccount,
   slugUsername,
 } from './accounts.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 describe('slugUsername', () => {
   it.each([
@@ -113,9 +113,9 @@ describe('bootAccounts', () => {
     const bea = await s.addUser({ name: 'Bea' });
     raw.prepare('UPDATE users SET username = NULL, username_key = NULL').run();
     await bootAccounts(s.ctx);
-    const names = (await s.ctx.db.rows(s.ctx.db
-      .select({ id: users.id, u: users.username_key })
-      .from(users)))
+    const names = (
+      await s.ctx.db.rows(s.ctx.db.select({ id: users.id, u: users.username_key }).from(users))
+    )
       .map((r) => r.u)
       .sort();
     expect(names).toEqual(['ada', 'bea']);
@@ -125,9 +125,7 @@ describe('bootAccounts', () => {
     raw.prepare('UPDATE users SET username = NULL, username_key = NULL').run();
     await bootAccounts(s.ctx);
     expect(
-      (await s.ctx.db.rows(s.ctx.db
-        .select({ u: users.username_key })
-        .from(users)))
+      (await s.ctx.db.rows(s.ctx.db.select({ u: users.username_key }).from(users)))
         .map((r) => r.u)
         .sort(),
     ).toEqual(['ada', 'bea', 'bea-2']);
@@ -142,7 +140,9 @@ describe('bootAccounts', () => {
 
   it('falls back to "owner" for a name with no usable letters', async () => {
     sqliteClient(s.ctx.db).prepare('UPDATE users SET username = NULL, username_key = NULL').run();
-    sqliteClient(s.ctx.db).prepare("UPDATE settings SET data = json_set(data, '$.name', '李明')").run();
+    sqliteClient(s.ctx.db)
+      .prepare("UPDATE settings SET data = json_set(data, '$.name', '李明')")
+      .run();
     await bootAccounts(s.ctx);
     expect((await s.ctx.db.row(s.ctx.db.select().from(users)))?.username).toBe('owner');
   });
@@ -266,7 +266,9 @@ describe('the last administrator', () => {
     const adaId = (await s.ctx.db.row(s.ctx.db.select().from(users)))?.id ?? '';
     const bea = await s.addUser({ name: 'Bea', role: 'admin', status: 'disabled' });
     await expect(assertNotLastAdmin(s.ctx.db, adaId)).rejects.toThrow(AppError);
-    await s.ctx.db.exec(s.ctx.db.update(users).set({ status: 'active' }).where(eq(users.id, bea.userId)));
+    await s.ctx.db.exec(
+      s.ctx.db.update(users).set({ status: 'active' }).where(eq(users.id, bea.userId)),
+    );
     await expect(assertNotLastAdmin(s.ctx.db, adaId)).resolves.not.toThrow();
     await expect(assertNotLastAdmin(s.ctx.db, bea.userId)).resolves.not.toThrow();
   });

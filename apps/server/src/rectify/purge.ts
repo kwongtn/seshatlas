@@ -47,11 +47,20 @@ function scrubAnswers(fix: Fix, answers: AnswersMap): AnswersMap {
   return Object.fromEntries(Object.entries(answers).map(([k, e]) => [k, entry(e)]));
 }
 
-export async function planCasePurge(db: Exec, userId: string, entityId: string, fix: Fix): Promise<CasePurgePlan> {
-  const rows = await db.rows(db
-    .select()
-    .from(rectificationCases)
-    .where(and(eq(rectificationCases.user_id, userId), eq(rectificationCases.entity_id, entityId))));
+export async function planCasePurge(
+  db: Exec,
+  userId: string,
+  entityId: string,
+  fix: Fix,
+): Promise<CasePurgePlan> {
+  const rows = await db.rows(
+    db
+      .select()
+      .from(rectificationCases)
+      .where(
+        and(eq(rectificationCases.user_id, userId), eq(rectificationCases.entity_id, entityId)),
+      ),
+  );
   const out: CasePurgePlan = { detached: rows.length, cases: [], revisions: [] };
   for (const r of rows) {
     const set: CasePurgePlan['cases'][number]['set'] = { entity_id: null };
@@ -71,15 +80,17 @@ export async function planCasePurge(db: Exec, userId: string, entityId: string, 
     out.cases.push({ id: r.id, set });
   }
   if (!rows.length) return out;
-  for (const v of await db.rows(db
-    .select()
-    .from(rectificationCaseRevisions)
-    .where(
-      inArray(
-        rectificationCaseRevisions.case_id,
-        rows.map((r) => r.id),
+  for (const v of await db.rows(
+    db
+      .select()
+      .from(rectificationCaseRevisions)
+      .where(
+        inArray(
+          rectificationCaseRevisions.case_id,
+          rows.map((r) => r.id),
+        ),
       ),
-    ))) {
+  )) {
     const { previous_birth: _gone, ...rest } = v.snapshot;
     const snapshot: CaseRevisionSnapshot = fix.idle
       ? rest
@@ -96,7 +107,10 @@ export async function applyCasePurge(tx: Exec, plan: CasePurgePlan): Promise<voi
   for (const c of plan.cases)
     await tx.exec(tx.update(rectificationCases).set(c.set).where(eq(rectificationCases.id, c.id)));
   for (const v of plan.revisions)
-    await tx.exec(tx.update(rectificationCaseRevisions)
-      .set({ snapshot: v.snapshot })
-      .where(eq(rectificationCaseRevisions.id, v.id)));
+    await tx.exec(
+      tx
+        .update(rectificationCaseRevisions)
+        .set({ snapshot: v.snapshot })
+        .where(eq(rectificationCaseRevisions.id, v.id)),
+    );
 }

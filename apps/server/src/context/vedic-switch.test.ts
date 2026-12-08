@@ -87,16 +87,18 @@ const setSwitch = (enabled: boolean | null) =>
 const setVedic = (vedic: Record<string, unknown>) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { vedic }));
 const stored = async (id = entityId) =>
-  await s.ctx.db.rows(s.ctx.db
-    .select()
-    .from(contextSnapshots)
-    .where(
-      and(
-        eq(contextSnapshots.owner_type, 'entity'),
-        eq(contextSnapshots.owner_id, id),
-        eq(contextSnapshots.provider_id, 'vedic'),
+  await s.ctx.db.rows(
+    s.ctx.db
+      .select()
+      .from(contextSnapshots)
+      .where(
+        and(
+          eq(contextSnapshots.owner_type, 'entity'),
+          eq(contextSnapshots.owner_id, id),
+          eq(contextSnapshots.provider_id, 'vedic'),
+        ),
       ),
-    ));
+  );
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {

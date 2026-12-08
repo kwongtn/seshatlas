@@ -63,7 +63,7 @@ export const packHandlers = {
     return await meaningFor(req.app, uid(req), d, {
       cardKey: params.card_key,
       orientationKey: query.orientation,
-      localeChain: query.locales ?? await chain(req),
+      localeChain: query.locales ?? (await chain(req)),
       spread:
         query.spread && query.position
           ? { id: query.spread, position_key: query.position }
@@ -190,7 +190,10 @@ export const packHandlers = {
 
   'GET /api/prompts': async (_i, req) => {
     const mine = await personalPack(req.app, uid(req));
-    return promptCatalog([...req.app.packs.ofKind('prompts'), ...(mine ? [mine] : [])], await chain(req));
+    return promptCatalog(
+      [...req.app.packs.ofKind('prompts'), ...(mine ? [mine] : [])],
+      await chain(req),
+    );
   },
 
   'GET /api/overlays/personal/:deck_id': async ({ params }, req) => {
@@ -221,12 +224,16 @@ export const packHandlers = {
       });
     const userId = uid(req);
     const updated_at = await reqNow(req);
-    await app.db.exec(app.db
-      .delete(packOverlays)
-      .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id))));
-    await app.db.exec(app.db
-      .insert(packOverlays)
-      .values({ user_id: userId, deck_id: params.deck_id, doc: body, updated_at }));
+    await app.db.exec(
+      app.db
+        .delete(packOverlays)
+        .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id))),
+    );
+    await app.db.exec(
+      app.db
+        .insert(packOverlays)
+        .values({ user_id: userId, deck_id: params.deck_id, doc: body, updated_at }),
+    );
     return { deck_id: params.deck_id, ...body, updated_at };
   },
 } satisfies Partial<Handlers>;

@@ -16,10 +16,11 @@ export async function stepUp(req: Req, passphrase: string | undefined): Promise<
   const keys = [req.ip, `acct:${userId}`];
   const wait = app.throttle.attempt(keys, app.clock(), false);
   if (wait > 0) throw rateLimited(wait);
-  const stored = (await app.db.row(app.db
-    .select({ hash: users.passphrase_hash })
-    .from(users)
-    .where(eq(users.id, userId))))?.hash;
+  const stored = (
+    await app.db.row(
+      app.db.select({ hash: users.passphrase_hash }).from(users).where(eq(users.id, userId)),
+    )
+  )?.hash;
   if (!stored || !(await verifyPassphrase(stored, passphrase))) throw new AppError('AUTH_FAILED');
   app.throttle.succeed(keys, false);
 }

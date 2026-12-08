@@ -125,7 +125,7 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
       throw new AppError('REFERENCE_INVALID', {
         errors: [finding('PLACE_UNKNOWN', 'Not a place of this case', '/place_id')],
       });
-    const tz = body.write_tz && place ? place.tz : (previous?.tz ?? await reqTz(req));
+    const tz = body.write_tz && place ? place.tz : (previous?.tz ?? (await reqTz(req)));
     const location =
       body.write_location && place
         ? { ...(place.name ? { name: place.name } : {}), lat: place.lat, lon: place.lon }
@@ -144,12 +144,17 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
       reliability: 'C',
     };
 
-    const restore_revision = await writeRevision(app, tx, cur, 'adopt', { previous_birth: previous });
+    const restore_revision = await writeRevision(app, tx, cur, 'adopt', {
+      previous_birth: previous,
+    });
     await patchEntity(app, person, { birth });
     // scope: by id of the case read inside this transaction and checked for the caller
-    await tx.exec(tx.update(cases)
-      .set({ status: 'adopted', updated_at: await reqNow(req), updated_ms: app.clock() })
-      .where(eq(cases.id, cur.id)));
+    await tx.exec(
+      tx
+        .update(cases)
+        .set({ status: 'adopted', updated_at: await reqNow(req), updated_ms: app.clock() })
+        .where(eq(cases.id, cur.id)),
+    );
     await audit(app, {
       userId,
       actor: 'user',
@@ -185,16 +190,18 @@ async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndo
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const rev =
       cur.status === 'adopted'
-        ? await tx.row(tx
-            .select()
-            .from(rectificationCaseRevisions)
-            .where(
-              and(
-                eq(rectificationCaseRevisions.case_id, cur.id),
-                eq(rectificationCaseRevisions.reason, 'adopt'),
-              ),
-            )
-            .orderBy(desc(rectificationCaseRevisions.revision)))
+        ? await tx.row(
+            tx
+              .select()
+              .from(rectificationCaseRevisions)
+              .where(
+                and(
+                  eq(rectificationCaseRevisions.case_id, cur.id),
+                  eq(rectificationCaseRevisions.reason, 'adopt'),
+                ),
+              )
+              .orderBy(desc(rectificationCaseRevisions.revision)),
+          )
         : undefined;
     const previous = rev?.snapshot.previous_birth;
     const parsed = previous ? EntityBirth.safeParse(previous) : null;
@@ -206,9 +213,12 @@ async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndo
     const person = await personOf(tx, userId, cur.entity_id);
     await patchEntity(app, person, { birth: parsed?.success ? inputOf(parsed.data) : null });
     // scope: by id of the case read inside this transaction and checked for the caller
-    await tx.exec(tx.update(cases)
-      .set({ status: 'open', updated_at: await reqNow(req), updated_ms: app.clock() })
-      .where(eq(cases.id, cur.id)));
+    await tx.exec(
+      tx
+        .update(cases)
+        .set({ status: 'open', updated_at: await reqNow(req), updated_ms: app.clock() })
+        .where(eq(cases.id, cur.id)),
+    );
     await audit(app, {
       userId,
       actor: 'user',

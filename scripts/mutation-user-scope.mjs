@@ -23,7 +23,7 @@ const MIRROR_TEST = [
 /**
  * `find` must occur exactly once in `file`; `catches` are route keys (test titles) that must be among the failures.
  * Anchors that contain a synchronous Drizzle terminal (`.get()`, `.all()`, `.run()`, `.transaction(`, `$client`), so the M11.0
- * async conversion must re-anchor them: `interpretation-accept` (ends in `.get()?.i;`). No other anchor contains one.
+ * async conversion must re-anchor them: `interpretation-accept` (re-anchored by the M11.0 conversion to `)?.i;`). No other anchor contains one.
  */
 export const MUTATIONS = [
   {
@@ -55,16 +55,16 @@ export const MUTATIONS = [
     id: 'interpretation-accept',
     what: 'the pending-queue lookup (accept, reject) forgets the reading owner',
     file: `${SERVER}mcp/queue.ts`,
-    find: '        eq(readings.user_id, userId),\n        isNull(readings.deleted_at),\n      ),\n    )\n    .get()?.i;',
-    replace: '        isNull(readings.deleted_at),\n      ),\n    )\n    .get()?.i;',
+    find: '            eq(readings.user_id, userId),\n            isNull(readings.deleted_at),\n          ),\n        ),\n    )\n  )?.i;',
+    replace: '            isNull(readings.deleted_at),\n          ),\n        ),\n    )\n  )?.i;',
     catches: ['POST /api/interpretations/:id/accept'],
   },
   {
     id: 'permission-requests',
     what: 'the permission-request list (and grant, deny) loses the owner of the app',
     file: `${SERVER}oauth/permissions.ts`,
-    find: '        eq(oauthClients.user_id, userId),\n        gt(permissionRequests.expires_ms, now),',
-    replace: '        gt(permissionRequests.expires_ms, now),',
+    find: '          eq(oauthClients.user_id, userId),\n          gt(permissionRequests.expires_ms, now),',
+    replace: '          gt(permissionRequests.expires_ms, now),',
     catches: ['GET /api/permission-requests'],
   },
   {
@@ -79,7 +79,7 @@ export const MUTATIONS = [
     id: 'connected-apps-list',
     what: 'the connected-app list loses the owner (MU.4: it used to list every client)',
     file: `${SERVER}oauth/api.ts`,
-    find: '.where(eq(oauthClients.user_id, userId))\n      .orderBy(desc(oauthClients.created_ms))',
+    find: '.where(eq(oauthClients.user_id, userId))\n            .orderBy(desc(oauthClients.created_ms))',
     replace: '.orderBy(desc(oauthClients.created_ms))',
     catches: ['GET /api/connected-apps'],
   },
@@ -103,7 +103,7 @@ export const MUTATIONS = [
     id: 'sessions-list',
     what: "the session list shows every account's sessions",
     file: `${SERVER}auth/sessions.ts`,
-    find: '.where(eq(sessions.user_id, uid(req)))\n      .orderBy(desc(sessions.last_seen_ms))',
+    find: '.where(eq(sessions.user_id, uid(req)))\n          .orderBy(desc(sessions.last_seen_ms))',
     replace: '.orderBy(desc(sessions.last_seen_ms))',
     catches: ['GET /api/sessions'],
   },
@@ -112,16 +112,16 @@ export const MUTATIONS = [
     id: 'mirror-readings',
     what: "the mirror's reading query stops filtering by the account",
     file: `${SERVER}mirror/export.ts`,
-    find: '    .where(eq(readings.user_id, userId))\n    .orderBy(asc(readings.occurred_ms), asc(readings.id))',
-    replace: '    .orderBy(asc(readings.occurred_ms), asc(readings.id))',
+    find: '        .where(eq(readings.user_id, userId))\n        .orderBy(asc(readings.occurred_ms), asc(readings.id))',
+    replace: '        .orderBy(asc(readings.occurred_ms), asc(readings.id))',
     catches: MIRROR_TEST,
   },
   {
     id: 'mirror-attachments',
     what: "the mirror's attachment query stops filtering by the account",
     file: `${SERVER}mirror/export.ts`,
-    find: '    .where(eq(attachments.user_id, userId))\n    .orderBy(asc(attachments.created_at), asc(attachments.id))',
-    replace: '    .orderBy(asc(attachments.created_at), asc(attachments.id))',
+    find: '      .where(eq(attachments.user_id, userId))\n      .orderBy(asc(attachments.created_at), asc(attachments.id))',
+    replace: '      .orderBy(asc(attachments.created_at), asc(attachments.id))',
     catches: MIRROR_TEST,
   },
   // MU.6b: the by-id helpers of the families the first twelve did not reach (reading by id, the interpretation chain, M9 reports,

@@ -71,15 +71,18 @@ export const readingHandlers = {
   },
 
   'DELETE /api/readings/:id': async ({ params }, req) => await setDeleted(req, params.id, true),
-  'POST /api/readings/:id/restore': async ({ params }, req) => await setDeleted(req, params.id, false),
+  'POST /api/readings/:id/restore': async ({ params }, req) =>
+    await setDeleted(req, params.id, false),
 
   'GET /api/readings/:id/revisions': async ({ params }, req) => {
     await ownReading(req, params.id);
-    return await req.app.db.rows(req.app.db
-      .select()
-      .from(revisions)
-      .where(eq(revisions.reading_id, params.id))
-      .orderBy(asc(revisions.revision)));
+    return await req.app.db.rows(
+      req.app.db
+        .select()
+        .from(revisions)
+        .where(eq(revisions.reading_id, params.id))
+        .orderBy(asc(revisions.revision)),
+    );
   },
 
   'POST /api/readings/:id/purge': async ({ params, body }, req) => {

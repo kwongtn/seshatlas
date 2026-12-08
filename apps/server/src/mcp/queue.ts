@@ -33,11 +33,15 @@ const waiting = (userId: string) =>
 
 export async function pendingCount(app: AppContext, userId: string): Promise<number> {
   return (
-    (await app.db.row(app.db
-      .select({ n: count() })
-      .from(interpretations)
-      .innerJoin(readings, eq(readings.id, interpretations.reading_id))
-      .where(waiting(userId))))?.n ?? 0
+    (
+      await app.db.row(
+        app.db
+          .select({ n: count() })
+          .from(interpretations)
+          .innerJoin(readings, eq(readings.id, interpretations.reading_id))
+          .where(waiting(userId)),
+      )
+    )?.n ?? 0
   );
 }
 
@@ -93,19 +97,23 @@ function decode<T>(raw: string): T {
 }
 
 async function pendingRow(app: AppContext, userId: string, id: string): Promise<Row> {
-  const r = (await app.db.row(app.db
-    .select({ i: interpretations })
-    .from(interpretations)
-    .innerJoin(readings, eq(readings.id, interpretations.reading_id))
-    .where(
-      and(
-        eq(interpretations.id, id),
-        eq(interpretations.channel, 'mcp'),
-        isNull(interpretations.deleted_at),
-        eq(readings.user_id, userId),
-        isNull(readings.deleted_at),
-      ),
-    )))?.i;
+  const r = (
+    await app.db.row(
+      app.db
+        .select({ i: interpretations })
+        .from(interpretations)
+        .innerJoin(readings, eq(readings.id, interpretations.reading_id))
+        .where(
+          and(
+            eq(interpretations.id, id),
+            eq(interpretations.channel, 'mcp'),
+            isNull(interpretations.deleted_at),
+            eq(readings.user_id, userId),
+            isNull(readings.deleted_at),
+          ),
+        ),
+    )
+  )?.i;
   if (!r) throw new AppError('NOT_FOUND', { detail: 'Interpretation not found' });
   if (r.status !== 'pending') throw new AppError('INTERPRETATION_NOT_PENDING');
   return r;
@@ -128,14 +136,17 @@ export const queueHandlers = {
           and(eq(interpretations.created_at, cur.t), gt(interpretations.id, cur.id)),
         ),
       );
-    const rows = (await app.db.rows(app.db
-      .select({ i: interpretations })
-      .from(interpretations)
-      .innerJoin(readings, eq(readings.id, interpretations.reading_id))
-      .where(and(...where))
-      .orderBy(asc(interpretations.created_at), asc(interpretations.id))
-      .limit(query.limit + 1)))
-      .map((r) => r.i);
+    const rows = (
+      await app.db.rows(
+        app.db
+          .select({ i: interpretations })
+          .from(interpretations)
+          .innerJoin(readings, eq(readings.id, interpretations.reading_id))
+          .where(and(...where))
+          .orderBy(asc(interpretations.created_at), asc(interpretations.id))
+          .limit(query.limit + 1),
+      )
+    ).map((r) => r.i);
     const page = rows.slice(0, query.limit);
     const last = page.at(-1);
     return {
@@ -166,10 +177,14 @@ export const queueHandlers = {
     }
     const preds = acceptedPredictionRows(row.id, reading, structured, now);
     await app.db.tx(async (tx) => {
-      const claimed = (await tx.exec(tx
-        .update(interpretations)
-        .set({ ...set, status: 'accepted', status_changed_at: now, updated_at: now })
-        .where(and(eq(interpretations.id, row.id), eq(interpretations.status, 'pending'))))).changes;
+      const claimed = (
+        await tx.exec(
+          tx
+            .update(interpretations)
+            .set({ ...set, status: 'accepted', status_changed_at: now, updated_at: now })
+            .where(and(eq(interpretations.id, row.id), eq(interpretations.status, 'pending'))),
+        )
+      ).changes;
       if (claimed !== 1) throw new AppError('INTERPRETATION_NOT_PENDING');
       if (preds.length) await tx.exec(tx.insert(predictions).values(preds));
       await reindexReading(app, tx, row.reading_id);
@@ -186,10 +201,9 @@ export const queueHandlers = {
         },
       });
     });
-    const stored = await app.db.row(app.db
-      .select()
-      .from(interpretations)
-      .where(eq(interpretations.id, row.id)));
+    const stored = await app.db.row(
+      app.db.select().from(interpretations).where(eq(interpretations.id, row.id)),
+    );
     if (!stored) throw new AppError('INTERNAL');
     return {
       interpretation: interpretationView(app, reading, stored),
@@ -203,10 +217,14 @@ export const queueHandlers = {
     const row = await pendingRow(app, userId, params.id);
     const now = await reqNow(req);
     await app.db.tx(async (tx) => {
-      const claimed = (await tx.exec(tx
-        .update(interpretations)
-        .set({ status: 'rejected', status_changed_at: now, updated_at: now })
-        .where(and(eq(interpretations.id, row.id), eq(interpretations.status, 'pending'))))).changes;
+      const claimed = (
+        await tx.exec(
+          tx
+            .update(interpretations)
+            .set({ status: 'rejected', status_changed_at: now, updated_at: now })
+            .where(and(eq(interpretations.id, row.id), eq(interpretations.status, 'pending'))),
+        )
+      ).changes;
       if (claimed !== 1) throw new AppError('INTERPRETATION_NOT_PENDING');
       await recordAudit(app, tx, {
         userId,
@@ -238,12 +256,14 @@ export const queueHandlers = {
         sql`(${auditEvents.created_at} < ${cur.t} OR (${auditEvents.created_at} = ${cur.t} AND ${auditEvents.id} < ${cur.id}))`,
       );
     // scope: where[] starts with eq(auditEvents.user_id, userId) (built above)
-    const rows = await app.db.rows(app.db
-      .select()
-      .from(auditEvents)
-      .where(and(...where))
-      .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
-      .limit(query.limit + 1));
+    const rows = await app.db.rows(
+      app.db
+        .select()
+        .from(auditEvents)
+        .where(and(...where))
+        .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
+        .limit(query.limit + 1),
+    );
     const page = rows.slice(0, query.limit);
     const last = page.at(-1);
     const items: AuditEventView[] = page.map((e) => ({

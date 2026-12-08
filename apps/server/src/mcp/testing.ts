@@ -3,8 +3,8 @@
 import { createHash } from 'node:crypto';
 import { type EntityView, GRANTABLE_SCOPES, type ReadingDetail } from '@seshatlas/core';
 import type { Hono } from 'hono';
-import { type TestClient, type TestServer, threeCard } from '../test/harness.js';
 import { sqliteClient } from '../db/sqlite.js';
+import { type TestClient, type TestServer, threeCard } from '../test/harness.js';
 
 export const HEADERS = {
   'content-type': 'application/json',
@@ -120,7 +120,9 @@ export function rowsOf<T = Record<string, unknown>>(
   sql: string,
   ...args: unknown[]
 ): T[] {
-  return sqliteClient(srv.ctx.db).prepare(sql).all(...args) as T[];
+  return sqliteClient(srv.ctx.db)
+    .prepare(sql)
+    .all(...args) as T[];
 }
 
 export interface ExportRow {

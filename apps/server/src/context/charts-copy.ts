@@ -49,7 +49,7 @@ export async function copyEntityChart(
     });
 
   const src = await chartSource(app, userId);
-  const as_of = body.as_of ?? await todayOf(app, src.tz);
+  const as_of = body.as_of ?? (await todayOf(app, src.tz));
   const stored = await storedSnapshots(app, app.db, { type: 'entity', id: row.id }, onIds(src));
   const entries = await chartsAsOf(
     app,
@@ -95,8 +95,8 @@ export async function copyEntityChart(
   await app.db.tx(async (tx) => {
     // scope: record is built above with user_id: userId
     await tx.exec(tx.insert(exportRecords).values(record));
-    await tx.exec(tx.insert(auditEvents)
-      .values({
+    await tx.exec(
+      tx.insert(auditEvents).values({
         id: newId(),
         user_id: userId,
         actor: 'user',
@@ -113,7 +113,8 @@ export async function copyEntityChart(
           bytes: record.bytes,
         },
         created_at: now,
-      }));
+      }),
+    );
   });
   const { user_id: _u, ...view } = record;
   return { export_record: view as ExportRecord, content };

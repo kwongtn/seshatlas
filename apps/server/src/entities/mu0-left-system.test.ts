@@ -19,16 +19,17 @@ beforeAll(async () => {
   mine = (await c.ok<EntityView>(c.post('/api/entities', { type: 'person', name: 'Anna' }), 201))
     .id;
   eve = newId();
-  await s.ctx.db.exec(s.ctx.db
-    .insert(users)
-    .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+  await s.ctx.db.exec(
+    s.ctx.db
+      .insert(users)
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+  );
 }, 60_000);
 afterAll(() => s.close());
 
 const foreignExport = async (id: string, entityIds: string[]) =>
-  await s.ctx.db.exec(s.ctx.db
-    .insert(exportRecords)
-    .values({
+  await s.ctx.db.exec(
+    s.ctx.db.insert(exportRecords).values({
       id,
       user_id: eve,
       reading_id: null,
@@ -42,7 +43,8 @@ const foreignExport = async (id: string, entityIds: string[]) =>
       prompt_ref: null,
       chart_ref: null,
       created_at: '2026-11-19T10:00:00+08:00',
-    }));
+    }),
+  );
 
 describe('MU.0a: the person page lists only my own exports', () => {
   it('shows no export record of another user', async () => {
@@ -55,9 +57,8 @@ describe('MU.0a: the person page lists only my own exports', () => {
 
   it('shows no entity.export audit row of another user', async () => {
     const auditId = newId();
-    await s.ctx.db.exec(s.ctx.db
-      .insert(auditEvents)
-      .values({
+    await s.ctx.db.exec(
+      s.ctx.db.insert(auditEvents).values({
         id: auditId,
         user_id: eve,
         actor: 'user',
@@ -66,7 +67,8 @@ describe('MU.0a: the person page lists only my own exports', () => {
         target_id: mine,
         details: { readings: 9, attachments: 9, bytes: 999 },
         created_at: '2026-11-19T10:00:00+08:00',
-      }));
+      }),
+    );
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${mine}`));
     expect(page.left_system.entity_exports.map((e) => e.id)).not.toContain(auditId);
     expect(page.left_system.entity_exports).toEqual([]);
@@ -88,7 +90,9 @@ describe('MU.0a: purging my entity leaves another user’s export record alone',
         scrub: { mentions: false, plain_names: false },
       }),
     );
-    const row = await s.ctx.db.row(s.ctx.db.select().from(exportRecords).where(eq(exportRecords.id, recordId)));
+    const row = await s.ctx.db.row(
+      s.ctx.db.select().from(exportRecords).where(eq(exportRecords.id, recordId)),
+    );
     expect(row?.entity_ids).toEqual([id, 'other-id']);
   });
 });

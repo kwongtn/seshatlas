@@ -228,7 +228,9 @@ async function configure(
 
 const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = async () =>
-  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
+  await s.ctx.db.rows(
+    s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')),
+  );
 
 type Over = Record<string, unknown>;
 const body = (chart: Kind, over: Over = {}) => ({
@@ -724,7 +726,9 @@ describe('the facing of a property is a part derived from a typed fact: it leave
     expect(await records()).toHaveLength(r0);
     await configure(OPEN_WITH_PLACE);
     expect((await send('fengshui-plate', { options: { density: 'full' } })).status).toBe(200);
-    expect(JSON.stringify([(await records()).at(-1), (await audits()).at(-1)])).not.toMatch(/165\.0|facing/);
+    expect(JSON.stringify([(await records()).at(-1), (await audits()).at(-1)])).not.toMatch(
+      /165\.0|facing/,
+    );
     // The property itself is a fact of the entity, never a field of a file or a record.
     expect(plate).not.toMatch(/facing_degrees|"property"/);
   });
@@ -844,7 +848,10 @@ describe('PNG and outlined text', () => {
     for (const kind of KINDS) {
       const res = await send(kind, { text_mode: undefined });
       expect(res.status).toBe(200);
-      expect((await records()).at(-1)?.chart_ref).toMatchObject({ view: kind, text_mode: 'outlined' });
+      expect((await records()).at(-1)?.chart_ref).toMatchObject({
+        view: kind,
+        text_mode: 'outlined',
+      });
     }
   });
 
@@ -867,14 +874,22 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the cycles family', () => {
-  const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = async () =>
+    (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
   async function forceStyles(styles: Record<string, string>) {
-    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
-    await s.ctx.db.exec(s.ctx.db
-      .update(settings)
-      .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, await userId())));
+    const row = await s.ctx.db.row(
+      s.ctx.db
+        .select()
+        .from(settings)
+        .where(eq(settings.user_id, await userId())),
+    );
+    await s.ctx.db.exec(
+      s.ctx.db
+        .update(settings)
+        .set({ data: { ...row?.data, chart_styles: styles } as never })
+        .where(eq(settings.user_id, await userId())),
+    );
   }
 
   it('a style that is gone falls back to the default for all three, says why in x-chart-style-fallback, and the record names the default', async () => {

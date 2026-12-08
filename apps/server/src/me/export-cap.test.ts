@@ -1,10 +1,10 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 // The size cap of "Download my data" (MU.5a): over it the route answers 413 EXPORT_TOO_LARGE and the operator exports with seshatctl.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { seedAccount } from '../mirror/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportAccountToDir } from './export.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 vi.mock('@seshatlas/core', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@seshatlas/core')>()),

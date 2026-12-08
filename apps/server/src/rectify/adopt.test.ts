@@ -49,9 +49,11 @@ beforeAll(async () => {
   s = await testServer({}, { log: createLogger('trace', sink) });
   c = s.client;
   await c.setup();
-  await s.ctx.db.exec(s.ctx.db
-    .insert(users)
-    .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+  await s.ctx.db.exec(
+    s.ctx.db
+      .insert(users)
+      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+  );
 }, 60_000);
 afterAll(() => s.close());
 
@@ -91,10 +93,12 @@ const birthOf = async (id: string) => (await entityRow(db(), id))?.birth ?? null
 const rawCase = async (id: string) =>
   await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
 const revisionsOf = async (id: string) =>
-  await db().rows(db()
-    .select()
-    .from(rectificationCaseRevisions)
-    .where(eq(rectificationCaseRevisions.case_id, id)));
+  await db().rows(
+    db()
+      .select()
+      .from(rectificationCaseRevisions)
+      .where(eq(rectificationCaseRevisions.case_id, id)),
+  );
 async function problem(res: Response, status: number, code: string, finding?: string) {
   const body = (await res.json()) as { code: string; errors?: { code: string }[] };
   expect(res.status).toBe(status);
@@ -211,11 +215,11 @@ describe('adopt', () => {
     expect(done.birth.time_known).toBe('approximate');
     const rev = (await revisionsOf(k.id)).find((r) => r.reason === 'adopt');
     expect(rev?.snapshot.previous_birth).toMatchObject({ time_known: 'exact' });
-    const row = (await db().rows(db()
-      .select()
-      .from(auditEvents)
-      .where(eq(auditEvents.action, 'rectify.adopt'))))
-      .find((a) => a.target_id === k.id);
+    const row = (
+      await db().rows(
+        db().select().from(auditEvents).where(eq(auditEvents.action, 'rectify.adopt')),
+      )
+    ).find((a) => a.target_id === k.id);
     expect(row?.details).toEqual({
       window_ms: W.end - W.start,
       wrote_tz: false,
@@ -284,7 +288,9 @@ describe('adopt', () => {
     const text = lines.join('');
     for (const secret of ['Boston', 'rectified (MRE', 'America/New_York', `Pat ${n}`])
       expect(text).not.toContain(secret);
-    const rows = await db().rows(db().select().from(auditEvents).where(eq(auditEvents.target_id, k.id)));
+    const rows = await db().rows(
+      db().select().from(auditEvents).where(eq(auditEvents.target_id, k.id)),
+    );
     expect(rows.map((r) => r.action)).toContain('rectify.adopt');
     for (const r of rows)
       for (const v of Object.values(r.details)) expect(['number', 'boolean']).toContain(typeof v);
@@ -328,7 +334,9 @@ describe('adopt undo', () => {
     await c.ok(adopt(k.id, { birth_time: stamp(W.start + 4 * 60_000) }));
     const back = await c.ok<{ birth: EntityBirth | null }>(undo(k.id));
     expect(back.birth?.time_known).toBe('approximate'); // the second adoption's previous value is the first one's
-    expect(back.birth?.datetime).toBe(toOffsetTimestamp(W.start + 2 * 60_000, await instanceTz(s.ctx)));
+    expect(back.birth?.datetime).toBe(
+      toOffsetTimestamp(W.start + 2 * 60_000, await instanceTz(s.ctx)),
+    );
     expect(one?.reliability).toBe('C');
   });
 
@@ -342,10 +350,9 @@ describe('ownership', () => {
   it('is a plain 404 for another user, and for a trashed case', async () => {
     const p = await person();
     const k = await caseFor(p.id);
-    await db().exec(db()
-      .update(rectificationCases)
-      .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, k.id)));
+    await db().exec(
+      db().update(rectificationCases).set({ user_id: EVE }).where(eq(rectificationCases.id, k.id)),
+    );
     await problem(await adopt(k.id), 404, 'NOT_FOUND');
     await problem(await undo(k.id), 404, 'NOT_FOUND');
     expect(await birthOf(p.id)).toBeNull();
@@ -353,6 +360,8 @@ describe('ownership', () => {
     const mine = await caseFor(p.id);
     await c.ok(c.delete(`${BASE}/${mine.id}`));
     await problem(await adopt(mine.id), 404, 'NOT_FOUND');
-    expect((await db().row(db().select().from(entities).where(eq(entities.id, p.id))))?.birth).toBeNull();
+    expect(
+      (await db().row(db().select().from(entities).where(eq(entities.id, p.id))))?.birth,
+    ).toBeNull();
   });
 });

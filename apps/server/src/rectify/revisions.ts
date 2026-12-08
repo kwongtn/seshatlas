@@ -22,10 +22,12 @@ const summaryOf = (r: RevisionRow) => ({
 });
 
 const revisionRow = async (tx: Exec, caseId: string, revision: number): Promise<RevisionRow> => {
-  const r = await tx.row(tx
-    .select()
-    .from(revisions)
-    .where(and(eq(revisions.case_id, caseId), eq(revisions.revision, revision))));
+  const r = await tx.row(
+    tx
+      .select()
+      .from(revisions)
+      .where(and(eq(revisions.case_id, caseId), eq(revisions.revision, revision))),
+  );
   if (!r) throw notFound('Revision');
   return r;
 };
@@ -41,12 +43,15 @@ export const revisionsHandlers = {
   // shortcut: each snapshot is parsed for its counts (no JSON query is allowed); at most max_revisions_per_case rows, upgrade if lists get slow.
   'GET /api/rectify/cases/:id/revisions': async ({ params }, req) => {
     const row = await ownCase(req, params.id);
-    const items = (await req.app.db.rows(req.app.db
-      .select()
-      .from(revisions)
-      .where(eq(revisions.case_id, row.id))
-      .orderBy(desc(revisions.revision))))
-      .map(summaryOf);
+    const items = (
+      await req.app.db.rows(
+        req.app.db
+          .select()
+          .from(revisions)
+          .where(eq(revisions.case_id, row.id))
+          .orderBy(desc(revisions.revision)),
+      )
+    ).map(summaryOf);
     return { items };
   },
 
@@ -73,19 +78,22 @@ export const revisionsHandlers = {
       // The snapshot is read first: keeping the current state may drop the oldest `leave` revision, which could be this one.
       await writeRevision(app, tx, await liveRow(tx, uid(req), row.id), 'before_restore');
       // scope: by id after ownCase(req, id, { live: true })
-      await tx.exec(tx.update(cases)
-        .set({
-          answers: snap.answers,
-          settings: snap.settings,
-          packs: snap.packs,
-          selection: snap.selection,
-          engine_version: snap.engine_version,
-          summary: null,
-          input_hash: null,
-          updated_at: await reqNow(req),
-          updated_ms: app.clock(),
-        })
-        .where(eq(cases.id, row.id)));
+      await tx.exec(
+        tx
+          .update(cases)
+          .set({
+            answers: snap.answers,
+            settings: snap.settings,
+            packs: snap.packs,
+            selection: snap.selection,
+            engine_version: snap.engine_version,
+            summary: null,
+            input_hash: null,
+            updated_at: await reqNow(req),
+            updated_ms: app.clock(),
+          })
+          .where(eq(cases.id, row.id)),
+      );
       const after = await caseRow(tx, row.id);
       if (!after) throw notFound('Case');
       return after;

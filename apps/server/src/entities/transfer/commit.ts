@@ -75,8 +75,11 @@ async function freshPseudonym(
 async function writeAliases(tx: Exec, id: string, aliases: readonly string[]): Promise<void> {
   await tx.exec(tx.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
-    await tx.exec(tx.insert(entityAliases)
-      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position }))));
+    await tx.exec(
+      tx
+        .insert(entityAliases)
+        .values(aliases.map((alias, position) => ({ entity_id: id, alias, position }))),
+    );
 }
 
 /** Writes the entries: creates first (links wait until every row exists), then the merges. Returns the ids to re-index. */
@@ -106,8 +109,8 @@ async function writeEntities(
     const e = p.incoming;
     const id = p.finalId;
     const pseudonym = await freshPseudonym(tx, userId, e.type, taken);
-    await tx.exec(tx.insert(entities)
-      .values({
+    await tx.exec(
+      tx.insert(entities).values({
         id,
         user_id: userId,
         type: e.type,
@@ -130,7 +133,8 @@ async function writeEntities(
         created_at: e.created_at,
         updated_at: e.updated_at,
         deleted_at: null,
-      }));
+      }),
+    );
     await writeAliases(tx, id, c.aliases);
     for (const s of c.stories) await tx.exec(tx.insert(entityStories).values(s));
     for (const r of c.consents) await tx.exec(tx.insert(consentRecords).values(r));
@@ -139,14 +143,15 @@ async function writeEntities(
   for (const p of planned)
     if (p.create && p.finalId)
       for (const [position, l] of p.create.links.entries())
-        await tx.exec(tx.insert(entityLinks)
-          .values({
+        await tx.exec(
+          tx.insert(entityLinks).values({
             entity_id: p.finalId,
             target_id: l.target_id,
             relation: l.relation,
             note: l.note,
             position,
-          }));
+          }),
+        );
 
   for (const p of planned) {
     if (!p.merge?.result.changed) continue;
@@ -167,36 +172,45 @@ async function writeEntities(
       ...(r.patch.privacy_class !== undefined ? { privacy_class: r.patch.privacy_class } : {}),
       updated_at: now,
     };
-    await tx.exec(tx.update(entities)
-      .set(set)
-      .where(and(eq(entities.id, id), eq(entities.user_id, userId))));
+    await tx.exec(
+      tx
+        .update(entities)
+        .set(set)
+        .where(and(eq(entities.id, id), eq(entities.user_id, userId))),
+    );
     if (r.aliasesChanged) await writeAliases(tx, id, r.next.aliases);
     for (const s of r.storyAdds)
-      await tx.exec(tx.insert(entityStories)
-        .values({ ...s, entity_id: id }));
+      await tx.exec(tx.insert(entityStories).values({ ...s, entity_id: id }));
     for (const s of r.storyEdits)
-      await tx.exec(tx.update(entityStories)
-        .set({ date: s.date, text: s.text, tags: s.tags, updated_at: now })
-        .where(and(eq(entityStories.id, s.id), eq(entityStories.entity_id, id))));
+      await tx.exec(
+        tx
+          .update(entityStories)
+          .set({ date: s.date, text: s.text, tags: s.tags, updated_at: now })
+          .where(and(eq(entityStories.id, s.id), eq(entityStories.entity_id, id))),
+      );
     for (const l of r.linkAdds)
-      await tx.exec(tx.insert(entityLinks)
-        .values({
+      await tx.exec(
+        tx.insert(entityLinks).values({
           entity_id: id,
           target_id: l.target_id,
           relation: l.relation,
           note: l.note,
           position: l.position,
-        }));
+        }),
+      );
     for (const l of r.linkNotes)
-      await tx.exec(tx.update(entityLinks)
-        .set({ note: l.note })
-        .where(
-          and(
-            eq(entityLinks.entity_id, id),
-            eq(entityLinks.target_id, l.target_id),
-            eq(entityLinks.relation, l.relation),
+      await tx.exec(
+        tx
+          .update(entityLinks)
+          .set({ note: l.note })
+          .where(
+            and(
+              eq(entityLinks.entity_id, id),
+              eq(entityLinks.target_id, l.target_id),
+              eq(entityLinks.relation, l.relation),
+            ),
           ),
-        ));
+      );
     indexed.add(id);
     if (r.patch.name !== undefined || r.aliasesChanged) renamed.add(id);
   }
@@ -293,10 +307,12 @@ export async function commitPlan(
         // The plan was made before the awaits above: a target trashed or removed meanwhile is refused, not written to.
         for (const p of work.entities)
           if (p.merge) {
-            const t = await tx.row(tx
-              .select({ deleted_at: entities.deleted_at })
-              .from(entities)
-              .where(and(eq(entities.id, p.merge.target.id), eq(entities.user_id, userId))));
+            const t = await tx.row(
+              tx
+                .select({ deleted_at: entities.deleted_at })
+                .from(entities)
+                .where(and(eq(entities.id, p.merge.target.id), eq(entities.user_id, userId))),
+            );
             if (!t || t.deleted_at !== null)
               throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED });
           }
@@ -321,8 +337,8 @@ export async function commitPlan(
           work.readings.flatMap((r) => r.attachments),
         );
         for (const r of work.readings) await reindexReading(app, tx, r.front.id);
-        await tx.exec(tx.insert(auditEvents)
-          .values({
+        await tx.exec(
+          tx.insert(auditEvents).values({
             id: newId(),
             user_id: userId,
             actor: 'user',
@@ -341,15 +357,15 @@ export async function commitPlan(
               sha256: work.zipSha256,
             },
             created_at: now,
-          }));
+          }),
+        );
       });
     });
   } catch (e) {
     // under the file lock and only where no row of any account uses the file (another upload may have claimed it meanwhile)
     await removeUnreferencedFiles(app, created);
     // an id taken while the import ran: the person checks again, as for any other change
-    if (isUniqueViolation(e))
-      throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED, cause: e });
+    if (isUniqueViolation(e)) throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED, cause: e });
     throw e;
   }
   app.log.info(result, 'entity transfer imported');

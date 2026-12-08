@@ -158,7 +158,11 @@ async function snippetFields(
   ];
 }
 
-export async function listReadings(app: AppContext, userId: string, q: ListQuery): Promise<ListResult> {
+export async function listReadings(
+  app: AppContext,
+  userId: string,
+  q: ListQuery,
+): Promise<ListResult> {
   const { cursor, limit, sort, ...filter } = q;
   const own = await personalNames(app, userId);
   const hash = filterHash(filter);
@@ -196,16 +200,21 @@ export async function listReadings(app: AppContext, userId: string, q: ListQuery
   // scope: ids come from the page selected with the user filter above
   const byId = new Map(
     page.length
-      ? await Promise.all((await app.db.rows(app.db
-          .select()
-          .from(readings)
-          .where(
-            inArray(
-              readings.id,
-              page.map((r) => r.id),
-            ),
-          )))
-          .map(async (row) => [row.id, await toReading(app.db, row, false)] as const))
+      ? await Promise.all(
+          (
+            await app.db.rows(
+              app.db
+                .select()
+                .from(readings)
+                .where(
+                  inArray(
+                    readings.id,
+                    page.map((r) => r.id),
+                  ),
+                ),
+            )
+          ).map(async (row) => [row.id, await toReading(app.db, row, false)] as const),
+        )
       : [],
   );
   const items = page.flatMap((r) => byId.get(r.id) ?? []);
@@ -216,7 +225,10 @@ export async function listReadings(app: AppContext, userId: string, q: ListQuery
       const row = await app.db.rawRow<{ b: string | null; e: string | null }>(
         sql`SELECT interpretations AS b, entities AS e FROM readings_fts WHERE rowid = (SELECT seq FROM readings WHERE id = ${r.id})`,
       );
-      const s = snippet(filter.q, await snippetFields(app, userId, r, row?.b ?? '', row?.e ?? '', own));
+      const s = snippet(
+        filter.q,
+        await snippetFields(app, userId, r, row?.b ?? '', row?.e ?? '', own),
+      );
       if (s) snippets.set(r.id, s);
     }
   return { items, next_cursor: next ? encodeCursor(next) : null, snippets };

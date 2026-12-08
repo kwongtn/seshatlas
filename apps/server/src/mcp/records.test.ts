@@ -4,6 +4,7 @@
 // no log line with a token, a question or a name.
 import { Writable } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { createLogger } from '../log.js';
 import { connect } from '../oauth/testing.js';
 import { T0, type TestServer, testServer } from '../test/harness.js';
@@ -20,7 +21,6 @@ import {
   scopesExcept,
   sha256,
 } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 const lines: string[] = [];
 let srv: TestServer;

@@ -1,8 +1,8 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 import { describe, expect, it } from 'vitest';
+import { sqliteClient } from '../db/sqlite.js';
 import { testServer } from '../test/harness.js';
 import { connect, exchange, grantCode, refresh, register } from './testing.js';
-import { sqliteClient } from '../db/sqlite.js';
 
 describe('oauth housekeeping and small RFC points', () => {
   it('accepts the Basic scheme in any case (RFC 7617)', async () => {

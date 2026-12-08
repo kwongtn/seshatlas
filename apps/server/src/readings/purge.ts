@@ -50,13 +50,14 @@ export async function readingPurgePlan(
 ): Promise<{ purged: ReadingPurged; files: { sha: string; ext: string }[] }> {
   const n = async (
     table: typeof revisions | typeof interpretations | typeof predictions | typeof followups,
-  ) => (await db.row(db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id))))?.n ?? 0;
+  ) =>
+    (await db.row(db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id))))?.n ??
+    0;
   const owned = ownedBy(db, row.id);
   // scope: owned: attachments of the reading the caller already proved to be theirs
-  const files = await db.rows(db
-    .select({ sha: attachments.sha256, ext: attachments.ext })
-    .from(attachments)
-    .where(owned));
+  const files = await db.rows(
+    db.select({ sha: attachments.sha256, ext: attachments.ext }).from(attachments).where(owned),
+  );
   return {
     purged: {
       revisions: await n(revisions),
@@ -88,8 +89,13 @@ export async function deleteReadingRows(
         AND name IN (SELECT name FROM reading_tags WHERE reading_id = ${row.id})
         AND name NOT IN (SELECT name FROM reading_tags WHERE reading_id <> ${row.id})`);
   // scope: by id of the reading the caller already proved to be theirs
-  await tx.exec(tx.delete(readings)
-    .where(and(eq(readings.id, row.id), o.trashedOnly ? isNotNull(readings.deleted_at) : undefined)));
+  await tx.exec(
+    tx
+      .delete(readings)
+      .where(
+        and(eq(readings.id, row.id), o.trashedOnly ? isNotNull(readings.deleted_at) : undefined),
+      ),
+  );
 }
 
 /** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
@@ -106,16 +112,17 @@ export async function purgeReading(
   const { purged, files } = await readingPurgePlan(app.db, row);
   await app.db.tx(async (tx) => {
     await deleteReadingRows(tx, row);
-    await tx.exec(tx.insert(tombstones)
-      .values({
+    await tx.exec(
+      tx.insert(tombstones).values({
         id: newId(),
         record_type: 'reading',
         record_id: row.id,
         purged_at: now,
         user_id: row.user_id,
-      }));
-    await tx.exec(tx.insert(auditEvents)
-      .values({
+      }),
+    );
+    await tx.exec(
+      tx.insert(auditEvents).values({
         id: newId(),
         user_id: row.user_id,
         actor: 'user',
@@ -124,7 +131,8 @@ export async function purgeReading(
         target_id: row.id,
         details: purged,
         created_at: now,
-      }));
+      }),
+    );
   });
   await removeUnreferencedFiles(app, files);
   await checkpointWal(app);

@@ -61,15 +61,21 @@ export function attachmentView(a: AttachmentRow): AttachmentView {
 }
 
 /** Names of the live entities among `ids` (a trashed entity's name is not shown anywhere). */
-export async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<Map<string, string>> {
+export async function liveEntityNames(
+  db: Exec,
+  ids: readonly string[],
+): Promise<Map<string, string>> {
   if (!ids.length) return new Map();
   // scope: names of entity ids of readings the caller already loaded
   return new Map(
-    (await db.rows(db
-      .select({ id: entities.id, name: entities.name })
-      .from(entities)
-      .where(and(inArray(entities.id, [...new Set(ids)]), isNull(entities.deleted_at)))))
-      .map((e) => [e.id, e.name]),
+    (
+      await db.rows(
+        db
+          .select({ id: entities.id, name: entities.name })
+          .from(entities)
+          .where(and(inArray(entities.id, [...new Set(ids)]), isNull(entities.deleted_at))),
+      )
+    ).map((e) => [e.id, e.name]),
   );
 }
 
@@ -159,27 +165,34 @@ export function followupView(f: typeof followups.$inferSelect): FollowUp {
   };
 }
 
-export async function acceptedInterpretations(db: Exec, readingId: string): Promise<InterpretationRow[]> {
-  return await db.rows(db
-    .select()
-    .from(interpretations)
-    .where(and(eq(interpretations.reading_id, readingId), acceptedInterpretation))
-    .orderBy(asc(interpretations.created_at), asc(interpretations.id)));
+export async function acceptedInterpretations(
+  db: Exec,
+  readingId: string,
+): Promise<InterpretationRow[]> {
+  return await db.rows(
+    db
+      .select()
+      .from(interpretations)
+      .where(and(eq(interpretations.reading_id, readingId), acceptedInterpretation))
+      .orderBy(asc(interpretations.created_at), asc(interpretations.id)),
+  );
 }
 
 /** Predictions of accepted, non-deleted interpretations (P10). */
 export async function visiblePredictions(db: Exec, interpretationIds: string[]) {
   if (!interpretationIds.length) return [];
-  return await db.rows(db
-    .select()
-    .from(predictions)
-    .where(
-      and(
-        inArray(predictions.interpretation_id, interpretationIds),
-        isNull(predictions.deleted_at),
-      ),
-    )
-    .orderBy(asc(predictions.created_at), asc(predictions.id)));
+  return await db.rows(
+    db
+      .select()
+      .from(predictions)
+      .where(
+        and(
+          inArray(predictions.interpretation_id, interpretationIds),
+          isNull(predictions.deleted_at),
+        ),
+      )
+      .orderBy(asc(predictions.created_at), asc(predictions.id)),
+  );
 }
 
 export async function readingDetail(
@@ -228,30 +241,37 @@ export async function readingDetail(
     };
   });
   // scope: photos of a reading the caller already loaded
-  const atts = await db.rows(db
-    .select()
-    .from(attachments)
-    .where(
-      and(
-        eq(attachments.owner_type, 'reading'),
-        eq(attachments.owner_id, reading.id),
-        isNull(attachments.deleted_at),
-      ),
-    )
-    .orderBy(asc(attachments.created_at), asc(attachments.id)));
+  const atts = await db.rows(
+    db
+      .select()
+      .from(attachments)
+      .where(
+        and(
+          eq(attachments.owner_type, 'reading'),
+          eq(attachments.owner_id, reading.id),
+          isNull(attachments.deleted_at),
+        ),
+      )
+      .orderBy(asc(attachments.created_at), asc(attachments.id)),
+  );
   const interps = await acceptedInterpretations(db, reading.id);
   const preds = await visiblePredictions(
     db,
     interps.map((i) => i.id),
   );
-  const fus = await db.rows(db
-    .select()
-    .from(followups)
-    .where(and(eq(followups.reading_id, reading.id), isNull(followups.deleted_at)))
-    .orderBy(asc(followups.recorded_ms), asc(followups.id)));
+  const fus = await db.rows(
+    db
+      .select()
+      .from(followups)
+      .where(and(eq(followups.reading_id, reading.id), isNull(followups.deleted_at)))
+      .orderBy(asc(followups.recorded_ms), asc(followups.id)),
+  );
   const revisionCount =
-    (await db.row(db.select({ n: count() }).from(revisions).where(eq(revisions.reading_id, reading.id))))
-      ?.n ?? 1;
+    (
+      await db.row(
+        db.select({ n: count() }).from(revisions).where(eq(revisions.reading_id, reading.id)),
+      )
+    )?.n ?? 1;
   return {
     reading,
     querent_name: (await liveEntityNames(db, querentId(reading))).values().next().value ?? null,
@@ -263,7 +283,7 @@ export async function readingDetail(
     predictions: preds.map(predictionView),
     followups: fus.map(followupView),
     revision_count: Math.max(1, revisionCount),
-    ...await readingMethodView(app, reading, userId),
+    ...(await readingMethodView(app, reading, userId)),
     method_pack: await readingMethodPack(app, userId, reading, chain),
   };
 }
@@ -280,53 +300,63 @@ export async function readingSummaries(
   const db = app.db;
   const ids = list.map((r) => r.id);
   // scope: photos of readings in the caller's own list
-  const photoRows = await db.rows(db
-    .select({
-      owner: attachments.owner_id,
-      id: attachments.id,
-      n: sql<number>`count(*) over (partition by ${attachments.owner_id})`,
-    })
-    .from(attachments)
-    .where(
-      and(
-        eq(attachments.owner_type, 'reading'),
-        inArray(attachments.owner_id, ids),
-        isNull(attachments.deleted_at),
-      ),
-    )
-    .orderBy(asc(attachments.created_at), asc(attachments.id)));
+  const photoRows = await db.rows(
+    db
+      .select({
+        owner: attachments.owner_id,
+        id: attachments.id,
+        n: sql<number>`count(*) over (partition by ${attachments.owner_id})`,
+      })
+      .from(attachments)
+      .where(
+        and(
+          eq(attachments.owner_type, 'reading'),
+          inArray(attachments.owner_id, ids),
+          isNull(attachments.deleted_at),
+        ),
+      )
+      .orderBy(asc(attachments.created_at), asc(attachments.id)),
+  );
   const photos = new Map<string, { first: string; n: number }>();
   for (const p of photoRows) if (!photos.has(p.owner)) photos.set(p.owner, { first: p.id, n: p.n });
   const interpCounts = new Map(
-    (await db.rows(db
-      .select({ id: interpretations.reading_id, n: count() })
-      .from(interpretations)
-      .where(and(inArray(interpretations.reading_id, ids), acceptedInterpretation))
-      .groupBy(interpretations.reading_id)))
-      .map((r) => [r.id, r.n]),
+    (
+      await db.rows(
+        db
+          .select({ id: interpretations.reading_id, n: count() })
+          .from(interpretations)
+          .where(and(inArray(interpretations.reading_id, ids), acceptedInterpretation))
+          .groupBy(interpretations.reading_id),
+      )
+    ).map((r) => [r.id, r.n]),
   );
   const openCounts = new Map(
-    (await db.rows(db
-      .select({ id: predictions.reading_id, n: count() })
-      .from(predictions)
-      .innerJoin(interpretations, eq(interpretations.id, predictions.interpretation_id))
-      .where(
-        and(
-          inArray(predictions.reading_id, ids),
-          eq(predictions.status, 'open'),
-          isNull(predictions.deleted_at),
-          acceptedInterpretation,
-        ),
+    (
+      await db.rows(
+        db
+          .select({ id: predictions.reading_id, n: count() })
+          .from(predictions)
+          .innerJoin(interpretations, eq(interpretations.id, predictions.interpretation_id))
+          .where(
+            and(
+              inArray(predictions.reading_id, ids),
+              eq(predictions.status, 'open'),
+              isNull(predictions.deleted_at),
+              acceptedInterpretation,
+            ),
+          )
+          .groupBy(predictions.reading_id),
       )
-      .groupBy(predictions.reading_id)))
-      .map((r) => [r.id, r.n]),
+    ).map((r) => [r.id, r.n]),
   );
   const outcomes = new Map<string, ReadingSummary['latest_outcome']>();
-  for (const f of await db.rows(db
-    .select({ id: followups.reading_id, outcome: followups.outcome })
-    .from(followups)
-    .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
-    .orderBy(desc(followups.recorded_ms), desc(followups.id))))
+  for (const f of await db.rows(
+    db
+      .select({ id: followups.reading_id, outcome: followups.outcome })
+      .from(followups)
+      .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
+      .orderBy(desc(followups.recorded_ms), desc(followups.id)),
+  ))
     if (!outcomes.has(f.id)) outcomes.set(f.id, f.outcome);
   const querentNames = await liveEntityNames(db, list.flatMap(querentId));
 
