@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The personal prompt pack `user-prompts` (ADR-0041): create, edit, version, trash and restore through the
 // API; the blocks join the catalog and the bundle; variables go through the same redaction and consent gate.
 import type {
@@ -12,6 +13,7 @@ import type {
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -52,7 +54,7 @@ describe('blocks and templates', () => {
       body: 'Speak plainly.',
     });
     expect(cat.blocks.some((x) => x.pack_ref.startsWith('default-prompts@'))).toBe(true);
-    const audit = s.ctx.db.$client
+    const audit = sqliteClient(s.ctx.db)
       .prepare("SELECT target_id, details FROM audit_events WHERE action = 'prompt.block.create'")
       .all() as { target_id: string | null; details: string }[];
     expect(audit).toHaveLength(1);

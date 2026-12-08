@@ -181,7 +181,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
         ? sql`r.occurred_ms DESC, r.id DESC`
         : sql`r.occurred_ms ASC, r.id ASC`;
   const offset = sort === 'relevance' ? (c?.o ?? 0) : 0;
-  const rows = app.db.all<{ id: string; occurred_ms: number }>(
+  const rows = await app.db.rawRows<{ id: string; occurred_ms: number }>(
     sql`SELECT r.id AS id, r.occurred_ms AS occurred_ms FROM ${from} WHERE ${sql.join(where, sql` AND `)}
         ORDER BY ${order} LIMIT ${limit + 1} OFFSET ${offset}`,
   );
@@ -196,7 +196,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
   // scope: ids come from the page selected with the user filter above
   const byId = new Map(
     page.length
-      ? app.db
+      ? (await app.db.rows(app.db
           .select()
           .from(readings)
           .where(
@@ -204,8 +204,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
               readings.id,
               page.map((r) => r.id),
             ),
-          )
-          .all()
+          )))
           .map((row) => [row.id, toReading(app.db, row, false)])
       : [],
   );
@@ -214,7 +213,7 @@ export function listReadings(app: AppContext, userId: string, q: ListQuery): Lis
   if (filter.q)
     for (const r of items) {
       // scope: rowid of an item of the caller's own page
-      const row = app.db.get<{ b: string | null; e: string | null }>(
+      const row = await app.db.rawRow<{ b: string | null; e: string | null }>(
         sql`SELECT interpretations AS b, entities AS e FROM readings_fts WHERE rowid = (SELECT seq FROM readings WHERE id = ${r.id})`,
       );
       const s = snippet(filter.q, snippetFields(app, userId, r, row?.b ?? '', row?.e ?? '', own));

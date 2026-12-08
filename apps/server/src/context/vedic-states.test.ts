@@ -425,7 +425,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     );
   };
   const notImported = () =>
-    expect(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'vedic-alt')).all()).toHaveLength(
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'vedic-alt')))).toHaveLength(
       0,
     );
   let person: EntityView;
@@ -527,7 +527,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     const own = (await chart(person.id))?.payload as VedicPayload | null;
     expect(own?.pack.school).toBe('alt-school');
     // the pack goes away behind the person's back (a restored mirror, a removed folder): the built-in stands in
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-alt')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-alt')));
     s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('SCHOOL_UNKNOWN', 'school_unknown'));
     const view = await c.ok<{
@@ -553,7 +553,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     await c.ok(c.patch('/api/settings/charts', { vedic: { year_length: 'alt-year' } }));
     const alt = (await chart(person.id))?.payload as VedicPayload | null;
     expect(alt?.dasha.year_length).toEqual({ id: 'alt-year', days: 360.5 });
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-alt')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-alt')));
     s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('OPTION_INVALID', 'option_invalid'));
     await c.ok(c.patch('/api/settings/charts', { vedic: { year_length: null } }));
@@ -582,7 +582,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         ['OPTION_INVALID', '/body/charts/vedic/year_length'],
       ]);
       // the pack is gone behind the person's back: the saved value is stale, and a save that does not touch it goes through
-      s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-alt')).run();
+      await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-alt')));
       s.ctx.packs.reload();
       const cur = await settings();
       const other = await c.put('/api/settings', {
@@ -599,9 +599,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess', async () => {
-    const before = s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'vedic-default')).all();
+    const before = await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'vedic-default')));
     expect(before).toHaveLength(1);
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-default')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'vedic-default')));
     s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
@@ -616,7 +616,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         'vedic',
       ]);
     } finally {
-      for (const row of before) s.ctx.db.insert(packs).values(row).run();
+      for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
       s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');

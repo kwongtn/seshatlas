@@ -108,7 +108,7 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
   ).id;
 }
 const stored = (id = entityId) =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -117,8 +117,7 @@ const stored = (id = entityId) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, 'human-design'),
       ),
-    )
-    .all();
+    ));
 
 type Profile = 'none' | 'pseudonymize' | 'strip';
 interface Case {
@@ -241,9 +240,9 @@ async function configure(
   );
 }
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
 const body = (over: Over = {}) => ({

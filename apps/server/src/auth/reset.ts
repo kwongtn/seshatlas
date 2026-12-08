@@ -30,13 +30,12 @@ export function issueReset(
 ): { id: string; token: string; expires_ms: number } {
   const nowMs = req.app.clock();
   const at = reqNow(req);
-  for (const r of db
+  for (const r of await db.rows(db
     .select()
     .from(invites)
-    .where(and(isNull(invites.used_at), isNull(invites.revoked_at)))
-    .all())
+    .where(and(isNull(invites.used_at), isNull(invites.revoked_at)))))
     if (kindOf(r.id) === 'reset' && resetTarget(r.id) === accountId)
-      db.update(invites).set({ revoked_at: at }).where(eq(invites.id, r.id)).run();
+      await db.exec(db.update(invites).set({ revoked_at: at }).where(eq(invites.id, r.id)));
   return issueLink(db, {
     id: newResetId(accountId),
     role: 'member',
@@ -55,21 +54,19 @@ export async function acceptReset(req: Req, body: AcceptResetBody): Promise<stri
   const id = row ? resetTarget(row.id) : undefined;
   if (!row || !id) throw new AppError('INVITE_INVALID');
   const active = (db: Exec) =>
-    db
+    await db.row(db
       .select({ id: users.id })
       .from(users)
-      .where(and(eq(users.id, id), eq(users.status, 'active')))
-      .get();
+      .where(and(eq(users.id, id), eq(users.status, 'active'))));
   if (!active(app.db)) throw new AppError('INVITE_INVALID'); // a disabled account cannot be reset into
   const hash = await hashPassphrase(body.passphrase, app.argon);
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     const nowMs = app.clock();
     const now = reqNow(req);
     if (!active(tx) || !claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
-    tx.update(users)
+    await tx.exec(tx.update(users)
       .set({ passphrase_hash: hash, updated_at: now, last_login_ms: nowMs })
-      .where(eq(users.id, id))
-      .run();
+      .where(eq(users.id, id)));
     revokeAccess(app, tx, id); // before the new session exists, or it would be revoked too
     writeAudit(tx, app, {
       userId: id,

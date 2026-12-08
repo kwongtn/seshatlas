@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // seshatctl export/import mirror and backup on temp data dirs, run as a real process (tsx).
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -190,7 +191,7 @@ test('backup honours the age recipient; backup decrypt restores it, and refuses 
 test('mcp token acts for the only account, and with two accounts must be told whose with --user', async () => {
   const data = join(tmp, 'mcp-data');
   const app = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
-  const add = app.db.$client.prepare(
+  const add = sqliteClient(app.db).prepare(
     "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES (?, 'h', 'member', ?, ?, 'now', 'now')",
   );
   add.run('u-ada', 'ada', 'ada');
@@ -200,7 +201,7 @@ test('mcp token acts for the only account, and with two accounts must be told wh
   expect(one).toMatchObject({ code: 0, stdout: expect.stringMatching(/^slp_/) });
 
   const again = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
-  again.db.$client
+  sqliteClient(again.db)
     .prepare(
       "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES ('u-bea', 'h', 'member', 'bea', 'bea', 'now', 'now')",
     )
@@ -216,7 +217,7 @@ test('mcp token acts for the only account, and with two accounts must be told wh
   expect(named).toMatchObject({ code: 0, stdout: expect.stringMatching(/^slp_/) });
   const check = await openDataDir(data, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
   expect(
-    check.db.$client.prepare('SELECT DISTINCT user_id FROM oauth_clients ORDER BY user_id').all(),
+    sqliteClient(check.db).prepare('SELECT DISTINCT user_id FROM oauth_clients ORDER BY user_id').all(),
   ).toEqual([{ user_id: 'u-ada' }, { user_id: 'u-bea' }]);
   closeDataDir(check);
 
@@ -230,7 +231,7 @@ test('export mirror --user, users export and import mirror --as work on a data d
   const dest = join(tmp, 'multi-dest');
   const opts = { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' } as const;
   const add = (app: Awaited<ReturnType<typeof openDataDir>>, id: string, name: string) =>
-    app.db.$client
+    sqliteClient(app.db)
       .prepare(
         "INSERT INTO users (id, passphrase_hash, role, username, username_key, created_at, updated_at) VALUES (?, 'h', 'member', ?, ?, '2026-10-31T00:00:00+08:00', '2026-10-31T00:00:00+08:00')",
       )
@@ -320,7 +321,7 @@ test('export mirror --user, users export and import mirror --as work on a data d
   expect(done.stdout).toContain('reset link');
   const check = await openDataDir(dest, opts);
   expect(
-    check.db.$client
+    sqliteClient(check.db)
       .prepare('SELECT id, username, role, passphrase_hash FROM users ORDER BY username')
       .all(),
   ).toEqual([

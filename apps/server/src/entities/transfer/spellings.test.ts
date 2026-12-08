@@ -10,7 +10,7 @@ import { dump, importOk, importZip, transferZip } from './testing.js';
 let s: TestServer;
 let c: TestClient;
 
-const row = (id: string) => s.ctx.db.select().from(entities).where(eq(entities.id, id)).get();
+const row = (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const make = async (body: Record<string, unknown>) =>
   (await c.ok<{ id: string }>(c.post('/api/entities', { type: 'person', ...body }), 201)).id;
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
@@ -95,7 +95,7 @@ describe('import', () => {
     const text = JSON.stringify(dump(s));
     expect(text).not.toContain('Vexilbrook');
     expect(text).not.toContain('ווקסיל');
-    const made = s.ctx.db.select().from(entities).where(eq(entities.name, 'Stand In Person')).get();
+    const made = await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.name, 'Stand In Person')));
     expect(made).toBeDefined();
     expect(made?.spellings).toBeNull();
   });

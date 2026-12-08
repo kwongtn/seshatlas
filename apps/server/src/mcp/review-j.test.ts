@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M4.1 independent review (findings J*). Each block names the attack; a test that fails is a confirmed hole.
 import { Writable } from 'node:stream';
 import { type ConnectedApp, type PermissionRequestView, routes } from '@seshatlas/core';
@@ -17,6 +18,7 @@ import {
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { count, newReading, pinClock, sql, tick, tokenWith } from './fixtures-a.js';
 import { localToken, rpc } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 afterAll(() => Promise.all(servers.map((s) => s.close())));
@@ -115,7 +117,7 @@ describe('switch off: nothing answers differently from a path that does not exis
       body: JSON.stringify({ client_name: 'x', redirect_uris: ['http://localhost:7777/cb'] }),
     });
     expect(reg.status).toBe(404);
-    const n = srv.ctx.db.$client.prepare('select count(*) as n from oauth_clients').get() as {
+    const n = sqliteClient(srv.ctx.db).prepare('select count(*) as n from oauth_clients').get() as {
       n: number;
     };
     expect(n.n).toBe(0);
@@ -656,12 +658,12 @@ describe('migration 0006 on a populated database', () => {
       approve: { decision: 'approve', scopes: ['context:read', 'readings:read'] },
     });
     const local = await tokenWith(first.client, ['context:read', 'packs:read']);
-    const before = first.ctx.db.$client
+    const before = sqliteClient(first.ctx.db)
       .prepare('select id, scopes from oauth_clients order by id')
       .all();
-    const doc = first.ctx.db.$client.prepare('select data from settings').get();
+    const doc = sqliteClient(first.ctx.db).prepare('select data from settings').get();
     const file = `${first.dir}/db.sqlite`;
-    first.ctx.db.$client.close();
+    sqliteClient(first.ctx.db).close();
     // 2. Take the database back to how 0005 left it (what the owner's file looks like before the upgrade): 0006 and
     //    0007 (registered_from, ADR-0035), 0008 (user_prompts, ADR-0041) and 0009 (user_annotations, ADR-0043) undone,
     //    and their records removed so they run again.
@@ -725,21 +727,21 @@ describe('migration 0006 on a populated database', () => {
       expect((await app.request('/.well-known/oauth-protected-resource')).status).toBe(404);
       // nothing was lost
       expect(
-        ctx.db.$client.prepare('select id, scopes from oauth_clients order by id').all(),
+        sqliteClient(ctx.db).prepare('select id, scopes from oauth_clients order by id').all(),
       ).toEqual(before);
-      expect(ctx.db.$client.prepare('select data from settings').get()).toEqual(doc);
+      expect(sqliteClient(ctx.db).prepare('select data from settings').get()).toEqual(doc);
       expect(
-        ctx.db.$client
+        sqliteClient(ctx.db)
           .prepare('select requested_scopes from oauth_clients where id = ?')
           .get(local.id),
       ).toEqual({
         requested_scopes: '["context:read","packs:read"]',
       });
       for (const t of ['permission_requests', 'client_scope_usage'])
-        expect(ctx.db.$client.prepare(`select count(*) as n from ${t}`).get()).toEqual({ n: 0 });
+        expect(sqliteClient(ctx.db).prepare(`select count(*) as n from ${t}`).get()).toEqual({ n: 0 });
       // 0007: an app registered before the column existed has no network label ("unknown"), never a made-up one.
       expect(
-        ctx.db.$client
+        sqliteClient(ctx.db)
           .prepare('select count(*) as n from oauth_clients where registered_from is not null')
           .get(),
       ).toEqual({ n: 0 });
@@ -761,7 +763,7 @@ describe('migration 0006 on a populated database', () => {
       expect(cat.items.map((i) => i.scopes.join())).toEqual(['readings:read']);
       void now;
     } finally {
-      ctx.db.$client.close();
+      sqliteClient(ctx.db).close();
     }
   }, 60_000);
 });

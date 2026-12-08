@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Entity-transfer import, the hardening round (ET.2 review): P10 for agent texts, a refusal of consent that survives, no client
 // sessions, photos that are stored as an upload is stored, the files of a failed commit, and a reader that lets the server breathe.
 import { existsSync, statSync } from 'node:fs';
@@ -17,13 +18,14 @@ import {
 import { type TestClient, type TestServer, testServer } from '../../test/harness.js';
 import { dump, importOk, importZip, photo, sha, transferZip, tree } from './testing.js';
 import { readTransferZip } from './zip-read.js';
+import { sqliteClient } from '../../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
 let g: TestClient & { readonly userId: string };
 let uid: string;
 
-const row = (id: string) => s.ctx.db.select().from(entities).where(eq(entities.id, id)).get();
+const row = (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
   action: 'merge',
   into,
@@ -61,7 +63,7 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_MAX_USERS: '10' });
   c = s.client;
   await c.setup('Ada');
-  uid = s.ctx.db.$client
+  uid = sqliteClient(s.ctx.db)
     .prepare('SELECT id FROM users ORDER BY created_at LIMIT 1')
     .pluck()
     .get() as string;
@@ -109,11 +111,10 @@ describe('P10: a text an agent wrote arrives pending', () => {
       severity: 'warning',
       params: { count: 4, changed: 3 },
     });
-    const rows = s.ctx.db
+    const rows = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(interpretations)
-      .where(eq(interpretations.reading_id, rid))
-      .all();
+      .where(eq(interpretations.reading_id, rid)));
     const by = (id: string) => rows.find((r) => r.id === id);
     expect(by(ids.human)).toMatchObject({ status: 'accepted', author_type: 'human' });
     for (const id of [ids.agentAccepted, ids.agentRejected, ids.agentPending, ids.agentManual])
@@ -188,7 +189,7 @@ describe('a refusal of consent', () => {
     expect(row(granter)?.consent).toBeNull();
     // the history is carried for both
     expect(
-      s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, refuser)).all(),
+      await s.ctx.db.rows(s.ctx.db.select().from(consentRecords).where(eq(consentRecords.entity_id, refuser))),
     ).toHaveLength(1);
     // the entry that refused is not exportable to a model here
     const view = await c.ok<{ entity: { consent: unknown } }>(c.get(`/api/entities/${refuser}`));
@@ -291,16 +292,15 @@ describe('client sessions never travel', () => {
     expect(dry.blocking).toBe(false);
     expect(dry.attachments).toEqual({ count: 0, bytes: 0 });
     await importOk(c, zip, {}, false);
-    expect(s.ctx.db.select().from(readings).where(eq(readings.id, sid)).get()).toBeUndefined();
-    expect(s.ctx.db.select().from(readings).where(eq(readings.id, plain)).get()).toMatchObject({
+    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, sid)))).toBeUndefined();
+    expect(await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, plain)))).toMatchObject({
       kind: 'reading',
     });
     expect(
-      s.ctx.db
+      (await s.ctx.db.rows(s.ctx.db
         .select()
         .from(attachments)
-        .where(eq(attachments.user_id, uid))
-        .all()
+        .where(eq(attachments.user_id, uid))))
         .some((a) => a.owner_id === sid),
     ).toBe(false);
   });
@@ -355,11 +355,10 @@ describe('photos', () => {
 
     const done = await importOk(c, zip, {}, false);
     expect(done.committed).toMatchObject({ readings_imported: 1, attachments_added: 1 });
-    const rows = s.ctx.db
+    const rows = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(attachments)
-      .where(and(eq(attachments.owner_id, rid), eq(attachments.user_id, uid)))
-      .all();
+      .where(and(eq(attachments.owner_id, rid), eq(attachments.user_id, uid))));
     expect(rows).toHaveLength(1);
     const a = rows[0];
     const out = (await reencode(Buffer.from(jpeg), false)).data;
@@ -448,7 +447,7 @@ describe('the files of a commit', () => {
       () => importZip(c, claimed.zip, {}, false),
       () => {
         // another account's photo row claims the same file after it was written
-        s.ctx.db.$client
+        sqliteClient(s.ctx.db)
           .prepare(
             "INSERT INTO attachments (id, user_id, owner_type, owner_id, kind, mime, bytes, sha256, ext, width, height, caption, exif_stripped, created_at, deleted_at) VALUES (?, ?, 'entity', ?, 'photo', 'image/webp', 1, ?, 'webp', 1, 1, NULL, 1, 'x', NULL)",
           )

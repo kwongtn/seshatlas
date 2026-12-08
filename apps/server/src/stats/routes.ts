@@ -64,12 +64,12 @@ export function statsReadings(
   // scope: where is filterConditions(userId, ...) built above
   const ids = sql`SELECT r.id FROM readings r WHERE ${where}`;
   // scope: where is filterConditions(userId, ...) built above
-  const rows = app.db.all<ReadingRow>(
+  const rows = await app.db.rawRows<ReadingRow>(
     sql`SELECT r.id, r.method, r.deck_ref, r.deck_id, r.spread_ref, r.querent_key, r.occurred_at, r.tz,
           r.question_category FROM readings r WHERE ${where}`,
   );
   const tags = new Map<string, string[]>();
-  for (const t of app.db.all<{ reading_id: string; name: string }>(
+  for (const t of await app.db.rawRows<{ reading_id: string; name: string }>(
     sql`SELECT reading_id, name FROM reading_tags WHERE reading_id IN (${ids}) ORDER BY position`,
   ))
     (tags.get(t.reading_id) ?? tags.set(t.reading_id, []).get(t.reading_id))?.push(t.name);
@@ -83,7 +83,7 @@ export function statsReadings(
   });
   const cellsOf = cached((key: string) => gridCells(app, key));
   const byReading = new Map(rows.map((r) => [r.id, r]));
-  for (const p of app.db.all<{
+  for (const p of await app.db.rawRows<{
     reading_id: string;
     role: StatsReading['placements'][number]['role'];
     card_ref: string;
@@ -117,7 +117,7 @@ export function statsReadings(
     });
   }
   const interps = new Map<string, StatsReading['interpretations'][number][]>();
-  for (const i of app.db.all<{
+  for (const i of await app.db.rawRows<{
     id: string;
     reading_id: string;
     author: string;
@@ -146,7 +146,7 @@ export function statsReadings(
     });
   }
   const followups = new Map<string, StatsReading['followups'][number][]>();
-  for (const f of app.db.all<{
+  for (const f of await app.db.rawRows<{
     reading_id: string;
     prediction_id: string | null;
     interpretation_id: string | null;

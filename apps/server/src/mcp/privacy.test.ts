@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // What a connected app can learn about people (SPEC §9, P7; ADR-0022): with redaction on, no read tool or
 // resource shows a name, alias, email or phone number; search is not an oracle for them; client entities and
 // trashed records do not exist for an app; birth data is coarsened; an app cannot choose its own profile.
@@ -15,6 +16,7 @@ import {
   scopesExcept,
   withTrailer,
 } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 let w: World;
@@ -528,7 +530,7 @@ describe('birth data', () => {
 describe('an app cannot choose its profile', () => {
   it('rejects a redaction_profile argument as unknown, and writes no export for it', async () => {
     const { token } = await tokenFor(srv, { redaction_profile: 'pseudonymize' });
-    const before = srv.ctx.db.$client.prepare('SELECT count(*) AS n FROM export_records').get() as {
+    const before = sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as {
       n: number;
     };
     const flat = await tool(token, 'get_context_bundle', {
@@ -554,7 +556,7 @@ describe('an app cannot choose its profile', () => {
       expect(r.isError, name).toBe(true);
       expect(leak(r.rpc.raw), name).toBeUndefined();
     }
-    const after = srv.ctx.db.$client.prepare('SELECT count(*) AS n FROM export_records').get() as {
+    const after = sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as {
       n: number;
     };
     expect(after.n).toBe(before.n);
@@ -580,7 +582,7 @@ describe('client entities with can_see_clients', () => {
   let seerPseudo: string;
   let clara: EntityView;
   const exportCount = () =>
-    (srv.ctx.db.$client.prepare('SELECT count(*) AS n FROM export_records').get() as { n: number })
+    (sqliteClient(srv.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as { n: number })
       .n;
 
   beforeAll(async () => {

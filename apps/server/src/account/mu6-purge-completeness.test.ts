@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.6b guard: deleting an account leaves no row of it in ANY table (docs/ideas/multi-user.md T18, ADR-0116). The tables are read from the
 // drizzle objects in db/schema.ts, not from a list, so a new table forces a decision: it must carry a `user_id`, point (by a foreign key)
 // at a table that does, or be named below with a reason. The rows of account A are snapshotted BEFORE the purge (a dangling child cannot
@@ -14,6 +15,7 @@ import { recordScopeUse } from '../oauth/permissions.js';
 import { purgeAccount } from '../people/purge.js';
 import { buildWorld, type World } from '../test/cross-user/run.js';
 import { PASSPHRASE } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 /** Tables no account owns. A new one is a decision: add it here with the reason, or give it a `user_id` or a foreign key. */
 const GLOBAL: Record<string, string> = {
@@ -45,7 +47,7 @@ interface Classified {
 }
 
 let w: World;
-const raw = () => w.srv.ctx.db.$client;
+const raw = () => sqliteClient(w.srv.ctx.db);
 
 beforeAll(async () => {
   pinClock();

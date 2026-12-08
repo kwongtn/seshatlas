@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The `property` facts through the mirror (MM.7.1; SPEC P5, 5.9): a property entity's facing and period survive an
 // export and an import byte for byte, nothing is written for an entity without them, and a file that puts them on
 // another type is refused (as is any key the strict Entity does not know: an older build cannot read a newer mirror).
@@ -11,6 +12,7 @@ import { type TestServer, testServer } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { MirrorError } from './format.js';
 import { importMirror } from './import.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let a: TestServer;
 let b: TestServer;
@@ -28,7 +30,7 @@ const entityFiles = async (root: string) =>
     ),
   );
 const rows = (s: TestServer) =>
-  s.ctx.db.$client.prepare('SELECT id, type, property FROM entities ORDER BY id').all();
+  sqliteClient(s.ctx.db).prepare('SELECT id, type, property FROM entities ORDER BY id').all();
 
 beforeAll(async () => {
   [a, b, c] = [await testServer(), await testServer(), await testServer()];

@@ -17,7 +17,7 @@ export interface AuditInput {
 
 export function recordAudit(app: AppContext, db: Exec, e: AuditInput): string {
   const id = newId();
-  db.insert(auditEvents)
+  await db.exec(db.insert(auditEvents)
     .values({
       id,
       user_id: e.userId,
@@ -27,7 +27,6 @@ export function recordAudit(app: AppContext, db: Exec, e: AuditInput): string {
       target_id: e.targetId ?? null,
       details: e.details ?? {},
       created_at: userNow(app, e.userId),
-    })
-    .run();
+    }));
   return id;
 }

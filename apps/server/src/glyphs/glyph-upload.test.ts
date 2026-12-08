@@ -78,10 +78,9 @@ const install = (bytes: Uint8Array, fields: Record<string, string> = { ack: 'tru
   post(c, '/api/glyph-sets', bytes, fields);
 
 const audit = () =>
-  s.ctx.db
+  (await s.ctx.db.rows(s.ctx.db
     .select()
-    .from(auditEvents)
-    .all()
+    .from(auditEvents)))
     .filter((r) => r.target_type === 'glyph_set');
 const listed = async (c = admin) => (await c.ok<GlyphSetList>(c.get('/api/glyph-sets'))).items;
 /** What is in the glyph-sets folder: nothing at all (not even a staging folder) when the folder is absent or empty. */
@@ -101,7 +100,7 @@ beforeAll(async () => {
 afterAll(() => s.close());
 beforeEach(() => {
   rmSync(root(), { recursive: true, force: true });
-  s.ctx.db.delete(auditEvents).run();
+  await s.ctx.db.exec(s.ctx.db.delete(auditEvents));
   lines.length = 0;
 });
 

@@ -43,7 +43,7 @@ export function issueLink(
 ): { id: string; token: string; expires_ms: number } {
   const token = randomToken();
   const expires_ms = o.nowMs + o.ttlMs;
-  db.insert(invites)
+  await db.exec(db.insert(invites)
     .values({
       id: o.id,
       token_hash: sha256Hex(token),
@@ -51,8 +51,7 @@ export function issueLink(
       created_by: o.createdBy,
       created_at: o.createdAt,
       expires_ms,
-    })
-    .run();
+    }));
   return { id: o.id, token, expires_ms };
 }
 
@@ -63,19 +62,17 @@ export function openLink(
   kind: LinkKind,
   nowMs: number,
 ): LinkRow | undefined {
-  const row = db
+  const row = await db.row(db
     .select()
     .from(invites)
-    .where(eq(invites.token_hash, sha256Hex(token)))
-    .get();
+    .where(eq(invites.token_hash, sha256Hex(token))));
   if (!row || kindOf(row.id) !== kind) return undefined;
   if (row.used_at || row.revoked_at || row.expires_ms <= nowMs) return undefined;
   // A link is only as good as the authority of the administrator who made it: demoted or disabled, their open links are dead (MU.6b).
-  const maker = db
+  const maker = await db.row(db
     .select({ role: users.role, status: users.status })
     .from(users)
-    .where(eq(users.id, row.created_by))
-    .get();
+    .where(eq(users.id, row.created_by)));
   if (maker?.role !== 'admin' || maker.status !== 'active') return undefined;
   return row;
 }
@@ -83,7 +80,7 @@ export function openLink(
 /** Marks a link used; false when somebody got there first (single use holds under concurrent requests). */
 export function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs: number): boolean {
   return (
-    db
+    (await db.exec(db
       .update(invites)
       .set({ used_at: at, used_by: by })
       .where(
@@ -93,18 +90,16 @@ export function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs:
           isNull(invites.revoked_at),
           gt(invites.expires_ms, nowMs),
         ),
-      )
-      .run().changes === 1
+      ))).changes === 1
   );
 }
 
 /** The invitations that can still be used (reset links are not counted). */
 export const openInvites = (db: Exec, nowMs: number): LinkRow[] =>
-  db
+  (await db.rows(db
     .select()
     .from(invites)
-    .where(and(isNull(invites.used_at), isNull(invites.revoked_at), gt(invites.expires_ms, nowMs)))
-    .all()
+    .where(and(isNull(invites.used_at), isNull(invites.revoked_at), gt(invites.expires_ms, nowMs)))))
     .filter((r) => kindOf(r.id) === 'invite');
 
 /**
@@ -113,7 +108,7 @@ export const openInvites = (db: Exec, nowMs: number): LinkRow[] =>
  */
 export function assertRoom(app: AppContext, db: Exec, except?: string): void {
   const active =
-    db.select({ n: count() }).from(users).where(eq(users.status, 'active')).get()?.n ?? 0;
+    (await db.row(db.select({ n: count() }).from(users).where(eq(users.status, 'active'))))?.n ?? 0;
   const open = openInvites(db, app.clock()).filter((r) => r.id !== except).length;
   if (active + open + 1 > app.config.maxUsers) throw new AppError('MAX_USERS_REACHED');
 }
@@ -154,13 +149,13 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
   const tz = body.tz ?? instance.default_tz;
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
   const id = newId();
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     const nowMs = app.clock();
     const now = serverNow(app, tz);
     if (!claimLink(tx, row, now, id, nowMs)) throw new AppError('INVITE_INVALID');
     const username = checkUsername(tx, body.username); // the index is the last word: a race is a 409, not a 500
     assertRoom(app, tx, row.id);
-    tx.insert(users)
+    await tx.exec(tx.insert(users)
       .values({
         id,
         passphrase_hash: hash,
@@ -171,9 +166,8 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
         last_login_ms: nowMs,
         created_at: now,
         updated_at: now,
-      })
-      .run();
-    tx.insert(settings)
+      }));
+    await tx.exec(tx.insert(settings)
       .values({
         user_id: id,
         data: defaultSettings(
@@ -183,8 +177,7 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
         ),
         ics_feed_id: null,
         updated_at: now,
-      })
-      .run();
+      }));
     for (const [userId, action, details] of [
       [id, 'account.created', { invite: row.id, role: row.role, by: row.created_by }],
       [row.created_by, 'invite.accepted', { invite: row.id, account: id }],

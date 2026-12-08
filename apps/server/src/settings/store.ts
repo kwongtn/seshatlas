@@ -50,7 +50,7 @@ export function defaultSettings(
 }
 
 export function loadSettings(app: AppContext, userId: string) {
-  return app.db.select().from(settings).where(eq(settings.user_id, userId)).get();
+  return await app.db.row(app.db.select().from(settings).where(eq(settings.user_id, userId)));
 }
 
 /** A stored document with the defaults of fields added since it was written (M3 settings). */

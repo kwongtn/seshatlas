@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M5 independent review (docs/security-review.md, "M5 independent review"): hostile input at the reading
 // write boundary for the new methods. Nothing here casts or draws; every payload is typed in by the test.
 import type { ReadingDetail } from '@seshatlas/core';
@@ -272,6 +273,7 @@ describe('card_ref deck prefixes that name object-prototype members', () => {
 // ---- Method packs from outside -------------------------------------------------------------------------------
 import { kingWenLines } from '@seshatlas/core';
 import { installPackFiles } from '../packs/install.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const tableYaml = (label: string) =>
@@ -499,7 +501,7 @@ describe('purging a person who is named in a cast note', () => {
         scrub: { mentions: false, plain_names: true },
       }),
     );
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     const dump = JSON.stringify([
       db.prepare('SELECT "cast" FROM readings WHERE id = ?').all(made.reading.id),
       db.prepare('SELECT snapshot FROM revisions WHERE reading_id = ?').all(made.reading.id),
@@ -566,7 +568,7 @@ describe('a stored card_ref that names an Object.prototype member (mirror import
   it('still opens: the reading view and its bundle answer, with the card unresolved', async () => {
     const nine = Array.from({ length: 9 }, (_, i) => cell(i));
     const d = await c.ok<ReadingDetail>(c.post('/api/readings', box(nine)), 201);
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare(
         "UPDATE placements SET card_ref = 'constructor/01' WHERE reading_id = ? AND position_key = 'r1c1'",
       )

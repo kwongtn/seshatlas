@@ -60,20 +60,18 @@ export function renderCaseFiles(
   entityPaths: ReadonlyMap<string, string>,
 ): Map<string, string> {
   const db = app.db;
-  const rows = db
+  const rows = await db.rows(db
     .select()
     .from(rectificationCases)
     .where(eq(rectificationCases.user_id, userId))
-    .orderBy(asc(rectificationCases.created_at), asc(rectificationCases.id))
-    .all();
+    .orderBy(asc(rectificationCases.created_at), asc(rectificationCases.id)));
   const versions = new Map<string, VersionRow[]>();
-  for (const v of db
+  for (const v of await db.rows(db
     .select(getTableColumns(rectificationCaseRevisions))
     .from(rectificationCaseRevisions)
     .innerJoin(rectificationCases, eq(rectificationCases.id, rectificationCaseRevisions.case_id))
     .where(eq(rectificationCases.user_id, userId))
-    .orderBy(asc(rectificationCaseRevisions.case_id), asc(rectificationCaseRevisions.revision))
-    .all())
+    .orderBy(asc(rectificationCaseRevisions.case_id), asc(rectificationCaseRevisions.revision))))
     versions.set(v.case_id, [...(versions.get(v.case_id) ?? []), v]);
 
   const files = new Map<string, string>();
@@ -256,7 +254,7 @@ export function parseCases(
 export function writeCases(tx: Exec, userId: string, cases: readonly ParsedCase[]): void {
   for (const c of cases) {
     const f = c.front;
-    tx.insert(rectificationCases)
+    await tx.exec(tx.insert(rectificationCases)
       .values({
         id: f.id,
         user_id: userId,
@@ -276,10 +274,9 @@ export function writeCases(tx: Exec, userId: string, cases: readonly ParsedCase[
         updated_at: f.updated_at,
         updated_ms: epochMs(f.updated_at),
         deleted_at: f.deleted_at,
-      })
-      .run();
+      }));
     for (const v of c.versions)
-      tx.insert(rectificationCaseRevisions)
+      await tx.exec(tx.insert(rectificationCaseRevisions)
         .values({
           id: v.id,
           case_id: f.id,
@@ -287,7 +284,6 @@ export function writeCases(tx: Exec, userId: string, cases: readonly ParsedCase[
           snapshot: v.snapshot,
           reason: v.reason,
           created_at: v.created_at,
-        })
-        .run();
+        }));
   }
 }

@@ -31,7 +31,7 @@ function asChild<T>(what: string, find: () => T): T {
 
 export function liveReadingOf(req: Req, readingId: string) {
   // scope: by id; the owner is compared on the next line
-  const r = req.app.db.select().from(readings).where(eq(readings.id, readingId)).get();
+  const r = await req.app.db.row(req.app.db.select().from(readings).where(eq(readings.id, readingId)));
   if (!r || r.user_id !== uid(req) || r.deleted_at !== null) throw notFound('Reading');
   return r;
 }
@@ -42,7 +42,7 @@ export function ownInterpretation(
   id: string,
   deleted: 'live' | 'trashed' = 'live',
 ): InterpretationRow {
-  const i = req.app.db.select().from(interpretations).where(eq(interpretations.id, id)).get();
+  const i = await req.app.db.row(req.app.db.select().from(interpretations).where(eq(interpretations.id, id)));
   if (i?.status !== 'accepted' || (deleted === 'live') !== (i.deleted_at === null))
     throw notFound('Interpretation');
   asChild('Interpretation', () => liveReadingOf(req, i.reading_id));
@@ -50,7 +50,7 @@ export function ownInterpretation(
 }
 
 export function ownPrediction(req: Req, id: string): PredictionRow {
-  const p = req.app.db.select().from(predictions).where(eq(predictions.id, id)).get();
+  const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, id)));
   if (!p || p.deleted_at !== null) throw notFound('Prediction');
   asChild('Prediction', () => ownInterpretation(req, p.interpretation_id));
   return p;
@@ -61,7 +61,7 @@ export function ownFollowUp(
   id: string,
   deleted: 'live' | 'trashed' = 'live',
 ): FollowUpRow {
-  const f = req.app.db.select().from(followups).where(eq(followups.id, id)).get();
+  const f = await req.app.db.row(req.app.db.select().from(followups).where(eq(followups.id, id)));
   if (!f || (deleted === 'live') !== (f.deleted_at === null)) throw notFound('Follow-up');
   asChild('Follow-up', () => liveReadingOf(req, f.reading_id));
   return f;
@@ -76,21 +76,19 @@ export function syncPredictionStatus(
   predictionId: string,
   at: string,
 ): PredictionRow | null {
-  const p = db.select().from(predictions).where(eq(predictions.id, predictionId)).get();
+  const p = await db.row(db.select().from(predictions).where(eq(predictions.id, predictionId)));
   if (!p) return null;
   if (p.status === 'withdrawn') return p;
-  const latest = db
+  const latest = await db.row(db
     .select()
     .from(followups)
     .where(and(eq(followups.prediction_id, predictionId), isNull(followups.deleted_at)))
-    .orderBy(desc(followups.recorded_ms), desc(followups.id))
-    .get();
+    .orderBy(desc(followups.recorded_ms), desc(followups.id)));
   const status: PredictionStatus = latest ? predictionStatusForOutcome(latest.outcome) : 'open';
   if (status === p.status) return p;
-  db.update(predictions)
+  await db.exec(db.update(predictions)
     .set({ status, updated_at: at })
-    .where(eq(predictions.id, predictionId))
-    .run();
+    .where(eq(predictions.id, predictionId)));
   return { ...p, status, updated_at: at };
 }
 
@@ -99,7 +97,7 @@ export function assertPredictionOfReading(
   predictionId: string,
   readingId: string,
 ): PredictionRow {
-  const p = req.app.db.select().from(predictions).where(eq(predictions.id, predictionId)).get();
+  const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, predictionId)));
   if (!p || p.deleted_at !== null || p.reading_id !== readingId)
     throw new AppError('REFERENCE_INVALID', {
       errors: [
@@ -110,11 +108,10 @@ export function assertPredictionOfReading(
         },
       ],
     });
-  const i = req.app.db
+  const i = await req.app.db.row(req.app.db
     .select()
     .from(interpretations)
-    .where(eq(interpretations.id, p.interpretation_id))
-    .get();
+    .where(eq(interpretations.id, p.interpretation_id)));
   if (i?.status !== 'accepted' || i.deleted_at !== null)
     throw new AppError('REFERENCE_INVALID', {
       errors: [

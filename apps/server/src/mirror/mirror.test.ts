@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Mirror round trip (SPEC P5, §14.3): database -> mirror -> empty database -> mirror must give the
 // same files byte for byte (except index.yaml's exported_at), the same rows and the same API views.
 import { createHash } from 'node:crypto';
@@ -28,6 +29,7 @@ import { type TestServer, testServer, threeCard } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { attrValue, escapeText, MirrorError, unescapeText } from './format.js';
 import { importMirror } from './import.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 /** Every file of a tree, path -> bytes; index.yaml without its exported_at line. */
 async function tree(root: string): Promise<Map<string, string>> {
@@ -88,7 +90,7 @@ const TABLES: Record<string, string> = {
 function dump(ctx: AppContext): Record<string, unknown[]> {
   const out: Record<string, unknown[]> = {};
   for (const [name, q] of Object.entries(TABLES))
-    out[name] = ctx.db.$client
+    out[name] = sqliteClient(ctx.db)
       .prepare(q)
       .all()
       .map((row) => {
@@ -250,7 +252,7 @@ describe('mirror round trip', () => {
     const db = a.ctx.db;
     const user = (await c.ok<{ name: string }>(c.get('/api/settings'))).name;
     expect(user).toBe('Ada');
-    const userId = a.ctx.db.$client.prepare('SELECT id FROM users').pluck().get() as string;
+    const userId = sqliteClient(a.ctx.db).prepare('SELECT id FROM users').pluck().get() as string;
     const promptRef = {
       template_id: 'tpl.standard-tarot',
       template_version: 1,
@@ -261,7 +263,7 @@ describe('mirror round trip', () => {
       bundle_variant: 'full' as const,
     };
     const exportId = newId();
-    db.insert(exportRecords)
+    await db.exec(db.insert(exportRecords)
       .values([
         {
           id: exportId,
@@ -291,8 +293,7 @@ describe('mirror round trip', () => {
           prompt_ref: null,
           created_at: ts(2),
         },
-      ])
-      .run();
+      ]));
     const base = {
       reading_id: r1,
       reading_revision: 2,
@@ -315,7 +316,7 @@ describe('mirror round trip', () => {
     };
     const accepted = newId();
     const pending = newId();
-    db.insert(interpretations)
+    await db.exec(db.insert(interpretations)
       .values([
         {
           ...base,
@@ -378,10 +379,9 @@ describe('mirror round trip', () => {
           created_at: ts(7),
           deleted_at: ts(8),
         },
-      ])
-      .run();
+      ]));
     const p1 = newId();
-    db.insert(predictions)
+    await db.exec(db.insert(predictions)
       .values([
         {
           id: p1,
@@ -416,9 +416,8 @@ describe('mirror round trip', () => {
           updated_at: ts(9),
           deleted_at: ts(10),
         },
-      ])
-      .run();
-    db.insert(followups)
+      ]));
+    await db.exec(db.insert(followups)
       .values([
         {
           id: newId(),
@@ -446,14 +445,13 @@ describe('mirror round trip', () => {
           updated_at: ts(12),
           deleted_at: null,
         },
-      ])
-      .run();
+      ]));
     const photo = Buffer.from('not really a webp, but bytes are bytes');
     const sha = createHash('sha256').update(photo).digest('hex');
     const file = attachmentPath(a.ctx, sha, 'webp');
     await mkdir(join(file, '..'), { recursive: true });
     await writeFile(file, photo);
-    db.insert(attachments)
+    await db.exec(db.insert(attachments)
       .values([
         {
           id: newId(),
@@ -506,20 +504,17 @@ describe('mirror round trip', () => {
           created_at: ts(16),
           deleted_at: null,
         },
-      ])
-      .run();
-    db.update(tags)
+      ]));
+    await db.exec(db.update(tags)
       .set({ color: '#aa3300', description: 'Day job' })
-      .where(eq(tags.name, 'work'))
-      .run();
-    db.insert(packOverlays)
+      .where(eq(tags.name, 'work')));
+    await db.exec(db.insert(packOverlays)
       .values({
         user_id: userId,
         deck_id: 'rws-1909',
         doc: { locale: 'en', cards: { 'major-00': { keywords: ['leap'] } }, position_meanings: {} },
         updated_at: ts(17),
-      })
-      .run();
+      }));
 
     reindexReading(a.ctx, db, r1); // as the interpretation routes do
 

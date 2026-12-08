@@ -147,7 +147,7 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
   ).id;
 }
 const stored = (provider: string, id = entityId) =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -156,8 +156,7 @@ const stored = (provider: string, id = entityId) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, provider),
       ),
-    )
-    .all();
+    ));
 
 type Profile = 'none' | 'pseudonymize' | 'strip';
 interface Case {
@@ -291,9 +290,9 @@ async function configure(
 const setDay = (day_begins: 'midnight' | 'sunset') =>
   c.ok(c.patch('/api/settings/charts', { hebrew: { day_begins } }));
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
 /** No `as_of`: the picture is made for today, which is the day the snapshots of the owner page were stored for, so a stored one is "current". */
@@ -781,7 +780,7 @@ describe('the Hebrew year: the provider is place-gated under `sunset`, and only 
     await configure(OPEN_NO_PLACE);
     const fresh = await mk({ name: 'Fresh Sunset' });
     // Creating the person stored the snapshots (computed with the place); take them away, so the export has none to look at.
-    s.ctx.db.delete(contextSnapshots).where(eq(contextSnapshots.owner_id, fresh)).run();
+    await s.ctx.db.exec(s.ctx.db.delete(contextSnapshots).where(eq(contextSnapshots.owner_id, fresh)));
     expect(stored('hebrew', fresh)).toHaveLength(0);
     const svg = await svgOf('hebrew-year', {}, fresh);
     expect(faceTexts(svg).some((t) => t.startsWith(NOT_SHOWN))).toBe(true);
@@ -811,11 +810,10 @@ describe('a snapshot stored before rounds R-5a2 and R-3b3 is not served: the fil
   /** Rewrites the stored payload of a provider (the snapshot keeps its version and its input hash, so it is "current"). */
   function rewrite(provider: string, change: (payload: Record<string, unknown>) => unknown) {
     for (const row of stored(provider))
-      s.ctx.db
+      await s.ctx.db.exec(s.ctx.db
         .update(contextSnapshots)
         .set({ payload: change(structuredClone(row.payload) as Record<string, unknown>) as never })
-        .where(eq(contextSnapshots.id, row.id))
-        .run();
+        .where(eq(contextSnapshots.id, row.id)));
   }
   const labelsOf = (p: Record<string, unknown>) => p.labels as Record<string, unknown>;
   let nakshatraNames: string[];
@@ -1100,15 +1098,14 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the families `vedic` and `cycles`', () => {
-  const userId = () => s.ctx.db.select().from(settings).all()[0]?.user_id as string;
+  const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
   function forceStyles(styles: Record<string, string>) {
-    const row = s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())).get();
-    s.ctx.db
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+    await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, userId()))
-      .run();
+      .where(eq(settings.user_id, userId())));
   }
 
   it('each kind takes the style of ITS family: the dasha and the ring the `vedic` one, the pinnacles and the year the `cycles` one; a style that is gone falls back and says so', async () => {

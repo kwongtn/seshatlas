@@ -74,7 +74,7 @@ export async function seedReadings(
     placements += cardsPer;
     if (i % 5 === 0) {
       const now = draft.occurred_at;
-      app.db
+      await app.db.exec(app.db
         .insert(interpretations)
         .values({
           id: newId(),
@@ -96,8 +96,7 @@ export async function seedReadings(
           created_at: now,
           updated_at: now,
           deleted_at: null,
-        })
-        .run();
+        }));
       reindexReading(app, app.db, id);
     }
   }

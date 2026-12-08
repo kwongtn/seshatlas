@@ -52,25 +52,23 @@ const packId = (ref: string | null) => (ref ? ref.slice(0, ref.lastIndexOf('@'))
 
 export function readingRow(db: Exec, id: string): ReadingRow | undefined {
   // scope: by-id helper; every caller compares row.user_id (ownReading, liveReading, queue, bundle)
-  return db.select().from(readings).where(eq(readings.id, id)).get();
+  return await db.row(db.select().from(readings).where(eq(readings.id, id)));
 }
 
 /** The stored reading as the API returns it; lists skip the snapshots (they never show them). */
 export function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Reading {
-  const ps = db
+  const ps = await db.rows(db
     .select()
     .from(placements)
     .where(eq(placements.reading_id, row.id))
-    .orderBy(asc(placements.sequence))
-    .all();
-  const ts = db
+    .orderBy(asc(placements.sequence)));
+  const ts = await db.rows(db
     .select({ name: readingTags.name })
     .from(readingTags)
     .where(eq(readingTags.reading_id, row.id))
-    .orderBy(asc(readingTags.position))
-    .all();
+    .orderBy(asc(readingTags.position)));
   // scope: photos of a reading the caller already loaded
-  const atts = db
+  const atts = await db.rows(db
     .select({ id: attachments.id })
     .from(attachments)
     .where(
@@ -80,8 +78,7 @@ export function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Read
         isNull(attachments.deleted_at),
       ),
     )
-    .orderBy(asc(attachments.created_at), asc(attachments.id))
-    .all();
+    .orderBy(asc(attachments.created_at), asc(attachments.id)));
   return {
     id: row.id,
     kind: row.kind,
@@ -117,14 +114,13 @@ export function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Read
     attachments: atts.map((a) => a.id),
     // Rows of the providers enabled when they were last computed ('lunar' < 'moon', the default order).
     context_snapshots: withSnapshots
-      ? db
+      ? (await db.rows(db
           .select()
           .from(contextSnapshots)
           .where(
             and(eq(contextSnapshots.owner_type, 'reading'), eq(contextSnapshots.owner_id, row.id)),
           )
-          .orderBy(asc(contextSnapshots.provider_id))
-          .all()
+          .orderBy(asc(contextSnapshots.provider_id))))
           .map(({ owner_type: _t, owner_id: _o, ...snap }) => snap)
       : [],
     privacy: row.privacy,
@@ -185,12 +181,11 @@ export function entityRefs(r: Pick<Reading, 'querent' | 'reader' | 'mentions'>):
 function liveEntityNames(db: Exec, ids: readonly string[]): string[] {
   if (!ids.length) return [];
   // scope: names of entity ids of a reading the caller already loaded
-  const rows = db
+  const rows = await db.rows(db
     .select({ id: entities.id, name: entities.name })
     .from(entities)
-    .where(and(inArray(entities.id, [...ids]), isNull(entities.deleted_at)))
-    .all();
-  const aliases = db
+    .where(and(inArray(entities.id, [...ids]), isNull(entities.deleted_at))));
+  const aliases = await db.rows(db
     .select({ id: entityAliases.entity_id, alias: entityAliases.alias })
     .from(entityAliases)
     .where(
@@ -199,8 +194,7 @@ function liveEntityNames(db: Exec, ids: readonly string[]): string[] {
         rows.map((r) => r.id),
       ),
     )
-    .orderBy(asc(entityAliases.position))
-    .all();
+    .orderBy(asc(entityAliases.position)));
   return ids.flatMap((id) => {
     const r = rows.find((x) => x.id === id);
     return r ? [r.name, ...aliases.filter((a) => a.id === id).map((a) => a.alias)] : [];
@@ -211,7 +205,7 @@ function liveEntityNames(db: Exec, ids: readonly string[]): string[] {
 export function reindexReading(app: AppContext, db: Exec, readingId: string): void {
   const row = readingRow(db, readingId);
   if (!row) return;
-  db.run(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`);
+  await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`);
   const r = toReading(db, row, false);
   const names = liveEntityNames(db, entityRefs(r)).join('\n');
   const own = personalNames(app, row.user_id);
@@ -221,7 +215,7 @@ export function reindexReading(app: AppContext, db: Exec, readingId: string): vo
   ]
     .filter(Boolean)
     .join('\n');
-  const bodies = db
+  const bodies = (await db.rows(db
     .select({ body: interpretations.body_markdown })
     .from(interpretations)
     .where(
@@ -231,11 +225,10 @@ export function reindexReading(app: AppContext, db: Exec, readingId: string): vo
         isNull(interpretations.deleted_at),
       ),
     )
-    .orderBy(asc(interpretations.created_at))
-    .all()
+    .orderBy(asc(interpretations.created_at))))
     .map((i) => i.body)
     .join('\n\n');
-  db.run(
+  await db.rawExec(
     sql`INSERT INTO readings_fts(rowid, question, context_notes, tags, cards, interpretations, entities)
         VALUES (${row.seq}, ${r.question}, ${r.context_notes}, ${r.tags.join('\n')}, ${cards}, ${bodies}, ${names})`,
   );
@@ -279,10 +272,10 @@ function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPla
     session: draft.session,
   };
   // scope: values spreads WriteBase, which carries user_id (createReading, patchReading pass the caller's)
-  db.insert(readings).values(values).onConflictDoUpdate({ target: readings.id, set: values }).run();
-  db.delete(placements).where(eq(placements.reading_id, base.id)).run();
+  await db.exec(db.insert(readings).values(values).onConflictDoUpdate({ target: readings.id, set: values }));
+  await db.exec(db.delete(placements).where(eq(placements.reading_id, base.id)));
   if (ps.length)
-    db.insert(placements)
+    await db.exec(db.insert(placements)
       .values(
         ps.map((p) => ({
           id: p.id,
@@ -299,26 +292,22 @@ function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPla
           face_down: p.face_down,
           note: p.note,
         })),
-      )
-      .run();
-  db.delete(readingMentions).where(eq(readingMentions.reading_id, base.id)).run();
+      ));
+  await db.exec(db.delete(readingMentions).where(eq(readingMentions.reading_id, base.id)));
   if (draft.mentions.length)
-    db.insert(readingMentions)
+    await db.exec(db.insert(readingMentions)
       .values(
         draft.mentions.map((entity_id, position) => ({ reading_id: base.id, entity_id, position })),
-      )
-      .run();
-  db.delete(readingTags).where(eq(readingTags.reading_id, base.id)).run();
+      ));
+  await db.exec(db.delete(readingTags).where(eq(readingTags.reading_id, base.id)));
   if (draft.tags.length) {
-    db.insert(tags)
+    await db.exec(db.insert(tags)
       .values(
         draft.tags.map((name) => ({ user_id: base.user_id, name, color: null, description: null })),
       )
-      .onConflictDoNothing()
-      .run();
-    db.insert(readingTags)
-      .values(draft.tags.map((name, position) => ({ reading_id: base.id, name, position })))
-      .run();
+      .onConflictDoNothing());
+    await db.exec(db.insert(readingTags)
+      .values(draft.tags.map((name, position) => ({ reading_id: base.id, name, position }))));
   }
 }
 
@@ -330,7 +319,7 @@ function insertRevision(
   reason: string | null,
   at: string,
 ) {
-  db.insert(revisions)
+  await db.exec(db.insert(revisions)
     .values({
       id: newId(),
       reading_id: readingId,
@@ -338,8 +327,7 @@ function insertRevision(
       snapshot: core,
       reason,
       created_at: at,
-    })
-    .run();
+    }));
 }
 
 const bySequence = <T extends { sequence: number }>(ps: T[]) =>
@@ -367,11 +355,10 @@ function placementPublic(p: StoredPlacement): Reading['placements'][number] {
 
 function assertFreshIds(db: Exec, ids: string[], pointer: (i: number) => string): void {
   if (!ids.length) return;
-  const clash = db
+  const clash = await db.rows(db
     .select({ id: placements.id })
     .from(placements)
-    .where(inArray(placements.id, ids))
-    .all();
+    .where(inArray(placements.id, ids)));
   if (clash.length)
     throw new AppError('REFERENCE_INVALID', {
       errors: clash.map((c) => ({
@@ -452,11 +439,10 @@ function assertSessionClient(
   const q = draft.querent;
   const isClient =
     q.type === 'entity' &&
-    app.db
+    await app.db.row(app.db
       .select({ id: entities.id })
       .from(entities)
-      .where(and(eq(entities.id, q.id), eq(entities.user_id, userId), eq(entities.is_client, true)))
-      .get() !== undefined;
+      .where(and(eq(entities.id, q.id), eq(entities.user_id, userId), eq(entities.is_client, true)))) !== undefined;
   if (!isClient)
     throw new AppError('SESSION_CLIENT_REQUIRED', {
       errors: [
@@ -499,7 +485,7 @@ export async function createReading(
   );
   const now = serverNow(app, draft.tz);
   const given = draft.placements.flatMap((p) => (p.id ? [p.id] : []));
-  return app.db.transaction((tx) => {
+  return await app.db.tx(async (tx) => {
     assertFreshIds(
       tx,
       given,
@@ -570,7 +556,7 @@ export async function patchReading(
     userNow(app, userId),
   );
   const now = serverNow(app, draft.tz);
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     // Re-check inside the transaction: a concurrent PATCH may have won.
     const row = readingRow(tx, current.id);
     if (!row || row.revision !== current.revision) throw new AppError('REVISION_CONFLICT');
@@ -600,7 +586,7 @@ export async function patchReading(
  */
 export function rederivePlacements(app: AppContext, deckRef: string): number {
   // scope: global derived-cache refresh after a deck replace: every user's placements, by design
-  const rows = app.db.all<{
+  const rows = await app.db.rawRows<{
     id: string;
     reading_id: string;
     card_ref: string;
@@ -613,11 +599,11 @@ export function rederivePlacements(app: AppContext, deckRef: string): number {
         WHERE coalesce(p.deck_override, r.deck_ref) = ${deckRef}`,
   );
   const touched = new Set<string>();
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     for (const p of rows) {
       const d = derivePlacement(app, deckRef, p.card_ref, p.rotation_deg);
       if (!d || (d.orientation_key === p.orientation_key && d.canonical === p.canonical)) continue;
-      tx.update(placements).set(d).where(eq(placements.id, p.id)).run();
+      await tx.exec(tx.update(placements).set(d).where(eq(placements.id, p.id)));
       touched.add(p.reading_id);
     }
     for (const id of touched) reindexReading(app, tx, id);
@@ -634,14 +620,13 @@ export function rederivePlacements(app: AppContext, deckRef: string): number {
  */
 export async function reindexMethodReadings(app: AppContext, method: string): Promise<number> {
   // scope: global derived-cache refresh after a method pack install: every user's readings, by design
-  const ids = app.db
+  const ids = await app.db.rows(app.db
     .select({ id: readings.id })
     .from(readings)
-    .where(and(eq(readings.method, method), isNotNull(readings.cast)))
-    .all();
+    .where(and(eq(readings.method, method), isNotNull(readings.cast))));
   // About 1.3 ms a reading: 13 s for 10,000 on the one thread, so work in slices and let other requests in between.
   for (let i = 0; i < ids.length; i += 250) {
-    app.db.transaction((tx) => {
+    await app.db.tx(async (tx) => {
       for (const { id } of ids.slice(i, i + 250)) reindexReading(app, tx, id);
     });
     await new Promise((resolve) => setImmediate(resolve));

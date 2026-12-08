@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M5 methods on the server (ADR-0039): the method catalog, reading writes checked by the adapters, facts in the
 // reading view and in bundles, search, mirror and stats for Lenormand, runes, playing cards and the I Ching.
 // Nothing draws or casts: every test types in what was laid or cast (P1, P2).
@@ -16,6 +17,7 @@ import { addPending, tokenFor } from '../mcp/fixtures-b.js';
 import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -571,7 +573,7 @@ describe('mirror', () => {
       await exportMirror(s.ctx, dir);
       const result = await importMirror(t.ctx, dir);
       expect(result.readings).toBeGreaterThan(0);
-      const row = t.ctx.db.$client
+      const row = sqliteClient(t.ctx.db)
         .prepare('SELECT method, "cast", deck_ref FROM readings WHERE id = ?')
         .get(original.id) as { method: string; cast: string; deck_ref: string | null };
       expect(row.method).toBe('iching');

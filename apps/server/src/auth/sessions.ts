@@ -25,17 +25,15 @@ export const sessionHandlers = {
     const now = app.clock();
     // Expired rows linger until someone presents their cookie; do not list them (and sweep them here).
     // scope: global expiry prune: removes every user's expired sessions, by design
-    app.db
+    await app.db.exec(app.db
       .delete(sessions)
-      .where(or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS)))
-      .run();
+      .where(or(lte(sessions.expires_ms, now), lte(sessions.last_seen_ms, now - SESSION_IDLE_MS))));
     const tz = reqTz(req);
-    const items: SessionView[] = app.db
+    const items: SessionView[] = (await app.db.rows(app.db
       .select()
       .from(sessions)
       .where(eq(sessions.user_id, uid(req)))
-      .orderBy(desc(sessions.last_seen_ms))
-      .all()
+      .orderBy(desc(sessions.last_seen_ms))))
       .map((r) => ({
         id: publicSessionId(app, r.token_hash),
         created_at: toOffsetTimestamp(r.created_ms, tz),
@@ -50,18 +48,16 @@ export const sessionHandlers = {
 
   'DELETE /api/sessions/:id': ({ params }, req) => {
     const { app } = req;
-    const mine = app.db
+    const mine = await app.db.rows(app.db
       .select()
       .from(sessions)
-      .where(eq(sessions.user_id, uid(req)))
-      .all();
+      .where(eq(sessions.user_id, uid(req))));
     const target = mine.find((r) => publicSessionId(app, r.token_hash) === params.id);
     if (!target) throw new AppError('NOT_FOUND', { detail: 'Session not found' });
     if (target.token_hash === req.session?.tokenHash) throw new AppError('SESSION_CURRENT');
-    app.db
+    await app.db.exec(app.db
       .delete(sessions)
-      .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req))))
-      .run();
+      .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req)))));
     audit(app, {
       userId: uid(req),
       actor: 'user',

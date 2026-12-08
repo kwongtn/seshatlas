@@ -122,7 +122,7 @@ export function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Outcome {
   // a page is kept (that tells whether a next page exists) or a bound is reached.
   for (let offset = 0; kept.length <= a.limit && offset < 1000; offset += BATCH) {
     // scope: where[] is filterConditions(ctx.userId, ...) built above
-    const rows = app.db.all<{ id: string; ms: number }>(
+    const rows = await app.db.rawRows<{ id: string; ms: number }>(
       sql`SELECT r.id AS id, r.occurred_ms AS ms FROM readings r WHERE ${sql.join(where, sql` AND `)}
           ORDER BY r.occurred_ms DESC, r.id DESC LIMIT ${BATCH} OFFSET ${offset}`,
     );
@@ -465,7 +465,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
   // consented to LLM export, is not something it can answer.
   gateReading(ctx, reading);
   const waiting =
-    app.db
+    (await app.db.row(app.db
       .select({ n: count() })
       .from(interpretations)
       .where(
@@ -474,8 +474,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
           isNull(interpretations.deleted_at),
           sql`json_extract(${interpretations.author}, '$.client_id') = ${ctx.p.clientId}`,
         ),
-      )
-      .get()?.n ?? 0;
+      )))?.n ?? 0;
   if (waiting >= MAX_PENDING_PER_CLIENT)
     throw new ToolError(
       'UNAVAILABLE',
@@ -494,7 +493,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
   let exportRow: typeof exportRecords.$inferSelect | undefined;
   if (a.bundle_hash)
     // scope: by id of the caller's reading and this client's own destination
-    exportRow = app.db
+    exportRow = await app.db.row(app.db
       .select()
       .from(exportRecords)
       .where(
@@ -504,12 +503,11 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
           eq(exportRecords.destination, `mcp:${ctx.p.clientId}`),
         ),
       )
-      .orderBy(desc(exportRecords.created_at))
-      .get();
+      .orderBy(desc(exportRecords.created_at)));
   const now = userNow(app, ctx.userId);
   const invented = inventedCards(app, reading, structured);
   const id = newId();
-  app.db
+  await app.db.exec(app.db
     .insert(interpretations)
     .values({
       id,
@@ -538,8 +536,7 @@ export function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Outc
       created_at: now,
       updated_at: now,
       deleted_at: null,
-    })
-    .run();
+    }));
   return {
     text: json({
       id,

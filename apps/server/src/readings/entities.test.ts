@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The reading write path with entities (IMPLEMENTATION §5.3, SPEC §9): references checked, `@` mentions
 // kept from text and manual adds, names in search, context snapshots computed in the reading's tz.
 import type {
@@ -11,6 +12,7 @@ import type {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 type ReadingPage = RouteResponse<'GET /api/readings'>;
 
@@ -141,13 +143,13 @@ describe('context snapshots', () => {
   });
 
   it('previews without storing anything and checks the offset', async () => {
-    const before = s.ctx.db.$client.prepare('SELECT count(*) AS n FROM context_snapshots').get();
+    const before = sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM context_snapshots').get();
     const p = await c.ok<ContextPreview>(
       c.get('/api/context?datetime=2026-02-17T12:00:00%2B08:00&tz=Asia/Kuala_Lumpur'),
     );
     expect(p.snapshots.map((x) => x.provider_id)).toEqual(['lunar', 'moon']);
     expect('id' in (p.snapshots[0] ?? {})).toBe(false);
-    expect(s.ctx.db.$client.prepare('SELECT count(*) AS n FROM context_snapshots').get()).toEqual(
+    expect(sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM context_snapshots').get()).toEqual(
       before,
     );
     const bad = await problem(

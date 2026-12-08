@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9 reports (contract section 5, D12, D13, P10): a frozen snapshot of a session, built only from the person's own
 // text, accepted interpretations and the settings' disclaimers; scoped by the owner like every other route.
 import {
@@ -15,6 +16,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readings, reports, users } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -71,7 +73,7 @@ const interpret = async (readingId: string, body: string) =>
 /** An interpretation an agent wrote, in the given state (P10). */
 function agentInterpretation(readingId: string, status: string, deleted = false) {
   const id = newId();
-  s.ctx.db.$client
+  sqliteClient(s.ctx.db)
     .prepare(
       `INSERT INTO interpretations (id, reading_id, reading_revision, author, author_type, provider, channel,
         status, body_markdown, language, created_at, updated_at, deleted_at)
@@ -101,7 +103,7 @@ async function problem(res: Response, status = 422) {
 const make = (readingId: string, body: Record<string, unknown>) =>
   c.post(`/api/readings/${readingId}/reports`, { ...ASK, ...body });
 const audits = () =>
-  s.ctx.db.$client
+  sqliteClient(s.ctx.db)
     .prepare("SELECT * FROM audit_events WHERE action LIKE 'report.%' ORDER BY rowid")
     .all() as { action: string; target_type: string; target_id: string; details: string }[];
 
@@ -270,7 +272,7 @@ describe('what a report refuses', () => {
       expect(p.errors?.map((e) => e.pointer)).toEqual(['/body/interpretation_ids/1']);
     }
     // And nothing the agent wrote is in any report already made.
-    const stored = s.ctx.db.select().from(reports).all();
+    const stored = await s.ctx.db.rows(s.ctx.db.select().from(reports));
     expect(JSON.stringify(stored)).not.toContain('AGENTTEXT');
   });
 
@@ -324,7 +326,7 @@ describe('audit and delete', () => {
     });
     expect(created?.details).not.toMatch(/AUDITSECRET|Clara|take it slowly|98765/i);
     expect(await c.ok(c.delete(`/api/reports/${r.id}`))).toEqual({ id: r.id });
-    expect(s.ctx.db.select().from(reports).where(eq(reports.id, r.id)).all()).toEqual([]);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, r.id)))).toEqual([]);
     const gone = audits().find((a) => a.action === 'report.delete' && a.target_id === r.id);
     expect(gone).toMatchObject({ target_type: 'report' });
     expect(JSON.parse(gone?.details ?? '{}')).toEqual({ entity_ids: [client.id], reading_id: id });
@@ -337,7 +339,7 @@ describe('audit and delete', () => {
     const r = await c.ok<ReportView>(make(id, {}), 201);
     await c.ok(c.delete(`/api/readings/${id}`));
     await c.ok(c.post(`/api/readings/${id}/purge`, { confirm: shortId(id) }));
-    expect(s.ctx.db.select().from(reports).where(eq(reports.id, r.id)).all()).toEqual([]);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, r.id)))).toEqual([]);
   });
 });
 
@@ -349,12 +351,11 @@ describe('scoped by the owner', () => {
     const theirs = await newSession();
     const report = await c.ok<ReportView>(make(theirs, {}), 201);
     const eve = newId();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    s.ctx.db.update(readings).set({ user_id: eve }).where(eq(readings.id, theirs)).run();
-    s.ctx.db.update(reports).set({ user_id: eve }).where(eq(reports.id, report.id)).run();
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await s.ctx.db.exec(s.ctx.db.update(readings).set({ user_id: eve }).where(eq(readings.id, theirs)));
+    await s.ctx.db.exec(s.ctx.db.update(reports).set({ user_id: eve }).where(eq(reports.id, report.id)));
     const unknown = newId();
     for (const [method, path] of [
       ['GET', `/api/readings/${theirs}/reports`],
@@ -376,9 +377,9 @@ describe('scoped by the owner', () => {
       );
       expect(foreign.code).toBe(missing.code);
     }
-    expect(s.ctx.db.select().from(reports).where(eq(reports.id, report.id)).all()).toHaveLength(1);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(reports).where(eq(reports.id, report.id)))).toHaveLength(1);
     // A report of theirs on my own reading is not in my list either.
-    s.ctx.db.update(reports).set({ reading_id: mine }).where(eq(reports.id, report.id)).run();
+    await s.ctx.db.exec(s.ctx.db.update(reports).set({ reading_id: mine }).where(eq(reports.id, report.id)));
     const list = await c.ok<ReportList>(c.get(`/api/readings/${mine}/reports`));
     expect(list.items.map((i) => i.id)).toEqual([keep.id]);
     expect(JSON.stringify(list)).not.toContain(report.id);

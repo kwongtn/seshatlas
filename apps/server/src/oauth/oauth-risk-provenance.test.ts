@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M4.1b (ADR-0035): loopback redirect URIs match on any port, followed through the whole chain (registration, authorize,
 // consent, the code's binding, token, refresh); powerful permissions are never pre-ticked and the server never gives
 // more than the owner's decision names; the consent screen and the permission dialog carry where the app came from
@@ -21,6 +22,7 @@ import {
   resetOAuth,
   tablesHolding,
 } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 beforeAll(async () => {
@@ -304,7 +306,7 @@ describe('where the app came from, and when', () => {
 
   it('is on the app card, and absent for a token the owner made here', async () => {
     const g = await grantCode(srv, owner(), { reg: {} });
-    await srv.ctx.db.$client
+    await sqliteClient(srv.ctx.db)
       .prepare('UPDATE oauth_clients SET registered_from = ? WHERE id = ?')
       .run('198.51.100.0/24', g.client_id);
     const app = await owner().ok<{ registered_from: string | null }>(

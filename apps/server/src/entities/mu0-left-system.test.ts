@@ -19,15 +19,14 @@ beforeAll(async () => {
   mine = (await c.ok<EntityView>(c.post('/api/entities', { type: 'person', name: 'Anna' }), 201))
     .id;
   eve = newId();
-  s.ctx.db
+  await s.ctx.db.exec(s.ctx.db
     .insert(users)
-    .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-    .run();
+    .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
 }, 60_000);
 afterAll(() => s.close());
 
 const foreignExport = (id: string, entityIds: string[]) =>
-  s.ctx.db
+  await s.ctx.db.exec(s.ctx.db
     .insert(exportRecords)
     .values({
       id,
@@ -43,8 +42,7 @@ const foreignExport = (id: string, entityIds: string[]) =>
       prompt_ref: null,
       chart_ref: null,
       created_at: '2026-11-19T10:00:00+08:00',
-    })
-    .run();
+    }));
 
 describe('MU.0a: the person page lists only my own exports', () => {
   it('shows no export record of another user', async () => {
@@ -57,7 +55,7 @@ describe('MU.0a: the person page lists only my own exports', () => {
 
   it('shows no entity.export audit row of another user', async () => {
     const auditId = newId();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(auditEvents)
       .values({
         id: auditId,
@@ -68,8 +66,7 @@ describe('MU.0a: the person page lists only my own exports', () => {
         target_id: mine,
         details: { readings: 9, attachments: 9, bytes: 999 },
         created_at: '2026-11-19T10:00:00+08:00',
-      })
-      .run();
+      }));
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${mine}`));
     expect(page.left_system.entity_exports.map((e) => e.id)).not.toContain(auditId);
     expect(page.left_system.entity_exports).toEqual([]);
@@ -91,7 +88,7 @@ describe('MU.0a: purging my entity leaves another user’s export record alone',
         scrub: { mentions: false, plain_names: false },
       }),
     );
-    const row = s.ctx.db.select().from(exportRecords).where(eq(exportRecords.id, recordId)).get();
+    const row = await s.ctx.db.row(s.ctx.db.select().from(exportRecords).where(eq(exportRecords.id, recordId)));
     expect(row?.entity_ids).toEqual([id, 'other-id']);
   });
 });

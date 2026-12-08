@@ -25,12 +25,12 @@ function reindexFor(req: Req, kind: string, packId: string, ref: string): void {
   const userId = uid(req);
   const ids =
     kind === 'card'
-      ? app.db.all<{ id: string }>(
+      ? await app.db.rawRows<{ id: string }>(
           sql`SELECT DISTINCT r.id FROM readings r JOIN placements p ON p.reading_id = r.id
               WHERE r.user_id = ${userId} AND p.card_ref = ${`${packId}/${ref}`}`,
         )
       : kind === 'hexagram' || kind === 'trigram'
-        ? app.db.all<{ id: string }>(
+        ? await app.db.rawRows<{ id: string }>(
             sql`SELECT id FROM readings WHERE user_id = ${userId} AND method = ${app.packs.resolve('method', packId)?.loaded.manifest.adapter ?? packId}`,
           )
         : [];
@@ -55,7 +55,7 @@ function log(req: Req, action: string, r: AnnotationRow): void {
 }
 
 function own(req: Req, id: string, deleted: boolean): AnnotationRow {
-  const row = req.app.db
+  const row = await req.app.db.row(req.app.db
     .select()
     .from(userAnnotations)
     .where(
@@ -66,8 +66,7 @@ function own(req: Req, id: string, deleted: boolean): AnnotationRow {
           ? isNotNull(userAnnotations.deleted_at)
           : sql`${userAnnotations.deleted_at} IS NULL`,
       ),
-    )
-    .get();
+    ));
   if (!row) throw notFound('Annotation');
   return row;
 }
@@ -93,11 +92,10 @@ export const annotationHandlers = {
     const row = own(req, params.id, false);
     const deleted_at = reqNow(req);
     // scope: by id of the row own(req, id) just returned
-    req.app.db
+    await req.app.db.exec(req.app.db
       .update(userAnnotations)
       .set({ deleted_at })
-      .where(eq(userAnnotations.id, row.id))
-      .run();
+      .where(eq(userAnnotations.id, row.id)));
     log(req, 'annotation.deleted', row);
     if (row.name !== null) reindexFor(req, row.kind, row.pack_id, row.ref);
     return { id: row.id, deleted_at };
@@ -106,11 +104,10 @@ export const annotationHandlers = {
   'POST /api/annotations/:id/restore': ({ params }, req) => {
     const row = own(req, params.id, true);
     // scope: by id of the row own(req, id, true) just returned
-    req.app.db
+    await req.app.db.exec(req.app.db
       .update(userAnnotations)
       .set({ deleted_at: null })
-      .where(eq(userAnnotations.id, row.id))
-      .run();
+      .where(eq(userAnnotations.id, row.id)));
     log(req, 'annotation.restored', row);
     if (row.name !== null) reindexFor(req, row.kind, row.pack_id, row.ref);
     return annotationView(req.app, { ...row, deleted_at: null }, chain(req));

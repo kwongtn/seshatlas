@@ -124,10 +124,10 @@ describe('GET and PUT /api/instance-settings', () => {
   });
 
   it('answer from the defaults when the row does not exist yet', async () => {
-    s.ctx.db.delete(instanceSettings).run();
+    await s.ctx.db.exec(s.ctx.db.delete(instanceSettings));
     expect(await getInstance()).toMatchObject({ backup_keep: 7, default_tz: 'Asia/Kuala_Lumpur' });
     await s.client.ok(s.client.put('/api/instance-settings', { backup_keep: 4 }));
-    expect(s.ctx.db.select().from(instanceSettings).all()).toHaveLength(1);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(instanceSettings))).toHaveLength(1);
     expect((await getInstance()).backup_keep).toBe(4);
   });
 });
@@ -211,7 +211,7 @@ describe('the backup fields of GET and PUT /api/settings (the shim that leaves t
   it('are not taken from a stored copy that has gone stale', async () => {
     // the person document still says 7 from setup; the instance moved on, and the admin saves another field
     await s.client.ok(s.client.put('/api/instance-settings', { backup_keep: 3 }));
-    const stored = s.ctx.db.select().from(settings).get();
+    const stored = await s.ctx.db.row(s.ctx.db.select().from(settings));
     expect(stored?.data.backup_keep).not.toBe(3);
     const { backup_keep: _k, ...rest } = await doc(s.client);
     await s.client.ok(s.client.put('/api/settings', { ...rest, show_streaks: true }));
@@ -266,13 +266,13 @@ describe('the mirror carries the instance values', () => {
       expect(yaml).toMatch(/backup_time: "?04:20"?/);
       expect(yaml).toMatch(/backup_enabled: false/);
       await importMirror(target.ctx, dir);
-      expect(target.ctx.db.select().from(instanceSettings).get()).toMatchObject({
+      expect(await target.ctx.db.row(target.ctx.db.select().from(instanceSettings))).toMatchObject({
         backup_keep: 3,
         backup_time: '04:20',
         backup_enabled: false,
         default_tz: 'Asia/Kuala_Lumpur',
       });
-      expect(target.ctx.db.select().from(users).get()?.passphrase_hash).toBeNull(); // setup still claims it
+      expect((await target.ctx.db.row(target.ctx.db.select().from(users)))?.passphrase_hash).toBeNull(); // setup still claims it
     } finally {
       await solo.close();
       await target.close();

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9 security review (slice G2), finding G1: purging a person must not leave their name in the M9 text that sits
 // outside readings: another client's intake notes, referral source and frozen reports. The check is a byte scan of
 // the database file, its WAL and a snapshot, like the D1 test, with every row written through the real routes.
@@ -17,6 +18,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { entities, reports } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 // Two names with the trigram `zxj`, which appears nowhere else in the database.
 const NAME_A = 'Qzxjvmom Lina';
@@ -111,13 +113,13 @@ const db = () => s.ctx.db;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });
 const stored = (id: string) =>
-  db().select({ c: entities.client }).from(entities).where(eq(entities.id, id)).get()?.c;
+  (await db().row(db().select({ c: entities.client }).from(entities).where(eq(entities.id, id))))?.c;
 const frozen = (id: string) =>
-  db().select({ c: reports.content }).from(reports).where(eq(reports.id, id)).get()?.c;
+  (await db().row(db().select({ c: reports.content }).from(reports).where(eq(reports.id, id))))?.c;
 
 /** Every value of every table, as text. */
 function rows(): string {
-  const raw = db().$client;
+  const raw = sqliteClient(db());
   const names = raw
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -160,7 +162,7 @@ describe('G1: purging a person scrubs the M9 text of other clients', () => {
     for (const f of [file, `${file}-wal`])
       expect((await readFile(f).catch(() => Buffer.alloc(0))).includes('zxj'), f).toBe(false);
     const snap = join(s.dir, 'snapshot-g1.sqlite');
-    db().$client.prepare('VACUUM INTO ?').run(snap);
+    sqliteClient(db()).prepare('VACUUM INTO ?').run(snap);
     expect((await readFile(snap)).includes('zxj')).toBe(false);
   }, 60_000);
 
@@ -175,6 +177,6 @@ describe('G1: purging a person scrubs the M9 text of other clients', () => {
     expect(done.changed.reports).toBeUndefined();
     expect(stored(b.client.id)?.intake_notes).toBe(`Her mother ${NAME_B} is ill`);
     expect(frozen(b.report.id)?.summary).toBe(`We talked about ${NAME_B}`);
-    expect(db().select().from(reports).where(eq(reports.id, b.report.id)).all()).toHaveLength(1);
+    expect(await db().rows(db().select().from(reports).where(eq(reports.id, b.report.id)))).toHaveLength(1);
   }, 60_000);
 });

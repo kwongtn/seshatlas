@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Entity-transfer import (ET.2, ADR-0117 section 4): the dry run writes nothing, every default decision, a move between two
 // accounts of one instance (the reading subtree gets new ids and every reference follows), an idempotent second import,
 // P10, names against pseudonyms, consent, quota and the busy slot.
@@ -30,6 +31,7 @@ import {
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
 import { takeImportSlot } from './slot.js';
 import { dump, exportZip, importOk, importZip, tree } from './testing.js';
+import { sqliteClient } from '../../db/sqlite.js';
 
 let s: TestServer; // two accounts of one instance
 let a: TestClient;
@@ -50,7 +52,7 @@ const person = (c: TestClient, body: Record<string, unknown>) =>
 const detail = (c: TestClient, entity: string) =>
   c.ok<EntityDetail>(c.get(`/api/entities/${entity}`));
 const owner = (s0: TestServer) =>
-  s0.ctx.db.$client
+  sqliteClient(s0.ctx.db)
     .prepare('SELECT id FROM users ORDER BY created_at LIMIT 1')
     .pluck()
     .get() as string;
@@ -146,7 +148,7 @@ beforeAll(async () => {
   id.photo = (await photo(a, id.reading, 1)).id;
   // a pending interpretation an agent left (P10): it must stay pending wherever it goes
   id.pending = newId();
-  s.ctx.db
+  await s.ctx.db.exec(s.ctx.db
     .insert(interpretations)
     .values({
       id: id.pending,
@@ -175,8 +177,7 @@ beforeAll(async () => {
       created_at: '2026-10-31T10:00:00+08:00',
       updated_at: '2026-10-31T10:00:00+08:00',
       deleted_at: null,
-    })
-    .run();
+    }));
   zip = await exportZip(a, id.root, {
     related: { [id.M]: { mode: 'placeholder', name: 'Stand In' } },
   });
@@ -257,7 +258,7 @@ describe('the defaults', () => {
       attachments_added: 1,
     });
     const db = s2.ctx.db;
-    const root = db.select().from(entities).where(eq(entities.id, id.root)).get();
+    const root = await db.row(db.select().from(entities).where(eq(entities.id, id.root)));
     expect(root).toMatchObject({
       user_id: c2Id,
       name: 'Rowan Pike',
@@ -270,33 +271,31 @@ describe('the defaults', () => {
     expect(root?.pseudonym).toBe('Person A');
     // the story id is kept, the consent history comes along with its date and note, the status is "not recorded"
     expect(
-      db.select().from(entityStories).where(eq(entityStories.id, id.story)).get(),
+      await db.row(db.select().from(entityStories).where(eq(entityStories.id, id.story))),
     ).toMatchObject({ entity_id: id.root, text: 'Moved house.' });
     expect(
-      db.select().from(consentRecords).where(eq(consentRecords.entity_id, id.root)).all(),
+      await db.rows(db.select().from(consentRecords).where(eq(consentRecords.entity_id, id.root))),
     ).toMatchObject([{ llm_export: true, note: 'by phone' }]);
     expect((await detail(c2, id.root)).entity).toMatchObject({ consent: null });
     // the reading keeps its ids and points at the entries of this account
-    const rd = db.select().from(readings).where(eq(readings.id, id.reading)).get();
+    const rd = await db.row(db.select().from(readings).where(eq(readings.id, id.reading)));
     expect(rd).toMatchObject({ user_id: c2Id, querent_key: id.root });
     expect(
-      db
+      (await db.rows(db
         .select()
         .from(readingMentions)
-        .where(eq(readingMentions.reading_id, id.reading))
-        .all()
+        .where(eq(readingMentions.reading_id, id.reading))))
         .map((m) => m.entity_id),
     ).toHaveLength(1);
-    expect(db.select().from(attachments).where(eq(attachments.id, id.photo)).get()).toMatchObject({
+    expect(await db.row(db.select().from(attachments).where(eq(attachments.id, id.photo)))).toMatchObject({
       user_id: c2Id,
       owner_id: id.reading,
     });
     // a record of the import: counts only
-    const audit = db
+    const audit = await db.rows(db
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.transfer_import'))
-      .all();
+      .where(eq(auditEvents.action, 'entity.transfer_import')));
     expect(audit).toHaveLength(1);
     expect(audit[0]).toMatchObject({ user_id: c2Id, actor: 'user', target_id: id.root });
     expect(JSON.stringify(audit[0]?.details)).not.toMatch(/Rowan|Stand In|Marguerite/);
@@ -326,10 +325,10 @@ describe('the defaults', () => {
       expect(held).toEqual(free);
       const done = await importOk(b, zip, {}, false);
       expect(done.committed?.root_id).not.toBe(id.root);
-      const mine = s.ctx.db.select().from(entities).where(eq(entities.user_id, b.userId)).all();
+      const mine = await s.ctx.db.rows(s.ctx.db.select().from(entities).where(eq(entities.user_id, b.userId)));
       expect(mine.map((e) => e.name).sort()).toEqual(['Rowan Pike', 'Stand In']);
       // A's entry is exactly as it was
-      expect(s.ctx.db.select().from(entities).where(eq(entities.id, id.root)).get()).toMatchObject({
+      expect(await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id.root)))).toMatchObject({
         user_id: aId,
       });
     } finally {
@@ -342,7 +341,7 @@ describe('the defaults', () => {
     try {
       await fresh.client.setup('Eve');
       const uid = owner(fresh);
-      fresh.ctx.db
+      await fresh.ctx.db.exec(fresh.ctx.db
         .insert(tombstones)
         .values({
           id: newId(),
@@ -350,8 +349,7 @@ describe('the defaults', () => {
           record_id: id.root,
           purged_at: '2026-10-01T00:00:00+08:00',
           user_id: uid,
-        })
-        .run();
+        }));
       const dry = await importOk(fresh.client, zip);
       const root = dry.entities.find((e) => e.id === id.root);
       expect(root).toMatchObject({ action: 'create_new_id' });
@@ -368,7 +366,7 @@ describe('the defaults', () => {
       );
       expect(done.committed?.root_id).not.toBe(id.root);
       expect(
-        fresh.ctx.db.select().from(entities).where(eq(entities.id, id.root)).get(),
+        await fresh.ctx.db.row(fresh.ctx.db.select().from(entities).where(eq(entities.id, id.root))),
       ).toBeUndefined();
     } finally {
       await fresh.close();
@@ -391,23 +389,23 @@ describe('the defaults', () => {
 describe('moving between two accounts of one instance', () => {
   let rid: string;
   it('gives the reading and every row under it new ids and repoints every reference', async () => {
-    const before = s.ctx.db.select().from(readings).where(eq(readings.id, id.reading)).get();
+    const before = await s.ctx.db.row(s.ctx.db.select().from(readings).where(eq(readings.id, id.reading)));
     expect(before?.user_id).toBe(aId);
     const done = await importOk(b, zip, {}, false);
     // B imported already above (the defaults test); a second import is the same subtree again under yet newer ids
     expect(done.readings.to_import).toBe(1);
-    const mine = s.ctx.db.select().from(readings).where(eq(readings.user_id, b.userId)).all();
+    const mine = await s.ctx.db.rows(s.ctx.db.select().from(readings).where(eq(readings.user_id, b.userId)));
     expect(mine.length).toBeGreaterThanOrEqual(1);
     const r = mine[mine.length - 1];
     rid = r?.id ?? '';
     expect(rid).not.toBe(id.reading);
     const db = s.ctx.db;
     // every child row belongs to the new reading and none carries an id of A's
-    const ps = db.select().from(placements).where(eq(placements.reading_id, rid)).all();
-    const is_ = db.select().from(interpretations).where(eq(interpretations.reading_id, rid)).all();
-    const pr = db.select().from(predictions).where(eq(predictions.reading_id, rid)).all();
-    const fu = db.select().from(followups).where(eq(followups.reading_id, rid)).all();
-    const at = db.select().from(attachments).where(eq(attachments.user_id, b.userId)).all();
+    const ps = await db.rows(db.select().from(placements).where(eq(placements.reading_id, rid)));
+    const is_ = await db.rows(db.select().from(interpretations).where(eq(interpretations.reading_id, rid)));
+    const pr = await db.rows(db.select().from(predictions).where(eq(predictions.reading_id, rid)));
+    const fu = await db.rows(db.select().from(followups).where(eq(followups.reading_id, rid)));
+    const at = await db.rows(db.select().from(attachments).where(eq(attachments.user_id, b.userId)));
     expect(ps).toHaveLength(3);
     expect(is_).toHaveLength(2);
     const theirs = new Set([id.reading, id.interp, id.pred, id.followup, id.photo, id.pending]);
@@ -422,26 +420,25 @@ describe('moving between two accounts of one instance', () => {
     expect(photoRow).toBeDefined();
     // A's reading and its children are untouched
     expect(
-      db.select().from(interpretations).where(eq(interpretations.reading_id, id.reading)).all(),
+      await db.rows(db.select().from(interpretations).where(eq(interpretations.reading_id, id.reading))),
     ).toHaveLength(2);
-    expect(db.select().from(attachments).where(eq(attachments.id, id.photo)).get()).toMatchObject({
+    expect(await db.row(db.select().from(attachments).where(eq(attachments.id, id.photo)))).toMatchObject({
       user_id: aId,
       owner_id: id.reading,
     });
-    expect(db.select().from(followups).where(eq(followups.id, id.followup)).get()).toMatchObject({
+    expect(await db.row(db.select().from(followups).where(eq(followups.id, id.followup)))).toMatchObject({
       reading_id: id.reading,
     });
   });
 
   it('P10: what an agent left pending is pending in the new account, and nothing became accepted', () => {
     const db = s.ctx.db;
-    const mine = db.select().from(readings).where(eq(readings.user_id, b.userId)).all();
+    const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
     for (const r of mine) {
-      const list = db
+      const list = await db.rows(db
         .select()
         .from(interpretations)
-        .where(eq(interpretations.reading_id, r.id))
-        .all();
+        .where(eq(interpretations.reading_id, r.id)));
       const agent = list.filter((i) => i.channel === 'mcp');
       expect(agent).toHaveLength(1);
       expect(agent[0]).toMatchObject({
@@ -455,7 +452,7 @@ describe('moving between two accounts of one instance', () => {
 
   it('an imported reading edits like any other, though no revision history came with it', async () => {
     const db = s.ctx.db;
-    const r = db.select().from(readings).where(eq(readings.user_id, b.userId)).all()[0];
+    const r = (await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId))))[0];
     const d = await b.ok<ReadingDetail>(b.get(`/api/readings/${r?.id}`));
     expect(d.revision_count).toBe(1);
     expect(d.reading.revision).toBe(1);
@@ -539,7 +536,7 @@ describe('names and pseudonyms', () => {
       const refused = await importZip(fresh.client, named, {}, false);
       expect(refused.status).toBe(422);
       expect(((await refused.json()) as { code: string }).code).toBe('TRANSFER_BLOCKED');
-      expect(fresh.ctx.db.select().from(entities).all()).toHaveLength(1);
+      expect(await fresh.ctx.db.rows(fresh.ctx.db.select().from(entities))).toHaveLength(1);
       // a name of the person's own makes it go through
       const options = {
         decisions: { [stub?.id as string]: { action: 'create', name: 'Stand In' } },
@@ -549,7 +546,7 @@ describe('names and pseudonyms', () => {
       expect(ok.entities.find((e) => e.role === 'placeholder')?.name).toBe('Stand In');
       await importOk(fresh.client, named, options, false);
       // the allocated pseudonyms never equal a name of the account: "Person B" is free, "Person A" is taken, none is "Stand In"
-      const names = fresh.ctx.db.select().from(entities).all();
+      const names = await fresh.ctx.db.rows(fresh.ctx.db.select().from(entities));
       for (const e of names)
         expect(names.some((o) => o.name.toLowerCase() === e.pseudonym.toLowerCase())).toBe(false);
     } finally {
@@ -566,7 +563,7 @@ describe('names and pseudonyms', () => {
         related: { [id.M]: { mode: 'placeholder', name: 'Person A' } },
       });
       await importOk(fresh.client, named, {}, false);
-      const rows = fresh.ctx.db.select().from(entities).all();
+      const rows = await fresh.ctx.db.rows(fresh.ctx.db.select().from(entities));
       expect(rows.map((e) => e.name).sort()).toEqual(['Person A', 'Rowan Pike']);
       for (const e of rows) expect(e.pseudonym.toLowerCase()).not.toBe(e.name.toLowerCase());
       expect(new Set(rows.map((e) => e.pseudonym)).size).toBe(2);
@@ -581,16 +578,15 @@ describe('quota and the busy slot', () => {
     const fresh = await testServer();
     try {
       await fresh.client.setup('Ivy');
-      fresh.ctx.db
+      await fresh.ctx.db.exec(fresh.ctx.db
         .update(users)
         .set({ quota_bytes: 10 })
-        .where(eq(users.id, owner(fresh)))
-        .run();
+        .where(eq(users.id, owner(fresh))));
       const dry = await importOk(fresh.client, zip);
       expect(dry.blocking).toBe(true);
       expect(dry.issues).toContainEqual({ code: 'QUOTA_EXCEEDED', severity: 'blocking' });
       expect((await importZip(fresh.client, zip, {}, false)).status).toBe(422);
-      expect(fresh.ctx.db.select().from(entities).all()).toHaveLength(0);
+      expect(await fresh.ctx.db.rows(fresh.ctx.db.select().from(entities))).toHaveLength(0);
       // with readings skipped there is no photo to count
       const noReadings = await importOk(fresh.client, zip, { readings: 'skip' });
       expect(noReadings.blocking).toBe(false);

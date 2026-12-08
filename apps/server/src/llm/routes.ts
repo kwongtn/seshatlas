@@ -72,8 +72,8 @@ function softDelete(
   const now = reqNow(req);
   const set = { deleted_at: deleted ? now : null, updated_at: now };
   if (table === 'interpretations')
-    req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)).run();
-  else req.app.db.update(followups).set(set).where(eq(followups.id, id)).run();
+    await req.app.db.exec(req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)));
+  else await req.app.db.exec(req.app.db.update(followups).set(set).where(eq(followups.id, id)));
   return { id, deleted_at: set.deleted_at };
 }
 
@@ -106,10 +106,10 @@ export const llmHandlers = {
       chart_ref: null,
       created_at: now,
     };
-    app.db.transaction((tx) => {
+    await app.db.tx(async (tx) => {
       // scope: row is built above with user_id: userId
-      tx.insert(exportRecords).values(row).run();
-      tx.insert(auditEvents)
+      await tx.exec(tx.insert(exportRecords).values(row));
+      await tx.exec(tx.insert(auditEvents)
         .values({
           id: newId(),
           user_id: userId,
@@ -126,8 +126,7 @@ export const llmHandlers = {
             bytes: row.bytes,
           },
           created_at: now,
-        })
-        .run();
+        }));
     });
     return {
       export_record: exportView(row),
@@ -141,12 +140,11 @@ export const llmHandlers = {
   'GET /api/readings/:id/exports': ({ params }, req) => {
     liveReadingOf(req, params.id);
     // scope: by reading id after liveReadingOf(req, id)
-    return req.app.db
+    return (await req.app.db.rows(req.app.db
       .select()
       .from(exportRecords)
       .where(eq(exportRecords.reading_id, params.id))
-      .orderBy(desc(exportRecords.created_at), desc(exportRecords.id))
-      .all()
+      .orderBy(desc(exportRecords.created_at), desc(exportRecords.id))))
       .map(exportView);
   },
 
@@ -191,11 +189,10 @@ export const llmHandlers = {
       let exportRow: typeof exportRecords.$inferSelect | undefined;
       if (body.export_record_id) {
         // scope: by id; the next lines require exportRow.reading_id to be the caller's reading
-        exportRow = app.db
+        exportRow = await app.db.row(app.db
           .select()
           .from(exportRecords)
-          .where(eq(exportRecords.id, body.export_record_id))
-          .get();
+          .where(eq(exportRecords.id, body.export_record_id)));
         if (!exportRow || exportRow.reading_id !== reading.id)
           throw new AppError('REFERENCE_INVALID', {
             errors: [
@@ -240,16 +237,15 @@ export const llmHandlers = {
       status === 'accepted'
         ? acceptedPredictionRows(row.id as string, reading, row.structured ?? null, now)
         : [];
-    app.db.transaction((tx) => {
-      tx.insert(interpretations).values(row).run();
-      if (preds.length) tx.insert(predictions).values(preds).run();
+    await app.db.tx(async (tx) => {
+      await tx.exec(tx.insert(interpretations).values(row));
+      if (preds.length) await tx.exec(tx.insert(predictions).values(preds));
       reindexReading(app, tx, reading.id);
     });
-    const stored = app.db
+    const stored = await app.db.row(app.db
       .select()
       .from(interpretations)
-      .where(eq(interpretations.id, row.id as string))
-      .get();
+      .where(eq(interpretations.id, row.id as string)));
     if (!stored) throw new AppError('INTERNAL');
     return {
       interpretation: interpretationView(app, reading, stored),
@@ -268,8 +264,8 @@ export const llmHandlers = {
       ...(body.body_markdown !== undefined ? { body_markdown: body.body_markdown } : {}),
       updated_at: reqNow(req),
     };
-    app.db.transaction((tx) => {
-      tx.update(interpretations).set(set).where(eq(interpretations.id, i.id)).run();
+    await app.db.tx(async (tx) => {
+      await tx.exec(tx.update(interpretations).set(set).where(eq(interpretations.id, i.id)));
       if (body.body_markdown !== undefined) reindexReading(app, tx, i.reading_id);
     });
     const reading = liveReading(req, i.reading_id);
@@ -314,7 +310,7 @@ export const llmHandlers = {
       updated_at: now,
       deleted_at: null,
     };
-    app.db.insert(predictions).values(row).run();
+    await app.db.exec(app.db.insert(predictions).values(row));
     return predictionView(row);
   },
 
@@ -339,7 +335,7 @@ export const llmHandlers = {
       check_in_ms: check_in_at === null ? null : epochMs(check_in_at),
       updated_at: reqNow(req),
     };
-    app.db.update(predictions).set(next).where(eq(predictions.id, p.id)).run();
+    await app.db.exec(app.db.update(predictions).set(next).where(eq(predictions.id, p.id)));
     return predictionView(next);
   },
 
@@ -362,16 +358,15 @@ export const llmHandlers = {
       updated_at: now,
       deleted_at: null,
     };
-    const prediction = app.db.transaction((tx) => {
-      tx.insert(followups).values(row).run();
+    const prediction = await app.db.tx(async (tx) => {
+      await tx.exec(tx.insert(followups).values(row));
       if (!body.prediction_id) return null;
       // Recording an outcome is the person's explicit judgement, so it applies even to a withdrawn one.
-      tx.update(predictions)
+      await tx.exec(tx.update(predictions)
         .set({ status: predictionStatusForOutcome(body.outcome), updated_at: now })
-        .where(eq(predictions.id, body.prediction_id))
-        .run();
+        .where(eq(predictions.id, body.prediction_id)));
       return (
-        tx.select().from(predictions).where(eq(predictions.id, body.prediction_id)).get() ?? null
+        await tx.row(tx.select().from(predictions).where(eq(predictions.id, body.prediction_id))) ?? null
       );
     });
     return {
@@ -394,8 +389,8 @@ export const llmHandlers = {
       ...(body.rating !== undefined ? { rating: body.rating } : {}),
       updated_at: now,
     };
-    const prediction = app.db.transaction((tx) => {
-      tx.update(followups).set(next).where(eq(followups.id, f.id)).run();
+    const prediction = await app.db.tx(async (tx) => {
+      await tx.exec(tx.update(followups).set(next).where(eq(followups.id, f.id)));
       return f.prediction_id ? syncPredictionStatus(tx, f.prediction_id, now) : null;
     });
     return {

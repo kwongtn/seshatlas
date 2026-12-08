@@ -32,16 +32,15 @@ export function storedInstanceMcp(app: AppContext): boolean {
 /** One account's own switch as stored, whatever the operator or the instance say. */
 export function storedMcpEnabled(app: AppContext, userId: string): boolean {
   return (
-    app.db
+    (await app.db.row(app.db
       .select({ on: settings.mcp_enabled })
       .from(settings)
-      .where(eq(settings.user_id, userId))
-      .get()?.on === true
+      .where(eq(settings.user_id, userId))))?.on === true
   );
 }
 
 export function setStoredMcpEnabled(db: Exec, userId: string, enabled: boolean): void {
-  db.update(settings).set({ mcp_enabled: enabled }).where(eq(settings.user_id, userId)).run();
+  await db.exec(db.update(settings).set({ mcp_enabled: enabled }).where(eq(settings.user_id, userId)));
 }
 
 /** `userId` names the asker for the account level; leave it out for what only the instance decides (discovery, authorize). */

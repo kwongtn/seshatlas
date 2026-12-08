@@ -262,13 +262,12 @@ describe('the options: OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', (
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess; the other systems are not touched', async () => {
-    const before = s.ctx.db
+    const before = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(packs)
-      .where(eq(packs.pack_id, 'numerology-default'))
-      .all();
+      .where(eq(packs.pack_id, 'numerology-default')));
     expect(before).toHaveLength(1);
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'numerology-default')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'numerology-default')));
     s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
@@ -282,7 +281,7 @@ describe('the options: OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', (
         'numerology',
       ]);
     } finally {
-      for (const row of before) s.ctx.db.insert(packs).values(row).run();
+      for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
       s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');

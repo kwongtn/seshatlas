@@ -19,7 +19,7 @@ export function writeAudit(
     details: Details;
   },
 ): void {
-  db.insert(auditEvents)
+  await db.exec(db.insert(auditEvents)
     .values({
       id: newId(),
       user_id: e.userId,
@@ -29,8 +29,7 @@ export function writeAudit(
       target_id: e.targetId,
       details: e.details,
       created_at: userNow(app, e.userId),
-    })
-    .run();
+    }));
 }
 
 /** An administrator's action on an account: one line in the member's audit and one in the administrator's own. */

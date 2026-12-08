@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import {
   compareIds,
   type ReadingDetail,
@@ -7,6 +8,7 @@ import {
 } from '@seshatlas/core';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -302,7 +304,7 @@ describe('list, trash and purge', () => {
     );
     expect(out.purged.revisions).toBe(1);
     expect(await codes(await c.get(`/api/readings/${id}`), 404)).toContain('NOT_FOUND');
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     expect(db.prepare('SELECT record_id FROM tombstones WHERE record_id = ?').get(id)).toBeTruthy();
     expect(
       db

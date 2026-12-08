@@ -232,15 +232,14 @@ describe('the calendar feed carries nothing a person typed (attack list 8)', () 
 describe('a second user (MU readiness, contract 9)', () => {
   it('cannot be named as a querent, cited in a report or reach the first user’s audit and exports', async () => {
     const eve = newId();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
     const owned = await c.ok<EntityView>(
       c.post('/api/entities', { type: 'person', name: 'Eve Client', is_client: true }),
       201,
     );
-    s.ctx.db.update(entities).set({ user_id: eve }).where(eqId(owned.id)).run();
+    await s.ctx.db.exec(s.ctx.db.update(entities).set({ user_id: eve }).where(eqId(owned.id)));
     // a session for a client who belongs to someone else: the same refusal as for an id that does not exist
     const foreign = await problem(
       await session({ querent: { type: 'entity', id: owned.id } }),
@@ -275,7 +274,7 @@ describe('a second user (MU readiness, contract 9)', () => {
     expect(a.p.code).toBe(b.p.code);
 
     // another user's export record that names my client is not in my client's timeline
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(exportRecords)
       .values({
         id: newId(),
@@ -289,8 +288,7 @@ describe('a second user (MU readiness, contract 9)', () => {
         bundle_hash: `sha256:${'0'.repeat(64)}`,
         bytes: 1,
         created_at: '2026-10-31T09:00:00+08:00',
-      })
-      .run();
+      }));
     const page = await c.ok<{ items: { actor: string }[] }>(
       c.get(`/api/entities/${client.id}/audit`),
     );
@@ -301,7 +299,7 @@ describe('a second user (MU readiness, contract 9)', () => {
       ),
     );
     expect(Buffer.from(zip['audit.csv'] ?? []).toString('utf8')).not.toContain('eve-app');
-    s.ctx.db.delete(exportRecords).where(eq(exportRecords.destination, 'mcp:eve-app')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(exportRecords).where(eq(exportRecords.destination, 'mcp:eve-app')));
   });
 });
 
@@ -395,12 +393,11 @@ describe('retention dates (attack list 7)', () => {
       201,
     );
     // 2026-01-01 00:30 in Kuala Lumpur is still 2025-12-31 in UTC: the reference day is the 1st, so the review day is 2026-11-01
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(entities)
       .set({ created_at: '2026-01-01T00:30:00+08:00' })
-      .where(eqId(e.id))
-      .run();
-    const owner = s.ctx.db.select({ u: entities.user_id }).from(entities).where(eqId(e.id)).get()
+      .where(eqId(e.id)));
+    const owner = (await s.ctx.db.row(s.ctx.db.select({ u: entities.user_id }).from(entities).where(eqId(e.id))))
       ?.u as string;
     const due = (ms: number) =>
       retentionOf(s.ctx, owner, ms).due.find((r) => r.entity_id === e.id)?.due_on;
@@ -412,7 +409,7 @@ describe('retention dates (attack list 7)', () => {
     expect(due(Date.parse('2026-10-31T16:30:00Z'))).toBe('2026-11-01');
     // looking never changes anything
     expect(
-      s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(e.id)).get()?.c
+      (await s.ctx.db.row(s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(e.id))))?.c
         ?.purge_after_months,
     ).toBe(10);
   });
@@ -439,17 +436,15 @@ describe('the field key (attack list 4)', () => {
         expect([path, n.slice(0, 8), bytes.includes(n)]).toEqual([path, n.slice(0, 8), false]);
     }
     // what is stored is the envelope, and two writes of the same text differ (a fresh IV each time)
-    const a = s.ctx.db
+    const a = (await s.ctx.db.row(s.ctx.db
       .select({ c: entities.client })
       .from(entities)
-      .where(eqId(client.id))
-      .get()?.c;
+      .where(eqId(client.id))))?.c;
     await c.ok(c.patch(`/api/entities/${client.id}`, { client: { contact: CONTACT } }));
-    const b = s.ctx.db
+    const b = (await s.ctx.db.row(s.ctx.db
       .select({ c: entities.client })
       .from(entities)
-      .where(eqId(client.id))
-      .get()?.c;
+      .where(eqId(client.id))))?.c;
     expect(a?.contact).toMatch(/^enc:v1:[A-Za-z0-9+/]+=*$/);
     expect(a?.contact).not.toBe(b?.contact);
   });

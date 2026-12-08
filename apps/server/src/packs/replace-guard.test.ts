@@ -88,17 +88,15 @@ async function beaReadingWith(
   const id = made.reading.id;
   // scope: the test moves one pin of its own reading
   if (pin === 'deck_override')
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(placements)
       .set({ deck_override: REF })
-      .where(eq(placements.reading_id, id))
-      .run();
+      .where(eq(placements.reading_id, id)));
   else
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(readings)
       .set({ [pin]: REF })
-      .where(eq(readings.id, id))
-      .run();
+      .where(eq(readings.id, id)));
   return id;
 }
 

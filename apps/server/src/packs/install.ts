@@ -213,23 +213,21 @@ function publisherOf(manifest: object): string | null {
  */
 function pinnedByReadings(app: AppContext, ref: string): boolean {
   // scope: the replace guard asks about every account's readings on purpose; it returns a boolean, never a row
-  const reading = app.db
+  const reading = await app.db.row(app.db
     .select({ id: readings.id })
     .from(readings)
     .where(
       or(eq(readings.deck_ref, ref), eq(readings.spread_ref, ref), eq(readings.method_pack, ref)),
     )
-    .limit(1)
-    .get();
+    .limit(1));
   return (
     !!reading ||
     // scope: a deck override of any reading, for the same replace guard
-    !!app.db
+    !!await app.db.row(app.db
       .select({ id: placements.id })
       .from(placements)
       .where(eq(placements.deck_override, ref))
-      .limit(1)
-      .get()
+      .limit(1))
   );
 }
 
@@ -403,7 +401,7 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
       await rename(s.tmp, s.final);
     }
     const at = serverNow(app);
-    const rows = app.db.transaction((tx) =>
+    const rows = await app.db.tx(async (tx) =>
       staged.map((s) => {
         const { manifest, kind } = s.loaded;
         const row = {
@@ -418,12 +416,11 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
           loaded: s.loaded,
           dir: s.dir,
         };
-        tx.delete(packs)
-          .where(and(eq(packs.pack_id, manifest.id), eq(packs.version, manifest.version)))
-          .run();
-        tx.insert(packs).values(row).run();
+        await tx.exec(tx.delete(packs)
+          .where(and(eq(packs.pack_id, manifest.id), eq(packs.version, manifest.version))));
+        await tx.exec(tx.insert(packs).values(row));
         if (source !== 'builtin')
-          tx.insert(auditEvents)
+          await tx.exec(tx.insert(auditEvents)
             .values({
               id: newId(),
               user_id: null,
@@ -438,8 +435,7 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
                   )
                 : { kind, checksum: row.checksum, source },
               created_at: at,
-            })
-            .run();
+            }));
         return row;
       }),
     );

@@ -37,7 +37,7 @@ function listQuery(q: Partial<ListQuery>): ListQuery {
 
 function tagCounts(app: AppContext, userId: string, contains?: string) {
   const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
-  return app.db
+  return await app.db.rows(app.db
     .select({
       name: tags.name,
       color: tags.color,
@@ -54,8 +54,7 @@ function tagCounts(app: AppContext, userId: string, contains?: string) {
       ),
     )
     .groupBy(tags.name)
-    .orderBy(sql`count(${readings.id}) DESC`, tags.name)
-    .all();
+    .orderBy(sql`count(${readings.id}) DESC`, tags.name));
 }
 
 /** Newest version of each deck only, so one card is not listed once per installed version. */
@@ -160,7 +159,7 @@ export const searchHandlers = {
     const byCard = card.canonical
       ? sql`p.canonical = ${card.canonical}`
       : sql`p.card_ref = ${view.card_ref}`;
-    const counted = app.db.all<{ key: string; n: number }>(
+    const counted = await app.db.rawRows<{ key: string; n: number }>(
       sql`SELECT p.orientation_key AS key, count(*) AS n FROM placements p
           JOIN readings r ON r.id = p.reading_id
           WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND ${byCard}
@@ -175,10 +174,10 @@ export const searchHandlers = {
       listQuery({ ...filter, cursor: query.cursor, limit: query.limit }),
     );
     const total =
-      app.db.get<{ n: number }>(
+      (await app.db.rawRow<{ n: number }>(
         sql`SELECT count(DISTINCT r.id) AS n FROM readings r JOIN placements p ON p.reading_id = r.id
             WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND ${byCard}`,
-      )?.n ?? 0;
+      ))?.n ?? 0;
     const out: CardPage = {
       card: view,
       deck: packLabel(app.packs, refOf(deck), chain, names) ?? {
@@ -211,7 +210,7 @@ export const searchHandlers = {
     // occurred_at carries the offset of its own tz (enforced on write), so its date part is the local day.
     const from = epochMs(`${query.from}T00:00:00Z`) - 86_400_000;
     const to = epochMs(`${query.to}T23:59:59Z`) + 86_400_000;
-    const rows = req.app.db.all<{ date: string; n: number }>(
+    const rows = await req.app.db.rawRows<{ date: string; n: number }>(
       sql`SELECT substr(occurred_at, 1, 10) AS date, count(*) AS n FROM readings
           WHERE user_id = ${userId} AND deleted_at IS NULL
             AND occurred_ms BETWEEN ${from} AND ${to}

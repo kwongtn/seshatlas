@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9 P7, D6, D14: what a session holds for the practitioner (fee, booking reference, client-visible summary) never
 // reaches a bundle, an export, an MCP tool or resource, a statistic or the search. The owner's own screens do show it
 // (so the canaries below are findable, and a pass is not an empty one).
@@ -11,6 +12,7 @@ import type {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALL_SCOPES, callTool, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -106,7 +108,7 @@ describe('no egress carries them', () => {
         expect(hasCanary(JSON.stringify(e)), `${format} ${destination}`).toBeUndefined();
       }
     // The export record keeps hashes and ids, not text.
-    const rows = s.ctx.db.$client.prepare('SELECT * FROM export_records').all();
+    const rows = sqliteClient(s.ctx.db).prepare('SELECT * FROM export_records').all();
     expect(hasCanary(JSON.stringify(rows))).toBeUndefined();
   });
 

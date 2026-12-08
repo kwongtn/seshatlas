@@ -45,7 +45,7 @@ type PatchBody = z.output<typeof PatchEntity>;
 
 export function entityRow(db: Exec, id: string): EntityRow | undefined {
   // scope: by-id helper; every caller compares row.user_id (ownEntity, visibleEntity, personOf)
-  return db.select().from(entities).where(eq(entities.id, id)).get();
+  return await db.row(db.select().from(entities).where(eq(entities.id, id)));
 }
 
 /** The caller's entity (trashed ones too unless `live`); NOT_FOUND otherwise. */
@@ -59,12 +59,11 @@ export function ownEntity(req: Req, id: string, live = false): EntityRow {
 export function aliasesOf(db: Exec, ids: readonly string[]): Map<string, string[]> {
   const out = new Map<string, string[]>(ids.map((id) => [id, []]));
   if (!ids.length) return out;
-  for (const a of db
+  for (const a of await db.rows(db
     .select()
     .from(entityAliases)
     .where(inArray(entityAliases.entity_id, [...ids]))
-    .orderBy(asc(entityAliases.entity_id), asc(entityAliases.position))
-    .all())
+    .orderBy(asc(entityAliases.entity_id), asc(entityAliases.position))))
     out.get(a.entity_id)?.push(a.alias);
   return out;
 }
@@ -162,12 +161,11 @@ function nextClient(
 }
 
 export function entityView(db: Exec, row: EntityRow, key: Buffer | null): EntityView {
-  const links = db
+  const links = await db.rows(db
     .select()
     .from(entityLinks)
     .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(asc(entityLinks.position))
-    .all();
+    .orderBy(asc(entityLinks.position)));
   return {
     id: row.id,
     type: row.type,
@@ -206,24 +204,22 @@ export function redactableEntities(
   const out = new Map<string, RedactableEntity & { deleted: boolean }>();
   if (!ids.length) return out;
   // scope: ids come from the caller's own readings, entities and bundles
-  const rows = db
+  const rows = await db.rows(db
     .select()
     .from(entities)
-    .where(inArray(entities.id, [...ids]))
-    .all();
+    .where(inArray(entities.id, [...ids])));
   const aliases = aliasesOf(
     db,
     rows.map((r) => r.id),
   );
   for (const r of rows) {
     const stories = withStories
-      ? db
+      ? (await db.rows(db
           .select()
           .from(entityStories)
           .where(and(eq(entityStories.entity_id, r.id), isNull(entityStories.deleted_at)))
           .orderBy(desc(entityStories.date), desc(entityStories.created_at), desc(entityStories.id))
-          .limit(STORY_LIMIT)
-          .all()
+          .limit(STORY_LIMIT)))
           .map((s) => ({ id: s.id, date: s.date, text: s.text, tags: s.tags }))
       : [];
     out.set(r.id, {
@@ -248,11 +244,10 @@ export function redactableEntities(
 
 /** Live entities' names and aliases, for `@` matching. */
 export function mentionTargets(db: Exec, userId: string): MentionTarget[] {
-  const rows = db
+  const rows = await db.rows(db
     .select({ id: entities.id, name: entities.name })
     .from(entities)
-    .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at)))
-    .all();
+    .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at))));
   const aliases = aliasesOf(
     db,
     rows.map((r) => r.id),
@@ -264,17 +259,16 @@ export function mentionTargets(db: Exec, userId: string): MentionTarget[] {
 export function reindexEntity(db: Exec, id: string): void {
   const row = entityRow(db, id);
   if (!row) return;
-  db.run(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`);
-  const stories = db
+  await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`);
+  const stories = (await db.rows(db
     .select({ text: entityStories.text, tags: entityStories.tags })
     .from(entityStories)
     .where(and(eq(entityStories.entity_id, id), isNull(entityStories.deleted_at)))
-    .orderBy(asc(entityStories.date), asc(entityStories.id))
-    .all()
+    .orderBy(asc(entityStories.date), asc(entityStories.id))))
     .map((s) => [s.text, ...s.tags].join('\n'))
     .join('\n\n');
   const aliases = (aliasesOf(db, [id]).get(id) ?? []).join('\n');
-  db.run(
+  await db.rawExec(
     sql`INSERT INTO entities_fts(rowid, name, aliases, summary, stories)
         VALUES (${row.seq}, ${row.name}, ${aliases}, ${row.summary}, ${stories})`,
   );
@@ -283,12 +277,12 @@ export function reindexEntity(db: Exec, id: string): void {
 /** Every reading (trashed ones too) where the entity is querent, reader or mentioned. */
 export function readingIdsOf(db: Exec, entityId: string): string[] {
   // scope: readings naming an entity the caller owns; mentions are checked at write time
-  return db
-    .all<{ id: string }>(
+  return (await db
+    .rawRows<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE r.querent_key = ${entityId}
           OR json_extract(r.reader, '$.id') = ${entityId}
           OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId})`,
-    )
+    ))
     .map((r) => r.id);
 }
 
@@ -318,27 +312,25 @@ function letters(n: number): string {
 /** Next free "Person A/B/…" for the type; the counter never goes back, so purged ones are not reused. */
 export function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): string {
   const at =
-    db
+    (await db.row(db
       .select({ next: pseudonymCounters.next })
       .from(pseudonymCounters)
-      .where(and(eq(pseudonymCounters.user_id, userId), eq(pseudonymCounters.type, type)))
-      .get()?.next ?? 0;
+      .where(and(eq(pseudonymCounters.user_id, userId), eq(pseudonymCounters.type, type)))))?.next ?? 0;
   let n = at;
   let label = `${TYPE_WORD[type]} ${letters(n)}`;
   while (pseudonymTaken(db, userId, label, null)) label = `${TYPE_WORD[type]} ${letters(++n)}`;
-  db.insert(pseudonymCounters)
+  await db.exec(db.insert(pseudonymCounters)
     .values({ user_id: userId, type, next: n + 1 })
     .onConflictDoUpdate({
       target: [pseudonymCounters.user_id, pseudonymCounters.type],
       set: { next: n + 1 },
-    })
-    .run();
+    }));
   return label;
 }
 
 function pseudonymTaken(db: Exec, userId: string, label: string, self: string | null): boolean {
   const key = foldName(label);
-  return !!db
+  return !!await db.row(db
     .select({ id: entities.id })
     .from(entities)
     .where(
@@ -347,8 +339,7 @@ function pseudonymTaken(db: Exec, userId: string, label: string, self: string | 
         eq(entities.pseudonym_key, key),
         ...(self ? [ne(entities.id, self)] : []),
       ),
-    )
-    .get();
+    ));
 }
 
 /**
@@ -366,11 +357,10 @@ function checkPseudonym(
   if (pseudonymTaken(db, userId, label, self)) throw new AppError('PSEUDONYM_TAKEN');
   const key = foldName(label);
   const spelled = others
-    ? db
+    ? (await db.rows(db
         .select({ id: entities.id, spellings: entities.spellings })
         .from(entities)
-        .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at)))
-        .all()
+        .where(and(eq(entities.user_id, userId), isNull(entities.deleted_at)))))
         .filter((r) => r.id !== self)
         .flatMap((r) => spellingTerms(r.spellings))
     : [];
@@ -394,11 +384,10 @@ function checkPseudonym(
 }
 
 function writeAliases(db: Exec, id: string, aliases: readonly string[]) {
-  db.delete(entityAliases).where(eq(entityAliases.entity_id, id)).run();
+  await db.exec(db.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
-    db.insert(entityAliases)
-      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position })))
-      .run();
+    await db.exec(db.insert(entityAliases)
+      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position }))));
 }
 
 /** The provider input of an entity's derived charts: the birth instant when its time is known. */
@@ -419,7 +408,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
   checkProperty(body.type, body.property);
   const birth = body.birth ? storedBirth(body.birth) : null;
   const client = nextClient(null, body.client, body.is_client, false, app.config.fieldKey) ?? null;
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     if (body.pseudonym)
       checkPseudonym(tx, userId, body.pseudonym, null, [
         body.name,
@@ -427,7 +416,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
         ...spellingTerms(body.spellings),
       ]);
     const pseudonym = body.pseudonym ?? allocatePseudonym(tx, userId, body.type);
-    tx.insert(entities)
+    await tx.exec(tx.insert(entities)
       .values({
         id,
         user_id: userId,
@@ -450,8 +439,7 @@ export function createEntity(app: AppContext, userId: string, body: CreateBody):
         created_at: now,
         updated_at: now,
         deleted_at: null,
-      })
-      .run();
+      }));
     writeAliases(tx, id, body.aliases);
     reindexEntity(tx, id);
   });
@@ -470,7 +458,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
     body.is_client === false,
     app.config.fieldKey,
   );
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     const aliases = body.aliases ?? aliasesOf(tx, [row.id]).get(row.id) ?? [];
     const name = body.name ?? row.name;
     const own = [
@@ -482,7 +470,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
     else if (body.name !== undefined || body.aliases !== undefined || body.spellings !== undefined)
       checkPseudonym(tx, row.user_id, row.pseudonym, row.id, own, false);
     // scope: by id of the caller's entity (row.user_id is used just above)
-    tx.update(entities)
+    await tx.exec(tx.update(entities)
       .set({
         ...(body.type !== undefined ? { type: body.type } : {}),
         ...(body.name !== undefined ? { name: body.name, name_key: foldName(body.name) } : {}),
@@ -502,8 +490,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
         ...(body.property !== undefined ? { property: body.property } : {}),
         updated_at: now,
       })
-      .where(eq(entities.id, row.id))
-      .run();
+      .where(eq(entities.id, row.id)));
     if (body.aliases !== undefined) writeAliases(tx, row.id, body.aliases);
     reindexEntity(tx, row.id);
     if (body.name !== undefined || body.aliases !== undefined) reindexReadingsOf(app, tx, row.id);
@@ -514,7 +501,7 @@ export function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): v
 export function missingEntities(db: Exec, userId: string, ids: readonly string[]): string[] {
   if (!ids.length) return [];
   const live = new Set(
-    db
+    (await db.rows(db
       .select({ id: entities.id })
       .from(entities)
       .where(
@@ -523,8 +510,7 @@ export function missingEntities(db: Exec, userId: string, ids: readonly string[]
           inArray(entities.id, [...ids]),
           isNull(entities.deleted_at),
         ),
-      )
-      .all()
+      )))
       .map((r) => r.id),
   );
   return ids.filter((id) => !live.has(id));
@@ -539,8 +525,8 @@ export function readingCounts(db: Exec, ids: readonly string[]): Map<string, num
   );
   // scope: by ids of entities the caller owns
   return new Map(
-    db
-      .all<{ id: string; n: number }>(
+    (await db
+      .rawRows<{ id: string; n: number }>(
         sql`SELECT entity_id AS id, count(DISTINCT reading_id) AS n FROM (
               SELECT r.querent_key AS entity_id, r.id AS reading_id FROM readings r
                 WHERE r.deleted_at IS NULL AND r.querent_key IN (${list})
@@ -550,7 +536,7 @@ export function readingCounts(db: Exec, ids: readonly string[]): Map<string, num
                 JOIN ${readings} r ON r.id = m.reading_id
                 WHERE r.deleted_at IS NULL AND m.entity_id IN (${list})
             ) GROUP BY entity_id`,
-      )
+      ))
       .map((r) => [r.id, r.n]),
   );
 }

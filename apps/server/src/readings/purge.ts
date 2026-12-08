@@ -50,14 +50,13 @@ export function readingPurgePlan(
 ): { purged: ReadingPurged; files: { sha: string; ext: string }[] } {
   const n = (
     table: typeof revisions | typeof interpretations | typeof predictions | typeof followups,
-  ) => db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id)).get()?.n ?? 0;
+  ) => (await db.row(db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id))))?.n ?? 0;
   const owned = ownedBy(db, row.id);
   // scope: owned: attachments of the reading the caller already proved to be theirs
-  const files = db
+  const files = await db.rows(db
     .select({ sha: attachments.sha256, ext: attachments.ext })
     .from(attachments)
-    .where(owned)
-    .all();
+    .where(owned));
   return {
     purged: {
       revisions: n(revisions),
@@ -81,17 +80,16 @@ export function deleteReadingRows(
 ): void {
   dropReadingIndex(tx, row.seq);
   // scope: owned: attachments of the reading the caller already proved to be theirs
-  tx.delete(attachments).where(ownedBy(tx, row.id)).run();
+  await tx.exec(tx.delete(attachments).where(ownedBy(tx, row.id)));
   deleteSnapshots(tx, { type: 'reading', id: row.id });
   // Tag names are journal text too: drop the ones no other reading uses (mirror, backups).
   if (o.sweepTags)
-    tx.run(sql`DELETE FROM tags WHERE user_id = ${row.user_id}
+    await tx.rawExec(sql`DELETE FROM tags WHERE user_id = ${row.user_id}
         AND name IN (SELECT name FROM reading_tags WHERE reading_id = ${row.id})
         AND name NOT IN (SELECT name FROM reading_tags WHERE reading_id <> ${row.id})`);
   // scope: by id of the reading the caller already proved to be theirs
-  tx.delete(readings)
-    .where(and(eq(readings.id, row.id), o.trashedOnly ? isNotNull(readings.deleted_at) : undefined))
-    .run();
+  await tx.exec(tx.delete(readings)
+    .where(and(eq(readings.id, row.id), o.trashedOnly ? isNotNull(readings.deleted_at) : undefined)));
 }
 
 /** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
@@ -106,18 +104,17 @@ export async function purgeReading(
   now: string,
 ): Promise<{ id: string; purged: ReadingPurged }> {
   const { purged, files } = readingPurgePlan(app.db, row);
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     deleteReadingRows(tx, row);
-    tx.insert(tombstones)
+    await tx.exec(tx.insert(tombstones)
       .values({
         id: newId(),
         record_type: 'reading',
         record_id: row.id,
         purged_at: now,
         user_id: row.user_id,
-      })
-      .run();
-    tx.insert(auditEvents)
+      }));
+    await tx.exec(tx.insert(auditEvents)
       .values({
         id: newId(),
         user_id: row.user_id,
@@ -127,8 +124,7 @@ export async function purgeReading(
         target_id: row.id,
         details: purged,
         created_at: now,
-      })
-      .run();
+      }));
   });
   await removeUnreferencedFiles(app, files);
   checkpointWal(app);

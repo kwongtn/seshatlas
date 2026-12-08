@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Entity privacy (SPEC P7, §13; docs/security-review.md D1): after purge nothing about the entity is
 // left in any table, FTS segment, the database file, its WAL or a backup snapshot; entity names never
 // reach the log; trashed entities never show up on other surfaces.
@@ -16,6 +17,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 type ReadingPage = RouteResponse<'GET /api/readings'>;
 
@@ -38,7 +40,7 @@ afterAll(() => s.close());
 
 /** Names of the tables whose rows contain `needle` (as text). */
 function tablesHolding(needle: string): string[] {
-  const db = s.ctx.db.$client;
+  const db = sqliteClient(s.ctx.db);
   const names = db
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -53,7 +55,7 @@ function tablesHolding(needle: string): string[] {
 
 /** Every value of every table, as text. */
 function rows(): string {
-  const db = s.ctx.db.$client;
+  const db = sqliteClient(s.ctx.db);
   const names = db
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -129,7 +131,7 @@ describe('entity purge', () => {
     );
 
     expect(rows().toLowerCase()).not.toContain(M.toLowerCase());
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     for (const t of ['entities_fts_data', 'readings_fts_data']) {
       const blobs = db.prepare(`SELECT block FROM ${t}`).all() as { block: Buffer }[];
       expect(
@@ -252,7 +254,7 @@ describe('purge with a replacement and a scrub (ADR-0024)', () => {
     expect(text).not.toContain(S.toLowerCase());
     // The id survives only where the purge itself is recorded (tombstone for the mirror, audit counts).
     expect(tablesHolding(e.id).sort()).toEqual(['audit_events', 'tombstones']);
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     for (const t of ['entities_fts_data', 'readings_fts_data']) {
       const blobs = db.prepare(`SELECT block FROM ${t}`).all() as { block: Buffer }[];
       expect(

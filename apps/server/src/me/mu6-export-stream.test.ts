@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.6b (T12/T13): "Download my data" is a stream that reads one photo per turn. Built whole, a 512 MiB photo set took about a gigabyte of
 // memory (measured: twice the photo bytes), more than the shipped Kubernetes limit, so one member pressing Download could take the
 // server down for everybody. These tests pin the shape that keeps it small: no photo is read before the response is out, photos
@@ -7,6 +8,7 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { seedAccount } from '../mirror/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const reads = vi.hoisted(() => ({ photos: 0 }));
 vi.mock('node:fs/promises', async (original) => {
@@ -48,7 +50,7 @@ beforeAll(async () => {
 afterAll(() => s.close());
 
 const audit = () =>
-  s.ctx.db.$client
+  sqliteClient(s.ctx.db)
     .prepare(`SELECT details FROM audit_events WHERE action = 'account.export'`)
     .all() as {
     details: string;

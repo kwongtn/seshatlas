@@ -38,7 +38,7 @@ function icsUrl(req: Req, feedId: string | null): string | null {
 
 /** True when exactly one account exists, whatever its status. */
 const soleAccount = (app: AppContext) =>
-  (app.db.select({ n: count() }).from(users).get()?.n ?? 0) === 1;
+  ((await app.db.row(app.db.select({ n: count() }).from(users)))?.n ?? 0) === 1;
 
 function row(req: Req) {
   const r = loadSettings(req.app, uid(req));
@@ -48,11 +48,10 @@ function row(req: Req) {
 
 function setFeed(req: Req, feedId: string | null) {
   const updated_at = reqNow(req);
-  req.app.db
+  await req.app.db.exec(req.app.db
     .update(settings)
     .set({ ics_feed_id: feedId, updated_at })
-    .where(eq(settings.user_id, uid(req)))
-    .run();
+    .where(eq(settings.user_id, uid(req))));
   return { url: icsUrl(req, feedId) };
 }
 
@@ -243,11 +242,10 @@ export const settingsHandlers = {
     );
     if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
     const updated_at = serverNow(req.app, body.tz);
-    req.app.db
+    await req.app.db.exec(req.app.db
       .update(settings)
       .set({ data: body, updated_at })
-      .where(eq(settings.user_id, uid(req)))
-      .run();
+      .where(eq(settings.user_id, uid(req))));
     // A one-person instance keeps one zone: the sole account's zone is also what the nightly slot and server stamps use.
     const patch = {
       ...Object.fromEntries(changed.map((k) => [k, body[k]])),
@@ -272,11 +270,10 @@ export const settingsHandlers = {
     if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
     const charts = mergeCharts(r.data.charts, body);
     const updated_at = serverNow(req.app, r.data.tz);
-    req.app.db
+    await req.app.db.exec(req.app.db
       .update(settings)
       .set({ data: { ...r.data, charts }, updated_at })
-      .where(eq(settings.user_id, uid(req)))
-      .run();
+      .where(eq(settings.user_id, uid(req))));
     return chartsView(req.app, charts, active);
   },
 

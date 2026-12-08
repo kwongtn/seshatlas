@@ -76,11 +76,11 @@ export function ftsRowids(
 
 /** Drops one reading's search row (`rowid` = readings.seq); FTS5 secure-delete then erases its tokens. */
 export const dropReadingIndex = (db: Exec, seq: number) =>
-  db.run(sql`DELETE FROM readings_fts WHERE rowid = ${seq}`);
+  await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${seq}`);
 
 /** Drops one entity's search row (`rowid` = entities.seq). */
 export const dropEntityIndex = (db: Exec, seq: number) =>
-  db.run(sql`DELETE FROM entities_fts WHERE rowid = ${seq}`);
+  await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${seq}`);
 
 /** Readings matching all tokens (`readings_fts.rowid` = readings.seq). */
 export const matchingRowids = (q: string) => ftsRowids('readings_fts', q);

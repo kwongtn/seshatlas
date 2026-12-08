@@ -60,7 +60,7 @@ export function storedSnapshots(
   ids: readonly string[] = app.config.providers,
 ): ContextSnapshot[] {
   if (!ids.length) return [];
-  const rows = db
+  const rows = await db.rows(db
     .select()
     .from(contextSnapshots)
     .where(
@@ -69,8 +69,7 @@ export function storedSnapshots(
         eq(contextSnapshots.owner_id, owner.id),
         inArray(contextSnapshots.provider_id, [...ids]),
       ),
-    )
-    .all();
+    ));
   return ids.flatMap((id) => rows.filter((r) => r.provider_id === id).map(snapshotView));
 }
 
@@ -145,18 +144,16 @@ export async function freshSnapshots(
 export function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
   deleteSnapshots(db, owner);
   if (snapshots.length)
-    db.insert(contextSnapshots)
-      .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id })))
-      .run();
+    await db.exec(db.insert(contextSnapshots)
+      .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id }))));
 }
 
 export function deleteSnapshots(db: Exec, owner: Owner): number {
-  return db
+  return (await db.exec(db
     .delete(contextSnapshots)
     .where(
       and(eq(contextSnapshots.owner_type, owner.type), eq(contextSnapshots.owner_id, owner.id)),
-    )
-    .run().changes;
+    ))).changes;
 }
 
 /** Current snapshots of an owner, recomputing (and storing) stale or missing ones. */

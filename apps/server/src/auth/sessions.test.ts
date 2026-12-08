@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import { CSRF_HEADER, Problem, SessionList } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { PASSPHRASE, type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { coarsenIp, summarizeUserAgent } from './device.js';
 import { SESSION_IDLE_MS } from './session.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const CHROME_MAC =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
@@ -63,7 +65,7 @@ describe('GET /api/sessions', () => {
 
     // nothing that could be used as a credential, and never a full address
     const token = c.cookies.get('seshatlas') ?? '';
-    const row = s.ctx.db.$client.prepare('SELECT token_hash, ip_coarse FROM sessions').get() as {
+    const row = sqliteClient(s.ctx.db).prepare('SELECT token_hash, ip_coarse FROM sessions').get() as {
       token_hash: string;
       ip_coarse: string;
     };
@@ -73,7 +75,7 @@ describe('GET /api/sessions', () => {
     expect(text).not.toContain('203.0.113.77');
     expect(items[0]?.id).not.toBe(row.token_hash.slice(0, 32));
     expect(row.ip_coarse).toBe('203.0.113.0/24');
-    expect(JSON.stringify(s.ctx.db.$client.prepare('SELECT * FROM sessions').all())).not.toContain(
+    expect(JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM sessions').all())).not.toContain(
       '203.0.113.77',
     );
   });
@@ -118,7 +120,7 @@ describe('DELETE /api/sessions/:id', () => {
     expect((await s.client.get('/api/settings')).status).toBe(200);
     expect(await list(s.client)).toHaveLength(1);
     await problem(await s.client.delete(`/api/sessions/${id}`), 404, 'NOT_FOUND');
-    const ev = s.ctx.db.$client
+    const ev = sqliteClient(s.ctx.db)
       .prepare("SELECT actor, details FROM audit_events WHERE action = 'session.revoked'")
       .all();
     expect(ev).toEqual([{ actor: 'user', details: '{"count":1}' }]);

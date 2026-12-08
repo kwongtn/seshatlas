@@ -72,28 +72,26 @@ export async function purgeAccount(
   userId: string,
   o: { by?: string } = {},
 ): Promise<AccountPurged> {
-  const account = app.db.select().from(users).where(eq(users.id, userId)).get();
+  const account = await app.db.row(app.db.select().from(users).where(eq(users.id, userId)));
   if (!account) throw new AppError('NOT_FOUND', { detail: 'Account not found' });
   // What nothing can be read from once the rows are gone: the files to look at afterwards and the mirror folder.
   const files = new Map(
-    app.db
+    (await app.db.rows(app.db
       .select({ sha: attachments.sha256, ext: attachments.ext })
       .from(attachments)
-      .where(eq(attachments.user_id, userId))
-      .all()
+      .where(eq(attachments.user_id, userId))))
       .map((f) => [`${f.sha}.${f.ext}`, f]),
   );
   const folder = mirrorFolderOf({ id: account.id, username: account.username });
 
-  const purged = app.db.transaction((tx): AccountPurged => {
+  const purged = await app.db.tx(async (tx): Promise<AccountPurged> => {
     const n = (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
-      tx.select({ n: count() }).from(t).where(eq(t.user_id, userId)).get()?.n ?? 0;
-    const mine = tx.select().from(readings).where(eq(readings.user_id, userId)).all();
-    const people = tx
+      (await tx.row(tx.select({ n: count() }).from(t).where(eq(t.user_id, userId))))?.n ?? 0;
+    const mine = await tx.rows(tx.select().from(readings).where(eq(readings.user_id, userId)));
+    const people = await tx.rows(tx
       .select({ id: entities.id, seq: entities.seq })
       .from(entities)
-      .where(eq(entities.user_id, userId))
-      .all();
+      .where(eq(entities.user_id, userId)));
     const counts: AccountPurged = {
       readings: mine.length,
       entities: people.length,
@@ -104,45 +102,42 @@ export async function purgeAccount(
     };
     // Authorization requests this account opened have no foreign key. An app nobody approved that only this account looked at
     // goes too: its name was shown on this account's consent page.
-    const asked = tx
+    const asked = await tx.rows(tx
       .select({ client: oauthRequests.client_id })
       .from(oauthRequests)
-      .where(eq(oauthRequests.user_id, userId))
-      .all();
-    tx.delete(oauthRequests).where(eq(oauthRequests.user_id, userId)).run();
+      .where(eq(oauthRequests.user_id, userId)));
+    await tx.exec(tx.delete(oauthRequests).where(eq(oauthRequests.user_id, userId)));
     const askedByOthers = (client: string) =>
       // scope: a request of any account keeps the app; only one nobody else asked about goes
-      tx
+      await tx.row(tx
         .select({ id: oauthRequests.id })
         .from(oauthRequests)
-        .where(eq(oauthRequests.client_id, client))
-        .get();
+        .where(eq(oauthRequests.client_id, client)));
     for (const { client } of new Map(asked.map((r) => [r.client, r])).values())
       if (!askedByOthers(client))
         // scope: an app with no owner (nobody approved it) whose last request was this account's
-        tx.delete(oauthClients)
-          .where(and(eq(oauthClients.id, client), isNull(oauthClients.user_id)))
-          .run();
-    tx.delete(oauthClients).where(eq(oauthClients.user_id, userId)).run(); // its grants, tokens, codes, requests and usage with it
-    tx.delete(rectificationCases).where(eq(rectificationCases.user_id, userId)).run(); // revisions with them
+        await tx.exec(tx.delete(oauthClients)
+          .where(and(eq(oauthClients.id, client), isNull(oauthClients.user_id))));
+    await tx.exec(tx.delete(oauthClients).where(eq(oauthClients.user_id, userId))); // its grants, tokens, codes, requests and usage with it
+    await tx.exec(tx.delete(rectificationCases).where(eq(rectificationCases.user_id, userId))); // revisions with them
     for (const r of mine) deleteReadingRows(tx, r, { trashedOnly: false, sweepTags: false });
-    tx.delete(reports).where(eq(reports.user_id, userId)).run();
+    await tx.exec(tx.delete(reports).where(eq(reports.user_id, userId)));
     for (const p of people) {
       dropEntityIndex(tx, p.seq);
       deleteSnapshots(tx, { type: 'entity', id: p.id });
     }
-    tx.delete(attachments).where(eq(attachments.user_id, userId)).run();
-    tx.delete(entities).where(eq(entities.user_id, userId)).run(); // aliases, stories, links, consents, mentions with them
-    tx.delete(exportRecords).where(eq(exportRecords.user_id, userId)).run();
-    tx.delete(consentTexts).where(eq(consentTexts.user_id, userId)).run();
-    tx.delete(tombstones).where(eq(tombstones.user_id, userId)).run();
-    tx.delete(auditEvents).where(eq(auditEvents.user_id, userId)).run(); // the foreign key would only null them
+    await tx.exec(tx.delete(attachments).where(eq(attachments.user_id, userId)));
+    await tx.exec(tx.delete(entities).where(eq(entities.user_id, userId))); // aliases, stories, links, consents, mentions with them
+    await tx.exec(tx.delete(exportRecords).where(eq(exportRecords.user_id, userId)));
+    await tx.exec(tx.delete(consentTexts).where(eq(consentTexts.user_id, userId)));
+    await tx.exec(tx.delete(tombstones).where(eq(tombstones.user_id, userId)));
+    await tx.exec(tx.delete(auditEvents).where(eq(auditEvents.user_id, userId))); // the foreign key would only null them
     // Invitations the account made or used, and reset links aimed at it (the kind and the target live in the id).
-    for (const i of tx.select().from(invites).all())
+    for (const i of await tx.rows(tx.select().from(invites)))
       if (i.created_by === userId || i.used_by === userId || resetTarget(i.id) === userId)
-        tx.delete(invites).where(eq(invites.id, i.id)).run();
+        await tx.exec(tx.delete(invites).where(eq(invites.id, i.id)));
     // Sessions, settings, tags, overlays, annotations, prompts, pseudonym counters and identities go by their foreign keys.
-    tx.delete(users).where(eq(users.id, userId)).run();
+    await tx.exec(tx.delete(users).where(eq(users.id, userId)));
     if (o.by)
       writeAudit(tx, app, {
         userId: o.by,

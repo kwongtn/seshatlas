@@ -41,7 +41,7 @@ export function readSession(app: AppContext, c: Context, secure: boolean): Sessi
   if (!token || token.length > 128) return null;
   const tokenHash = sha256Hex(token);
   // scope: session lookup by token hash before the user is known
-  const row = app.db
+  const row = await app.db.row(app.db
     .select({
       user_id: sessions.user_id,
       last_seen_ms: sessions.last_seen_ms,
@@ -51,28 +51,26 @@ export function readSession(app: AppContext, c: Context, secure: boolean): Sessi
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.user_id))
-    .where(eq(sessions.token_hash, tokenHash))
-    .get();
+    .where(eq(sessions.token_hash, tokenHash)));
   if (row?.status !== 'active') return null;
   const now = app.clock();
   if (now >= row.expires_ms || now - row.last_seen_ms >= SESSION_IDLE_MS) {
     // scope: drops the expired session found by its own token hash
-    app.db.delete(sessions).where(eq(sessions.token_hash, tokenHash)).run();
+    await app.db.exec(app.db.delete(sessions).where(eq(sessions.token_hash, tokenHash)));
     return null;
   }
   if (now - row.last_seen_ms >= TOUCH_EVERY_MS)
     // scope: touches the session found by its own token hash
-    app.db
+    await app.db.exec(app.db
       .update(sessions)
       .set({ last_seen_ms: now })
-      .where(eq(sessions.token_hash, tokenHash))
-      .run();
+      .where(eq(sessions.token_hash, tokenHash)));
   return { tokenHash, userId: row.user_id, role: row.role };
 }
 
 function roleOf(app: AppContext, userId: string): SessionRef['role'] {
   return (
-    app.db.select({ role: users.role }).from(users).where(eq(users.id, userId)).get()?.role ??
+    (await app.db.row(app.db.select({ role: users.role }).from(users).where(eq(users.id, userId))))?.role ??
     'member'
   );
 }
@@ -84,7 +82,7 @@ export function startSession(req: Req, userId: string): SessionRef {
   const token = randomToken();
   const tokenHash = sha256Hex(token);
   const now = app.clock();
-  app.db
+  await app.db.exec(app.db
     .insert(sessions)
     .values({
       token_hash: tokenHash,
@@ -94,8 +92,7 @@ export function startSession(req: Req, userId: string): SessionRef {
       expires_ms: now + SESSION_ABSOLUTE_MS,
       user_agent: c.req.header('user-agent')?.slice(0, 200) ?? null,
       ip_coarse: coarsenIp(req.ip),
-    })
-    .run();
+    }));
   setCookie(
     c,
     cookieNames(req.secure).session,
@@ -109,7 +106,7 @@ export function startSession(req: Req, userId: string): SessionRef {
 export function endSession(req: Req): void {
   if (req.session)
     // scope: ends the session of the request, by its own token hash
-    req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)).run();
+    await req.app.db.exec(req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)));
   deleteCookie(req.c, cookieNames(req.secure).session, cookieOptions(req.secure));
   req.session = null;
 }
@@ -117,12 +114,11 @@ export function endSession(req: Req): void {
 /** Revokes every other session of the user (after a passphrase change). */
 export function revokeOtherSessions(req: Req): number {
   if (!req.session) return 0;
-  return req.app.db
+  return (await req.app.db.exec(req.app.db
     .delete(sessions)
     .where(
       and(eq(sessions.user_id, req.session.userId), ne(sessions.token_hash, req.session.tokenHash)),
-    )
-    .run().changes;
+    ))).changes;
 }
 
 /** The pre-session cookie value, creating one when absent (CSRF for setup and login). */

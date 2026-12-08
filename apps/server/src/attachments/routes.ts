@@ -18,11 +18,10 @@ import { assertDiskRoom, assertQuota, attachmentPath, thumbPath, withFileLock } 
 import { MAX_PIXELS, reencode, THUMB_EDGE } from './image.js';
 
 function ownAttachment(req: Req, id: string, includeDeleted = false) {
-  const row = req.app.db
+  const row = await req.app.db.row(req.app.db
     .select()
     .from(attachments)
-    .where(and(eq(attachments.id, id), eq(attachments.user_id, uid(req))))
-    .get();
+    .where(and(eq(attachments.id, id), eq(attachments.user_id, uid(req)))));
   if (!row || (!includeDeleted && row.deleted_at !== null)) throw notFound('Attachment');
   return row;
 }
@@ -30,7 +29,7 @@ function ownAttachment(req: Req, id: string, includeDeleted = false) {
 /** The reading's `attachments` list changed: a non-core edit in place (SPEC §5.2). */
 function touch(db: Exec, readingId: string, now: string) {
   // scope: by id; every caller ran ownReading or ownAttachment first
-  db.update(readings).set({ updated_at: now }).where(eq(readings.id, readingId)).run();
+  await db.exec(db.update(readings).set({ updated_at: now }).where(eq(readings.id, readingId)));
 }
 
 // A trashed reading is read-only (as for PATCH): its photos can be deleted or restored again once the
@@ -40,9 +39,9 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
   ownReading(req, a.owner_id, true);
   const now = reqNow(req);
   const deleted_at = deleted ? now : null;
-  req.app.db.transaction((tx) => {
+  await req.app.db.tx(async (tx) => {
     // scope: by id after ownAttachment(req, id, true)
-    tx.update(attachments).set({ deleted_at }).where(eq(attachments.id, id)).run();
+    await tx.exec(tx.update(attachments).set({ deleted_at }).where(eq(attachments.id, id)));
     touch(tx, a.owner_id, now);
   });
   return { id, deleted_at };
@@ -103,9 +102,9 @@ export const attachmentHandlers = {
     await withFileLock(sha, async () => {
       await writeAtomic(path, data); // content-addressed: same bytes, one file; always written so a photo another account holds takes the same time (T14)
       ownReading(req, params.id, true); // still live after the await; nothing yields from here to the insert
-      app.db.transaction((tx) => {
+      await app.db.tx(async (tx) => {
         // scope: row is built above with user_id: uid(req)
-        tx.insert(attachments).values(row).run();
+        await tx.exec(tx.insert(attachments).values(row));
         touch(tx, params.id, now);
       });
     });

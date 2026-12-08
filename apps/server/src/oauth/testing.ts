@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Helpers for tests that walk the OAuth flow the way a connector does: register, authorize in a
 // browser (the owner's session decides), exchange the code. Not imported by the server.
 import { createHash, randomBytes } from 'node:crypto';
@@ -6,6 +7,7 @@ import { expect } from 'vitest';
 import type { TestClient, TestServer } from '../test/harness.js';
 import { oauthState } from './issuer.js';
 import { SlidingWindow } from './ratelimit.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 export const ORIGIN = 'http://localhost';
 export const RESOURCE = `${ORIGIN}/mcp`;
@@ -223,7 +225,7 @@ export function redirectParams(res: Response): URL {
 
 /** Forget every OAuth client (requests, grants, codes and tokens go with them) and the limiter counters. */
 export function resetOAuth(srv: TestServer): void {
-  srv.ctx.db.$client.prepare('DELETE FROM oauth_clients').run();
+  sqliteClient(srv.ctx.db).prepare('DELETE FROM oauth_clients').run();
   const s = oauthState(srv.ctx);
   s.register = new SlidingWindow();
   s.token = new SlidingWindow();
@@ -235,7 +237,7 @@ export function dbAll<T = Record<string, unknown>>(
   sql: string,
   ...args: unknown[]
 ): T[] {
-  return srv.ctx.db.$client.prepare(sql).all(...args) as T[];
+  return sqliteClient(srv.ctx.db).prepare(sql).all(...args) as T[];
 }
 
 /** Names of the tables with a column value that contains `needle`. */

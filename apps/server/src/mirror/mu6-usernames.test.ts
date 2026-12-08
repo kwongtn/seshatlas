@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.6b (T11): the folder of a person is the username. Nothing a person (or an administrator, or the operator) types may climb out of
 // `mirror/`, hide, collide on a case-insensitive disk, take the folder of another person, or take a file of somebody's whole
 // mirror. The username rule (a-z, 0-9, dot, dash, underscore; 3 to 32; folded) is what makes `.` and `..` impossible; these tests prove it from
@@ -12,6 +13,7 @@ import { purgeAccount } from '../people/purge.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { mirrorFolderOf } from './export.js';
 import { seedAccount } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const NAMES = [
   '',
@@ -157,7 +159,7 @@ describe('through the invitation, the display name and the importer', () => {
     await writeFile(join(root, 'index.yaml'), 'schema: x');
     await writeFile(
       join(root, 'settings.yaml'),
-      `user:\n  id: ${(s.ctx.db.$client.prepare('SELECT id FROM users').get() as { id: string }).id}\n`,
+      `user:\n  id: ${(sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string }).id}\n`,
     );
     const inv = await s.client.ok<{ link: string }>(
       s.client.post('/api/people/invites', { role: 'member' }),
@@ -173,7 +175,7 @@ describe('through the invitation, the display name and the importer', () => {
     });
     expect(res.status).toBe(201);
     const id = (
-      s.ctx.db.$client.prepare(`SELECT id FROM users WHERE username = 'journal'`).get() as {
+      sqliteClient(s.ctx.db).prepare(`SELECT id FROM users WHERE username = 'journal'`).get() as {
         id: string;
       }
     ).id;

@@ -247,7 +247,7 @@ export interface ParsedReading {
 
 /** Refuses unless the database has no user and no readings (built-in packs are fine). */
 function assertEmpty(db: Exec): void {
-  const n = (t: typeof users | typeof readings) => db.select({ n: count() }).from(t).get()?.n ?? 0;
+  const n = (t: typeof users | typeof readings) => (await db.row(db.select({ n: count() }).from(t)))?.n ?? 0;
   if (n(users) > 0 || n(readings) > 0)
     throw new MirrorError(
       'The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory.',
@@ -267,14 +267,14 @@ export interface MirrorImportOptions {
 function newUsername(app: AppContext, raw: string): string {
   const name = foldUsername(raw);
   if (!isUsername(name)) throw new MirrorError(`--as: the username must be ${USERNAME_RULE}.`);
-  if (app.db.select({ id: users.id }).from(users).where(eq(users.username_key, name)).get())
+  if (await app.db.row(app.db.select({ id: users.id }).from(users).where(eq(users.username_key, name))))
     throw new MirrorError('--as: an account with this username already exists in this database.');
   return name;
 }
 
 /** Everything `--as` can refuse before a file is copied: the mirror's account must be new here, and there must be room for it. */
 function assertNewAccount(app: AppContext, db: Exec, userId: string): void {
-  if (db.select({ id: users.id }).from(users).where(eq(users.id, userId)).get())
+  if (await db.row(db.select({ id: users.id }).from(users).where(eq(users.id, userId))))
     throw new MirrorError(
       'This mirror belongs to an account that already exists in this database (the same user id). Nothing was imported.',
     );
@@ -328,7 +328,7 @@ function assertOnlyOwnRecords(
   // scope: asks whether the id is held by ANY account, which is exactly what makes it foreign
   const held = (id: string) =>
     [readings, interpretations, entities].some(
-      (t) => db.select({ id: t.id }).from(t).where(eq(t.id, id)).get() !== undefined,
+      (t) => await db.row(db.select({ id: t.id }).from(t).where(eq(t.id, id))) !== undefined,
     );
   for (const a of [...parsed.flatMap((r) => r.attachments), ...loose])
     if (!owners.has(a.owner_id) && held(a.owner_id))
@@ -633,7 +633,7 @@ function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
   for (const { front: e, stories, consents } of people) {
     const created = e.created_at ?? e.updated_at ?? '';
     const pseudonym = pseudonymOf(e);
-    tx.insert(entities)
+    await tx.exec(tx.insert(entities)
       .values({
         id: e.id,
         user_id: userId,
@@ -656,25 +656,23 @@ function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): void {
         created_at: created,
         updated_at: e.updated_at ?? created,
         deleted_at: e.deleted_at ?? null,
-      })
-      .run();
+      }));
     for (const [position, alias] of (e.aliases ?? []).entries())
-      tx.insert(entityAliases).values({ entity_id: e.id, alias, position }).run();
-    for (const st of stories) tx.insert(entityStories).values(st).run();
-    for (const c of consents) tx.insert(consentRecords).values(c).run();
+      await tx.exec(tx.insert(entityAliases).values({ entity_id: e.id, alias, position }));
+    for (const st of stories) await tx.exec(tx.insert(entityStories).values(st));
+    for (const c of consents) await tx.exec(tx.insert(consentRecords).values(c));
   }
   // Links once every entity exists (they reference each other).
   for (const { front: e } of people)
     for (const [position, l] of (e.links ?? []).entries())
-      tx.insert(entityLinks)
+      await tx.exec(tx.insert(entityLinks)
         .values({
           entity_id: e.id,
           target_id: l.entity_id,
           relation: l.relation,
           note: l.note ?? null,
           position,
-        })
-        .run();
+        }));
   for (const { front: e } of people) reindexEntity(tx, e.id);
 }
 
@@ -693,7 +691,7 @@ export function insertReading(
   const deckRef = f.deck_ref ?? null;
   const spreadRef = f.spread_ref ?? null;
   const createdAt = f.created_at ?? f.occurred_at;
-  tx.insert(readings)
+  await tx.exec(tx.insert(readings)
     .values({
       id: f.id,
       user_id: userId,
@@ -723,12 +721,11 @@ export function insertReading(
       created_at: createdAt,
       updated_at: f.updated_at ?? createdAt,
       deleted_at: r.deletedAt,
-    })
-    .run();
+    }));
   for (const p of f.placements) {
     // P3: orientation is re-derived from the pinned deck when it is installed.
     const derived = derivePlacement(app, p.deck_override ?? deckRef, p.card_ref, p.rotation_deg);
-    tx.insert(placements)
+    await tx.exec(tx.insert(placements)
       .values({
         id: p.id,
         reading_id: f.id,
@@ -743,20 +740,18 @@ export function insertReading(
         sequence: p.sequence,
         face_down: p.face_down ?? false,
         note: p.note ?? null,
-      })
-      .run();
+      }));
   }
   (f.tags ?? []).forEach((name, position) => {
-    tx.insert(tags)
+    await tx.exec(tx.insert(tags)
       .values({ user_id: userId, name, color: null, description: null })
-      .onConflictDoNothing()
-      .run();
-    tx.insert(readingTags).values({ reading_id: f.id, name, position }).run();
+      .onConflictDoNothing());
+    await tx.exec(tx.insert(readingTags).values({ reading_id: f.id, name, position }));
   });
   for (const [position, entity_id] of (f.mentions ?? []).entries())
-    tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }).run();
+    await tx.exec(tx.insert(readingMentions).values({ reading_id: f.id, entity_id, position }));
   writeSnapshots(tx, { type: 'reading', id: f.id }, snapshots);
-  for (const v of r.revisions) tx.insert(revisions).values(v).run();
+  for (const v of r.revisions) await tx.exec(tx.insert(revisions).values(v));
 }
 
 export function insertInterpretations(
@@ -764,13 +759,12 @@ export function insertInterpretations(
   rows: readonly ParsedReading['interpretations'][number][],
 ): void {
   for (const i of rows)
-    tx.insert(interpretations)
+    await tx.exec(tx.insert(interpretations)
       .values({
         ...i,
         author_type: i.author.type,
         provider: i.author.type === 'llm' ? i.author.provider : null,
-      })
-      .run();
+      }));
 }
 
 export function insertPredictions(
@@ -778,9 +772,8 @@ export function insertPredictions(
   rows: readonly ParsedReading['predictions'][number][],
 ): void {
   for (const p of rows)
-    tx.insert(predictions)
-      .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) })
-      .run();
+    await tx.exec(tx.insert(predictions)
+      .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) }));
 }
 
 export function insertFollowups(
@@ -788,9 +781,8 @@ export function insertFollowups(
   rows: readonly ParsedReading['followups'][number][],
 ): void {
   for (const fu of rows)
-    tx.insert(followups)
-      .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) })
-      .run();
+    await tx.exec(tx.insert(followups)
+      .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) }));
 }
 
 export function insertAttachments(
@@ -799,9 +791,8 @@ export function insertAttachments(
   rows: readonly ParsedReading['attachments'][number][],
 ): void {
   for (const a of rows)
-    tx.insert(attachments)
-      .values({ ...a, user_id: userId })
-      .run();
+    await tx.exec(tx.insert(attachments)
+      .values({ ...a, user_id: userId }));
 }
 
 function writeRows(
@@ -817,13 +808,13 @@ function writeRows(
   as: string | undefined,
   installedPacks: readonly string[],
 ): void {
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     const userId = prefs.user?.id ?? '';
     if (as === undefined)
       assertEmpty(tx); // again: setup may have run while files were read
     else if (prefs.user) assertNewAccount(app, tx, userId);
     if (prefs.user)
-      tx.insert(users)
+      await tx.exec(tx.insert(users)
         .values({
           ...prefs.user,
           // POST /api/setup sets the passphrase of a first account; a new account gets one through a reset link
@@ -831,17 +822,15 @@ function writeRows(
           ...(as === undefined
             ? {}
             : { username: as, username_key: as, role: 'member', status: 'active' }),
-        })
-        .run();
+        }));
     if (prefs.user && prefs.settings)
-      tx.insert(settings)
+      await tx.exec(tx.insert(settings)
         .values({
           user_id: userId,
           data: prefs.settings.data,
           ics_feed_id: null,
           updated_at: prefs.settings.updated_at,
-        })
-        .run();
+        }));
     // The nightly schedule and the default zone and language are the instance's (MU.1): the first account's settings seed them.
     if (as === undefined && prefs.user && prefs.settings) {
       const d = prefs.settings.data;
@@ -854,29 +843,23 @@ function writeRows(
       });
     }
     for (const t of prefs.tags)
-      tx.insert(tags)
-        .values({ user_id: userId, ...t })
-        .run();
+      await tx.exec(tx.insert(tags)
+        .values({ user_id: userId, ...t }));
     for (const o of prefs.personal_overlays)
-      tx.insert(packOverlays)
-        .values({ user_id: userId, ...o })
-        .run();
+      await tx.exec(tx.insert(packOverlays)
+        .values({ user_id: userId, ...o }));
     for (const a of prefs.personal_annotations ?? [])
-      tx.insert(userAnnotations)
-        .values({ user_id: userId, ...a })
-        .run();
+      await tx.exec(tx.insert(userAnnotations)
+        .values({ user_id: userId, ...a }));
     if (prefs.personal_prompts)
-      tx.insert(userPrompts)
-        .values({ user_id: userId, ...prefs.personal_prompts })
-        .run();
+      await tx.exec(tx.insert(userPrompts)
+        .values({ user_id: userId, ...prefs.personal_prompts }));
     for (const t of prefs.consent_texts ?? [])
-      tx.insert(consentTexts)
-        .values({ user_id: userId, ...t })
-        .run();
+      await tx.exec(tx.insert(consentTexts)
+        .values({ user_id: userId, ...t }));
     for (const c of prefs.pseudonym_counters ?? [])
-      tx.insert(pseudonymCounters)
-        .values({ user_id: userId, ...c })
-        .run();
+      await tx.exec(tx.insert(pseudonymCounters)
+        .values({ user_id: userId, ...c }));
     writeEntities(tx, userId, people);
     for (const e of people)
       writeSnapshots(
@@ -890,9 +873,8 @@ function writeRows(
       insertReading(app, tx, userId, r, snapshots.get(`reading:${r.front.id}`) ?? []);
     // Rows that reference each other go in dependency order across all readings.
     for (const e of [...parsed.flatMap((r) => r.exports), ...records.export_records])
-      tx.insert(exportRecords)
-        .values({ ...e, user_id: userId })
-        .run();
+      await tx.exec(tx.insert(exportRecords)
+        .values({ ...e, user_id: userId }));
     insertInterpretations(
       tx,
       parsed.flatMap((r) => r.interpretations),
@@ -913,21 +895,19 @@ function writeRows(
     // other account's are not its to have.
     // scope: the mirror's own account (with --as only rows carrying its user id), never another account's
     for (const a of records.audit_events)
-      if (as === undefined || a.user_id === userId) tx.insert(auditEvents).values(a).run();
+      if (as === undefined || a.user_id === userId) await tx.exec(tx.insert(auditEvents).values(a));
     for (const t of index.tombstones)
-      tx.insert(tombstones)
-        .values({ ...t, user_id: prefs.user?.id ?? null })
-        .run();
+      await tx.exec(tx.insert(tombstones)
+        .values({ ...t, user_id: prefs.user?.id ?? null }));
     // A pack that was already here keeps its source, switch and date (they are the instance's).
     // (a stub is not installed: its ref must not touch a pack of the same ref that is already here)
     for (const p of index.packs.filter(
       (x) => x.shared !== false && (as === undefined || installedPacks.includes(x.ref)),
     )) {
       const at = p.ref.lastIndexOf('@');
-      tx.update(packs)
+      await tx.exec(tx.update(packs)
         .set({ source: p.source, enabled: p.enabled, installed_at: p.installed_at })
-        .where(and(eq(packs.pack_id, p.ref.slice(0, at)), eq(packs.version, p.ref.slice(at + 1))))
-        .run();
+        .where(and(eq(packs.pack_id, p.ref.slice(0, at)), eq(packs.version, p.ref.slice(at + 1)))));
     }
     for (const r of parsed) reindexReading(app, tx, r.front.id);
   });

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The mirror after MU.5a (docs/handoffs/mu-contracts.md section 3.10): one folder per person from the second account on, each
 // written by the same swap code with every read filtered by user, and the one-account layout unchanged.
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
@@ -8,6 +9,7 @@ import { runMirror } from '../jobs/run.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportMirror, mirrorTargets } from './export.js';
 import { type Seeded, seedAccount, textOf, tree } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {
@@ -19,7 +21,7 @@ afterEach(() => s.close());
 const root = () => s.ctx.paths.mirror;
 const idOf = (username: string) =>
   (
-    s.ctx.db.$client.prepare('SELECT id FROM users WHERE username = ?').get(username) as {
+    sqliteClient(s.ctx.db).prepare('SELECT id FROM users WHERE username = ?').get(username) as {
       id: string;
     }
   ).id;
@@ -49,7 +51,7 @@ describe('the one-account layout', () => {
       target_id: 'INSTANCE_ROW_backup',
       details: {},
     });
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare(
         "INSERT INTO tombstones (id, record_type, record_id, purged_at, user_id) VALUES ('t1', 'reading', 'INSTANCE_ROW_tombstone', '2026-10-01T00:00:00+08:00', NULL)",
       )
@@ -148,7 +150,7 @@ describe('from the second account on', () => {
     await seedAccount(bea, 'B', 2);
     await runMirror(s.ctx, 'manual');
     const before = await tree(join(root(), 'bea'));
-    s.ctx.db.$client.prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
+    sqliteClient(s.ctx.db).prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
     await seedAccount(s.client, 'A', 1);
     await runMirror(s.ctx, 'manual');
     expect(await tree(join(root(), 'bea'))).toEqual(before);

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Purge is a hard delete (SPEC §8.3): after it, the reading's words must not be recoverable from the
 // database file, its WAL, the FTS index or a backup snapshot, and only the tombstone remains.
 import { readdir, readFile } from 'node:fs/promises';
@@ -6,6 +7,7 @@ import { type ReadingDetail, shortId } from '@seshatlas/core';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -20,7 +22,7 @@ const M = 'Qzxjvmarker';
 
 /** Every value of every table, as text. */
 function rows(): string {
-  const db = s.ctx.db.$client;
+  const db = sqliteClient(s.ctx.db);
   const names = db
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -60,7 +62,7 @@ describe('purge', () => {
     await c.ok(c.post(`/api/readings/${id}/purge`, { confirm: shortId(id) }));
 
     expect(rows().toLowerCase()).not.toContain(M.toLowerCase());
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     const blobs = db.prepare('SELECT block FROM readings_fts_data').all() as { block: Buffer }[];
     expect(blobs.filter((b) => b.block?.includes('zxj'))).toEqual([]); // a trigram of M
     const file = join(s.dir, 'db.sqlite');
@@ -91,7 +93,7 @@ describe('purge', () => {
       c.request('POST', `/api/readings/${id}/attachments`, { form: f }),
       201,
     );
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     db.prepare(
       `UPDATE attachments SET owner_type = 'interpretation', owner_id = ? WHERE id = ?`,
     ).run(interp.id, a.id);

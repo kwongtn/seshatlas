@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Bugs the first test pass found in the MCP server (ADR-0022). Each test failed before its fix.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestServer, testServer } from '../test/harness.js';
 import { buildWorld, call, errorCode, leak, tokenFor, type World } from './fixtures-b.js';
 import { hostAllowed } from './http.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 let w: World;
@@ -25,7 +27,7 @@ describe('add_interpretation uses the same gate as every read', () => {
     });
     expect(errorCode(r.text)).toBe('CONSENT_REQUIRED');
     // Nothing was queued.
-    const n = srv.ctx.db.$client
+    const n = sqliteClient(srv.ctx.db)
       .prepare("SELECT count(*) AS n FROM interpretations WHERE channel = 'mcp'")
       .get() as { n: number };
     expect(n.n).toBe(0);
@@ -56,7 +58,7 @@ describe('links between entities respect the consent gate', () => {
   it('records the entities a response named through links in the ExportRecord', async () => {
     const t = await tokenFor(srv, { redaction_profile: 'none' });
     await call(srv, t.token, 'get_entity', { entity_id: w.alex.id });
-    const row = srv.ctx.db.$client
+    const row = sqliteClient(srv.ctx.db)
       .prepare(
         'SELECT entity_ids FROM export_records WHERE destination = ? ORDER BY created_at DESC, id DESC LIMIT 1',
       )

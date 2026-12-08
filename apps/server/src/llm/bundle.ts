@@ -144,11 +144,10 @@ function relatedFilterSql(r: Reading) {
 
 /** Entities that may not leave the system at all (SPEC §9 consent gate), trashed ones included. */
 function blockedEntities(app: AppContext, userId: string): string[] {
-  return app.db
+  return (await app.db.rows(app.db
     .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
     .from(entities)
-    .where(eq(entities.user_id, userId))
-    .all()
+    .where(eq(entities.user_id, userId))))
     .filter((e) => !exportAllowed(e))
     .map((e) => e.id);
 }
@@ -190,20 +189,19 @@ function relatedReadings(
   }
   if (exclude) where.push(sql`r.id <> ${exclude}`);
   // scope: where[] is filterConditions(userId, ...) built above
-  const ids = app.db
-    .all<{ id: string }>(
+  const ids = (await app.db
+    .rawRows<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE ${sql.join(where, sql` AND `)}
           ORDER BY r.occurred_ms DESC, r.id DESC LIMIT ${RELATED_MAX}`,
-    )
+    ))
     .map((x) => x.id);
   const latest = new Map<string, typeof followups.$inferSelect>();
   if (ids.length)
-    for (const f of app.db
+    for (const f of await app.db.rows(app.db
       .select()
       .from(followups)
       .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
-      .orderBy(desc(followups.recorded_ms), desc(followups.id))
-      .all())
+      .orderBy(desc(followups.recorded_ms), desc(followups.id))))
       if (!latest.has(f.reading_id)) latest.set(f.reading_id, f);
   const entityIds = new Set<string>();
   const readings = ids.flatMap((id) => {
@@ -317,7 +315,7 @@ function attachmentNames(
   coarsen: boolean,
 ): BundleInput['attachments'] {
   // scope: by id of the caller's reading r
-  const rows = app.db
+  const rows = await app.db.rows(app.db
     .select()
     .from(attachments)
     .where(
@@ -327,8 +325,7 @@ function attachmentNames(
         isNull(attachments.deleted_at),
       ),
     )
-    .orderBy(asc(attachments.created_at), asc(attachments.id))
-    .all();
+    .orderBy(asc(attachments.created_at), asc(attachments.id)));
   const stamp = wallClock(r.occurred_at, r.tz).slice(0, 16).replace('T', '-').replace(':', '');
   // `coarsen_dates: month`: the name must not carry the day and time either.
   return rows.map((a, i) => ({
@@ -342,12 +339,11 @@ function previousFor(
   r: Reading,
   wanted: string | undefined,
 ): BundleInput['previous'] {
-  const rows = app.db
+  const rows = await app.db.rows(app.db
     .select()
     .from(interpretations)
     .where(and(eq(interpretations.reading_id, r.id), acceptedInterpretation))
-    .orderBy(desc(interpretations.created_at), desc(interpretations.id))
-    .all();
+    .orderBy(desc(interpretations.created_at), desc(interpretations.id)));
   const row = wanted ? rows.find((i) => i.id === wanted) : rows[0];
   if (wanted && !row)
     throw new AppError('REFERENCE_INVALID', {
@@ -385,15 +381,14 @@ const strip = ({ deleted: _d, ...e }: RedactableEntity & { deleted: boolean }) =
  * fields: they are not part of the bundle and must neither gate it nor appear in its ExportRecord.
  */
 export function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
-  const ids = app.db
+  const ids = (await app.db.rows(app.db
     .select({ id: entities.id })
     .from(entities)
     .where(
       known.size
         ? and(eq(entities.user_id, userId), notInArray(entities.id, [...known]))
         : eq(entities.user_id, userId),
-    )
-    .all()
+    )))
     .map((e) => e.id);
   return [...redactableEntities(app.db, ids, false).values()].map((e) => ({
     ...strip(e),

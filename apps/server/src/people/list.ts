@@ -15,7 +15,7 @@ type Account = typeof users.$inferSelect;
 
 export function personView(app: AppContext, u: Account, callerId: string): Person {
   const now = app.clock();
-  const sessionRows = app.db
+  const sessionRows = await app.db.rows(app.db
     .select({ at: sessions.token_hash })
     .from(sessions)
     .where(
@@ -24,14 +24,12 @@ export function personView(app: AppContext, u: Account, callerId: string): Perso
         gt(sessions.expires_ms, now),
         gt(sessions.last_seen_ms, now - SESSION_IDLE_MS),
       ),
-    )
-    .all();
+    ));
   const bytes =
-    app.db
+    (await app.db.row(app.db
       .select({ n: sum(attachments.bytes) })
       .from(attachments)
-      .where(eq(attachments.user_id, u.id))
-      .get()?.n ?? 0;
+      .where(eq(attachments.user_id, u.id))))?.n ?? 0;
   return {
     id: u.id,
     username: u.username,
@@ -48,11 +46,11 @@ export function personView(app: AppContext, u: Account, callerId: string): Perso
 }
 
 export const accountById = (db: Exec, id: string): Account | undefined =>
-  db.select().from(users).where(eq(users.id, id)).get();
+  await db.row(db.select().from(users).where(eq(users.id, id)));
 
 export function peopleList(req: Req, callerId: string): PeopleList {
   const { app } = req;
-  const rows = app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)).all();
+  const rows = await app.db.rows(app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)));
   return {
     items: rows.map((u) => personView(app, u, callerId)),
     max_users: app.config.maxUsers,

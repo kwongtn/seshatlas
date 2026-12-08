@@ -197,7 +197,7 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
   ).id;
 }
 const stored = (provider: string, id = entityId) =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -206,8 +206,7 @@ const stored = (provider: string, id = entityId) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, provider),
       ),
-    )
-    .all();
+    ));
 
 type Profile = 'none' | 'pseudonymize' | 'strip';
 interface Case {
@@ -330,9 +329,9 @@ async function configure(
   );
 }
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
 /** No `as_of`: the picture is made for today, which is the day the snapshots of the owner page were stored for, so a stored one is "current". */
@@ -1029,11 +1028,10 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
     id = entityId,
   ) {
     for (const row of stored(provider, id))
-      s.ctx.db
+      await s.ctx.db.exec(s.ctx.db
         .update(contextSnapshots)
         .set({ payload: change(structuredClone(row.payload) as Record<string, unknown>) as never })
-        .where(eq(contextSnapshots.id, row.id))
-        .run();
+        .where(eq(contextSnapshots.id, row.id)));
   }
   const labelsOf = (p: Record<string, unknown>) => p.labels as Record<string, unknown>;
   let originals: Record<string, unknown[]>;
@@ -1046,11 +1044,10 @@ describe('a snapshot stored before rounds R-5c2, R-7.2 and R-3a5 is not served: 
     // Put the stored rows back as the owner page wrote them.
     for (const id of Object.keys(originals)) {
       for (const [i, row] of stored(id).entries())
-        s.ctx.db
+        await s.ctx.db.exec(s.ctx.db
           .update(contextSnapshots)
           .set({ payload: structuredClone(originals[id]?.[i]) as never })
-          .where(eq(contextSnapshots.id, row.id))
-          .run();
+          .where(eq(contextSnapshots.id, row.id)));
     }
   });
   const rows = (id: string) => JSON.stringify(stored(id).map((r) => r.payload));
@@ -1336,15 +1333,14 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the families `vedic`, `western` and `cycles`', () => {
-  const userId = () => s.ctx.db.select().from(settings).all()[0]?.user_id as string;
+  const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
   function forceStyles(styles: Record<string, string>) {
-    const row = s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())).get();
-    s.ctx.db
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+    await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, userId()))
-      .run();
+      .where(eq(settings.user_id, userId())));
   }
 
   it('each kind takes the style of ITS family; a style that is gone falls back to the default and says so, only for the kinds of that family', async () => {

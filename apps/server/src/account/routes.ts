@@ -15,11 +15,10 @@ export const accountHandlers = {
   'DELETE /api/me': async ({ body }, req) => {
     const { app } = req;
     const id = uid(req);
-    const mine = app.db
+    const mine = await app.db.row(app.db
       .select({ key: users.username_key })
       .from(users)
-      .where(eq(users.id, id))
-      .get();
+      .where(eq(users.id, id)));
     if (!mine?.key || foldUsername(body.confirm) !== mine.key)
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase); // throttled like every passphrase check

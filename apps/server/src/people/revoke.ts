@@ -15,18 +15,16 @@ export interface Revoked {
 export function revokeAccess(app: AppContext, db: Exec, userId: string): Revoked {
   const now = app.clock();
   // The calendar link is a secret in a URL, so it ends with the rest; the person makes a new one in Settings (MU.6b).
-  db.update(settings).set({ ics_feed_id: null }).where(eq(settings.user_id, userId)).run();
+  await db.exec(db.update(settings).set({ ics_feed_id: null }).where(eq(settings.user_id, userId)));
   return {
-    sessions: db.delete(sessions).where(eq(sessions.user_id, userId)).run().changes,
-    tokens: db
+    sessions: (await db.exec(db.delete(sessions).where(eq(sessions.user_id, userId)))).changes,
+    tokens: (await db.exec(db
       .update(oauthTokens)
       .set({ revoked_ms: now })
-      .where(and(eq(oauthTokens.user_id, userId), isNull(oauthTokens.revoked_ms)))
-      .run().changes,
-    grants: db
+      .where(and(eq(oauthTokens.user_id, userId), isNull(oauthTokens.revoked_ms))))).changes,
+    grants: (await db.exec(db
       .update(oauthGrants)
       .set({ revoked_ms: now })
-      .where(and(eq(oauthGrants.user_id, userId), isNull(oauthGrants.revoked_ms)))
-      .run().changes,
+      .where(and(eq(oauthGrants.user_id, userId), isNull(oauthGrants.revoked_ms))))).changes,
   };
 }

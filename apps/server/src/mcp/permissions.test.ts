@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Step-up permissions (decision 12, ADR-0030): an app without a scope is refused with the MCP
 // `insufficient_scope` challenge and leaves a permission request; only the owner answers it; granting widens
 // the grant the token is checked against, so the token the app holds works on its next call; narrowing and
@@ -32,6 +33,7 @@ import {
   tokenWith,
 } from './fixtures-a.js';
 import { callTool, rpc } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const METADATA = 'http://localhost/.well-known/oauth-protected-resource/mcp';
 const MISSING = '01a1915b-e080-7257-b9b2-4b8f561d0000';
@@ -481,7 +483,7 @@ describe('a hostile app cannot flood the owner', () => {
       (await tools((last as { token: string }).token, 'get_reading', { reading_id: r1 })).status,
     ).toBe(403);
     // Leave the table as the other tests expect it.
-    srv.ctx.db.$client.prepare('DELETE FROM permission_requests').run();
+    sqliteClient(srv.ctx.db).prepare('DELETE FROM permission_requests').run();
   });
 
   it('requests expire seven days after they were last seen', async () => {

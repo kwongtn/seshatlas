@@ -30,7 +30,7 @@ export const EMPTY_PERSONAL: PersonalPrompts = { blocks: [], templates: [] };
 
 export function loadPersonal(app: AppContext, userId: string): PersonalPrompts {
   return (
-    app.db.select().from(userPrompts).where(eq(userPrompts.user_id, userId)).get()?.doc ??
+    (await app.db.row(app.db.select().from(userPrompts).where(eq(userPrompts.user_id, userId))))?.doc ??
     EMPTY_PERSONAL
   );
 }
@@ -126,11 +126,10 @@ function edit<T>(
   const out = change(doc, now);
   if (Buffer.byteLength(JSON.stringify(doc), 'utf8') > PersonalLimits.doc_bytes)
     throw new AppError('PAYLOAD_TOO_LARGE');
-  app.db.transaction((tx) => {
-    tx.insert(userPrompts)
+  await app.db.tx(async (tx) => {
+    await tx.exec(tx.insert(userPrompts)
       .values({ user_id: userId, doc, updated_at: now })
-      .onConflictDoUpdate({ target: userPrompts.user_id, set: { doc, updated_at: now } })
-      .run();
+      .onConflictDoUpdate({ target: userPrompts.user_id, set: { doc, updated_at: now } }));
     recordAudit(app, tx, {
       userId,
       actor: 'user',

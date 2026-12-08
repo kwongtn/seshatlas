@@ -40,11 +40,10 @@ export function sessionInfo(req: Req): SessionInfo {
     };
   const s = settingsDoc(app, req.session.userId);
   const reset = resetNotice(app.db, req.session.userId);
-  const username = app.db
+  const username = (await app.db.row(app.db
     .select({ username: users.username })
     .from(users)
-    .where(eq(users.id, req.session.userId))
-    .get()?.username;
+    .where(eq(users.id, req.session.userId))))?.username;
   return {
     state: 'logged_in',
     csrf_token: csrfToken(req),
@@ -79,15 +78,14 @@ export async function createUser(
 ): Promise<string> {
   const hash = await hashPassphrase(given.passphrase, app.argon);
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
-  return app.db.transaction((tx) => {
+  return await app.db.tx(async (tx) => {
     if (hasPassphrase(tx)) throw new AppError('SETUP_ALREADY_DONE');
     // scope: setup claims the account a mirror import left without a passphrase
-    const existing = tx
+    const existing = await tx.row(tx
       .select()
       .from(users)
       .where(isNull(users.passphrase_hash))
-      .orderBy(asc(users.created_at), asc(users.id))
-      .get();
+      .orderBy(asc(users.created_at), asc(users.id)));
     const now = serverNow(app, given.tz);
     const id = existing?.id ?? newId();
     const username =
@@ -97,7 +95,7 @@ export async function createUser(
           ? checkUsername(tx, given.username, existing?.id)
           : freeUsername(tx, slugUsername(given.name));
     if (existing)
-      tx.update(users)
+      await tx.exec(tx.update(users)
         .set({
           passphrase_hash: hash,
           role: 'admin',
@@ -106,10 +104,9 @@ export async function createUser(
           username_key: username,
           updated_at: now,
         })
-        .where(eq(users.id, id))
-        .run();
+        .where(eq(users.id, id)));
     else
-      tx.insert(users)
+      await tx.exec(tx.insert(users)
         .values({
           id,
           passphrase_hash: hash,
@@ -118,12 +115,11 @@ export async function createUser(
           username_key: username,
           created_at: now,
           updated_at: now,
-        })
-        .run();
+        }));
     const doc = defaultSettings(app.config, given, defaultDeck);
-    const prior = tx.select().from(settings).where(eq(settings.user_id, id)).get();
+    const prior = await tx.row(tx.select().from(settings).where(eq(settings.user_id, id)));
     if (prior)
-      tx.update(settings)
+      await tx.exec(tx.update(settings)
         .set({
           data: {
             ...prior.data,
@@ -134,12 +130,10 @@ export async function createUser(
           },
           updated_at: now,
         })
-        .where(eq(settings.user_id, id))
-        .run();
+        .where(eq(settings.user_id, id)));
     else
-      tx.insert(settings)
-        .values({ user_id: id, data: doc, ics_feed_id: null, updated_at: now })
-        .run();
+      await tx.exec(tx.insert(settings)
+        .values({ user_id: id, data: doc, ics_feed_id: null, updated_at: now }));
     ensureInstanceRow(tx, app, { tz: doc.tz, ui_locale: doc.ui_locale }, now);
     return id;
   });
@@ -184,7 +178,7 @@ export const authHandlers = {
       throw new AppError('AUTH_FAILED');
     }
     app.throttle.succeed(keys, false);
-    app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)).run();
+    await app.db.exec(app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)));
     endSession(req); // rotate: the old cookie dies with the old session
     startSession(req, user.id);
     return sessionInfo(req);
@@ -196,21 +190,20 @@ export const authHandlers = {
     const keys = [req.ip, `acct:${userId}`];
     const wait = app.throttle.attempt(keys, app.clock(), false);
     if (wait > 0) throw rateLimited(wait);
-    const user = app.db.select().from(users).where(eq(users.id, userId)).get();
+    const user = await app.db.row(app.db.select().from(users).where(eq(users.id, userId)));
     if (!user?.passphrase_hash || !(await verifyPassphrase(user.passphrase_hash, body.current)))
       throw new AppError('AUTH_FAILED');
     app.throttle.succeed(keys, false);
     const hash = await hashPassphrase(body.passphrase, app.argon);
     const now = reqNow(req);
-    app.db
+    await app.db.exec(app.db
       .update(users)
       .set({ passphrase_hash: hash, updated_at: now })
-      .where(eq(users.id, user.id))
-      .run();
+      .where(eq(users.id, user.id)));
     revokeOtherSessions(req);
     endSession(req);
     startSession(req, user.id);
-    app.db
+    await app.db.exec(app.db
       .insert(auditEvents)
       .values({
         id: newId(),
@@ -221,8 +214,7 @@ export const authHandlers = {
         target_id: user.id,
         details: {},
         created_at: now,
-      })
-      .run();
+      }));
     return sessionInfo(req);
   },
 

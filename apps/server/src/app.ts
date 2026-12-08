@@ -106,7 +106,7 @@ export function createApp(app: AppContext): Hono {
   web.get('/healthz', (c) => c.json({ status: 'ok' }));
   web.get('/readyz', (c) => {
     try {
-      app.db.get(sql`SELECT 1`);
+      await app.db.rawRow(sql`SELECT 1`);
       if (app.packs.ofKind('deck').length === 0) throw new Error('no decks installed');
       return c.json({ status: 'ready' });
     } catch (e) {

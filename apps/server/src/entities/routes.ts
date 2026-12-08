@@ -50,9 +50,9 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
   ownEntity(req, id);
   const now = reqNow(req);
   const deleted_at = deleted ? now : null;
-  req.app.db.transaction((tx) => {
+  await req.app.db.tx(async (tx) => {
     // scope: by id after ownEntity(req, id)
-    tx.update(entities).set({ deleted_at, updated_at: now }).where(eq(entities.id, id)).run();
+    await tx.exec(tx.update(entities).set({ deleted_at, updated_at: now }).where(eq(entities.id, id)));
     // A trashed entity's names leave reading search; a restored one's come back.
     reindexReadingsOf(req.app, tx, id);
   });
@@ -61,7 +61,7 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
 
 /** A story of a live entity of the caller; `trashed` to reach soft-deleted ones (restore). */
 function ownStory(req: Req, id: string, state: 'live' | 'trashed' = 'live') {
-  const s = req.app.db.select().from(entityStories).where(eq(entityStories.id, id)).get();
+  const s = await req.app.db.row(req.app.db.select().from(entityStories).where(eq(entityStories.id, id)));
   if (!s || (state === 'live') !== (s.deleted_at === null)) throw notFound('Story');
   try {
     liveRow(req, s.entity_id);
@@ -77,11 +77,10 @@ function setStoryDeleted(req: Req, id: string, deleted: boolean) {
   const s = ownStory(req, id, deleted ? 'live' : 'trashed');
   const now = reqNow(req);
   const deleted_at = deleted ? now : null;
-  req.app.db.transaction((tx) => {
-    tx.update(entityStories)
+  await req.app.db.tx(async (tx) => {
+    await tx.exec(tx.update(entityStories)
       .set({ deleted_at, updated_at: now })
-      .where(eq(entityStories.id, id))
-      .run();
+      .where(eq(entityStories.id, id)));
     reindexEntity(tx, s.entity_id);
   });
   return { id, deleted_at };
@@ -106,11 +105,10 @@ function citedText(req: Req, row: EntityRow, body: RecordConsent) {
   if (required && (body.text_version === undefined || body.channel === undefined))
     throw missing('Name the consent text version and how the consent was given.');
   if (body.text_version === undefined) return undefined;
-  const text = req.app.db
+  const text = await req.app.db.row(req.app.db
     .select({ version: consentTexts.version, text_hash: consentTexts.text_hash })
     .from(consentTexts)
-    .where(and(eq(consentTexts.user_id, uid(req)), eq(consentTexts.version, body.text_version)))
-    .get();
+    .where(and(eq(consentTexts.user_id, uid(req)), eq(consentTexts.version, body.text_version))));
   if (!text) throw missing('No such consent text version.');
   return text;
 }
@@ -164,8 +162,8 @@ export const entityHandlers = {
       updated_at: now,
       deleted_at: null,
     };
-    req.app.db.transaction((tx) => {
-      tx.insert(entityStories).values(row).run();
+    await req.app.db.tx(async (tx) => {
+      await tx.exec(tx.insert(entityStories).values(row));
       reindexEntity(tx, params.id);
     });
     return storyView(row);
@@ -181,11 +179,10 @@ export const entityHandlers = {
       tags: body.tags ?? s.tags,
       updated_at: now,
     };
-    req.app.db.transaction((tx) => {
-      tx.update(entityStories)
+    await req.app.db.tx(async (tx) => {
+      await tx.exec(tx.update(entityStories)
         .set({ date: next.date, text: next.text, tags: next.tags, updated_at: now })
-        .where(eq(entityStories.id, s.id))
-        .run();
+        .where(eq(entityStories.id, s.id)));
       reindexEntity(tx, s.entity_id);
     });
     return storyView(next);
@@ -224,10 +221,10 @@ export const entityHandlers = {
         })),
       });
     const now = reqNow(req);
-    req.app.db.transaction((tx) => {
-      tx.delete(entityLinks).where(eq(entityLinks.entity_id, row.id)).run();
+    await req.app.db.tx(async (tx) => {
+      await tx.exec(tx.delete(entityLinks).where(eq(entityLinks.entity_id, row.id)));
       if (links.length)
-        tx.insert(entityLinks)
+        await tx.exec(tx.insert(entityLinks)
           .values(
             links.map((l, position) => ({
               entity_id: row.id,
@@ -236,10 +233,9 @@ export const entityHandlers = {
               note: l.note ?? null,
               position,
             })),
-          )
-          .run();
+          ));
       // scope: by id of the row liveRow(req, id) returned
-      tx.update(entities).set({ updated_at: now }).where(eq(entities.id, row.id)).run();
+      await tx.exec(tx.update(entities).set({ updated_at: now }).where(eq(entities.id, row.id)));
     });
     return entityView(req.app.db, reloaded(req, row.id), req.app.config.fieldKey);
   },
@@ -267,8 +263,8 @@ export const entityHandlers = {
       recorded_at,
       ...(body.note ? { note: body.note } : {}),
     };
-    req.app.db.transaction((tx) => {
-      tx.insert(consentRecords)
+    await req.app.db.tx(async (tx) => {
+      await tx.exec(tx.insert(consentRecords)
         .values({
           id: newId(),
           entity_id: row.id,
@@ -280,10 +276,9 @@ export const entityHandlers = {
           text_hash: text?.text_hash ?? null,
           channel: body.channel ?? null,
           created_at: now,
-        })
-        .run();
+        }));
       // scope: by id of the row liveRow(req, id) returned
-      tx.update(entities).set({ consent, updated_at: now }).where(eq(entities.id, row.id)).run();
+      await tx.exec(tx.update(entities).set({ consent, updated_at: now }).where(eq(entities.id, row.id)));
     });
     return consentState(req.app.db, reloaded(req, row.id));
   },

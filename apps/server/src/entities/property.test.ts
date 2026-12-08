@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The `property` facts of an entity (MM.7.1; SPEC 5.9, A.10): save validation, the views, search, the log, purge, the
 // bundle and MCP (which must not carry them) and another account's access. Mirror: mirror/property.test.ts; transfer:
 // transfer/property.test.ts and the leak test in transfer/export.test.ts.
@@ -10,6 +11,7 @@ import { createLogger } from '../log.js';
 import { tokenFor } from '../mcp/fixtures-b.js';
 import { callTool } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 // Digits that appear nowhere else: a scan for them is a scan for the facing.
 const FACING = 287.654321;
@@ -40,7 +42,7 @@ const create = (body: Record<string, unknown>) =>
   );
 const page = (id: string) => c.ok<EntityDetail>(c.get(`/api/entities/${id}`));
 const rowOf = (id: string) =>
-  s.ctx.db.$client.prepare('SELECT property FROM entities WHERE id = ?').get(id) as {
+  sqliteClient(s.ctx.db).prepare('SELECT property FROM entities WHERE id = ?').get(id) as {
     property: string | null;
   };
 
@@ -213,7 +215,7 @@ describe('where the facts do not go', () => {
         q,
       ).not.toContain(e.id);
     }
-    const fts = s.ctx.db.$client.prepare('SELECT * FROM entities_fts').all();
+    const fts = sqliteClient(s.ctx.db).prepare('SELECT * FROM entities_fts').all();
     expect(JSON.stringify(fts)).not.toContain('654321');
   });
 
@@ -273,7 +275,7 @@ describe('purge', () => {
       property: { facing_degrees: 111.222333, period: 5 },
     });
     expect(
-      JSON.stringify(s.ctx.db.$client.prepare('SELECT * FROM entities WHERE id = ?').get(e.id)),
+      JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM entities WHERE id = ?').get(e.id)),
     ).toContain('111.222333');
     await c.ok(c.delete(`/api/entities/${e.id}`));
     await c.ok(
@@ -283,7 +285,7 @@ describe('purge', () => {
         scrub: { mentions: true, plain_names: true },
       }),
     );
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     expect(db.prepare('SELECT count(*) FROM entities WHERE id = ?').pluck().get(e.id)).toBe(0);
     const file = join(s.dir, 'db.sqlite');
     for (const f of [file, `${file}-wal`])

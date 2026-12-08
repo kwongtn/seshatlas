@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MM.4a: the Western timing view is a view (SPEC 12.11): computed when asked, shown to the person and forgotten. It passes no egress
 // gate because nothing leaves, and the tests here prove that nothing does: no row is written by any request (no snapshot, no export record,
 // no audit event: the digest of every table is the same), the copy and the file export refuse it as a provider, the bundle, the prompt
@@ -24,6 +25,7 @@ import { exportMirror } from '../mirror/export.js';
 import { diff, digest } from '../test/cross-user/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { addPerson, B, setTiming, switchOn, timing, timingPath } from './timing-fixture.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -75,16 +77,16 @@ describe('nothing is written, by any request', () => {
   it('the database is the same after every kind of request, not computable ones included: no snapshot, no export record, no audit event', async () => {
     const before = digest(s);
     const counts = () => [
-      s.ctx.db.select().from(contextSnapshots).all().length,
-      s.ctx.db.select().from(exportRecords).all().length,
-      s.ctx.db.select().from(auditEvents).all().length,
+      (await s.ctx.db.rows(s.ctx.db.select().from(contextSnapshots))).length,
+      (await s.ctx.db.rows(s.ctx.db.select().from(exportRecords))).length,
+      (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length,
     ];
     const n = counts();
     for (const q of REQUESTS) expect((await c.get(timingPath(entityId, q))).status).toBe(200);
     expect(diff(before, digest(s))).toEqual({ lost: [], added: [] });
     expect(counts()).toEqual(n);
     // and so no row of any table names the view, the target or the place
-    const raw = s.ctx.db.$client;
+    const raw = sqliteClient(s.ctx.db);
     const tables = (
       raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]
     ).map((t) => t.name);
@@ -98,7 +100,7 @@ describe('nothing is written, by any request', () => {
   it('a backup is a copy of the database, so it holds none of it either: the bytes of the database file never name the view or the request', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'seshatlas-mm4a-'));
     try {
-      s.ctx.db.$client.exec(`VACUUM INTO '${join(dir, 'copy.sqlite')}'`);
+      sqliteClient(s.ctx.db).exec(`VACUUM INTO '${join(dir, 'copy.sqlite')}'`);
       const bytes = (await readFile(join(dir, 'copy.sqlite'))).toString('latin1');
       for (const needle of ['western-timing', TARGET, String(LAT), String(LON), 'Solar return'])
         expect(bytes.includes(needle), needle).toBe(false);
@@ -127,7 +129,7 @@ describe('nothing is written, by any request', () => {
 
 describe('it is not an export', () => {
   it('the copy and the file export refuse it as a chart, and write no export record', async () => {
-    const r0 = s.ctx.db.select().from(exportRecords).all().length;
+    const r0 = (await s.ctx.db.rows(s.ctx.db.select().from(exportRecords))).length;
     const copy = await c.post(`/api/entities/${entityId}/charts/copy`, {
       provider_id: 'western-timing',
       language: 'en',
@@ -151,7 +153,7 @@ describe('it is not an export', () => {
       });
       expect(file.status, chart).toBe(422);
     }
-    expect(s.ctx.db.select().from(exportRecords).all().length).toBe(r0);
+    expect((await s.ctx.db.rows(s.ctx.db.select().from(exportRecords))).length).toBe(r0);
   });
 
   it('is not a chart id, not a stored provider, and not a provider of a reading (SESHATLAS_PROVIDERS refuses it)', () => {

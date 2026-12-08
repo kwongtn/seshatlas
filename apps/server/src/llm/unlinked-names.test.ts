@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Names of people who are not linked to a reading, in the owner's own exports (decision 13, ADR-0031).
 // MCP apps always had them replaced (M1, I1 to I3); now a clipboard or file export does too under
 // `pseudonymize` and `strip`, unless the owner switches `redaction_options.redact_unlinked_names` off.
@@ -6,6 +7,7 @@ import type { BundleRender, EntityView, ExportResult, ReadingDetail } from '@ses
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { callTool, localToken } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -28,7 +30,7 @@ async function setOption(value: boolean | 'absent') {
   const options = { ...doc.redaction_options };
   if (value === 'absent') {
     // A document written before the option existed.
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare(
         "UPDATE settings SET data = json_remove(data, '$.redaction_options.redact_unlinked_names')",
       )

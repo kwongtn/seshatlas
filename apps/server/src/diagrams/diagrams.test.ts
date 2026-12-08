@@ -70,8 +70,8 @@ const importZip = (
 const list = async (c = admin) => (await c.ok<DiagramPackList>(c.get('/api/chart-diagrams'))).items;
 const review = async (bytes: Uint8Array) =>
   (await admin.ok<DiagramImportReview>(validate(bytes))) as DiagramImportReview;
-const rows = () => s.ctx.db.select().from(packs).all();
-const audits = () => s.ctx.db.select().from(auditEvents).all();
+const rows = () => await s.ctx.db.rows(s.ctx.db.select().from(packs));
+const audits = () => await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
 const diagramAudits = () => audits().filter((a) => a.action.startsWith('pack.'));
 const install = async (id: keyof typeof DIRS) => {
   const res = await importZip(zip(await source(id)));
@@ -557,7 +557,7 @@ describe('the person chooses; installing adds nothing', () => {
 
   it('a disabled, an invalid and an incompatible pack are each refused with their own reason; one already chosen stays', async () => {
     const set = (pack: string, patch: Partial<typeof packs.$inferInsert>) => {
-      s.ctx.db.update(packs).set(patch).where(eq(packs.pack_id, pack)).run();
+      await s.ctx.db.exec(s.ctx.db.update(packs).set(patch).where(eq(packs.pack_id, pack)));
       reload();
     };
     // disabled
@@ -614,7 +614,7 @@ describe('the person chooses; installing adds nothing', () => {
   });
 
   it('a pack that is removed leaves the stored choice alone (the page falls back with a note)', async () => {
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, NUMERALS)).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, NUMERALS)));
     reload();
     expect((await list(admin)).map((p) => p.id)).not.toContain(NUMERALS);
     expect(resolveDiagramKind(s.ctx, KIND[NUMERALS], () => '1')).toEqual({

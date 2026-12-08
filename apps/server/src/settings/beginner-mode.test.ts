@@ -59,14 +59,13 @@ describe('beginner_mode and help_asked_at', () => {
   });
 
   it('read as off from a document stored before they existed', async () => {
-    const row = s.ctx.db.select().from(settings).get();
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings));
     if (!row) throw new Error('no settings row');
     const { beginner_mode: _b, help_asked_at: _h, ...old } = row.data as Record<string, unknown>;
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: old as never })
-      .where(eq(settings.user_id, row.user_id))
-      .run();
+      .where(eq(settings.user_id, row.user_id)));
     const cur = await get();
     expect(cur.beginner_mode).toBeUndefined();
     expect(cur.help_asked_at).toBeUndefined();

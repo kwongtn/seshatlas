@@ -212,13 +212,12 @@ describe('access', () => {
 describe('the retired soft pack', () => {
   // The stored settings an older version left behind: the choice is checked when it is made, so this reaches the table the way it was left.
   const leaveChoice = () => {
-    const row = s.ctx.db.select().from(settings).get();
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings));
     if (!row) throw new Error('no settings row');
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: { ...row.data, method_packs: { active: { rectification: RETIRED } } } })
-      .where(eq(settings.user_id, row.user_id))
-      .run();
+      .where(eq(settings.user_id, row.user_id)));
   };
 
   it('a saved choice of it falls back to the default for new cases, for the pack route and for the capabilities', async () => {
@@ -255,11 +254,10 @@ describe('the retired soft pack', () => {
 
   it('a case that recorded it is stale, not broken: it reads, and its next edit moves it to the active pack', async () => {
     const made = await create({ title: 'Made with the soft pack' });
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(rectificationCases)
       .set({ packs: { rectification: { ref: RETIRED_REF, hash: '0123456789abcdef' } } })
-      .where(eq(rectificationCases.id, made.id))
-      .run();
+      .where(eq(rectificationCases.id, made.id)));
     const before = await caseOf(made.id);
     expect(before.packs.rectification?.ref).toBe(RETIRED_REF);
     expect(before.stale).toContain('pack');

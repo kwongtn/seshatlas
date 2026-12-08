@@ -23,11 +23,10 @@ export interface AccountLine {
 
 /** Metadata only, oldest account first. */
 export function listAccounts(app: AppContext): AccountLine[] {
-  return app.db
+  return (await app.db.rows(app.db
     .select()
     .from(users)
-    .orderBy(asc(users.created_at), asc(users.id))
-    .all()
+    .orderBy(asc(users.created_at), asc(users.id))))
     .map((u) => ({
       username: u.username ?? u.id,
       role: u.role,
@@ -62,12 +61,11 @@ export function disableAccount(
   username: string,
 ): { sessions: number; tokens: number } {
   const a = named(app, username);
-  return app.db.transaction((tx) => {
+  return await app.db.tx(async (tx) => {
     assertNotLastAdmin(tx, a.id);
-    tx.update(users)
+    await tx.exec(tx.update(users)
       .set({ status: 'disabled', updated_at: userNow(app, a.id) })
-      .where(eq(users.id, a.id))
-      .run();
+      .where(eq(users.id, a.id)));
     const gone = revokeAccess(app, tx, a.id);
     operatorAudit(app, tx, a.id, 'account.disabled', {
       sessions: gone.sessions,
@@ -79,13 +77,12 @@ export function disableAccount(
 
 export function enableAccount(app: AppContext, username: string): void {
   const a = named(app, username);
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     if (a.status === 'active') return;
     assertRoom(app, tx);
-    tx.update(users)
+    await tx.exec(tx.update(users)
       .set({ status: 'active', updated_at: userNow(app, a.id) })
-      .where(eq(users.id, a.id))
-      .run();
+      .where(eq(users.id, a.id)));
     operatorAudit(app, tx, a.id, 'account.enabled');
   });
 }
@@ -106,15 +103,14 @@ export async function resetAccount(
   const a = named(app, username);
   const hash = await hashPassphrase(passphrase, app.argon);
   const promote = o.makeAdmin === true && a.role !== 'admin';
-  app.db.transaction((tx) => {
-    tx.update(users)
+  await app.db.tx(async (tx) => {
+    await tx.exec(tx.update(users)
       .set({
         passphrase_hash: hash,
         ...(promote ? { role: 'admin' as const } : {}),
         updated_at: userNow(app, a.id),
       })
-      .where(eq(users.id, a.id))
-      .run();
+      .where(eq(users.id, a.id)));
     revokeAccess(app, tx, a.id);
     operatorAudit(app, tx, a.id, 'account.reset');
     if (promote)

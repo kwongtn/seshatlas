@@ -34,11 +34,10 @@ describe('ALREADY_IMPORTED', () => {
     expect(codes(await importOk(b, zip))).not.toContain('ALREADY_IMPORTED');
     const first = await importOk(b, zip, {}, false);
     expect(codes(first)).not.toContain('ALREADY_IMPORTED');
-    const audit = s.ctx.db
+    const audit = (await s.ctx.db.rows(s.ctx.db
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.transfer_import'))
-      .all()
+      .where(eq(auditEvents.action, 'entity.transfer_import'))))
       .filter((r) => r.user_id === b.userId);
     expect(audit).toHaveLength(1);
     // the audit line holds the hash of the zip, and nothing of a name
@@ -57,15 +56,14 @@ describe('ALREADY_IMPORTED', () => {
     expect(again.committed).toBeDefined();
     // the id is this account's now: the second import merges into it and adds nothing
     expect(
-      s.ctx.db.select().from(entities).where(eq(entities.user_id, b.userId)).all(),
+      await s.ctx.db.rows(s.ctx.db.select().from(entities).where(eq(entities.user_id, b.userId))),
     ).toHaveLength(1);
     // the newest earlier import is the one named
     const third = await importOk(b, zip);
-    const lines = s.ctx.db
+    const lines = (await s.ctx.db.rows(s.ctx.db
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.action, 'entity.transfer_import'))
-      .all()
+      .where(eq(auditEvents.action, 'entity.transfer_import'))))
       .filter((r) => r.user_id === b.userId);
     expect(third.issues[0]?.params).toEqual({
       at: lines

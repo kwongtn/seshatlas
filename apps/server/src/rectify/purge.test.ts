@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // A person's purge and their MRE cases (brief D4, contracts 6.4): the cases stay and are detached, the owner's own words in them are scrubbed
 // only when the purge scrubs, the preview counts what the purge does, and the audit holds counts. Cases are inserted straight into the
 // tables (the pack and the routes are other briefs' business); the purge itself goes through the real routes.
@@ -22,6 +23,7 @@ import {
   users,
 } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const NONE = { mentions: false, plain_names: false };
 const ALL = { mentions: true, plain_names: true };
@@ -65,7 +67,7 @@ function answers(name: string): AnswersMap {
 
 function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name: string }) {
   const { name, ...rest } = over;
-  const owner = db().select().from(users).get();
+  const owner = await db().row(db().select().from(users));
   if (!owner) throw new Error('no owner');
   const id = newId();
   const row = {
@@ -89,8 +91,8 @@ function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name:
     deleted_at: null,
     ...rest,
   };
-  db().insert(rectificationCases).values(row).run();
-  db()
+  await db().exec(db().insert(rectificationCases).values(row));
+  await db().exec(db()
     .insert(rectificationCaseRevisions)
     .values({
       id: newId(),
@@ -106,21 +108,19 @@ function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name:
       }),
       reason: 'adopt',
       created_at: T,
-    })
-    .run();
+    }));
   return id;
 }
 const row = (id: string) => {
-  const r = db().select().from(rectificationCases).where(eq(rectificationCases.id, id)).get();
+  const r = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
   if (!r) throw new Error('case is gone');
   return r;
 };
 const snapshot = (id: string) =>
-  db()
+  (await db().row(db()
     .select()
     .from(rectificationCaseRevisions)
-    .where(eq(rectificationCaseRevisions.case_id, id))
-    .get()?.snapshot;
+    .where(eq(rectificationCaseRevisions.case_id, id))))?.snapshot;
 const person = (name: string, extra: Record<string, unknown> = {}) =>
   c.ok<EntityView>(c.post('/api/entities', { type: 'person', name, ...extra }), 201);
 const trash = (id: string) => c.ok(c.delete(`/api/entities/${id}`));
@@ -143,7 +143,7 @@ const historyNote = (a: AnswersMap, key: string) => {
   return v?.kind === 'event' ? v.note : undefined;
 };
 function dump(): string {
-  const raw = db().$client;
+  const raw = sqliteClient(db());
   const names = raw
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -221,7 +221,7 @@ describe('a person with cases', () => {
     await trash(dot.id);
     const dry = await preview(dot, ALL);
     const done = await purged(dot, ALL);
-    const audit = db().select().from(auditEvents).where(eq(auditEvents.target_id, dot.id)).all();
+    const audit = await db().rows(db().select().from(auditEvents).where(eq(auditEvents.target_id, dot.id)));
     expect(audit).toHaveLength(1);
     const details = audit[0]?.details as Record<string, unknown>;
     expect(details.cases_detached).toBe(2);

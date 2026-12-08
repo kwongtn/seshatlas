@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MRE cases in the mirror and in the backup (brief D3, ADR-0104): export -> empty database -> export again is byte-identical, answers with their
 // history, settings, selection and saved versions survive, the cache and windows are not written, a person missing from the mirror is a report line,
 // a bad or purged case file is refused by name, a backup carries both tables, and none of it puts case text into an audit row or a log line.
@@ -31,6 +32,7 @@ import { MirrorError } from '../mirror/format.js';
 import { importMirror } from '../mirror/import.js';
 import { T0, type TestServer, testServer } from '../test/harness.js';
 import { caseRow, writeRevision } from './store.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const run = promisify(execFile);
 const BASE = '/api/rectify/cases';
@@ -50,15 +52,14 @@ let three = '';
 
 const day = (weekday: number) => ({ state: 'answered', value: { kind: 'weekday', weekday } });
 const casesOf = (s: TestServer) =>
-  s.ctx.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id)).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id)));
 const versionsOf = (s: TestServer) =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(rectificationCaseRevisions)
-    .orderBy(asc(rectificationCaseRevisions.id))
-    .all();
+    .orderBy(asc(rectificationCaseRevisions.id)));
 const saveVersion = (s: TestServer, id: string, reason: 'leave' | 'manual' | 'adopt', extra = {}) =>
-  s.ctx.db.transaction((tx) => {
+  await s.ctx.db.tx(async (tx) => {
     const row = caseRow(tx, id);
     if (!row) throw new Error('no such case');
     return writeRevision(s.ctx, tx, row, reason, extra);
@@ -160,7 +161,7 @@ beforeAll(async () => {
   saveVersion(a, three, 'adopt', {
     previous_birth: { datetime: '1990-01-01T10:00:00', tz: 'Asia/Kuala_Lumpur' },
   });
-  a.ctx.db
+  await a.ctx.db.exec(a.ctx.db
     .update(rectificationCases)
     .set({
       deleted_at: '2026-11-01T09:00:00+08:00',
@@ -177,8 +178,7 @@ beforeAll(async () => {
         conflicts: 0,
       }),
     })
-    .where(eq(rectificationCases.id, three))
-    .run();
+    .where(eq(rectificationCases.id, three)));
 }, 60_000);
 
 afterAll(async () => {
@@ -310,16 +310,15 @@ describe('MRE cases in the mirror', () => {
     const gone = await c.ok<CaseView>(c.post(BASE, { title: 'Quokka purge' }), 201);
     await exportMirror(a.ctx, join(out, 'p-before'));
     // What the purge route leaves behind: no case, no versions, a tombstone.
-    a.ctx.db.delete(rectificationCases).where(eq(rectificationCases.id, gone.id)).run();
-    a.ctx.db
+    await a.ctx.db.exec(a.ctx.db.delete(rectificationCases).where(eq(rectificationCases.id, gone.id)));
+    await a.ctx.db.exec(a.ctx.db
       .insert(tombstones)
       .values({
         id: newId(),
         record_type: 'rectification_case',
         record_id: gone.id,
         purged_at: '2026-11-02T09:00:00+08:00',
-      })
-      .run();
+      }));
     await exportMirror(a.ctx, join(out, 'p-after'));
     expect(caseFiles(await tree(join(out, 'p-after')))).toHaveLength(3);
     const stale =
@@ -336,7 +335,7 @@ describe('MRE cases in the mirror', () => {
   });
 
   it('puts no case text in an audit row or a log line', async () => {
-    const audit = (s: TestServer) => JSON.stringify(s.ctx.db.select().from(auditEvents).all());
+    const audit = (s: TestServer) => JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     for (const secret of ['Zebra', 'Quokka', '八字', 'indented', 'marriage'])
       for (const text of [audit(a), audit(b), lines.join('')])
         expect([secret, text.includes(secret)]).toEqual([secret, false]);
@@ -360,19 +359,18 @@ describe('MRE cases in the backup', () => {
     );
     try {
       expect(
-        restored.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id)).all(),
+        await restored.db.rows(restored.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id))),
       ).toEqual(casesOf(a));
       expect(
-        restored.db
+        await restored.db.rows(restored.db
           .select()
           .from(rectificationCaseRevisions)
-          .orderBy(asc(rectificationCaseRevisions.id))
-          .all(),
+          .orderBy(asc(rectificationCaseRevisions.id))),
       ).toEqual(versionsOf(a));
       // The cache travels in a backup (it is the same database), unlike the mirror.
       expect(casesOf(a).some((x) => x.summary !== null)).toBe(true);
     } finally {
-      restored.db.$client.close();
+      sqliteClient(restored.db).close();
     }
   });
 });

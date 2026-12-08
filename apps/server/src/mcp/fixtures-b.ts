@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Fixtures for the privacy, P10, record and queue tests: a journal full of canary names, an email and a
 // phone number, and small helpers to read what a connected app receives.
 import { type EntityView, newId, type ReadingDetail } from '@seshatlas/core';
@@ -5,6 +6,7 @@ import { interpretations } from '../db/schema.js';
 import type { TestClient, TestServer } from '../test/harness.js';
 import { threeCard } from '../test/harness.js';
 import { ALL_SCOPES, callTool, localToken, newEntity, pasteBack, withTrailer } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 export const EMAIL = 'alexandra.quill@example.org';
 export const PHONE = '+60 12 345 6789';
@@ -230,7 +232,7 @@ export function insertInterpretation(
 ): string {
   const id = newId();
   const at = o.created_at ?? '2026-10-31T18:00:00+08:00';
-  srv.ctx.db
+  await srv.ctx.db.exec(srv.ctx.db
     .insert(interpretations)
     .values({
       id,
@@ -253,8 +255,7 @@ export function insertInterpretation(
       created_at: at,
       updated_at: at,
       deleted_at: null,
-    })
-    .run();
+    }));
   return id;
 }
 
@@ -273,8 +274,8 @@ export interface InterpretationRow {
   invented_cards: string | null;
 }
 export const interpretationRow = (srv: TestServer, id: string) =>
-  srv.ctx.db.$client
+  sqliteClient(srv.ctx.db)
     .prepare('SELECT * FROM interpretations WHERE id = ?')
     .get(id) as InterpretationRow;
 export const countOf = (srv: TestServer, sql: string, ...args: unknown[]) =>
-  (srv.ctx.db.$client.prepare(`SELECT count(*) AS n FROM ${sql}`).get(...args) as { n: number }).n;
+  (sqliteClient(srv.ctx.db).prepare(`SELECT count(*) AS n FROM ${sql}`).get(...args) as { n: number }).n;

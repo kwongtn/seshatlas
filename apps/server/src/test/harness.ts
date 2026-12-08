@@ -182,7 +182,7 @@ export async function testServer(
     // to the other test client, and the row stores its SHA-256 as `startSession` does.
     const token = sha256Hex(`test-session:${dir}:${n}`);
     const at = ctx.clock();
-    ctx.db
+    await ctx.db.exec(ctx.db
       .insert(sessions)
       .values({
         token_hash: sha256Hex(token),
@@ -192,8 +192,7 @@ export async function testServer(
         expires_ms: at + SESSION_ABSOLUTE_MS,
         user_agent: 'seshatlas-test',
         ip_coarse: null,
-      })
-      .run();
+      }));
     return token;
   };
   return {
@@ -216,9 +215,9 @@ export async function testServer(
       const userId = newId();
       const now = serverNow(ctx, tz);
       const defaultDeck = ctx.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
-      ctx.db.transaction((tx) => {
+      await ctx.db.tx(async (tx) => {
         const username = o.username ?? freeUsername(tx, slugUsername(name));
-        tx.insert(users)
+        await tx.exec(tx.insert(users)
           .values({
             id: userId,
             passphrase_hash: hash,
@@ -228,16 +227,14 @@ export async function testServer(
             username_key: username,
             created_at: now,
             updated_at: now,
-          })
-          .run();
-        tx.insert(settings)
+          }));
+        await tx.exec(tx.insert(settings)
           .values({
             user_id: userId,
             data: defaultSettings(ctx.config, { name, tz }, defaultDeck),
             ics_feed_id: null,
             updated_at: now,
-          })
-          .run();
+          }));
       });
       const token = insertSession(userId, added);
       const client = new TestClient(app) as TestClient & { userId: string };

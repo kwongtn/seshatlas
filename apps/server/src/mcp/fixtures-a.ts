@@ -1,7 +1,9 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Helpers for tools.test.ts, access.test.ts and architecture.test.ts (the other MCP test files have their own).
 import { vi } from 'vitest';
 import { T0, type TestClient, type TestServer, threeCard } from '../test/harness.js';
 import { type callTool, HEADERS, localToken, parseReply, type rpc } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 export type Reply = Awaited<ReturnType<typeof rpc>>;
 export type Tool = Awaited<ReturnType<typeof callTool>>;
@@ -102,10 +104,10 @@ export function okJson<T = Record<string, unknown>>(t: Tool): T {
 }
 
 export const sql = <T = Record<string, unknown>>(srv: TestServer, q: string, ...args: unknown[]) =>
-  srv.ctx.db.$client.prepare(q).all(...args) as T[];
+  sqliteClient(srv.ctx.db).prepare(q).all(...args) as T[];
 export const count = (srv: TestServer, table: string, where = '1=1', ...args: unknown[]) =>
   (
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`)
       .get(...args) as { n: number }
   ).n;

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import {
   type BundleRender,
   type CreatedInterpretation,
@@ -10,6 +11,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { interpretations, predictions } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -40,7 +42,7 @@ afterAll(() => s.close());
 
 const url = (p: string) => `/api/readings/${reading.reading.id}${p}`;
 const count = (table: string) =>
-  (s.ctx.db.$client.prepare(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n;
+  (sqliteClient(s.ctx.db).prepare(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n;
 
 describe('bundles and exports (P7)', () => {
   it('previews deterministically without recording anything', async () => {
@@ -77,7 +79,7 @@ describe('bundles and exports (P7)', () => {
     const list = await c.ok<{ id: string }[]>(c.get(url('/exports')));
     expect(list.map((e) => e.id)).toEqual([out.export_record.id]);
     expect(
-      s.ctx.db.$client
+      sqliteClient(s.ctx.db)
         .prepare("SELECT count(*) AS n FROM audit_events WHERE action = 'export.create'")
         .get(),
     ).toEqual({ n: 1 });
@@ -254,7 +256,7 @@ describe('predictions, follow-ups, open loops and the ICS feed', () => {
     expect(ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75)).toBe(true);
     const settings = await c.ok<{ ics_feed_url: string }>(c.get('/api/settings'));
     expect(settings.ics_feed_url).toBe(feed);
-    expect(JSON.stringify(s.ctx.db.$client.prepare('SELECT * FROM settings').all())).not.toContain(
+    expect(JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM settings').all())).not.toContain(
       new URL(feed).searchParams.get('token'),
     );
     await c.ok(c.post('/api/settings/ics-feed')); // rotate
@@ -291,11 +293,10 @@ describe('P10: only accepted, non-deleted interpretations are read', () => {
     };
     for (const status of ['pending', 'rejected'] as const) {
       const id = newId();
-      s.ctx.db
+      await s.ctx.db.exec(s.ctx.db
         .insert(interpretations)
-        .values({ ...base, id, status, body_markdown: `${status} text` })
-        .run();
-      s.ctx.db
+        .values({ ...base, id, status, body_markdown: `${status} text` }));
+      await s.ctx.db.exec(s.ctx.db
         .insert(predictions)
         .values({
           id: newId(),
@@ -310,8 +311,7 @@ describe('P10: only accepted, non-deleted interpretations are read', () => {
           created_at: now,
           updated_at: now,
           deleted_at: null,
-        })
-        .run();
+        }));
     }
     const manual = await c.ok<CreatedInterpretation>(
       c.post(`/api/readings/${r.reading.id}/interpretations`, {

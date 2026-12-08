@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The `spellings` of an entity (MM.3c.1; SPEC 5.9, A.10, 10.5): save validation, the views, search, the log, redaction of a
 // pasted spelling, purge, the backup, the bundle and MCP (which must not carry them) and another account's access.
 // Mirror: mirror/spellings.test.ts; transfer: transfer/spellings.test.ts and the leak test in transfer/export.test.ts.
@@ -15,6 +16,7 @@ import { createLogger } from '../log.js';
 import { tokenFor } from '../mcp/fixtures-b.js';
 import { callTool } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 // Tokens that appear nowhere else: a scan for them is a scan for the spelling.
 const LATIN = 'Quorvath Illimbrook';
@@ -46,7 +48,7 @@ const create = (body: Record<string, unknown>) =>
   );
 const page = (id: string) => c.ok<EntityDetail>(c.get(`/api/entities/${id}`));
 const rowOf = (id: string) =>
-  s.ctx.db.$client.prepare('SELECT spellings FROM entities WHERE id = ?').get(id) as {
+  sqliteClient(s.ctx.db).prepare('SELECT spellings FROM entities WHERE id = ?').get(id) as {
     spellings: string | null;
   };
 
@@ -229,7 +231,7 @@ describe('where the spellings do not go', () => {
         q,
       ).not.toContain(e.id);
     }
-    const fts = JSON.stringify(s.ctx.db.$client.prepare('SELECT * FROM entities_fts').all());
+    const fts = JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM entities_fts').all());
     expect(fts).not.toContain('Quorvath');
     expect(fts).not.toContain('גבריאל');
   });
@@ -366,7 +368,7 @@ describe('purge', () => {
       )
     ).reading;
     expect(
-      JSON.stringify(s.ctx.db.$client.prepare('SELECT * FROM entities WHERE id = ?').get(e.id)),
+      JSON.stringify(sqliteClient(s.ctx.db).prepare('SELECT * FROM entities WHERE id = ?').get(e.id)),
     ).toContain('Marcellus Hartigan-Roe');
     await c.ok(c.delete(`/api/entities/${e.id}`));
     await c.ok(
@@ -376,7 +378,7 @@ describe('purge', () => {
         scrub: { mentions: true, plain_names: true },
       }),
     );
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     expect(db.prepare('SELECT count(*) FROM entities WHERE id = ?').pluck().get(e.id)).toBe(0);
     const question = db.prepare('SELECT question FROM readings WHERE id = ?').pluck().get(note.id);
     expect(question).not.toContain('Marcellus');
@@ -410,10 +412,10 @@ describe('purge', () => {
       }),
     );
     expect(
-      s.ctx.db.$client.prepare('SELECT question FROM readings WHERE id = ?').pluck().get(note.id),
+      sqliteClient(s.ctx.db).prepare('SELECT question FROM readings WHERE id = ?').pluck().get(note.id),
     ).toBe('About Leopold Wexcombe');
     expect(
-      s.ctx.db.$client.prepare('SELECT count(*) FROM entities WHERE id = ?').pluck().get(e.id),
+      sqliteClient(s.ctx.db).prepare('SELECT count(*) FROM entities WHERE id = ?').pluck().get(e.id),
     ).toBe(0);
   });
 });

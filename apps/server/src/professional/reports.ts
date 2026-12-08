@@ -37,7 +37,7 @@ const view = (r: ReportRow): ReportView => ({
 /** The caller's report; the same 404 for a foreign and an unknown id. */
 function ownReport(app: AppContext, userId: string, id: string): ReportRow {
   // scope: by id; the owner is compared on the next line
-  const row = app.db.select().from(reports).where(eq(reports.id, id)).get();
+  const row = await app.db.row(app.db.select().from(reports).where(eq(reports.id, id)));
   if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Report');
   return row;
 }
@@ -60,7 +60,7 @@ export const reportHandlers = {
     const q = reading.querent;
     const client =
       q.type === 'entity'
-        ? app.db
+        ? await app.db.row(app.db
             .select({ id: entities.id, name: entities.name })
             .from(entities)
             .where(
@@ -70,8 +70,7 @@ export const reportHandlers = {
                 eq(entities.is_client, true),
                 isNull(entities.deleted_at),
               ),
-            )
-            .get()
+            ))
         : undefined;
     if (!client)
       throw new AppError('SESSION_CLIENT_REQUIRED', {
@@ -151,8 +150,8 @@ export const reportHandlers = {
         .map(({ id, title, body: text }) => ({ id, title, body: text })),
     });
     const id = newId();
-    app.db.transaction((tx) => {
-      tx.insert(reports)
+    await app.db.tx(async (tx) => {
+      await tx.exec(tx.insert(reports)
         .values({
           id,
           user_id: userId,
@@ -163,8 +162,7 @@ export const reportHandlers = {
           content,
           created_at: now,
           deleted_at: null,
-        })
-        .run();
+        }));
       // Counts and ids only, never text. `entity_ids` is what the client's audit timeline reads (section 8).
       recordAudit(app, tx, {
         userId,
@@ -188,7 +186,7 @@ export const reportHandlers = {
   // M9: scoped by uid
   'GET /api/readings/:id/reports': ({ params }, req) => {
     ownReading(req, params.id);
-    const items = req.app.db
+    const items = await req.app.db.rows(req.app.db
       .select()
       .from(reports)
       .where(
@@ -198,8 +196,7 @@ export const reportHandlers = {
           isNull(reports.deleted_at),
         ),
       )
-      .orderBy(desc(reports.created_at), desc(reports.id))
-      .all();
+      .orderBy(desc(reports.created_at), desc(reports.id)));
     return { items: items.map(view) };
   },
 
@@ -210,9 +207,9 @@ export const reportHandlers = {
   'DELETE /api/reports/:id': ({ params }, req) => {
     const userId = uid(req);
     const row = ownReport(req.app, userId, params.id);
-    req.app.db.transaction((tx) => {
+    await req.app.db.tx(async (tx) => {
       // scope: by id after ownReport(app, userId, id)
-      tx.delete(reports).where(eq(reports.id, row.id)).run();
+      await tx.exec(tx.delete(reports).where(eq(reports.id, row.id)));
       recordAudit(req.app, tx, {
         userId,
         actor: 'user',

@@ -226,9 +226,9 @@ async function configure(
   );
 }
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
 const body = (chart: Kind, over: Over = {}) => ({
@@ -867,15 +867,14 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the cycles family', () => {
-  const userId = () => s.ctx.db.select().from(settings).all()[0]?.user_id as string;
+  const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
   function forceStyles(styles: Record<string, string>) {
-    const row = s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())).get();
-    s.ctx.db
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+    await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: { ...row?.data, chart_styles: styles } as never })
-      .where(eq(settings.user_id, userId()))
-      .run();
+      .where(eq(settings.user_id, userId())));
   }
 
   it('a style that is gone falls back to the default for all three, says why in x-chart-style-fallback, and the record names the default', async () => {

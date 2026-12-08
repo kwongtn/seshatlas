@@ -86,12 +86,11 @@ afterAll(async () => {
 
 const create = (c: TestClient, body: object) => c.ok<CaseView>(c.post(BASE, body), 201);
 const rawCase = (s: TestServer, id: string) =>
-  s.ctx.db.select().from(rectificationCases).where(eq(rectificationCases.id, id)).get();
+  await s.ctx.db.row(s.ctx.db.select().from(rectificationCases).where(eq(rectificationCases.id, id)));
 const rectifyAudit = (s: TestServer) =>
-  s.ctx.db
+  (await s.ctx.db.rows(s.ctx.db
     .select()
-    .from(auditEvents)
-    .all()
+    .from(auditEvents)))
     .filter((a) => a.action.startsWith('rectify.'));
 const problem = async (res: Response, status: number, code: string) => {
   const body = (await res.json()) as { code: string };
@@ -119,15 +118,13 @@ describe('the 22 routes', () => {
     const c = s.client;
     const mine = await create(c, { title: 'Mine', answers: { weekday: weekday(2) } });
     await c.ok(c.post(`${BASE}/${mine.id}/revisions`, {}), 201);
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    s.ctx.db
+      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await s.ctx.db.exec(s.ctx.db
       .update(rectificationCases)
       .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, mine.id))
-      .run();
+      .where(eq(rectificationCases.id, mine.id)));
     const before = rawCase(s, mine.id);
     const audits = rectifyAudit(s).length;
 
@@ -160,13 +157,12 @@ describe('the 22 routes', () => {
 
     expect(rawCase(s, mine.id)).toEqual(before);
     expect(
-      s.ctx.db
+      await s.ctx.db.rows(s.ctx.db
         .select()
         .from(rectificationCaseRevisions)
-        .where(eq(rectificationCaseRevisions.case_id, mine.id))
-        .all(),
+        .where(eq(rectificationCaseRevisions.case_id, mine.id))),
     ).toHaveLength(1);
-    expect(s.ctx.db.select().from(tombstones).all()).toEqual([]);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(tombstones))).toEqual([]);
     expect(rectifyAudit(s)).toHaveLength(audits);
     // and the five that name no case show a person nothing of it
     for (const q of ['', '?deleted=only'])
@@ -274,7 +270,7 @@ describe('the zone-data route', () => {
     const full = '/api/rectify/tz-segments?tz=America/New_York&from=1898-11-26&to=2032-02-05';
     const day = '/api/rectify/tz-segments?tz=America/New_York&from=1990-01-01&to=1990-01-02';
     await c.ok(c.get(full)); // a fresh session holds a burst
-    const hash = s.ctx.db.select().from(sessions).get()?.token_hash ?? '';
+    const hash = (await s.ctx.db.row(s.ctx.db.select().from(sessions)))?.token_hash ?? '';
     expect(hash).not.toBe('');
     s.ctx.learnLimit.take(hash, 3800, s.ctx.clock()); // nearly empty the allowance (the whole-span call above took about 150)
     const res = await c.get(full);
@@ -358,7 +354,7 @@ describe('what a log line or an audit row holds', () => {
     await c.ok(c.delete(`${BASE}/${made.id}`));
     await c.ok(c.post(`${BASE}/${made.id}/purge`, { confirm: shortId(made.id) }));
 
-    const logged = lines.join('') + JSON.stringify(s.ctx.db.select().from(auditEvents).all());
+    const logged = lines.join('') + JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     expect(lines.length).toBeGreaterThan(10);
     expect(rectifyAudit(s).length).toBeGreaterThanOrEqual(7);
     for (const secret of [MARK, PLACE.tz, hash, '1990-05-17'])

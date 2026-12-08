@@ -133,10 +133,9 @@ export async function runMirror(
     targets = await mirrorTargets(app, root);
   } catch (e) {
     // One text for every account: it must hold no account's name, whoever it is about.
-    const folders = app.db
+    const folders = (await app.db.rows(app.db
       .select({ id: users.id, username: users.username })
-      .from(users)
-      .all()
+      .from(users)))
       .map(mirrorFolderOf)
       .filter((f) => f.length > 0);
     for (const userId of activeUserIds(app).length ? activeUserIds(app) : [null])
@@ -175,7 +174,7 @@ export function runRetention(app: AppContext, trigger: Trigger, slot?: number): 
   // One account's failure is recorded for that account and does not stop the others.
   for (const userId of activeUserIds(app)) {
     const write = (action: string, details: Record<string, unknown>) =>
-      app.db
+      await app.db.exec(app.db
         .insert(auditEvents)
         .values({
           id: newId(),
@@ -186,8 +185,7 @@ export function runRetention(app: AppContext, trigger: Trigger, slot?: number): 
           target_id: null,
           details: { ...details, trigger, ...slotDetail },
           created_at: userNow(app, userId),
-        })
-        .run();
+        }));
     try {
       const ids = retentionOf(app, userId).due.map((r) => r.entity_id);
       if (ids.length) write(ACTIONS.retention.ok, { count: ids.length, entity_ids: ids });
@@ -215,13 +213,12 @@ function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean, userId?:
     ...(userId === undefined ? [] : [eq(auditEvents.user_id, userId)]),
   ];
   // scope: the scheduler's slot lookup (no `userId`) reads the newest scheduled row of any account for its slot number only
-  const row = app.db
+  const row = await app.db.row(app.db
     .select()
     .from(auditEvents)
     .where(and(...wanted))
     .orderBy(desc(auditEvents.id)) // UUIDv7: newest first
-    .limit(1)
-    .get();
+    .limit(1));
   return row && { row, ok: row.action === ok, details: row.details as Details };
 }
 

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // OAuth server, /oauth/token and /oauth/revoke: authorization codes (PKCE, binding, single use, expiry),
 // refresh token rotation and reuse detection, revocation, audience binding, token endpoint limits.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -20,6 +21,7 @@ import {
   resetOAuth,
   token,
 } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 beforeAll(async () => {
@@ -309,7 +311,7 @@ describe('audience binding', () => {
       over: { kind?: string; expires?: number; revoked?: number | null } = {},
     ) => {
       const t = `sla_forged-${n++}`;
-      srv.ctx.db.$client
+      sqliteClient(srv.ctx.db)
         .prepare(
           'INSERT INTO oauth_tokens (token_hash, kind, grant_id, client_id, user_id, scopes, resource, created_ms, expires_ms, used_ms, revoked_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?)',
         )

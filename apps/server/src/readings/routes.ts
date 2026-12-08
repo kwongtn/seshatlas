@@ -27,7 +27,7 @@ function setDeleted(req: Req, id: string, deleted: boolean) {
   ownReading(req, id);
   const deleted_at = deleted ? reqNow(req) : null;
   // scope: by id after ownReading(req, id)
-  req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)).run();
+  await req.app.db.exec(req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)));
   return { id, deleted_at };
 }
 
@@ -75,12 +75,11 @@ export const readingHandlers = {
 
   'GET /api/readings/:id/revisions': ({ params }, req) => {
     ownReading(req, params.id);
-    return req.app.db
+    return await req.app.db.rows(req.app.db
       .select()
       .from(revisions)
       .where(eq(revisions.reading_id, params.id))
-      .orderBy(asc(revisions.revision))
-      .all();
+      .orderBy(asc(revisions.revision)));
   },
 
   'POST /api/readings/:id/purge': ({ params, body }, req) => {

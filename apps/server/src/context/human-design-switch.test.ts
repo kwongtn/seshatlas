@@ -54,7 +54,7 @@ const TRACE = /human[-_ ]design/i;
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { human_design: { enabled } }));
 const stored = () =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -63,9 +63,8 @@ const stored = () =>
         eq(contextSnapshots.owner_id, entityId),
         eq(contextSnapshots.provider_id, 'human-design'),
       ),
-    )
-    .all();
-const records = () => s.ctx.db.select().from(exportRecords).all();
+    ));
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   setEphemerisBackend(

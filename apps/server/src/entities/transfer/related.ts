@@ -27,14 +27,13 @@ const WHY: readonly TransferRelatedWhy[] = ['link', 'querent', 'reader', 'mentio
 function travelling(app: AppContext, userId: string, root: EntityRow) {
   const ids = readingIdsOf(app.db, root.id);
   const rows = ids.length
-    ? app.db
+    ? await app.db.rows(app.db
         .select()
         .from(readings)
         .where(
           and(eq(readings.user_id, userId), inArray(readings.id, ids), isNull(readings.deleted_at)),
         )
-        .orderBy(asc(readings.occurred_ms), asc(readings.id))
-        .all()
+        .orderBy(asc(readings.occurred_ms), asc(readings.id)))
     : [];
   return {
     rows: rows.filter((r) => r.kind !== 'session'),
@@ -60,7 +59,7 @@ export function relatedOf(
     why.set(id, set);
   };
   // scope: outgoing links of the entity the caller owns (ownEntity), and each target is filtered by user_id below
-  for (const l of db.select().from(entityLinks).where(eq(entityLinks.entity_id, root.id)).all())
+  for (const l of await db.rows(db.select().from(entityLinks).where(eq(entityLinks.entity_id, root.id))))
     note(l.target_id, 'link');
   for (const r of rows) {
     if (r.querent.type === 'entity') note(r.querent.id, 'querent');
@@ -69,11 +68,10 @@ export function relatedOf(
   }
   // Only the account's own entries (a foreign or purged id is simply not listed), trashed ones included.
   const found = why.size
-    ? db
+    ? await db.rows(db
         .select()
         .from(entities)
-        .where(and(eq(entities.user_id, userId), inArray(entities.id, [...why.keys()])))
-        .all()
+        .where(and(eq(entities.user_id, userId), inArray(entities.id, [...why.keys()]))))
     : [];
   found.sort((a, b) => {
     const [x, y] = [foldName(a.name), foldName(b.name)];
@@ -103,7 +101,7 @@ export function travellingAttachments(
 ) {
   const own = (type: 'reading' | 'interpretation', ids: readonly string[]) =>
     ids.length
-      ? app.db
+      ? await app.db.rows(app.db
           .select()
           .from(attachments)
           .where(
@@ -114,8 +112,7 @@ export function travellingAttachments(
               isNull(attachments.deleted_at),
             ),
           )
-          .orderBy(asc(attachments.created_at), asc(attachments.id))
-          .all()
+          .orderBy(asc(attachments.created_at), asc(attachments.id)))
       : [];
   return [...own('reading', readingIds), ...own('interpretation', interpretationIds)];
 }
@@ -123,12 +120,11 @@ export function travellingAttachments(
 /** The live interpretations of the travelling readings. */
 export function travellingInterpretations(app: AppContext, readingIds: readonly string[]) {
   if (!readingIds.length) return [];
-  return app.db
+  return await app.db.rows(app.db
     .select()
     .from(interpretations)
     .where(
       and(inArray(interpretations.reading_id, [...readingIds]), isNull(interpretations.deleted_at)),
     )
-    .orderBy(asc(interpretations.created_at), asc(interpretations.id))
-    .all();
+    .orderBy(asc(interpretations.created_at), asc(interpretations.id)));
 }

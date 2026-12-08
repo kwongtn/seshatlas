@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MRE trash, saved versions and summary cache (brief D2): the trash and purge (tombstone, counts-only audit, the typed confirmation), save and
 // restore of a version with the undo that `before_restore` gives, the revision cap, the summary cache, and the ownership wall on every route
 // of the three files. Real server and database; the pack is never read here.
@@ -21,6 +22,7 @@ import {
 } from '../db/schema.js';
 import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const BASE = '/api/rectify/cases';
 const EVE = 'eve-user-0000';
@@ -38,10 +40,9 @@ beforeAll(async () => {
   s = await testServer({}, { log: createLogger('trace', sink) });
   c = s.client;
   await c.setup();
-  s.ctx.db
+  await s.ctx.db.exec(s.ctx.db
     .insert(users)
-    .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-    .run();
+    .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
 }, 60_000);
 afterAll(() => s.close());
 
@@ -55,11 +56,10 @@ const weekdayOf = (v: CaseView) => {
   return a?.kind === 'weekday' ? a.weekday : undefined;
 };
 const revisionsOf = (id: string) =>
-  db()
+  await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)
-    .where(eq(rectificationCaseRevisions.case_id, id))
-    .all();
+    .where(eq(rectificationCaseRevisions.case_id, id)));
 const listOf = (id: string) =>
   c.ok<RouteResponse<'GET /api/rectify/cases/:id/revisions'>>(c.get(`${BASE}/${id}/revisions`));
 const save = (id: string, reason?: string) =>
@@ -97,11 +97,10 @@ describe('trash and purge', () => {
     expect(await c.ok(c.post(`${BASE}/${id}/restore`))).toEqual({ id, deleted_at: null });
     expect(await c.ok(c.post(`${BASE}/${id}/restore`))).toEqual({ id, deleted_at: null });
     expect((await get(id)).deleted_at).toBeNull();
-    const actions = db()
+    const actions = (await db().rows(db()
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.target_id, id))
-      .all()
+      .where(eq(auditEvents.target_id, id))))
       .map((a) => [a.action, a.details]);
     expect(actions).toEqual([
       ['rectify.case.create', {}],
@@ -140,16 +139,15 @@ describe('trash and purge', () => {
     expect(done).toEqual({ id, purged: { revisions: n } });
     await problem(await c.get(`${BASE}/${id}`), 404, 'NOT_FOUND');
     expect(revisionsOf(id)).toEqual([]);
-    const stone = db().select().from(tombstones).where(eq(tombstones.record_id, id)).all();
+    const stone = await db().rows(db().select().from(tombstones).where(eq(tombstones.record_id, id)));
     expect(stone.map((t) => t.record_type)).toEqual(['rectification_case']);
-    const audit = db()
+    const audit = await db().rows(db()
       .select()
       .from(auditEvents)
-      .where(and(eq(auditEvents.target_id, id), eq(auditEvents.action, 'rectify.case.purge')))
-      .all();
+      .where(and(eq(auditEvents.target_id, id), eq(auditEvents.action, 'rectify.case.purge'))));
     expect(audit.map((a) => a.details)).toEqual([{ revisions: n }]);
     // Nothing of the words is left in any row, and none went into a log line or an audit detail.
-    const raw = db().$client;
+    const raw = sqliteClient(db());
     const tables = raw
       .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
       .all() as { name: string }[];
@@ -225,7 +223,7 @@ describe('saved versions', () => {
   it('keeps the newest revisions at the cap and drops the oldest leave version first', async () => {
     const { id } = await create({ title: 'Cap' });
     const cap = RECTIFY_LIMITS.max_revisions_per_case;
-    const row = db().select().from(rectificationCases).where(eq(rectificationCases.id, id)).get();
+    const row = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
     if (!row) throw new Error('no case');
     const snapshot = {
       answers: row.answers,
@@ -236,7 +234,7 @@ describe('saved versions', () => {
     };
     // Revision 1 is a manual one and the oldest; 2..cap-1... are leave versions, written straight to the table.
     for (let revision = 1; revision < cap; revision++)
-      db()
+      await db().exec(db()
         .insert(rectificationCaseRevisions)
         .values({
           id: `0192f3b2-7c4e-7a10-8f3d-${String(revision).padStart(12, '0')}`,
@@ -245,13 +243,11 @@ describe('saved versions', () => {
           snapshot,
           reason: revision === 1 ? 'manual' : 'leave',
           created_at: row.created_at,
-        })
-        .run();
-    db()
+        }));
+    await db().exec(db()
       .update(rectificationCases)
       .set({ revision: cap - 1 })
-      .where(eq(rectificationCases.id, id))
-      .run();
+      .where(eq(rectificationCases.id, id)));
 
     expect((await save(id, 'manual')).revision).toBe(cap);
     expect(revisionsOf(id)).toHaveLength(cap);
@@ -300,11 +296,10 @@ describe('ownership', () => {
     const { id } = await create({ title: 'Eves now' });
     const rev = await save(id, 'manual');
     await c.ok(c.delete(`${BASE}/${id}`)); // trashed, so purge reaches its confirmation check
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, id))
-      .run();
+      .where(eq(rectificationCases.id, id)));
     const calls: [string, Promise<Response>][] = [
       ['delete', c.delete(`${BASE}/${id}`)],
       ['restore', c.post(`${BASE}/${id}/restore`)],
@@ -316,11 +311,11 @@ describe('ownership', () => {
       ['summary', c.put(`${BASE}/${id}/summary`, summary())],
     ];
     for (const [, res] of calls) await problem(await res, 404, 'NOT_FOUND');
-    const still = db().select().from(rectificationCases).where(eq(rectificationCases.id, id)).get();
+    const still = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
     expect(still?.deleted_at).not.toBeNull();
     expect(still?.summary).toBeNull();
     expect(revisionsOf(id)).toHaveLength(1);
-    expect(db().select().from(tombstones).where(eq(tombstones.record_id, id)).all()).toEqual([]);
+    expect(await db().rows(db().select().from(tombstones).where(eq(tombstones.record_id, id)))).toEqual([]);
   });
 
   it('refuses an edit of a trashed case (save, restore a version, summary) but lets it be read', async () => {

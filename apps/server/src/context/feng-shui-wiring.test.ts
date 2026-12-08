@@ -37,7 +37,7 @@ afterAll(async () => {
 
 /** The stored Feng Shui snapshot rows of an entity, straight from the table. */
 const stored = (srv: TestServer, id: string) =>
-  srv.ctx.db
+  await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -46,8 +46,7 @@ const stored = (srv: TestServer, id: string) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, 'feng-shui'),
       ),
-    )
-    .all();
+    ));
 const flying = (row: { payload: unknown } | undefined) =>
   (
     (row?.payload ?? {}) as {

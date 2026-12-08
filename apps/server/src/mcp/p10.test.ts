@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // P10 / SPEC §15 "Human presence": an agent's interpretation is pending, creates no prediction or check-in,
 // is on no surface, and only the person (cookie session + CSRF) can accept or reject it.
 import type { EntityView, ReadingDetail } from '@seshatlas/core';
@@ -11,6 +12,7 @@ import {
   tokenFor,
 } from './fixtures-b.js';
 import { callTool, newEntity, parse, pasteBack, rpc, withTrailer } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const MARK = 'zebraquokka';
 let srv: TestServer;
@@ -87,7 +89,7 @@ async function appSurfaces(token: string): Promise<string[]> {
 
 const ftsInterpretations = (id: string) =>
   (
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare(
         'SELECT f.interpretations AS t FROM readings_fts f JOIN readings r ON r.seq = f.rowid WHERE r.id = ?',
       )
@@ -95,7 +97,7 @@ const ftsInterpretations = (id: string) =>
   ).t;
 const ftsHits = (q: string) =>
   (
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare('SELECT count(*) AS n FROM readings_fts WHERE readings_fts MATCH ?')
       .get(q) as { n: number }
   ).n;
@@ -179,7 +181,7 @@ describe('add_interpretation queues a pending item', () => {
   it('links the answer to the exact bundle the app read (provenance), only its own', async () => {
     const bundle = await callTool(srv.app, writer.token, 'get_context_bundle', { reading_id: R });
     const hash = /"bundle_hash": "(sha256:[0-9a-f]{64})"/.exec(bundle.text)?.[1] as string;
-    const exp = srv.ctx.db.$client
+    const exp = sqliteClient(srv.ctx.db)
       .prepare('SELECT id, reading_revision FROM export_records WHERE bundle_hash = ?')
       .get(hash) as { id: string; reading_revision: number };
     const mine = await addPending(srv, writer.token, R, 'With a bundle hash.', {

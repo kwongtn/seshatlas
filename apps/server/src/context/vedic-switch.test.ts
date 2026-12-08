@@ -87,7 +87,7 @@ const setSwitch = (enabled: boolean | null) =>
 const setVedic = (vedic: Record<string, unknown>) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { vedic }));
 const stored = (id = entityId) =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -96,9 +96,8 @@ const stored = (id = entityId) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, 'vedic'),
       ),
-    )
-    .all();
-const records = () => s.ctx.db.select().from(exportRecords).all();
+    ));
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   setEphemerisBackend(

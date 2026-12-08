@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MCP is off until the owner turns it on (decision 11, ADR-0029). The switch is `PUT /api/mcp/enabled` (a column
 // of the settings row, not a key of the settings document); the operator's `SESHATLAS_MCP_ENABLED` overrides it
 // in either direction and locks it. It is read per request,
@@ -10,6 +11,7 @@ import { createLogger } from '../log.js';
 import { authorize, expectMcpOff, pkce, REDIRECT, register, requestId } from '../oauth/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { callTool, localToken } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 const lines: string[] = [];
@@ -85,7 +87,7 @@ describe('off by default', () => {
     const t = await localToken(s.client); // the owner can still create a token; it is just not usable
     await expectEverythingOff(s, t.token);
     expect(
-      (s.ctx.db.$client.prepare('SELECT count(*) AS n FROM oauth_clients').get() as { n: number })
+      (sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM oauth_clients').get() as { n: number })
         .n,
     ).toBe(1); // the local token's own record; the registration attempts created nothing
     expect(await status(s.client)).toMatchObject({
@@ -155,7 +157,7 @@ describe('the owner switch', () => {
 
     // Each change, and only a change, is an AuditEvent.
     await c.ok(flip(c, true));
-    const events = s.ctx.db.$client
+    const events = sqliteClient(s.ctx.db)
       .prepare(
         "SELECT action, actor, details FROM audit_events WHERE action IN ('mcp.enabled','mcp.disabled') ORDER BY rowid",
       )
@@ -224,14 +226,14 @@ describe('the operator override', () => {
     await c.ok(await putSettings(c, { show_streaks: true }));
     expect(
       (
-        s.ctx.db.$client.prepare('SELECT mcp_enabled AS on_ FROM settings').get() as {
+        sqliteClient(s.ctx.db).prepare('SELECT mcp_enabled AS on_ FROM settings').get() as {
           on_: number;
         }
       ).on_,
     ).toBe(0);
     expect(
       (
-        s.ctx.db.$client
+        sqliteClient(s.ctx.db)
           .prepare("SELECT count(*) AS n FROM audit_events WHERE action LIKE 'mcp.%abled'")
           .get() as { n: number }
       ).n,

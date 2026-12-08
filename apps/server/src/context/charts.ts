@@ -486,11 +486,10 @@ export async function ensureEntitySnapshots(
   const fresh = await entitySnapshots(app, src, row, stored, force);
   // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots.
   // scope: by id: purge-race check of the entity the caller just computed charts for
-  const alive = app.db
+  const alive = await app.db.row(app.db
     .select({ id: entities.id })
     .from(entities)
-    .where(eq(entities.id, row.id))
-    .get();
+    .where(eq(entities.id, row.id)));
   if (fresh.changed && alive) writeSnapshots(app.db, owner, fresh.snapshots);
   return fresh;
 }

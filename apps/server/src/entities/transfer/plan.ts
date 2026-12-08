@@ -131,19 +131,17 @@ function holders(db: Exec, userId: string, s: SubtreeIds): Held {
   const users = new Set<string>();
   const parents = new Set<string>();
   // scope: asks whether the id is held by ANY account, which decides remapping; the answer is never shown
-  for (const r of db
+  for (const r of await db.rows(db
     .select({ u: readings.user_id })
     .from(readings)
-    .where(inArray(readings.id, s.readings))
-    .all())
+    .where(inArray(readings.id, s.readings))))
     users.add(r.u);
   if (s.attachments.length)
     // scope: as above, by id of the file's own photos
-    for (const a of db
+    for (const a of await db.rows(db
       .select({ u: attachments.user_id })
       .from(attachments)
-      .where(inArray(attachments.id, s.attachments))
-      .all())
+      .where(inArray(attachments.id, s.attachments))))
       users.add(a.u);
   for (const [table, ids] of [
     [placements, s.placements],
@@ -152,19 +150,17 @@ function holders(db: Exec, userId: string, s: SubtreeIds): Held {
     [followups, s.followups],
   ] as const)
     if (ids.length)
-      for (const row of db
+      for (const row of await db.rows(db
         .select({ r: table.reading_id })
         .from(table)
-        .where(inArray(table.id, [...ids]))
-        .all())
+        .where(inArray(table.id, [...ids]))))
         parents.add(row.r);
   if (parents.size)
     // scope: the owners of the readings that hold one of these child ids
-    for (const r of db
+    for (const r of await db.rows(db
       .select({ u: readings.user_id })
       .from(readings)
-      .where(inArray(readings.id, [...parents]))
-      .all())
+      .where(inArray(readings.id, [...parents]))))
       users.add(r.u);
   return { mine: users.has(userId), other: [...users].some((u) => u !== userId) };
 }
@@ -176,19 +172,18 @@ function heldIds(
 ): Set<string> {
   const out = new Set<string>();
   for (const part of chunks(ids))
-    for (const r of db.select({ id: table.id }).from(table).where(inArray(table.id, part)).all())
+    for (const r of await db.rows(db.select({ id: table.id }).from(table).where(inArray(table.id, part))))
       out.add(r.id);
   return out;
 }
 
 function stateOf(db: Exec, row: EntityRow): MergeState {
-  const stories = db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)).all();
-  const links = db
+  const stories = await db.rows(db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)));
+  const links = await db.rows(db
     .select()
     .from(entityLinks)
     .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(entityLinks.position)
-    .all();
+    .orderBy(entityLinks.position));
   return {
     id: row.id,
     name: row.name,
@@ -231,7 +226,7 @@ export function plan(
 
   // ---- this account, read once ----
   // scope: every entry of the caller's own account, trashed ones too (their pseudonyms are taken as well)
-  const own = db.select().from(entities).where(eq(entities.user_id, userId)).all();
+  const own = await db.rows(db.select().from(entities).where(eq(entities.user_id, userId)));
   const pseudonymKeys = new Set(own.map((r) => r.pseudonym_key));
   const live = own.filter((r) => r.deleted_at === null);
   const liveAliases = aliasesOf(
@@ -241,29 +236,26 @@ export function plan(
   const ownById = new Map(own.map((r) => [r.id, r]));
   const purgedHere = new Set<string>();
   for (const part of chunks([...zipIds, ...zip.readings.map((r) => r.front.id)]))
-    for (const t of db
+    for (const t of await db.rows(db
       .select({ id: tombstones.record_id, type: tombstones.record_type })
       .from(tombstones)
-      .where(and(eq(tombstones.user_id, userId), inArray(tombstones.record_id, part)))
-      .all())
+      .where(and(eq(tombstones.user_id, userId), inArray(tombstones.record_id, part)))))
       purgedHere.add(`${t.type}:${t.id}`);
   const professional = settingsDoc(app, userId).professional?.enabled === true;
   const citable = new Set(
-    db
+    (await db.rows(db
       .select({ v: consentTexts.version, h: consentTexts.text_hash })
       .from(consentTexts)
-      .where(eq(consentTexts.user_id, userId))
-      .all()
+      .where(eq(consentTexts.user_id, userId))))
       .map((t) => `${t.v}:${t.h}`),
   );
 
   // This account's own record of an earlier import of the very same file (a hash, never a name). Only this account's rows are read.
-  const before = db
+  const before = (await db.rows(db
     .select({ at: auditEvents.created_at, details: auditEvents.details })
     .from(auditEvents)
     .where(and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'entity.transfer_import')))
-    .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
-    .all()
+    .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))))
     .find((r) => r.details.sha256 === zipSha256);
   if (before) topIssues.push(issue('ALREADY_IMPORTED', 'warning', { at: before.at }));
 

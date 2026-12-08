@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Consent gate and redaction end to end (SPEC §9, §10.5, P7): a client without consent cannot leave in
 // any bundle variant or format (trashing it is no bypass), related readings naming a blocked entity
 // stay home, pseudonymize replaces names and aliases everywhere (D5 spellings included), and the
@@ -12,6 +13,7 @@ import type {
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -27,7 +29,7 @@ const entity = (b: Record<string, unknown>) => c.ok<EntityView>(c.post('/api/ent
 const reading = async (o: Record<string, unknown>) =>
   (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard(o)), 201)).reading.id;
 const exportCount = () =>
-  (s.ctx.db.$client.prepare('SELECT count(*) AS n FROM export_records').get() as { n: number }).n;
+  (sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM export_records').get() as { n: number }).n;
 
 async function refused(res: Response, ids: string[]) {
   expect(res.status).toBe(409);

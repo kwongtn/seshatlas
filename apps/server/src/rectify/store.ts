@@ -52,7 +52,7 @@ const revisions = rectificationCaseRevisions;
 
 export function caseRow(db: Exec, id: string): CaseRow | undefined {
   // scope: by-id helper; every caller compares user_id (ownCase, undoAnswer, patchCase)
-  return db.select().from(cases).where(eq(cases.id, id)).get();
+  return await db.row(db.select().from(cases).where(eq(cases.id, id)));
 }
 
 /**
@@ -60,11 +60,10 @@ export function caseRow(db: Exec, id: string): CaseRow | undefined {
  * is for viewing, restoring and purging; every edit passes `live: true`).
  */
 export async function ownCase(req: Req, id: string, o: { live?: boolean } = {}): Promise<CaseRow> {
-  const row = req.app.db
+  const row = await req.app.db.row(req.app.db
     .select()
     .from(cases)
-    .where(and(eq(cases.id, id), eq(cases.user_id, uid(req))))
-    .get();
+    .where(and(eq(cases.id, id), eq(cases.user_id, uid(req)))));
   if (!row || (o.live && row.deleted_at !== null)) throw notFound('Case');
   return row;
 }
@@ -178,11 +177,10 @@ function rangeProblems(settings: CaseSettings): ProblemDetail[] {
 function entityProblems(db: Exec, userId: string, id: string | null | undefined): ProblemDetail[] {
   if (!id) return [];
   // scope: by id; the owner is compared on the next line
-  const e = db
+  const e = await db.row(db
     .select({ user_id: entities.user_id })
     .from(entities)
-    .where(eq(entities.id, id))
-    .get();
+    .where(eq(entities.id, id)));
   return e?.user_id === userId
     ? []
     : [
@@ -262,7 +260,7 @@ export function writeRevision(
   extra: Pick<CaseRevisionSnapshot, 'previous_birth'> = {},
 ): number {
   // scope: by id of the case the caller owns (writeRevision)
-  const newest = tx.select({ n: cases.revision }).from(cases).where(eq(cases.id, row.id)).get();
+  const newest = await tx.row(tx.select({ n: cases.revision }).from(cases).where(eq(cases.id, row.id)));
   const n = (newest?.n ?? row.revision) + 1;
   const snapshot: CaseRevisionSnapshot = {
     answers: row.answers,
@@ -272,7 +270,7 @@ export function writeRevision(
     selection: row.selection,
     ...extra,
   };
-  tx.insert(revisions)
+  await tx.exec(tx.insert(revisions)
     .values({
       id: newId(),
       case_id: row.id,
@@ -280,23 +278,20 @@ export function writeRevision(
       snapshot,
       reason,
       created_at: userNow(app, row.user_id),
-    })
-    .run();
+    }));
   // scope: by id of the case the caller owns (writeRevision)
-  tx.update(cases).set({ revision: n }).where(eq(cases.id, row.id)).run();
-  const total = tx
+  await tx.exec(tx.update(cases).set({ revision: n }).where(eq(cases.id, row.id)));
+  const total = await tx.row(tx
     .select({ n: count() })
     .from(revisions)
-    .where(eq(revisions.case_id, row.id))
-    .get();
+    .where(eq(revisions.case_id, row.id)));
   const excess = (total?.n ?? 0) - RECTIFY_LIMITS.max_revisions_per_case;
   if (excess > 0) {
-    const all = tx
+    const all = (await tx.rows(tx
       .select({ id: revisions.id, revision: revisions.revision, reason: revisions.reason })
       .from(revisions)
       .where(eq(revisions.case_id, row.id))
-      .orderBy(asc(revisions.revision))
-      .all()
+      .orderBy(asc(revisions.revision))))
       .filter((r) => r.revision !== n);
     const drop = [
       ...all.filter((r) => r.reason === 'leave'),
@@ -304,7 +299,7 @@ export function writeRevision(
     ]
       .slice(0, excess)
       .map((r) => r.id);
-    tx.delete(revisions).where(inArray(revisions.id, drop)).run();
+    await tx.exec(tx.delete(revisions).where(inArray(revisions.id, drop)));
   }
   return n;
 }
@@ -335,7 +330,7 @@ export function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): 
     input_hash: null,
   };
   // scope: by id of the case row that the owner-checked caller passed in
-  tx.update(cases).set(next).where(eq(cases.id, row.id)).run();
+  await tx.exec(tx.update(cases).set(next).where(eq(cases.id, row.id)));
   return { ...row, ...next, revision };
 }
 
@@ -380,13 +375,12 @@ export async function listCases(app: AppContext, userId: string, q: ListQuery): 
     if (older) where.push(older);
   }
   // scope: where[] starts with eq(cases.user_id, userId) (built above)
-  const rows = app.db
+  const rows = await app.db.rows(app.db
     .select()
     .from(cases)
     .where(and(...where))
     .orderBy(desc(cases.updated_ms), desc(cases.id))
-    .limit(limit + 1)
-    .all();
+    .limit(limit + 1));
   const items = rows.slice(0, limit);
   const last = items.at(-1);
   const next = rows.length > limit && last ? { f: hash, k: [last.updated_ms, last.id] } : null;
@@ -432,9 +426,9 @@ export async function createCase(
     deleted_at: null,
   };
   checkSize(row);
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     // scope: row is built above with user_id: userId
-    tx.insert(cases).values(row).run();
+    await tx.exec(tx.insert(cases).values(row));
   });
   audit(app, {
     userId,
@@ -472,7 +466,7 @@ export async function patchCase(
 ): Promise<CaseView> {
   refused('REFERENCE_INVALID', entityProblems(app.db, userId, body.entity_id));
   if (body.settings) refused('VALIDATION_FAILED', rangeProblems(body.settings));
-  const out = app.db.transaction((tx) => {
+  const out = await app.db.tx(async (tx) => {
     const cur = caseRow(tx, id);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const row = ensureUpgradeRevision(app, tx, cur);
@@ -509,7 +503,7 @@ export async function patchCase(
     next.updated_at = now;
     next.updated_ms = app.clock();
     // scope: by id of the case read in this transaction and compared with userId
-    tx.update(cases)
+    await tx.exec(tx.update(cases)
       .set({
         title: next.title,
         notes: next.notes,
@@ -523,8 +517,7 @@ export async function patchCase(
         updated_at: next.updated_at,
         updated_ms: next.updated_ms,
       })
-      .where(eq(cases.id, id))
-      .run();
+      .where(eq(cases.id, id)));
     return next;
   });
   return caseView(app, out);
@@ -540,7 +533,7 @@ export async function undoAnswer(
   id: string,
   key: AnswerKey,
 ): Promise<CaseView> {
-  const out = app.db.transaction((tx) => {
+  const out = await app.db.tx(async (tx) => {
     const cur = caseRow(tx, id);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const [prev, ...rest] = cur.answers[key]?.history ?? [];
@@ -554,7 +547,7 @@ export async function undoAnswer(
       updated_ms: app.clock(),
     };
     // scope: by id of the case read in this transaction and compared with userId
-    tx.update(cases)
+    await tx.exec(tx.update(cases)
       .set({
         answers: next.answers,
         summary: null,
@@ -562,8 +555,7 @@ export async function undoAnswer(
         updated_at: next.updated_at,
         updated_ms: next.updated_ms,
       })
-      .where(eq(cases.id, id))
-      .run();
+      .where(eq(cases.id, id)));
     return next;
   });
   return caseView(app, out);

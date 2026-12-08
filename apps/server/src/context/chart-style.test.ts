@@ -74,7 +74,7 @@ const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
 });
 const exported = (id: string, chart: Kind, over: Record<string, unknown> = {}) =>
   c.post(`/api/entities/${id}/charts/export`, body(chart, over));
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const lastRecord = () => {
   const all = records();
   const rec = all.at(-1);
@@ -92,15 +92,14 @@ async function putStyles(styles: Record<string, string> | undefined, expectStatu
     return r;
   });
 }
-const userId = () => s.ctx.db.select().from(settings).all()[0]?.user_id as string;
+const userId = () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
 /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
 function forceStyles(styles: Record<string, string>) {
-  const row = s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())).get();
-  s.ctx.db
+  const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId())));
+  await s.ctx.db.exec(s.ctx.db
     .update(settings)
     .set({ data: { ...row?.data, chart_styles: styles } as never })
-    .where(eq(settings.user_id, userId()))
-    .run();
+    .where(eq(settings.user_id, userId())));
 }
 
 function zip(files: Record<string, string>) {
@@ -257,22 +256,20 @@ describe('an export uses the active style of its family and records it', () => {
     expect(await res.text()).toContain('style chart-style-default@1.0.0');
     expect(lastRecord().chart_ref?.style).toBe('chart-style-default@1.0.0');
     // A disabled pack is a different reason.
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(packs)
       .set({ enabled: false })
-      .where(eq(packs.pack_id, 'chart-style-print'))
-      .run();
+      .where(eq(packs.pack_id, 'chart-style-print')));
     s.ctx.packs.reload();
     try {
       forceStyles({ western: 'chart-style-print' });
       const off = await exported(id, 'western');
       expect(off.headers.get('x-chart-style-fallback')).toBe('disabled:chart-style-print');
     } finally {
-      s.ctx.db
+      await s.ctx.db.exec(s.ctx.db
         .update(packs)
         .set({ enabled: true })
-        .where(eq(packs.pack_id, 'chart-style-print'))
-        .run();
+        .where(eq(packs.pack_id, 'chart-style-print')));
       s.ctx.packs.reload();
       await putStyles(undefined);
     }

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Migration 0015 (MU.4): `oauth_requests.user_id`, and the one-time carry-over of the MCP switch to the instance level, so a
 // one-person instance that had MCP on keeps it on (acceptance 4 of the MU contract). Plus the seed of a database that has no
 // instance row yet (`bootAccounts`, a pre-0014 upgrade).
@@ -12,6 +13,7 @@ import { bootAccounts } from '../auth/accounts.js';
 import { migrationsDir } from '../db/open.js';
 import { storedInstanceMcp } from '../settings/mcp.js';
 import { testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'seshatlas-m15-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -92,7 +94,7 @@ describe('the instance row of an upgrade', () => {
     const srv = await testServer({ SESHATLAS_MCP_ENABLED: '' });
     try {
       await srv.client.setup();
-      const db = srv.ctx.db.$client;
+      const db = sqliteClient(srv.ctx.db);
       db.prepare('DELETE FROM instance_settings').run();
       db.prepare('UPDATE settings SET mcp_enabled = 1').run();
       bootAccounts(srv.ctx);

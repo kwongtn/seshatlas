@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.3 (contract 3.8): a stamp written on behalf of a person, by a store or a job with no request in hand, is in that
 // person's zone, not the instance's. Two accounts in two zones (neither is the instance's) do the same things at the same
 // instant; every `created_at`, `updated_at` and `deleted_at` of their rows is then read back from the database.
@@ -8,6 +9,7 @@ import { audit } from './jobs/audit.js';
 import { recordAudit } from './oauth/audit.js';
 import { type TestClient, type TestServer, testServer, threeCard } from './test/harness.js';
 import { instanceTz, userNow } from './time.js';
+import { sqliteClient } from './db/sqlite.js';
 
 // The harness clock is 2026-10-31T09:48:00Z; the instance zone is Kuala Lumpur (+08:00).
 const BEA = { tz: 'America/Los_Angeles', at: '2026-10-31T02:48:00-07:00' };
@@ -26,7 +28,7 @@ afterEach(() => s.close());
 
 /** Every created_at, updated_at and deleted_at of the rows of one account, from every table that has a `user_id`. */
 function stampsOf(userId: string) {
-  const raw = s.ctx.db.$client;
+  const raw = sqliteClient(s.ctx.db);
   const found: { table: string; column: string; value: string }[] = [];
   for (const { name } of raw
     .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")

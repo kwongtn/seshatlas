@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Helpers for MCP tests: call /mcp the way a client does and parse JSON or SSE replies.
 import { createHash } from 'node:crypto';
 import { type EntityView, GRANTABLE_SCOPES, type ReadingDetail } from '@seshatlas/core';
 import type { Hono } from 'hono';
 import { type TestClient, type TestServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 export const HEADERS = {
   'content-type': 'application/json',
@@ -118,7 +120,7 @@ export function rowsOf<T = Record<string, unknown>>(
   sql: string,
   ...args: unknown[]
 ): T[] {
-  return srv.ctx.db.$client.prepare(sql).all(...args) as T[];
+  return sqliteClient(srv.ctx.db).prepare(sql).all(...args) as T[];
 }
 
 export interface ExportRow {

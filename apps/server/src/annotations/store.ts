@@ -93,16 +93,15 @@ const sameTarget = (
 export function saveAnnotation(app: AppContext, userId: string, d: AnnotationData) {
   const now = userNow(app, userId);
   const content = { name: d.name, note: d.note, review: d.review, review_note: d.review_note };
-  return app.db.transaction((tx) => {
-    const old = tx.select().from(userAnnotations).where(sameTarget(userId, d)).get();
+  return await app.db.tx(async (tx) => {
+    const old = await tx.row(tx.select().from(userAnnotations).where(sameTarget(userId, d)));
     if (old) {
       // scope: by id of the row selected with sameTarget(userId, d) above
-      tx.update(userAnnotations)
+      await tx.exec(tx.update(userAnnotations)
         .set({ ...content, updated_at: now, deleted_at: null })
-        .where(eq(userAnnotations.id, old.id))
-        .run();
+        .where(eq(userAnnotations.id, old.id)));
     } else {
-      tx.insert(userAnnotations)
+      await tx.exec(tx.insert(userAnnotations)
         .values({
           id: newId(),
           user_id: userId,
@@ -113,10 +112,9 @@ export function saveAnnotation(app: AppContext, userId: string, d: AnnotationDat
           ...content,
           created_at: now,
           updated_at: now,
-        })
-        .run();
+        }));
     }
-    const row = tx.select().from(userAnnotations).where(sameTarget(userId, d)).get();
+    const row = await tx.row(tx.select().from(userAnnotations).where(sameTarget(userId, d)));
     if (!row) throw new Error('annotation vanished');
     return { row, nameChanged: (old?.deleted_at ? null : (old?.name ?? null)) !== d.name };
   });
@@ -129,7 +127,7 @@ export function listAnnotations(
   q: Partial<Record<'pack_id' | 'kind' | 'ref' | 'locale' | 'review', string | undefined>>,
   limit = 1000,
 ): AnnotationRow[] {
-  return app.db
+  return await app.db.rows(app.db
     .select()
     .from(userAnnotations)
     .where(
@@ -144,6 +142,5 @@ export function listAnnotations(
       ),
     )
     .orderBy(desc(userAnnotations.updated_at), userAnnotations.id)
-    .limit(limit)
-    .all();
+    .limit(limit));
 }

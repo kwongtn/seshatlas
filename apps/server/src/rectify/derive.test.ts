@@ -133,11 +133,10 @@ describe('a search on the server', () => {
     expect(got.summary?.best.length).toBeGreaterThan(0);
     expect(got.updated_at).toBe(made.updated_at); // a cache write is not an edit
 
-    const rows = s.ctx.db
+    const rows = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.action, 'rectify.derive'))
-      .all();
+      .where(eq(auditEvents.action, 'rectify.derive')));
     expect(rows).toHaveLength(1);
     expect(rows[0]?.details).toMatchObject({
       runner: 'server',
@@ -146,7 +145,7 @@ describe('a search on the server', () => {
       code: null,
     });
     expect(lines.length).toBeGreaterThan(0);
-    const logged = lines.join('') + JSON.stringify(s.ctx.db.select().from(auditEvents).all());
+    const logged = lines.join('') + JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     for (const secret of [MARK, 'Asia/Kuala_Lumpur', 'Kuala Lumpur'])
       expect(logged).not.toContain(secret);
   });
@@ -173,11 +172,10 @@ describe('a search on the server', () => {
     expect(gone.finished_at).not.toBeNull();
     expect((await c.ok<CaseView>(c.get(`${BASE}/${made.id}`))).summary).toBeNull();
     // cancelled searches count (they used the machine) and say how they ended
-    const row = s.ctx.db
+    const row = await s.ctx.db.row(s.ctx.db
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.action, 'rectify.derive'))
-      .get();
+      .where(eq(auditEvents.action, 'rectify.derive')));
     expect(row?.details).toMatchObject({ code: 'CANCELLED', windows: 0 });
   }, 60_000);
 
@@ -200,11 +198,11 @@ describe('a search on the server', () => {
     // the audit row (and with it the summary decision) is written in the same step that makes the job final
     await vi.waitFor(() =>
       expect(
-        s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'rectify.derive')).all(),
+        await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'rectify.derive'))),
       ).toHaveLength(1),
     );
     expect((await c.ok<CaseView>(c.get(`${BASE}/${made.id}`))).summary).toBeNull();
-    expect(s.ctx.db.select().from(rectificationCases).get()?.input_hash).toBeNull();
+    expect((await s.ctx.db.row(s.ctx.db.select().from(rectificationCases)))?.input_hash).toBeNull();
   }, 30_000);
 
   it('runs the soft stage on the windows it is given, and scores without moving an edge', async () => {
@@ -237,11 +235,10 @@ describe('a search on the server', () => {
     const retired = {
       rectification: { ref: 'rectification-soft@1.0.0', hash: '0123456789abcdef' },
     };
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(rectificationCases)
       .set({ packs: retired })
-      .where(eq(rectificationCases.id, made.id))
-      .run();
+      .where(eq(rectificationCases.id, made.id)));
     const out = await c.ok<DeriveResponse>(derive(c, made.id));
     if (out.mode !== 'inline') throw new Error(`expected inline, got ${out.mode}`);
     expect(out.result.windows.length).toBeGreaterThan(0);
@@ -312,7 +309,7 @@ describe('a search on the server', () => {
     const c = s.client;
     const made = await small(c);
     // the case itself cannot hold it (D1 refuses), so reach the stored settings the way an older version could have left them
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(rectificationCases)
       .set({
         settings: {
@@ -320,8 +317,7 @@ describe('a search on the server', () => {
           range: { from: '1800-01-01', to: '1801-01-01', entered_as: 'solar' },
         },
       })
-      .where(eq(rectificationCases.id, made.id))
-      .run();
+      .where(eq(rectificationCases.id, made.id)));
     await problem(
       await c.get(`${BASE}/${made.id}/estimate`),
       422,
@@ -378,7 +374,7 @@ describe('the gates after it', () => {
     await problem(await derive(c, made.id), 422, 'COMPUTE_TOO_LARGE');
     expect(jobsOf(s.ctx).running()).toBe(0);
     expect(
-      s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'rectify.derive')).all(),
+      await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'rectify.derive'))),
     ).toHaveLength(0);
   });
 
@@ -428,15 +424,13 @@ describe('whose it is', () => {
     const mine = await small(c);
     const other = await small(c);
     const EVE = 'eve-user-0000';
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    s.ctx.db
+      .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await s.ctx.db.exec(s.ctx.db
       .update(rectificationCases)
       .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, other.id))
-      .run();
+      .where(eq(rectificationCases.id, other.id)));
     for (const [method, path] of [
       ['GET', `${BASE}/${other.id}/estimate`],
       ['POST', `${BASE}/${other.id}/derive`],

@@ -68,20 +68,18 @@ export function makeCtx(app: AppContext, p: Principal): Ctx {
   const settings = settingsDoc(app, userId);
   const hidden = p.canSeeClients
     ? []
-    : app.db
+    : (await app.db.rows(app.db
         .select({ id: entities.id })
         .from(entities)
-        .where(and(eq(entities.user_id, userId), eq(entities.is_client, true)))
-        .all()
+        .where(and(eq(entities.user_id, userId), eq(entities.is_client, true)))))
         .map((e) => e.id);
   let all: RedactableEntity[] | undefined;
   const everyone = () => {
     if (!all) {
-      const ids = app.db
+      const ids = (await app.db.rows(app.db
         .select({ id: entities.id })
         .from(entities)
-        .where(eq(entities.user_id, userId))
-        .all()
+        .where(eq(entities.user_id, userId))))
         .map((e) => e.id);
       all = [...redactableEntities(app.db, ids, false).values()];
     }
@@ -161,11 +159,10 @@ export function toolFromApp(e: unknown): ToolError {
 
 /** Entities whose data may not leave at all (clients without consent), trashed ones included. */
 export function blockedByConsent(ctx: Ctx): string[] {
-  return ctx.app.db
+  return (await ctx.app.db.rows(ctx.app.db
     .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
     .from(entities)
-    .where(eq(entities.user_id, ctx.userId))
-    .all()
+    .where(eq(entities.user_id, ctx.userId))))
     .filter((e) => !exportAllowed(e))
     .map((e) => e.id);
 }

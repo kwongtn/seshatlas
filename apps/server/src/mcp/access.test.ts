@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Who may call /mcp, and what a call may do (SPEC §11.1, §11.2, ADR-0021, ADR-0022): the bearer token is
 // checked on every call (audience, expiry, client status, scopes), refused calls never reach a tool body,
 // Host and Origin are validated before anything else, there is no CORS, and an MCP token is worth nothing
@@ -22,6 +23,7 @@ import {
 } from './fixtures-a.js';
 import { hostAllowed, originAllowed } from './http.js';
 import { callTool, HEADERS, localToken, rpc } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const METADATA = 'http://localhost/.well-known/oauth-protected-resource/mcp';
 const MISSING = '01a1915b-e080-7257-b9b2-4b8f561d0000';
@@ -154,19 +156,19 @@ describe('authentication', () => {
     expectChallenge(await rpc(srv.app, g.refresh_token, 'tools/list')); // refresh tokens are not bearer tokens
 
     // RFC 8707: the audience is checked on every call. Re-point the stored row at another resource.
-    const moved = srv.ctx.db.$client
+    const moved = sqliteClient(srv.ctx.db)
       .prepare(
         "UPDATE oauth_tokens SET resource = 'http://localhost/elsewhere' WHERE client_id = ? AND kind = 'access'",
       )
       .run(g.client_id);
     expect(moved.changes).toBe(1);
     expectChallenge(await rpc(srv.app, g.access_token, 'tools/list'));
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare("UPDATE oauth_tokens SET resource = ? WHERE client_id = ? AND kind = 'access'")
       .run(RESOURCE, g.client_id);
     expect((await rpc(srv.app, g.access_token, 'tools/list')).status).toBe(200);
     // ...and a token with no stored audience at all is no access token.
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare("UPDATE oauth_tokens SET resource = NULL WHERE client_id = ? AND kind = 'access'")
       .run(g.client_id);
     expectChallenge(await rpc(srv.app, g.access_token, 'tools/list'));

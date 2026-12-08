@@ -185,11 +185,11 @@ async function configure(
 /** The `vedic` group of the settings, as the person sets it (a PATCH: null clears a key). */
 const vedic = (v: Record<string, unknown>) => c.ok(c.patch('/api/settings/charts', { vedic: v }));
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 const storedVedic = () =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -198,8 +198,7 @@ const storedVedic = () =>
         eq(contextSnapshots.owner_id, entityId),
         eq(contextSnapshots.provider_id, 'vedic'),
       ),
-    )
-    .all();
+    ));
 
 type Over = Record<string, unknown>;
 const body = (chart: string, over: Over = {}) => ({

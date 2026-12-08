@@ -9,22 +9,20 @@ import type { Req } from './http/request.js';
 /** The instance's default zone (`instance_settings.default_tz`), else the operator's `SESHATLAS_DEFAULT_TZ`. */
 export function instanceTz(app: AppContext): string {
   return (
-    app.db
+    (await app.db.row(app.db
       .select({ tz: instanceSettings.default_tz })
       .from(instanceSettings)
-      .where(eq(instanceSettings.id, INSTANCE_ID))
-      .get()?.tz ?? app.config.defaultTz
+      .where(eq(instanceSettings.id, INSTANCE_ID))))?.tz ?? app.config.defaultTz
   );
 }
 
 /** A person's zone from their settings, else the instance's. */
 export function userTz(app: AppContext, userId: string | null | undefined): string {
   const row = userId
-    ? app.db
+    ? await app.db.row(app.db
         .select({ data: settings.data })
         .from(settings)
-        .where(eq(settings.user_id, userId))
-        .get()
+        .where(eq(settings.user_id, userId)))
     : undefined;
   return row?.data.tz ?? instanceTz(app);
 }

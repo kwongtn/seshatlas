@@ -212,14 +212,12 @@ export const packHandlers = {
       });
     const userId = uid(req);
     const updated_at = reqNow(req);
-    app.db
+    await app.db.exec(app.db
       .delete(packOverlays)
-      .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id)))
-      .run();
-    app.db
+      .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id))));
+    await app.db.exec(app.db
       .insert(packOverlays)
-      .values({ user_id: userId, deck_id: params.deck_id, doc: body, updated_at })
-      .run();
+      .values({ user_id: userId, deck_id: params.deck_id, doc: body, updated_at }));
     return { deck_id: params.deck_id, ...body, updated_at };
   },
 } satisfies Partial<Handlers>;

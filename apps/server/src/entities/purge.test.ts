@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Entity purge, ADR-0024: replacement of the person (placeholder or anonymous), the optional text scrub,
 // the dry-run preview, the contract of the routes and atomicity. The byte-level checks (database file,
 // WAL, backup) are in privacy.test.ts.
@@ -16,6 +17,7 @@ import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { placeholderFor } from './purge.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const NONE = { mentions: false, plain_names: false };
 let s: TestServer;
@@ -48,7 +50,7 @@ async function problem(res: Response, status: number, code: string) {
 
 /** Every value of every table, as text: equal before and after means nothing was written. */
 function dump(): string {
-  const db = s.ctx.db.$client;
+  const db = sqliteClient(s.ctx.db);
   const names = db
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -218,7 +220,7 @@ describe('the replacement', () => {
     try {
       await exportMirror(s.ctx, dir);
       await importMirror(t.ctx, dir);
-      const row = t.ctx.db.$client
+      const row = sqliteClient(t.ctx.db)
         .prepare('SELECT querent, reader, querent_key FROM readings WHERE id = ?')
         .get(r.reading.id) as { querent: string; reader: string; querent_key: string };
       const label = { type: 'anonymous', label: done.replaced_with };
@@ -343,7 +345,7 @@ describe('the scrub', () => {
       `Is ${p} honest?`,
       `Is ${p} still honest?`,
     ]);
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     const text = (sql: string) => (db.prepare(sql).get() as { t: string }).t;
     expect(
       text(
@@ -395,7 +397,7 @@ describe('atomicity', () => {
       question: 'Does @Fayfay care?',
     });
     await trash(fay.id);
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     const before = dump();
     // The tombstone is the last write of the transaction; every earlier write must roll back.
     db.exec(`CREATE TRIGGER boom BEFORE INSERT ON tombstones

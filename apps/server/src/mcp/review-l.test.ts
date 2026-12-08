@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M5 independent review: the connected-app surface for the new methods (scopes, redaction of facts, the cast note,
 // pending text, the canonical card lookup). Nothing here draws or casts (P1, P2).
 import type { ReadingDetail } from '@seshatlas/core';
@@ -6,6 +7,7 @@ import { type TestClient, type TestServer, testServer, threeCard } from '../test
 import { ALL_GRANTABLE, failure, okJson, tokenWith } from './fixtures-a.js';
 import { addPending, tokenFor } from './fixtures-b.js';
 import { callTool } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let srv: TestServer;
 let owner: TestClient;
@@ -113,7 +115,7 @@ describe('get_card by canonical key', () => {
       await call(full, 'get_card', { canonical: 'lenormand:28' }),
     );
     expect(before.card_ref).toBe('petit-lenormand-36/28');
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare("UPDATE packs SET enabled = 0 WHERE pack_id = 'petit-lenormand-36'")
       .run();
     srv.ctx.packs.reload();
@@ -126,7 +128,7 @@ describe('get_card by canonical key', () => {
           .card_ref,
       ).toMatch(/\/major-00$/);
     } finally {
-      srv.ctx.db.$client
+      sqliteClient(srv.ctx.db)
         .prepare("UPDATE packs SET enabled = 1 WHERE pack_id = 'petit-lenormand-36'")
         .run();
       srv.ctx.packs.reload();

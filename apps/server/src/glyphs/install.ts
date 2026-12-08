@@ -38,7 +38,7 @@ export async function installGlyphSet(
     for (const [name, bytes] of set.files) await writeAtomic(safeJoin(staging, name), bytes);
     // shortcut: a crash between the two renames leaves `.old-*` or `.incoming-*` folders behind (harmless, never listed);
     // upgrade to a sweep at boot if sets are replaced often.
-    return app.db.transaction((tx) => {
+    return await app.db.tx(async (tx) => {
       const replaced = lstatSync(final, { throwIfNoEntry: false }) !== undefined;
       if (replaced && !replace)
         throw refuse(
@@ -80,7 +80,7 @@ export function deleteGlyphSet(app: AppContext, userId: string, id: string): voi
   if (id === BUILTIN_GLYPH_SET_ID)
     throw refuse('GLYPH_SET_BUILTIN', 'The built-in set cannot be deleted.', '/params/id');
   const dir = safeJoin(app.paths.glyphSets, id);
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     if (lstatSync(dir, { throwIfNoEntry: false }) === undefined) throw new AppError('NOT_FOUND');
     recordAudit(app, tx, {
       userId,

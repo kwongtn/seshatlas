@@ -30,7 +30,7 @@ async function put(c: TestClient, over: Record<string, unknown> = {}, without: s
   return c.put('/api/settings', { ...body, ...over });
 }
 const userId = (s: TestServer) => {
-  const row = s.ctx.db.select().from(users).get();
+  const row = await s.ctx.db.row(s.ctx.db.select().from(users));
   if (!row) throw new Error('no user');
   return row.id;
 };

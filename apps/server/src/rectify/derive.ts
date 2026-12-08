@@ -123,7 +123,7 @@ function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): void {
   const today = now.slice(0, 10);
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
   const used =
-    app.db
+    (await app.db.row(app.db
       .select({ n: count() })
       .from(auditEvents)
       .where(
@@ -133,8 +133,7 @@ function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): void {
           gte(auditEvents.created_at, today),
           lt(auditEvents.created_at, tomorrow),
         ),
-      )
-      .get()?.n ?? 0;
+      )))?.n ?? 0;
   if (used + running >= q.jobs_per_day) {
     const [h = 0, m = 0, s = 0] = now.slice(11, 19).split(':').map(Number);
     throw busy(
@@ -267,11 +266,10 @@ function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: 
     if (!summary.success) return;
     // `updated_at` stays as it is: a cache write is not an edit (as `PUT summary`).
     // scope: by the case id of a job started through ownCase
-    app.db
+    await app.db.exec(app.db
       .update(rectificationCases)
       .set({ summary: summary.data, input_hash: summary.data.input_hash })
-      .where(and(eq(rectificationCases.id, rec.caseId), isNull(rectificationCases.deleted_at)))
-      .run();
+      .where(and(eq(rectificationCases.id, rec.caseId), isNull(rectificationCases.deleted_at))));
   } catch {
     app.log.error(
       { route: 'rectify.derive', job: rec.id, code: 'SETTLE_FAILED' },

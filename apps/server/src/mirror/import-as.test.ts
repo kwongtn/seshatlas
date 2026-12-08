@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // `seshatctl import mirror --as <username>` (MU.5a, docs/handoffs/mu-contracts.md sections 3.10 and 5): a mirror comes in as a NEW
 // account of a database that already has accounts, and nothing of the others changes or becomes visible to it.
 import { cp, readdir, readFile, writeFile } from 'node:fs/promises';
@@ -8,6 +9,7 @@ import { exportMirror } from './export.js';
 import { MirrorError } from './format.js';
 import { importMirror } from './import.js';
 import { type Seeded, seedAccount, textOf, tree } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let x: TestServer; // the source: Ada and Bea
 let ada: Seeded;
@@ -25,7 +27,7 @@ beforeAll(async () => {
   ada = await seedAccount(x.client, 'A', 1);
   await seedAccount(b, 'B', 2);
   adaId = (
-    x.ctx.db.$client.prepare("SELECT id FROM users WHERE username = 'ada'").get() as { id: string }
+    sqliteClient(x.ctx.db).prepare("SELECT id FROM users WHERE username = 'ada'").get() as { id: string }
   ).id;
   beaId = b.userId;
   dirA = join(x.dir, 'out-a');
@@ -44,7 +46,7 @@ async function target(): Promise<{ t: TestServer; bob: Seeded; bobId: string }> 
   await t.client.setup('Bob');
   const bob = await seedAccount(t.client, 'T', 5);
   const bobId = (
-    t.ctx.db.$client.prepare("SELECT id FROM users WHERE username = 'bob'").get() as { id: string }
+    sqliteClient(t.ctx.db).prepare("SELECT id FROM users WHERE username = 'bob'").get() as { id: string }
   ).id;
   return { t, bob, bobId };
 }
@@ -54,7 +56,7 @@ const countsOf = (t: TestServer, userId: string) =>
     ['readings', 'entities', 'attachments', 'tags', 'audit_events', 'export_records'].map((n) => [
       n,
       (
-        t.ctx.db.$client
+        sqliteClient(t.ctx.db)
           .prepare(`SELECT COUNT(*) AS n FROM ${n} WHERE user_id = ?`)
           .get(userId) as { n: number }
       ).n,
@@ -83,7 +85,7 @@ describe('import --as', () => {
     const r = await importMirror(t.ctx, dirA, { as: 'Ada2' });
     expect(r).toMatchObject({ readings: 1, entities: 1, attachments: 1 });
 
-    const row = t.ctx.db.$client
+    const row = sqliteClient(t.ctx.db)
       .prepare(
         'SELECT id, username, username_key, role, status, passphrase_hash FROM users WHERE id = ?',
       )
@@ -99,7 +101,7 @@ describe('import --as', () => {
     // every id stays as in the file
     for (const id of [ada.reading, ada.entity, ada.attachment])
       expect(
-        await t.ctx.db.$client
+        await sqliteClient(t.ctx.db)
           .prepare(
             'SELECT 1 AS n FROM (SELECT id FROM readings UNION SELECT id FROM entities UNION SELECT id FROM attachments) WHERE id = ?',
           )
@@ -117,7 +119,7 @@ describe('import --as', () => {
     expect(await textOf(bobAfter)).not.toContain('CANARY_question_A');
     expect(await textOf(bobAfter)).toContain(bob.canaries[1]);
     // the instance's own settings are Bob's instance's, not A's file's
-    expect(t.ctx.db.$client.prepare('SELECT default_tz FROM instance_settings').get()).toEqual({
+    expect(sqliteClient(t.ctx.db).prepare('SELECT default_tz FROM instance_settings').get()).toEqual({
       default_tz: 'Asia/Kuala_Lumpur',
     });
   });
@@ -184,7 +186,7 @@ describe('import --as', () => {
     );
     const before = countsOf(t, bobId);
     const rows = (
-      t.ctx.db.$client.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }
+      sqliteClient(t.ctx.db).prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }
     ).n;
     const err = await importMirror(t.ctx, copy, { as: 'bea3' }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(MirrorError);
@@ -193,7 +195,7 @@ describe('import --as', () => {
     );
     expect((err as Error).message).not.toContain('CANARY');
     expect(
-      (t.ctx.db.$client.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n,
+      (sqliteClient(t.ctx.db).prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n,
     ).toBe(rows);
     expect(countsOf(t, bobId)).toEqual(before);
   });
@@ -219,7 +221,7 @@ describe('import --as', () => {
     expect(edited).toBe(1);
     await expect(importMirror(t.ctx, copy, { as: 'ada2' })).rejects.toThrow(/another account/);
     expect(
-      (t.ctx.db.$client.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n,
+      (sqliteClient(t.ctx.db).prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n,
     ).toBe(1);
   });
 

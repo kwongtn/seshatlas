@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.2: invitations, reset links, the People routes (docs/handoffs/mu-contracts.md sections 3.5, 3.6, 4; ADR-0116).
 import {
   INVITE_TTL_MS,
@@ -15,6 +16,7 @@ import { oauthGrants, oauthTokens, sessions, users } from '../db/schema.js';
 import { createLogger } from '../log.js';
 import { createLocalMcpToken } from '../mcp/cli.js';
 import { PASSPHRASE, type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const MANY = { SESHATLAS_MAX_USERS: '10' };
 const BEA_PASS = 'bea keeps a long passphrase';
@@ -104,7 +106,7 @@ describe('creating an invitation', () => {
     expect(JSON.parse(text).items).toEqual([
       expect.objectContaining({ id: inv.id, role: 'member', status: 'open' }),
     ]);
-    const image = s.ctx.db.$client.serialize();
+    const image = sqliteClient(s.ctx.db).serialize();
     expect(image.includes(token)).toBe(false);
     expect(image.includes(sha256Hex(token))).toBe(true); // not vacuous: the hash is what is stored
   });
@@ -205,7 +207,7 @@ describe('accepting an invitation', () => {
       user: { name: 'bea', username: 'bea', role: 'member', ui_locale: 'en' },
     });
     expect((await client.ok<{ items: unknown[] }>(client.get('/api/readings'))).items).toEqual([]);
-    const row = s.ctx.db.select().from(users).where(eq(users.id, id)).get();
+    const row = await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.id, id)));
     expect(row).toMatchObject({ role: 'member', status: 'active' });
     // Ada's session is untouched and Bea can log in again with her own passphrase.
     expect((await s.client.get('/api/readings')).status).toBe(200);
@@ -303,7 +305,7 @@ describe('accepting an invitation', () => {
     s.advance(10 * 60_000);
     expect((await accept(s, token, { username: 'Free-Name' })).res.status).toBe(201);
     expect(
-      s.ctx.db.select().from(users).where(eq(users.username_key, 'free-name')).get(),
+      await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username_key, 'free-name'))),
     ).toBeTruthy();
   });
 
@@ -424,7 +426,7 @@ describe('changing an account', () => {
     const s = await world();
     const { client, id } = await join(s);
     const { id: clientId } = createLocalMcpToken(s.ctx, { user: 'bea' });
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(oauthGrants)
       .values({
         id: 'grant-1',
@@ -433,17 +435,16 @@ describe('changing an account', () => {
         scopes: ['packs:read'],
         resource: 'http://localhost/mcp',
         created_ms: s.ctx.clock(),
-      })
-      .run();
+      }));
     const out = await s.client.ok<Person>(
       s.client.patch(`/api/people/${id}`, { status: 'disabled' }),
     );
     expect(out).toMatchObject({ status: 'disabled', sessions: 0 });
     expect((await client.get('/api/readings')).status).toBe(401);
-    expect(s.ctx.db.select().from(sessions).where(eq(sessions.user_id, id)).all()).toEqual([]);
-    for (const t of s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id)).all())
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(sessions).where(eq(sessions.user_id, id)))).toEqual([]);
+    for (const t of await s.ctx.db.rows(s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id))))
       expect(t.revoked_ms).not.toBeNull();
-    for (const g of s.ctx.db.select().from(oauthGrants).where(eq(oauthGrants.user_id, id)).all())
+    for (const g of await s.ctx.db.rows(s.ctx.db.select().from(oauthGrants).where(eq(oauthGrants.user_id, id))))
       expect(g.revoked_ms).not.toBeNull();
     // A disabled account cannot log in; enabling it does not revive the old cookie.
     expect((await s.newClient().login(BEA_PASS, 'bea')).status).toBe(401);
@@ -590,9 +591,9 @@ describe('removing an account', () => {
         }),
       ),
     ).toMatchObject({ body: { code: 'AUTH_FAILED' } });
-    expect(s.ctx.db.select().from(users).where(eq(users.id, id)).get()).toBeTruthy(); // every refusal left it
+    expect(await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.id, id)))).toBeTruthy(); // every refusal left it
     await s.client.ok(s.client.delete(`/api/people/${id}`, { json: body() }));
-    expect(s.ctx.db.select().from(users).where(eq(users.id, id)).get()).toBeUndefined();
+    expect(await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.id, id)))).toBeUndefined();
   });
 });
 
@@ -641,7 +642,7 @@ describe('reset links', () => {
     expect((await second.get('/api/readings')).status).toBe(401);
     expect((await s.newClient().login(BEA_PASS, 'bea')).status).toBe(401);
     expect((await s.newClient().login('a brand new long passphrase', 'bea')).status).toBe(200);
-    for (const t of s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id)).all())
+    for (const t of await s.ctx.db.rows(s.ctx.db.select().from(oauthTokens).where(eq(oauthTokens.user_id, id))))
       expect(t.revoked_ms).not.toBeNull();
     // The member sees it in their own audit; the admin's names who issued it.
     const mine = await fresh.ok<{ items: { action: string; details: Record<string, unknown> }[] }>(
@@ -771,7 +772,7 @@ describe('reset links', () => {
     });
     expect(lines.length).toBeGreaterThan(3); // the capture works
     const logged = lines.join('');
-    const image = s.ctx.db.$client.serialize();
+    const image = sqliteClient(s.ctx.db).serialize();
     for (const t of [token, reset.token]) {
       expect(logged).not.toContain(t);
       expect(logged).not.toContain(encodeURIComponent(t));

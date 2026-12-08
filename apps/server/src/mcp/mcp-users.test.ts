@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MCP at two levels and bound to one account (MU.4, ADR-0029 and ADR-0116, contract 3.11, 3.16): the instance level (the operator's
 // variable, else an administrator's switch, else off) and each account's own switch; a bearer token is refused for a disabled or
 // revoked account; one account's apps together have a cap that another account does not share. A second account via `addUser()`.
@@ -19,6 +20,7 @@ import { revokeAccess } from '../people/revoke.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { MCP_USER_LIMIT_PER_MIN } from './http.js';
 import { callTool, HEADERS, localToken, rowsOf } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 interface World {
@@ -234,7 +236,7 @@ describe("the operator's variable decides both levels", () => {
 describe('a bearer token and its account', () => {
   const resource = 'http://localhost/mcp';
   const setStatus = (w: World, id: string, s: 'active' | 'disabled') =>
-    w.srv.ctx.db.$client.prepare('UPDATE users SET status = ? WHERE id = ?').run(s, id);
+    sqliteClient(w.srv.ctx.db).prepare('UPDATE users SET status = ? WHERE id = ?').run(s, id);
 
   it('is refused at once once the account is disabled, even while the token row is still valid, and works again when it is back', async () => {
     const w = await world({ SESHATLAS_MCP_ENABLED: 'true' });
@@ -263,7 +265,7 @@ describe('a bearer token and its account', () => {
     const mine = await connect(w.srv, w.a, { name: 'Ada app' });
     for (const t of [w.tb.token, app.access_token])
       expect(verifyBearer(w.srv.ctx, t, resource)?.userId).toBe(w.b.userId);
-    w.srv.ctx.db.transaction((tx) => revokeAccess(w.srv.ctx, tx, w.b.userId));
+    await w.srv.ctx.db.tx(async (tx) => revokeAccess(w.srv.ctx, tx, w.b.userId));
     for (const t of [w.tb.token, app.access_token]) {
       expect(verifyBearer(w.srv.ctx, t, resource)).toBeUndefined();
       expect((await reach(w, t)).status).toBe(401);
@@ -291,7 +293,7 @@ describe('a bearer token and its account', () => {
 
   it("is refused at once when its tokens and grants are revoked by hand, and only that account's", async () => {
     const w = await world({ SESHATLAS_MCP_ENABLED: 'true' });
-    const db = w.srv.ctx.db.$client;
+    const db = sqliteClient(w.srv.ctx.db);
     db.prepare('UPDATE oauth_tokens SET revoked_ms = 1 WHERE user_id = ?').run(w.b.userId);
     db.prepare('UPDATE oauth_grants SET revoked_ms = 1 WHERE user_id = ?').run(w.b.userId);
     expect(verifyBearer(w.srv.ctx, w.tb.token, resource)).toBeUndefined();

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The learners' routes (M8.5 L1, ADR-0094) through the real app, the real Swiss backend with the bundled data files, a session
 // and CSRF: what is served, what is refused, what is never stored or logged, and what a window costs the event loop.
 // The expensive cases (a 紫微 flow of 64 instants takes about half a second) run once each.
@@ -34,6 +35,7 @@ import { createSwissBackend } from '../ephemeris/swiss.js';
 import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { learnCache } from './cache.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const lines: string[] = [];
 let sw: EphemerisBackend;
@@ -87,12 +89,12 @@ const codes = (p: { body: Problem }) => (p.body.errors ?? []).map((e) => e.code)
 function rowCounts(): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [name, t] of Object.entries(schema))
-    if (is(t, SQLiteTable)) out[name] = s.ctx.db.select({ n: count() }).from(t).get()?.n ?? -1;
+    if (is(t, SQLiteTable)) out[name] = (await s.ctx.db.row(s.ctx.db.select({ n: count() }).from(t)))?.n ?? -1;
   return out;
 }
 /** Names of the tables whose rows contain `needle` as text. */
 function tablesHolding(needle: string): string[] {
-  const db = s.ctx.db.$client;
+  const db = sqliteClient(s.ctx.db);
   const names = db
     .prepare(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
     .all() as { name: string }[];
@@ -821,24 +823,22 @@ describe('options come from the person, and may be overridden only from the enum
       .western;
     expect(a.house_system).toBe('placidus');
     // user B: a row in users, settings and sessions (the app has no second-user sign-up yet)
-    const mine = s.ctx.db.select().from(schema.users).limit(1).get();
-    const doc = s.ctx.db.select().from(schema.settings).limit(1).get();
+    const mine = await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1));
+    const doc = await s.ctx.db.row(s.ctx.db.select().from(schema.settings).limit(1));
     if (!mine || !doc) throw new Error('no first user');
     const now = new Date(s.ctx.clock()).toISOString();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(schema.users)
-      .values({ id: 'user-b', passphrase_hash: null, created_at: now, updated_at: now })
-      .run();
-    s.ctx.db
+      .values({ id: 'user-b', passphrase_hash: null, created_at: now, updated_at: now }));
+    await s.ctx.db.exec(s.ctx.db
       .insert(schema.settings)
       .values({
         user_id: 'user-b',
         data: { ...doc.data, charts: { western: { house_system: 'whole-sign', lilith: 'true' } } },
         updated_at: now,
-      })
-      .run();
+      }));
     const token = 'session-token-of-user-b';
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(schema.sessions)
       .values({
         token_hash: sha256Hex(token),
@@ -848,8 +848,7 @@ describe('options come from the person, and may be overridden only from the enum
         expires_ms: s.ctx.clock() + 3_600_000,
         user_agent: null,
         ip_coarse: null,
-      })
-      .run();
+      }));
     const b = s.newClient();
     b.cookies.set('seshatlas', token);
     await b.get('/api/session');
@@ -888,7 +887,7 @@ describe('flow: the items are what the providers return, through the route', () 
     location: { lat: 3.139, lon: 101.6869 },
   };
   const owner = () =>
-    chartSource(s.ctx, s.ctx.db.select().from(schema.users).limit(1).get()?.id ?? null);
+    chartSource(s.ctx, (await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1)))?.id ?? null);
   const instants = [
     '2024-02-10T20:15:00+08:00',
     '2025-03-01T00:30:00+08:00',

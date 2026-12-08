@@ -37,7 +37,7 @@ export function retentionOf(
 ): RetentionList {
   const db = app.db;
   const tz = settingsDoc(app, userId).tz;
-  const clients = db
+  const clients = (await db.rows(db
     .select({
       id: entities.id,
       name: entities.name,
@@ -47,8 +47,7 @@ export function retentionOf(
     .from(entities)
     .where(
       and(eq(entities.user_id, userId), eq(entities.is_client, true), isNull(entities.deleted_at)),
-    )
-    .all()
+    )))
     .flatMap((c) =>
       c.client?.purge_after_months ? [{ ...c, months: c.client.purge_after_months }] : [],
     );
@@ -59,7 +58,7 @@ export function retentionOf(
   const note = (id: string, ms: number | null) => {
     if (ms !== null && ms > (latest.get(id) ?? Number.NEGATIVE_INFINITY)) latest.set(id, ms);
   };
-  for (const r of db
+  for (const r of await db.rows(db
     .select({ id: readings.querent_key, ms: max(readings.occurred_ms) })
     .from(readings)
     .where(
@@ -69,10 +68,9 @@ export function retentionOf(
         inArray(readings.querent_key, ids),
       ),
     )
-    .groupBy(readings.querent_key)
-    .all())
+    .groupBy(readings.querent_key)))
     note(r.id, r.ms);
-  for (const r of db
+  for (const r of await db.rows(db
     .select({ id: readingMentions.entity_id, ms: max(readings.occurred_ms) })
     .from(readingMentions)
     .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
@@ -83,8 +81,7 @@ export function retentionOf(
         inArray(readingMentions.entity_id, ids),
       ),
     )
-    .groupBy(readingMentions.entity_id)
-    .all())
+    .groupBy(readingMentions.entity_id)))
     note(r.id, r.ms);
 
   const today = dateIn(nowMs, tz);

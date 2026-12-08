@@ -38,7 +38,7 @@ function openPredictions(req: Req, userId: string, extra: SQL[] = [], limit?: nu
       ),
     )
     .orderBy(asc(predictions.check_in_ms), asc(predictions.id));
-  return limit === undefined ? q.all() : q.limit(limit).all();
+  return limit === undefined ? await req.app.db.rows(q) : await req.app.db.rows(q.limit(limit));
 }
 
 export function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
@@ -112,12 +112,11 @@ const utc = (ms: number) =>
 export function checkinsFeed(req: Req, token: string): Response {
   // scope: feed-token lookup before the user is known; the owner found by it scopes every later read
   // A disabled account has no live secret: its calendar link answers like an unknown one until it is enabled again (MU.6).
-  const rows = req.app.db
+  const rows = await req.app.db.rows(req.app.db
     .select({ user_id: settings.user_id, feed: settings.ics_feed_id })
     .from(settings)
     .innerJoin(users, eq(users.id, settings.user_id))
-    .where(eq(users.status, 'active'))
-    .all();
+    .where(eq(users.status, 'active')));
   const owner = rows.find(
     (r) => r.feed !== null && safeEqual(token, icsToken(req.app.secret, r.feed)),
   );
@@ -147,7 +146,7 @@ export function checkinsFeed(req: Req, token: string): Response {
   }
   // M9 6.1: one event per live session from a week ago on. Nothing of it leaves but the time, the length and a
   // link back (no name, question, fee or summary: calendar apps sync to third parties, P7).
-  const sessions = req.app.db
+  const sessions = await req.app.db.rows(req.app.db
     .select({
       id: readings.id,
       ms: readings.occurred_ms,
@@ -163,8 +162,7 @@ export function checkinsFeed(req: Req, token: string): Response {
         gte(readings.occurred_ms, req.app.clock() - WEEK_MS),
       ),
     )
-    .orderBy(asc(readings.occurred_ms), asc(readings.id))
-    .all();
+    .orderBy(asc(readings.occurred_ms), asc(readings.id)));
   for (const s of sessions) {
     lines.push(
       'BEGIN:VEVENT',

@@ -42,7 +42,7 @@ export interface World {
 export async function buildWorld(env: Record<string, string> = {}): Promise<World> {
   const srv = await testServer({ SESHATLAS_FIELD_KEY: FIELD_KEY, ...env });
   await srv.client.setup('Ada');
-  const first = srv.ctx.db.select().from(users).get();
+  const first = await srv.ctx.db.row(srv.ctx.db.select().from(users));
   if (!first) throw new Error('no first user');
   const bClient = await srv.addUser({ name: 'Bea', passphrase: B_PASSPHRASE });
   const A = await seedUser(srv, srv.client, first.id, 'A');

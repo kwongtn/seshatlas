@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9 clients in the plain-file mirror (docs/handoffs/m9-contracts.md D4, section 3): the entity file carries `client` as the
 // stored string (the contact stays `enc:v1:` ciphertext) and the consent records carry their text version, hash and
 // channel; consent texts travel in settings.yaml. A rebuilt database gives the same rows and the same views, and a
@@ -9,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { importMirror } from './import.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const KEY = Buffer.alloc(32, 9).toString('base64');
 const OTHER_KEY = Buffer.alloc(32, 3).toString('base64');
@@ -29,7 +31,7 @@ async function files(root: string): Promise<Map<string, string>> {
     }
   return out;
 }
-const rows = (srv: TestServer, sql: string) => srv.ctx.db.$client.prepare(sql).all();
+const rows = (srv: TestServer, sql: string) => sqliteClient(srv.ctx.db).prepare(sql).all();
 
 beforeAll(async () => {
   a = await testServer({ SESHATLAS_FIELD_KEY: KEY });

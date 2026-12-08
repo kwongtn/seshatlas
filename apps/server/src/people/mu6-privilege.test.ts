@@ -29,7 +29,7 @@ const body = async (res: Response) => ({
   json: (await res.json()) as Record<string, unknown>,
 });
 const tokenOf = (link: string) => link.slice(link.indexOf('=') + 1);
-const resetLinks = () => s.ctx.db.select().from(invites).where(like(invites.id, 'reset.%')).all();
+const resetLinks = () => await s.ctx.db.rows(s.ctx.db.select().from(invites).where(like(invites.id, 'reset.%')));
 const auditOf = (c: TestClient) =>
   c.ok<{ items: { action: string; details: Record<string, unknown> }[] }>(
     c.get('/api/audit-events?limit=200'),
@@ -58,11 +58,10 @@ describe('a reset link asks for the administrator’s passphrase, like a role ch
     });
     expect(resetLinks()).toHaveLength(0);
     expect(
-      s.ctx.db
+      await s.ctx.db.rows(s.ctx.db
         .select()
         .from(auditEvents)
-        .where(eq(auditEvents.action, 'account.reset_issued'))
-        .all(),
+        .where(eq(auditEvents.action, 'account.reset_issued'))),
     ).toHaveLength(0);
   });
 
@@ -204,7 +203,7 @@ describe('ending an account’s access ends its calendar link too (T6)', () => {
     ).toBe(200);
     expect((await feed(token)).status).toBe(404);
     expect(
-      s.ctx.db.select().from(settings).where(eq(settings.user_id, bea.userId)).get()?.ics_feed_id,
+      (await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, bea.userId))))?.ics_feed_id,
     ).toBeNull();
     // the person can make a new one, and it works
     const fresh = await feedToken(c);
@@ -353,7 +352,7 @@ describe('what is written down about an administrator’s actions names ids and 
     );
 
     // The administrator's trail, and the member's while it existed (read from the table: the member is gone now).
-    const rows = s.ctx.db.select().from(auditEvents).all();
+    const rows = await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
     const mine = (await auditOf(s.client)).items;
     expect(mine.map((e) => e.action)).toEqual(
       expect.arrayContaining([
@@ -447,11 +446,10 @@ describe('the takeover by a reset link, seen from both sides (T7)', () => {
     // the notice can be dismissed by whoever holds the account, but the lines stay
     await taker.ok(taker.post('/api/reset/dismiss', {}));
     expect(
-      s.ctx.db
+      await s.ctx.db.rows(s.ctx.db
         .select()
         .from(auditEvents)
-        .where(and(eq(auditEvents.user_id, bea.userId), eq(auditEvents.action, 'account.reset')))
-        .all(),
+        .where(and(eq(auditEvents.user_id, bea.userId), eq(auditEvents.action, 'account.reset')))),
     ).toHaveLength(1);
   });
 

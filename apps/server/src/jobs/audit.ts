@@ -16,7 +16,7 @@ export function audit(
     details: Record<string, string | number | boolean | null>;
   },
 ): void {
-  app.db
+  await app.db.exec(app.db
     .insert(auditEvents)
     .values({
       id: newId(),
@@ -27,6 +27,5 @@ export function audit(
       target_id: e.target_id ?? null,
       details: e.details,
       created_at: userNow(app, e.userId),
-    })
-    .run();
+    }));
 }

@@ -22,11 +22,10 @@ export const backupFieldsOf = (d: Pick<InstanceSettings, (typeof BACKUP_FIELDS)[
 });
 
 export function instanceDoc(app: AppContext): InstanceSettings {
-  const row = app.db
+  const row = await app.db.row(app.db
     .select()
     .from(instanceSettings)
-    .where(eq(instanceSettings.id, INSTANCE_ID))
-    .get();
+    .where(eq(instanceSettings.id, INSTANCE_ID)));
   if (row) {
     const { id: _id, ...rest } = row;
     return rest;
@@ -51,10 +50,9 @@ export function saveInstance(app: AppContext, patch: InstanceSettingsInput): Ins
     ...given,
     updated_at: toOffsetTimestamp(app.clock(), instanceTz(app)),
   };
-  app.db
+  await app.db.exec(app.db
     .insert(instanceSettings)
     .values({ ...next, id: INSTANCE_ID })
-    .onConflictDoUpdate({ target: instanceSettings.id, set: next })
-    .run();
+    .onConflictDoUpdate({ target: instanceSettings.id, set: next }));
   return instanceDoc(app);
 }

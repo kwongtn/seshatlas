@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.6b (T2): SESHATLAS_MAX_USERS is the ceiling for EVERY way an account can come to exist or come back: an invitation (made, accepted
 // after the ceiling fell, accepted twice at once), enabling a disabled account (the route and `seshatctl users enable`), a reset link
 // for a disabled account (it must not enable it), `seshatctl import mirror --as`, and setup once somebody has a passphrase.
@@ -10,6 +11,7 @@ import { importMirror } from '../mirror/import.js';
 import { seedAccount } from '../mirror/testing.js';
 import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { enableAccount } from './cli.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 afterEach(async () => {
@@ -23,7 +25,7 @@ async function world(max: number) {
 }
 const active = (s: TestServer) =>
   (
-    s.ctx.db.$client.prepare(`SELECT COUNT(*) AS n FROM users WHERE status = 'active'`).get() as {
+    sqliteClient(s.ctx.db).prepare(`SELECT COUNT(*) AS n FROM users WHERE status = 'active'`).get() as {
       n: number;
     }
   ).n;

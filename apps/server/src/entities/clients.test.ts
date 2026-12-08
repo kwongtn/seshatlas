@@ -51,7 +51,7 @@ const person = (cl: TestClient, body: Record<string, unknown>) =>
 const entityOf = async (cl: TestClient, id: string) =>
   (await cl.ok<EntityDetail>(cl.get(`/api/entities/${id}`))).entity;
 const storedClient = (srv: TestServer, id: string) =>
-  srv.ctx.db.select({ client: entities.client }).from(entities).where(eq(entities.id, id)).get()
+  (await srv.ctx.db.row(srv.ctx.db.select({ client: entities.client }).from(entities).where(eq(entities.id, id))))
     ?.client;
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -230,7 +230,7 @@ describe('client fields', () => {
     if (!good) throw new Error('no client');
     // damaged value
     const tampered = { ...good, contact: `${good.contact?.slice(0, -4)}AAAA` };
-    s.ctx.db.update(entities).set({ client: tampered }).where(eq(entities.id, e.id)).run();
+    await s.ctx.db.exec(s.ctx.db.update(entities).set({ client: tampered }).where(eq(entities.id, e.id)));
     const damaged = await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`));
     expect(damaged.entity.client).toMatchObject({
       contact: null,
@@ -243,11 +243,10 @@ describe('client fields', () => {
     expect(storedClient(s, e.id)?.contact).toBe(tampered.contact);
     // no key at all
     const k = await person(bare.client, { name: 'Nora NoKey', is_client: true });
-    bare.ctx.db
+    await bare.ctx.db.exec(bare.ctx.db
       .update(entities)
       .set({ client: { ...tampered, contact: good.contact } })
-      .where(eq(entities.id, k.id))
-      .run();
+      .where(eq(entities.id, k.id)));
     expect((await entityOf(bare.client, k.id)).client).toMatchObject({
       contact: null,
       contact_locked: true,
@@ -261,11 +260,10 @@ describe('client fields', () => {
       client: { contact: CONTACT, intake_notes: INTAKE, referral_source: REFERRAL },
     });
     const eve = newId();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    s.ctx.db.update(entities).set({ user_id: eve }).where(eq(entities.id, e.id)).run();
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await s.ctx.db.exec(s.ctx.db.update(entities).set({ user_id: eve }).where(eq(entities.id, e.id)));
     const missing = await problem(await c.get(`/api/entities/${newId()}`), 404, 'NOT_FOUND');
     const foreign = await problem(await c.get(`/api/entities/${e.id}`), 404, 'NOT_FOUND');
     expect(foreign).toEqual(missing);
@@ -329,11 +327,10 @@ describe('consent texts', () => {
     const list = await c.ok<{ items: ConsentTextView[] }>(c.get('/api/consent-texts'));
     expect(list.items.map((t) => t.version)).toEqual([3, 2, 1]);
     expect(list.items[2]?.body).toBe('I agree to share with an AI.');
-    const audits = s.ctx.db
+    const audits = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(auditEvents)
-      .where(eq(auditEvents.action, 'consent_text.create'))
-      .all();
+      .where(eq(auditEvents.action, 'consent_text.create')));
     expect(audits.map((a) => a.details)).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }]);
     expect(JSON.stringify(audits)).not.toContain('share with an AI');
   });
@@ -359,11 +356,10 @@ describe('consent texts', () => {
 
   it('numbers versions per user and shows nobody else’s text (M9: scoped by uid)', async () => {
     const eve = newId();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    s.ctx.db
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await s.ctx.db.exec(s.ctx.db
       .insert(consentTexts)
       .values({
         id: newId(),
@@ -373,8 +369,7 @@ describe('consent texts', () => {
         body: 'zq-eve-text',
         text_hash: sha256('zq-eve-text'),
         created_at: 'x',
-      })
-      .run();
+      }));
     const list = await c.ok<{ items: ConsentTextView[] }>(c.get('/api/consent-texts'));
     expect(JSON.stringify(list)).not.toContain('zq-eve-text');
     // Eve's version 9 is not mine, even though my newest is 3: citing it is refused
@@ -398,11 +393,11 @@ describe('consent texts', () => {
       (await c.ok<{ items: ConsentTextView[] }>(c.get('/api/consent-texts'))).items,
     ).toHaveLength(4);
     expect(
-      s.ctx.db.select().from(consentTexts).where(eq(consentTexts.user_id, eve)).all(),
+      await s.ctx.db.rows(s.ctx.db.select().from(consentTexts).where(eq(consentTexts.user_id, eve))),
     ).toHaveLength(1);
     // and the other way: my newest body is not "unchanged" for Eve's numbering
-    s.ctx.db.delete(consentTexts).where(eq(consentTexts.id, same.id)).run(); // keep the later tests' versions 1 to 3
-    s.ctx.db.delete(consentTexts).where(eq(consentTexts.user_id, eve)).run();
+    await s.ctx.db.exec(s.ctx.db.delete(consentTexts).where(eq(consentTexts.id, same.id))); // keep the later tests' versions 1 to 3
+    await s.ctx.db.exec(s.ctx.db.delete(consentTexts).where(eq(consentTexts.user_id, eve)));
   });
 });
 

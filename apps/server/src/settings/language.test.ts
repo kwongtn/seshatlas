@@ -112,14 +112,13 @@ describe('card language', () => {
   });
 
   it('a stored document written before card_language existed still loads (auto)', async () => {
-    const row = s.ctx.db.select().from(settings).get();
+    const row = await s.ctx.db.row(s.ctx.db.select().from(settings));
     if (!row) throw new Error('no settings row');
     const { card_language: _gone, ...older } = row.data as Record<string, unknown>;
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(settings)
       .set({ data: older as never })
-      .where(eq(settings.user_id, row.user_id))
-      .run();
+      .where(eq(settings.user_id, row.user_id)));
     expect((await c.ok<Settings>(c.get('/api/settings'))).card_language).toBe('auto');
     await setLanguage({ ui_locale: 'en', card_language: 'auto' });
     expect((await card())?.name).toBe('The Fool');

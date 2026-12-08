@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The nightly scheduler on a fake clock: nothing here sleeps; `tick()` is stepped by hand.
 import { readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -5,6 +6,7 @@ import type { BackupStatus } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { Scheduler } from './scheduler.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 // T0 in the harness is 2026-10-31 17:48 in Kuala Lumpur; the default slot is 03:30 there.
 const HOUR = 3_600_000;
@@ -27,7 +29,7 @@ async function putSettings(patch: Record<string, unknown>) {
 }
 const events = (action: string): ({ actor: string } & Record<string, unknown>)[] =>
   (
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare('SELECT actor, details FROM audit_events WHERE action = ? ORDER BY id')
       .all(action) as { actor: string; details: string }[]
   ).map((r) => ({ ...(JSON.parse(r.details) as Record<string, unknown>), actor: r.actor }));
@@ -216,7 +218,7 @@ describe('monthly retention', () => {
       s.client.post('/api/entities', { type: 'person', name, is_client: true }),
       201,
     );
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare(
         `UPDATE entities SET created_at = '2024-01-01T09:00:00+08:00', client = ? WHERE id = ?`,
       )
@@ -233,7 +235,7 @@ describe('monthly retention', () => {
     return e.id;
   };
   const entityCount = () =>
-    (s.ctx.db.$client.prepare('SELECT count(*) FROM entities').pluck().get() as number) ?? 0;
+    (sqliteClient(s.ctx.db).prepare('SELECT count(*) FROM entities').pluck().get() as number) ?? 0;
 
   test('records retention.due once per month at the first backup slot, and never deletes', async () => {
     const id = await clientDue();

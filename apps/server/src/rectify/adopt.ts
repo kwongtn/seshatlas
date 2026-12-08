@@ -90,7 +90,7 @@ function committed(app: AppContext, id: string) {
 async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptResult> {
   const { app } = req;
   const userId = uid(req);
-  const out = app.db.transaction((tx) => {
+  const out = await app.db.tx(async (tx) => {
     const cur = caseRow(tx, caseId);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const person = personOf(tx, userId, cur.entity_id);
@@ -147,10 +147,9 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
     const restore_revision = writeRevision(app, tx, cur, 'adopt', { previous_birth: previous });
     patchEntity(app, person, { birth });
     // scope: by id of the case read inside this transaction and checked for the caller
-    tx.update(cases)
+    await tx.exec(tx.update(cases)
       .set({ status: 'adopted', updated_at: reqNow(req), updated_ms: app.clock() })
-      .where(eq(cases.id, cur.id))
-      .run();
+      .where(eq(cases.id, cur.id)));
     audit(app, {
       userId,
       actor: 'user',
@@ -181,12 +180,12 @@ async function adopt(req: Req, caseId: string, body: AdoptBody): Promise<AdoptRe
 async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndoResult>> {
   const { app } = req;
   const userId = uid(req);
-  const out = app.db.transaction((tx) => {
+  const out = await app.db.tx(async (tx) => {
     const cur = caseRow(tx, caseId);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const rev =
       cur.status === 'adopted'
-        ? tx
+        ? await tx.row(tx
             .select()
             .from(rectificationCaseRevisions)
             .where(
@@ -195,8 +194,7 @@ async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndo
                 eq(rectificationCaseRevisions.reason, 'adopt'),
               ),
             )
-            .orderBy(desc(rectificationCaseRevisions.revision))
-            .get()
+            .orderBy(desc(rectificationCaseRevisions.revision)))
         : undefined;
     const previous = rev?.snapshot.previous_birth;
     const parsed = previous ? EntityBirth.safeParse(previous) : null;
@@ -208,10 +206,9 @@ async function undo(req: Req, caseId: string): Promise<z.output<typeof AdoptUndo
     const person = personOf(tx, userId, cur.entity_id);
     patchEntity(app, person, { birth: parsed?.success ? inputOf(parsed.data) : null });
     // scope: by id of the case read inside this transaction and checked for the caller
-    tx.update(cases)
+    await tx.exec(tx.update(cases)
       .set({ status: 'open', updated_at: reqNow(req), updated_ms: app.clock() })
-      .where(eq(cases.id, cur.id))
-      .run();
+      .where(eq(cases.id, cur.id)));
     audit(app, {
       userId,
       actor: 'user',

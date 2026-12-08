@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type {
@@ -15,6 +16,7 @@ import { packs } from '../db/schema.js';
 import { safeJoin } from '../fs.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { installPackFiles } from './install.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs');
 type Rect = { x: number; y: number; w: number; h: number };
@@ -270,7 +272,7 @@ describe('import', () => {
     );
     expect(replaced.installed[0]?.pack_id).toBe(id);
     expect(replaced.installed[0]?.checksum).not.toBe(first.installed[0]?.checksum);
-    const audit = s.ctx.db.$client
+    const audit = sqliteClient(s.ctx.db)
       .prepare("SELECT action FROM audit_events WHERE target_type = 'pack'")
       .all();
     expect(audit).toContainEqual({ action: 'pack.replace' });
@@ -338,7 +340,7 @@ describe('import', () => {
     const json = await c.request('POST', '/api/packs/import', { json: { file: 'x' } });
     expect(await codes(json, 415)).toContain('UNSUPPORTED_MEDIA_TYPE');
     // Nothing half-installed is left behind.
-    const tmp = s.ctx.db.$client.prepare('SELECT count(*) AS n FROM packs').get() as { n: number };
+    const tmp = sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM packs').get() as { n: number };
     expect(tmp.n).toBeGreaterThan(0);
   });
 });
@@ -385,11 +387,10 @@ describe('P3: replacing a deck re-derives orientation keys', () => {
     // the app ships: a newer build refreshing the content of one of its own built-in packs at boot.
     const edited = await zipDir('valid/round-deck', (f) => rename(f, true));
     expect(await codes(await importZip(edited, 'replace'), 409)).toContain('PACK_CONFLICT');
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(packs)
       .set({ source: 'builtin' })
-      .where(eq(packs.pack_id, 'kwongtn/p3-round'))
-      .run();
+      .where(eq(packs.pack_id, 'kwongtn/p3-round')));
     s.ctx.packs.reload();
     await installPackFiles(s.ctx, new Map(Object.entries(unzipSync(edited))), {
       source: 'builtin',

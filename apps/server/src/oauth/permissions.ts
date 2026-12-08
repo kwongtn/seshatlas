@@ -43,19 +43,17 @@ const sorted = (scopes: readonly string[]): GrantableScope[] =>
 /** Adds scopes to what an app has asked for so far (the overview's "asked for"). */
 export function noteRequested(db: Exec, clientId: string, scopes: readonly string[]): void {
   // scope: by client id of a verified principal or of an authorization request; not user data until approved (MU.4)
-  const row = db
+  const row = await db.row(db
     .select({ r: oauthClients.requested_scopes })
     .from(oauthClients)
-    .where(eq(oauthClients.id, clientId))
-    .get();
+    .where(eq(oauthClients.id, clientId)));
   if (!row) return;
   const next = sorted([...row.r, ...scopes]);
   if (next.length !== sorted(row.r).length)
     // scope: by client id of a verified principal or of an authorization request; not user data until approved (MU.4)
-    db.update(oauthClients)
+    await db.exec(db.update(oauthClients)
       .set({ requested_scopes: next })
-      .where(eq(oauthClients.id, clientId))
-      .run();
+      .where(eq(oauthClients.id, clientId)));
 }
 
 /**
@@ -72,12 +70,12 @@ export function recordPermissionRequest(
   if (!scopes.length) return;
   try {
     const now = app.clock();
-    app.db.transaction((tx) => {
+    await app.db.tx(async (tx) => {
       noteRequested(tx, clientId, scopes);
-      tx.delete(permissionRequests).where(lte(permissionRequests.expires_ms, now)).run();
+      await tx.exec(tx.delete(permissionRequests).where(lte(permissionRequests.expires_ms, now)));
       // "Do not ask again for 24 hours" is the app's, not one set of scopes': another tool must not queue it again (K1).
       const muted =
-        tx
+        (await tx.row(tx
           .select({ n: count() })
           .from(permissionRequests)
           .where(
@@ -85,20 +83,18 @@ export function recordPermissionRequest(
               eq(permissionRequests.client_id, clientId),
               gt(permissionRequests.muted_until_ms, now),
             ),
-          )
-          .get()?.n ?? 0;
+          )))?.n ?? 0;
       if (muted > 0) return;
       const key = scopes.join(' ');
-      const row = tx
+      const row = await tx.row(tx
         .select()
         .from(permissionRequests)
         .where(
           and(eq(permissionRequests.client_id, clientId), eq(permissionRequests.scopes_key, key)),
-        )
-        .get();
+        ));
       if (row) {
         if ((row.muted_until_ms ?? 0) > now) return;
-        tx.update(permissionRequests)
+        await tx.exec(tx.update(permissionRequests)
           .set({
             status: 'pending',
             tool,
@@ -108,33 +104,29 @@ export function recordPermissionRequest(
             muted_until_ms: null,
             decided_ms: null,
           })
-          .where(eq(permissionRequests.id, row.id))
-          .run();
+          .where(eq(permissionRequests.id, row.id)));
         return;
       }
       const mine =
-        tx
+        (await tx.row(tx
           .select({ n: count() })
           .from(permissionRequests)
-          .where(eq(permissionRequests.client_id, clientId))
-          .get()?.n ?? 0;
+          .where(eq(permissionRequests.client_id, clientId))))?.n ?? 0;
       // One account's waiting requests: another account's apps cannot use up the room (the cap is per owner).
       // scope: the owner of the verified principal's client
-      const owner = tx
+      const owner = (await tx.row(tx
         .select({ u: oauthClients.user_id })
         .from(oauthClients)
-        .where(eq(oauthClients.id, clientId))
-        .get()?.u;
+        .where(eq(oauthClients.id, clientId))))?.u;
       if (!owner) return;
       const waiting =
-        tx
+        (await tx.row(tx
           .select({ n: count() })
           .from(permissionRequests)
           .innerJoin(oauthClients, eq(oauthClients.id, permissionRequests.client_id))
-          .where(and(eq(permissionRequests.status, 'pending'), eq(oauthClients.user_id, owner)))
-          .get()?.n ?? 0;
+          .where(and(eq(permissionRequests.status, 'pending'), eq(oauthClients.user_id, owner)))))?.n ?? 0;
       if (mine >= MAX_REQUESTS_PER_CLIENT || waiting >= MAX_PENDING_REQUESTS) return;
-      tx.insert(permissionRequests)
+      await tx.exec(tx.insert(permissionRequests)
         .values({
           id: newId(),
           client_id: clientId,
@@ -148,8 +140,7 @@ export function recordPermissionRequest(
           expires_ms: now + REQUEST_TTL_MS,
           muted_until_ms: null,
           decided_ms: null,
-        })
-        .run();
+        }));
     });
   } catch (e) {
     app.log.warn({ err: e }, 'permission request not recorded');
@@ -160,14 +151,13 @@ export function recordPermissionRequest(
 export function recordScopeUse(app: AppContext, clientId: string, scopes: readonly string[]): void {
   const now = app.clock();
   for (const scope of sorted(scopes))
-    app.db
+    await app.db.exec(app.db
       .insert(clientScopeUsage)
       .values({ client_id: clientId, scope, call_count: 1, last_used_ms: now })
       .onConflictDoUpdate({
         target: [clientScopeUsage.client_id, clientScopeUsage.scope],
         set: { call_count: sql`${clientScopeUsage.call_count} + 1`, last_used_ms: now },
-      })
-      .run();
+      }));
 }
 
 // ---- owner side ----
@@ -175,8 +165,8 @@ export function recordScopeUse(app: AppContext, clientId: string, scopes: readon
 /** Requests of approved apps of this owner that have not expired; `sweep` also deletes the expired rows. */
 function liveRows(app: AppContext, userId: string, pendingOnly: boolean, sweep = true) {
   const now = app.clock();
-  if (sweep) app.db.delete(permissionRequests).where(lte(permissionRequests.expires_ms, now)).run();
-  return app.db
+  if (sweep) await app.db.exec(app.db.delete(permissionRequests).where(lte(permissionRequests.expires_ms, now)));
+  return await app.db.rows(app.db
     .select({ r: permissionRequests, c: oauthClients })
     .from(permissionRequests)
     .innerJoin(oauthClients, eq(oauthClients.id, permissionRequests.client_id))
@@ -188,8 +178,7 @@ function liveRows(app: AppContext, userId: string, pendingOnly: boolean, sweep =
         pendingOnly ? eq(permissionRequests.status, 'pending') : undefined,
       ),
     )
-    .orderBy(sql`${permissionRequests.last_seen_ms} desc`)
-    .all();
+    .orderBy(sql`${permissionRequests.last_seen_ms} desc`));
 }
 
 /** The badge: read on every session summary, so it never writes. */
@@ -238,24 +227,22 @@ export function settleRequests(
   clientId: string,
   granted: readonly string[],
 ): void {
-  const rows = db
+  const rows = (await db.rows(db
     .select()
     .from(permissionRequests)
     .where(
       and(eq(permissionRequests.client_id, clientId), ne(permissionRequests.status, 'granted')),
-    )
-    .all()
+    )))
     .filter((r) => r.scopes.every((s) => granted.includes(s)));
   if (rows.length)
-    db.update(permissionRequests)
+    await db.exec(db.update(permissionRequests)
       .set({ status: 'granted', decided_ms: app.clock(), muted_until_ms: null })
       .where(
         inArray(
           permissionRequests.id,
           rows.map((r) => r.id),
         ),
-      )
-      .run();
+      ));
 }
 
 export function denyPermissionRequest(
@@ -272,7 +259,7 @@ export function denyPermissionRequest(
     decided_ms: now,
     muted_until_ms: mute24h ? now + MUTE_MS : null,
   };
-  app.db.update(permissionRequests).set(patch).where(eq(permissionRequests.id, r.id)).run();
+  await app.db.exec(app.db.update(permissionRequests).set(patch).where(eq(permissionRequests.id, r.id)));
   return { row: { ...r, ...patch }, client: c };
 }
 
@@ -289,19 +276,19 @@ export function setClientScopes(
   next: readonly GrantableScope[],
 ): { added: GrantableScope[]; removed: GrantableScope[] } {
   // scope: by client id; callers: own() in the app routes, the permission grant, approveRequest (MU.4)
-  const client = db.select().from(oauthClients).where(eq(oauthClients.id, clientId)).get();
+  const client = await db.row(db.select().from(oauthClients).where(eq(oauthClients.id, clientId)));
   if (!client) return { added: [], removed: [] };
   const before = knownScopes(client.scopes);
   const after = [...new Set(next)];
   const added = after.filter((x) => !before.includes(x));
   const removed = before.filter((x) => !after.includes(x));
   // scope: by client id; callers: own() in the app routes, the permission grant, approveRequest (MU.4)
-  db.update(oauthClients).set({ scopes: after }).where(eq(oauthClients.id, clientId)).run();
+  await db.exec(db.update(oauthClients).set({ scopes: after }).where(eq(oauthClients.id, clientId)));
   if (added.length) {
     const now = app.clock();
     const widen = (scopes: readonly string[]) => [...new Set([...scopes, ...added])];
     // scope: tokens of the client scopes are being changed for
-    for (const t of db
+    for (const t of await db.rows(db
       .select()
       .from(oauthTokens)
       .where(
@@ -311,22 +298,18 @@ export function setClientScopes(
           isNull(oauthTokens.used_ms),
           gt(oauthTokens.expires_ms, now),
         ),
-      )
-      .all())
-      db.update(oauthTokens)
+      )))
+      await db.exec(db.update(oauthTokens)
         .set({ scopes: widen(t.scopes) })
-        .where(eq(oauthTokens.token_hash, t.token_hash))
-        .run();
+        .where(eq(oauthTokens.token_hash, t.token_hash)));
     // scope: grants of the client scopes are being changed for
-    for (const g of db
+    for (const g of await db.rows(db
       .select()
       .from(oauthGrants)
-      .where(and(eq(oauthGrants.client_id, clientId), isNull(oauthGrants.revoked_ms)))
-      .all())
-      db.update(oauthGrants)
+      .where(and(eq(oauthGrants.client_id, clientId), isNull(oauthGrants.revoked_ms)))))
+      await db.exec(db.update(oauthGrants)
         .set({ scopes: widen(g.scopes) })
-        .where(eq(oauthGrants.id, g.id))
-        .run();
+        .where(eq(oauthGrants.id, g.id)));
   }
   settleRequests(app, db, clientId, after);
   return { added, removed };
@@ -359,7 +342,7 @@ export function grantPermissionRequest(
     ...new Set([...knownScopes(c.scopes), ...grant]),
   ]);
   const patch = { status: 'granted' as const, decided_ms: app.clock(), muted_until_ms: null };
-  db.update(permissionRequests).set(patch).where(eq(permissionRequests.id, r.id)).run();
+  await db.exec(db.update(permissionRequests).set(patch).where(eq(permissionRequests.id, r.id)));
   return {
     row: { ...r, ...patch },
     client: { ...c, scopes: [...new Set([...c.scopes, ...added])] },
@@ -376,15 +359,14 @@ export function appPermissions(app: AppContext, c: ClientRow): AppPermission[] {
   const granted = new Set(knownScopes(c.scopes));
   const asked = new Set(knownScopes(c.requested_scopes));
   const usage = new Map(
-    app.db
+    (await app.db.rows(app.db
       .select()
       .from(clientScopeUsage)
-      .where(eq(clientScopeUsage.client_id, c.id))
-      .all()
+      .where(eq(clientScopeUsage.client_id, c.id))))
       .map((u) => [u.scope, u]),
   );
   const state = new Map<string, 'pending' | 'denied'>();
-  for (const r of app.db
+  for (const r of await app.db.rows(app.db
     .select()
     .from(permissionRequests)
     .where(
@@ -393,8 +375,7 @@ export function appPermissions(app: AppContext, c: ClientRow): AppPermission[] {
         ne(permissionRequests.status, 'granted'),
         sql`${permissionRequests.expires_ms} > ${now}`,
       ),
-    )
-    .all())
+    )))
     for (const s of r.scopes) {
       asked.add(s as GrantableScope);
       // a pending request wins over an older denial of another set
@@ -420,7 +401,7 @@ export function permissionsOverview(
   userId: string,
   defaults: readonly GrantableScope[],
 ): PermissionsOverview {
-  const clients = app.db
+  const clients = await app.db.rows(app.db
     .select()
     .from(oauthClients)
     .where(
@@ -430,8 +411,7 @@ export function permissionsOverview(
         sql`${oauthClients.revoked_at} is null`,
       ),
     )
-    .orderBy(sql`${oauthClients.created_ms} desc`)
-    .all();
+    .orderBy(sql`${oauthClients.created_ms} desc`));
   const waiting = new Map<string, number>();
   for (const { r } of liveRows(app, userId, true))
     waiting.set(r.client_id, (waiting.get(r.client_id) ?? 0) + 1);

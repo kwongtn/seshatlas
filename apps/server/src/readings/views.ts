@@ -65,11 +65,10 @@ export function liveEntityNames(db: Exec, ids: readonly string[]): Map<string, s
   if (!ids.length) return new Map();
   // scope: names of entity ids of readings the caller already loaded
   return new Map(
-    db
+    (await db.rows(db
       .select({ id: entities.id, name: entities.name })
       .from(entities)
-      .where(and(inArray(entities.id, [...new Set(ids)]), isNull(entities.deleted_at)))
-      .all()
+      .where(and(inArray(entities.id, [...new Set(ids)]), isNull(entities.deleted_at)))))
       .map((e) => [e.id, e.name]),
   );
 }
@@ -161,18 +160,17 @@ export function followupView(f: typeof followups.$inferSelect): FollowUp {
 }
 
 export function acceptedInterpretations(db: Exec, readingId: string): InterpretationRow[] {
-  return db
+  return await db.rows(db
     .select()
     .from(interpretations)
     .where(and(eq(interpretations.reading_id, readingId), acceptedInterpretation))
-    .orderBy(asc(interpretations.created_at), asc(interpretations.id))
-    .all();
+    .orderBy(asc(interpretations.created_at), asc(interpretations.id)));
 }
 
 /** Predictions of accepted, non-deleted interpretations (P10). */
 export function visiblePredictions(db: Exec, interpretationIds: string[]) {
   if (!interpretationIds.length) return [];
-  return db
+  return await db.rows(db
     .select()
     .from(predictions)
     .where(
@@ -181,8 +179,7 @@ export function visiblePredictions(db: Exec, interpretationIds: string[]) {
         isNull(predictions.deleted_at),
       ),
     )
-    .orderBy(asc(predictions.created_at), asc(predictions.id))
-    .all();
+    .orderBy(asc(predictions.created_at), asc(predictions.id)));
 }
 
 export function readingDetail(
@@ -231,7 +228,7 @@ export function readingDetail(
     };
   });
   // scope: photos of a reading the caller already loaded
-  const atts = db
+  const atts = await db.rows(db
     .select()
     .from(attachments)
     .where(
@@ -241,21 +238,19 @@ export function readingDetail(
         isNull(attachments.deleted_at),
       ),
     )
-    .orderBy(asc(attachments.created_at), asc(attachments.id))
-    .all();
+    .orderBy(asc(attachments.created_at), asc(attachments.id)));
   const interps = acceptedInterpretations(db, reading.id);
   const preds = visiblePredictions(
     db,
     interps.map((i) => i.id),
   );
-  const fus = db
+  const fus = await db.rows(db
     .select()
     .from(followups)
     .where(and(eq(followups.reading_id, reading.id), isNull(followups.deleted_at)))
-    .orderBy(asc(followups.recorded_ms), asc(followups.id))
-    .all();
+    .orderBy(asc(followups.recorded_ms), asc(followups.id)));
   const revisionCount =
-    db.select({ n: count() }).from(revisions).where(eq(revisions.reading_id, reading.id)).get()
+    (await db.row(db.select({ n: count() }).from(revisions).where(eq(revisions.reading_id, reading.id))))
       ?.n ?? 1;
   return {
     reading,
@@ -285,7 +280,7 @@ export function readingSummaries(
   const db = app.db;
   const ids = list.map((r) => r.id);
   // scope: photos of readings in the caller's own list
-  const photoRows = db
+  const photoRows = await db.rows(db
     .select({
       owner: attachments.owner_id,
       id: attachments.id,
@@ -299,21 +294,19 @@ export function readingSummaries(
         isNull(attachments.deleted_at),
       ),
     )
-    .orderBy(asc(attachments.created_at), asc(attachments.id))
-    .all();
+    .orderBy(asc(attachments.created_at), asc(attachments.id)));
   const photos = new Map<string, { first: string; n: number }>();
   for (const p of photoRows) if (!photos.has(p.owner)) photos.set(p.owner, { first: p.id, n: p.n });
   const interpCounts = new Map(
-    db
+    (await db.rows(db
       .select({ id: interpretations.reading_id, n: count() })
       .from(interpretations)
       .where(and(inArray(interpretations.reading_id, ids), acceptedInterpretation))
-      .groupBy(interpretations.reading_id)
-      .all()
+      .groupBy(interpretations.reading_id)))
       .map((r) => [r.id, r.n]),
   );
   const openCounts = new Map(
-    db
+    (await db.rows(db
       .select({ id: predictions.reading_id, n: count() })
       .from(predictions)
       .innerJoin(interpretations, eq(interpretations.id, predictions.interpretation_id))
@@ -325,17 +318,15 @@ export function readingSummaries(
           acceptedInterpretation,
         ),
       )
-      .groupBy(predictions.reading_id)
-      .all()
+      .groupBy(predictions.reading_id)))
       .map((r) => [r.id, r.n]),
   );
   const outcomes = new Map<string, ReadingSummary['latest_outcome']>();
-  for (const f of db
+  for (const f of await db.rows(db
     .select({ id: followups.reading_id, outcome: followups.outcome })
     .from(followups)
     .where(and(inArray(followups.reading_id, ids), isNull(followups.deleted_at)))
-    .orderBy(desc(followups.recorded_ms), desc(followups.id))
-    .all())
+    .orderBy(desc(followups.recorded_ms), desc(followups.id))))
     if (!outcomes.has(f.id)) outcomes.set(f.id, f.outcome);
   const querentNames = liveEntityNames(db, list.flatMap(querentId));
 

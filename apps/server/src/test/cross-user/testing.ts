@@ -1,6 +1,8 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Raw-database helpers of the cross-user matrix: a digest of every table, and a SAVEPOINT around an attack. They are test support
 // (the portability guard allows raw handles in `testing.ts` files, like mcp/testing.ts); nothing here ships.
 import type { TestServer } from '../harness.js';
+import { sqliteClient } from '../../db/sqlite.js';
 
 // ---- database digest and the savepoint ----
 
@@ -13,7 +15,7 @@ const PROJECT: Record<string, string> = {
 export type Digest = Map<string, Set<string>>;
 
 export function digest(srv: TestServer): Digest {
-  const raw = srv.ctx.db.$client;
+  const raw = sqliteClient(srv.ctx.db);
   const tables = (
     raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as {
       name: string;
@@ -58,7 +60,7 @@ export async function rolledBack<T>(
   on: boolean,
   fn: () => Promise<T>,
 ): Promise<T> {
-  const raw = srv.ctx.db.$client;
+  const raw = sqliteClient(srv.ctx.db);
   if (!on) return fn();
   raw.exec('SAVEPOINT xuser');
   try {

@@ -38,7 +38,7 @@ describe('mirror import', () => {
     const t = await testServer();
     try {
       await expect(importMirror(t.ctx, after)).rejects.toThrow(MirrorError);
-      expect(t.ctx.db.select().from(readings).all()).toEqual([]);
+      expect(await t.ctx.db.rows(t.ctx.db.select().from(readings))).toEqual([]);
     } finally {
       await t.close();
     }
@@ -63,7 +63,7 @@ describe('mirror import', () => {
     const t = await testServer();
     try {
       await expect(importMirror(t.ctx, after)).rejects.toThrow(/was purged/);
-      expect(t.ctx.db.select().from(entities).all()).toEqual([]);
+      expect(await t.ctx.db.rows(t.ctx.db.select().from(entities))).toEqual([]);
     } finally {
       await t.close();
     }
@@ -91,10 +91,9 @@ describe('mirror import', () => {
       return join(folder, name);
     };
     const snapshotsOf = (t: TestServer, id: string) =>
-      t.ctx.db
+      (await t.ctx.db.rows(t.ctx.db
         .select()
-        .from(contextSnapshots)
-        .all()
+        .from(contextSnapshots)))
         .filter((x) => x.owner_id === id)
         .sort((x, y) => x.provider_id.localeCompare(y.provider_id));
 
@@ -179,7 +178,7 @@ describe('mirror import', () => {
       t = await testServer();
       try {
         await expect(importMirror(t.ctx, dir)).rejects.toThrow(/appears twice/);
-        expect(t.ctx.db.select().from(readings).all()).toEqual([]);
+        expect(await t.ctx.db.rows(t.ctx.db.select().from(readings))).toEqual([]);
       } finally {
         await t.close();
       }
@@ -188,10 +187,9 @@ describe('mirror import', () => {
 
   describe('carried entity charts (ADR-0026)', () => {
     const chartsOf = (t: TestServer, id: string) =>
-      t.ctx.db
+      (await t.ctx.db.rows(t.ctx.db
         .select()
-        .from(contextSnapshots)
-        .all()
+        .from(contextSnapshots)))
         .filter((x) => x.owner_type === 'entity' && x.owner_id === id)
         .sort((x, y) => x.provider_id.localeCompare(y.provider_id));
     const birth = {
@@ -266,7 +264,7 @@ describe('mirror import', () => {
       const t = await testServer();
       try {
         await expect(importMirror(t.ctx, dir)).rejects.toThrow(/appears twice/);
-        expect(t.ctx.db.select().from(entities).all()).toEqual([]);
+        expect(await t.ctx.db.rows(t.ctx.db.select().from(entities))).toEqual([]);
       } finally {
         await t.close();
       }

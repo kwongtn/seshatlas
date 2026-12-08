@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type BackupStatus, CSRF_HEADER, Problem } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {
@@ -80,7 +82,7 @@ describe('POST /api/backups/run and GET /api/backups', () => {
       bytes: run.bytes,
       error: null,
     });
-    const rows = s.ctx.db.$client
+    const rows = sqliteClient(s.ctx.db)
       .prepare("SELECT actor, action, details FROM audit_events WHERE action = 'backup.created'")
       .all() as { actor: string; action: string; details: string }[];
     expect(rows).toHaveLength(1);
@@ -141,7 +143,7 @@ describe('POST /api/backups/run and GET /api/backups', () => {
     expect(st.backup).toMatchObject({ ok: false, trigger: 'manual', bytes: null });
     expect(st.backup?.error).toBeTruthy();
     expect(st.backup?.error).not.toContain(s.dir);
-    const ev = s.ctx.db.$client
+    const ev = sqliteClient(s.ctx.db)
       .prepare("SELECT details FROM audit_events WHERE action = 'backup.failed'")
       .all() as { details: string }[];
     expect(ev).toHaveLength(1);

@@ -24,12 +24,11 @@ const view = (r: TextRow) => ({
 export const consentTextHandlers = {
   // M9: scoped by uid
   'GET /api/consent-texts': (_a, req) => ({
-    items: req.app.db
+    items: (await req.app.db.rows(req.app.db
       .select()
       .from(consentTexts)
       .where(eq(consentTexts.user_id, uid(req)))
-      .orderBy(desc(consentTexts.version))
-      .all()
+      .orderBy(desc(consentTexts.version))))
       .map(view),
   }),
   // M9: scoped by uid
@@ -37,14 +36,13 @@ export const consentTextHandlers = {
     const { app } = req;
     const userId = uid(req);
     const text_hash = sha256Hex(body.body);
-    const row = app.db.transaction((tx): TextRow => {
-      const newest = tx
+    const row = await app.db.tx(async (tx): Promise<TextRow> => {
+      const newest = await tx.row(tx
         .select()
         .from(consentTexts)
         .where(eq(consentTexts.user_id, userId))
         .orderBy(desc(consentTexts.version))
-        .limit(1)
-        .get();
+        .limit(1));
       if (newest?.text_hash === text_hash) throw new AppError('CONSENT_TEXT_UNCHANGED');
       const next = {
         id: newId(),
@@ -56,7 +54,7 @@ export const consentTextHandlers = {
         created_at: reqNow(req),
       };
       // scope: next is built above with user_id: userId
-      tx.insert(consentTexts).values(next).run();
+      await tx.exec(tx.insert(consentTexts).values(next));
       return next;
     });
     audit(app, {

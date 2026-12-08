@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Opt-in: SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/perf
 // SPEC §14.6 targets: 10 000 readings / 100 000 placements, search p95 < 200 ms, bundle < 300 ms.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestServer, testServer } from '../test/harness.js';
 import { seedReadings } from './seed.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const ON = process.env.SESHATLAS_PERF === '1';
 const N = Number(process.env.SESHATLAS_PERF_READINGS ?? 10_000);
@@ -25,12 +27,12 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
   beforeAll(async () => {
     s = await testServer();
     await s.client.setup();
-    const userId = s.ctx.db.$client.prepare('SELECT id FROM users').get() as { id: string };
+    const userId = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string };
     const seeded = await seedReadings(s.ctx, userId.id, N);
     console.log(
       `seeded ${seeded.readings} readings / ${seeded.placements} placements in ${seeded.ms} ms`,
     );
-    s.ctx.db.$client.pragma('optimize');
+    sqliteClient(s.ctx.db).pragma('optimize');
   }, 600_000);
   afterAll(() => s?.close());
 
@@ -75,7 +77,7 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
 
   it('renders bundles within the target', async () => {
     const ids = (
-      s.ctx.db.$client.prepare('SELECT id FROM readings ORDER BY seq DESC LIMIT 20').all() as {
+      sqliteClient(s.ctx.db).prepare('SELECT id FROM readings ORDER BY seq DESC LIMIT 20').all() as {
         id: string;
       }[]
     ).map((r) => r.id);
@@ -107,7 +109,7 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
         ).id,
       );
     // Every 10th reading mentions the first person (bypassing the write path: perf data only).
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     const target = people[0] ?? '';
     db.prepare(
       `INSERT INTO reading_mentions (reading_id, entity_id, position)

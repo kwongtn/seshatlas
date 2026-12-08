@@ -54,7 +54,7 @@ const ownerText = async () => {
   return d.charts.find((x) => x.provider_id === 'hebrew')?.rendered_text?.en ?? '';
 };
 const storedHebrew = () =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -63,8 +63,7 @@ const storedHebrew = () =>
         eq(contextSnapshots.owner_id, entityId),
         eq(contextSnapshots.provider_id, 'hebrew'),
       ),
-    )
-    .all();
+    ));
 
 beforeAll(async () => {
   s = await testServer();
@@ -232,9 +231,9 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const copyAudits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = () =>
   c.post(`/api/entities/${entityId}/charts/copy`, {
     provider_id: 'hebrew',

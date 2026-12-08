@@ -31,11 +31,10 @@ export function personalManifest(deckId: string, doc: PersonalOverlayInput): Ove
 }
 
 export function personalOverlayRow(app: AppContext, userId: string, deckId: string) {
-  return app.db
+  return await app.db.row(app.db
     .select()
     .from(packOverlays)
-    .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, deckId)))
-    .get();
+    .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, deckId))));
 }
 
 export interface MeaningRequest {

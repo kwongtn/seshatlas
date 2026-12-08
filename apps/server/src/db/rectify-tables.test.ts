@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The MRE case tables (migration 0012, docs/handoffs/mre-contracts.md section 5): revisions go with their case,
 // and a purged person leaves the case behind with entity_id null.
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -8,11 +9,12 @@ import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { type Db, openDb } from './open.js';
 import * as s from './schema.js';
+import { sqliteClient } from './sqlite.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'seshatlas-mre-tables-'));
 const opened: Db[] = [];
 afterAll(() => {
-  for (const db of opened) db.$client.close();
+  for (const db of opened) sqliteClient(db).close();
   rmSync(dir, { recursive: true, force: true });
 });
 
@@ -21,8 +23,8 @@ const T = '2026-11-12T10:00:00+08:00';
 function fresh(name: string): Db {
   const db = openDb(join(dir, `${name}.sqlite`));
   opened.push(db);
-  db.insert(s.users).values({ id: 'u1', created_at: T, updated_at: T }).run();
-  db.insert(s.entities)
+  await db.exec(db.insert(s.users).values({ id: 'u1', created_at: T, updated_at: T }));
+  await db.exec(db.insert(s.entities)
     .values({
       id: 'e1',
       user_id: 'u1',
@@ -36,9 +38,8 @@ function fresh(name: string): Db {
       is_client: false,
       created_at: T,
       updated_at: T,
-    })
-    .run();
-  db.insert(s.rectificationCases)
+    }));
+  await db.exec(db.insert(s.rectificationCases)
     .values({
       id: 'c1',
       user_id: 'u1',
@@ -58,9 +59,8 @@ function fresh(name: string): Db {
       updated_at: T,
       updated_ms: 1,
       deleted_at: null,
-    })
-    .run();
-  db.insert(s.rectificationCaseRevisions)
+    }));
+  await db.exec(db.insert(s.rectificationCaseRevisions)
     .values({
       id: 'r1',
       case_id: 'c1',
@@ -74,16 +74,15 @@ function fresh(name: string): Db {
       },
       reason: 'leave',
       created_at: T,
-    })
-    .run();
+    }));
   return db;
 }
 
 describe('MRE case tables', () => {
   it('deleting a case removes its revisions (cascade)', () => {
     const db = fresh('cascade');
-    db.delete(s.rectificationCases).where(eq(s.rectificationCases.id, 'c1')).run();
-    expect(db.select().from(s.rectificationCaseRevisions).all()).toEqual([]);
+    await db.exec(db.delete(s.rectificationCases).where(eq(s.rectificationCases.id, 'c1')));
+    expect(await db.rows(db.select().from(s.rectificationCaseRevisions))).toEqual([]);
   });
 
   it('a revision number is unique per case', () => {
@@ -102,18 +101,17 @@ describe('MRE case tables', () => {
       reason: null,
       created_at: T,
     };
-    expect(() => db.insert(s.rectificationCaseRevisions).values(again).run()).toThrow(/UNIQUE/);
+    expect(() => await db.exec(db.insert(s.rectificationCaseRevisions).values(again))).toThrow(/UNIQUE/);
   });
 
   it('deleting the person sets the case entity_id to null and keeps the case', () => {
     const db = fresh('purge');
-    db.delete(s.entities).where(eq(s.entities.id, 'e1')).run();
+    await db.exec(db.delete(s.entities).where(eq(s.entities.id, 'e1')));
     expect(
-      db
+      await db.row(db
         .select({ entity_id: s.rectificationCases.entity_id, title: s.rectificationCases.title })
         .from(s.rectificationCases)
-        .where(eq(s.rectificationCases.id, 'c1'))
-        .get(),
+        .where(eq(s.rectificationCases.id, 'c1'))),
     ).toEqual({ entity_id: null, title: 'Case' });
   });
 });

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Entity-transfer export (ET.1, ADR-0117): the related set, the zip, the placeholders and the leak test of
 // docs/handoffs/et-contracts.md section 3.2, the audit row and the cross-user answers.
 import { createHash } from 'node:crypto';
@@ -35,6 +36,7 @@ import { parseReadingFile } from '../../mirror/format.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../../test/harness.js';
 import { overLimits } from './export.js';
 import { placeholderId } from './placeholders.js';
+import { sqliteClient } from '../../db/sqlite.js';
 
 const KEY = Buffer.alloc(32, 7);
 // Trigrams that appear nowhere else in the zip, so a scan for them is a scan for the person.
@@ -56,7 +58,7 @@ beforeAll(async () => {
   s = await testServer({ SESHATLAS_FIELD_KEY: KEY.toString('base64') });
   c = s.client;
   await c.setup();
-  owner = s.ctx.db.$client.prepare('SELECT id FROM users').pluck().get() as string;
+  owner = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').pluck().get() as string;
   const db = s.ctx.db;
 
   id.R = await create({
@@ -112,7 +114,7 @@ beforeAll(async () => {
   const gone = await story(id.root as string, `Trashed story naming ${R.alias}.`);
   await c.ok(c.delete(`/api/stories/${gone.id}`));
   await story(id.B as string, `Finch story with ${R.pseudonym}.`);
-  db.update(entities)
+  await db.exec(db.update(entities)
     .set({
       client: {
         contact: encryptField(KEY, 'finch@contact.example'),
@@ -128,9 +130,8 @@ beforeAll(async () => {
         note: `Agreed after ${R.alias} spoke`,
       },
     })
-    .where(eq(entities.id, id.B as string))
-    .run();
-  db.insert(consentRecords)
+    .where(eq(entities.id, id.B as string)));
+  await db.exec(db.insert(consentRecords)
     .values({
       id: newId(),
       entity_id: id.B as string,
@@ -142,8 +143,7 @@ beforeAll(async () => {
       text_hash: null,
       channel: null,
       created_at: '2026-09-01T10:00:00+08:00',
-    })
-    .run();
+    }));
 
   // r1: the root asks about R, with R in every field a reading has.
   reading.r1 = await read({
@@ -158,16 +158,14 @@ beforeAll(async () => {
       { role: 'position', position_key: 'p1', card_ref: 'rws-1909/pentacles-08', sequence: 1 },
     ],
   });
-  db.update(readings)
+  await db.exec(db.update(readings)
     .set({
       cast: { note: `${R.alias} cast note`, lines: [7, 8, 9] },
     })
-    .where(eq(readings.id, reading.r1 as string))
-    .run();
-  db.update(placements)
+    .where(eq(readings.id, reading.r1 as string)));
+  await db.exec(db.update(placements)
     .set({ note: `${R.name} card note` })
-    .where(eq(placements.reading_id, reading.r1 as string))
-    .run();
+    .where(eq(placements.reading_id, reading.r1 as string)));
   const made = await c.ok<{ interpretation: { id: string } }>(
     c.post(`/api/readings/${reading.r1}/interpretations`, {
       channel: 'manual',
@@ -176,7 +174,7 @@ beforeAll(async () => {
     201,
   );
   id.interpretation = made.interpretation.id;
-  db.update(interpretations)
+  await db.exec(db.update(interpretations)
     .set({
       author: {
         type: 'llm',
@@ -196,8 +194,7 @@ beforeAll(async () => {
       },
       trailer_error: `no ${R.alias}`,
     })
-    .where(eq(interpretations.id, id.interpretation))
-    .run();
+    .where(eq(interpretations.id, id.interpretation)));
   await c.ok(
     c.post(`/api/interpretations/${id.interpretation}/predictions`, {
       text: `${R.name} calls on Friday.`,
@@ -237,12 +234,11 @@ beforeAll(async () => {
     created_at: '2026-10-31T18:00:00+08:00',
     deleted_at: null,
   });
-  db.insert(attachments)
+  await db.exec(db.insert(attachments)
     .values([
       photoRow('reading', reading.r1 as string, `${R.name} at the door`),
       photoRow('interpretation', id.interpretation as string, `${R.alias} again`),
-    ])
-    .run();
+    ]));
 
   // r2: R was the querent first (revision 1 names R and the old question), then the root took over.
   reading.r2 = await read({
@@ -269,7 +265,7 @@ beforeAll(async () => {
     question: `Session of Kay about @Rowan Pike and ${R.name}`,
     mentions: [id.root],
   });
-  db.update(readings)
+  await db.exec(db.update(readings)
     .set({
       kind: 'session',
       session: {
@@ -281,8 +277,7 @@ beforeAll(async () => {
         client_visible_summary: `${R.name} summary for Kay`,
       },
     })
-    .where(eq(readings.id, reading.session as string))
-    .run();
+    .where(eq(readings.id, reading.session as string)));
   // Left behind: a trashed reading and an unrelated one.
   reading.trashed = await read({ question: 'Trashed one', mentions: [id.root] });
   await c.ok(c.delete(`/api/readings/${reading.trashed}`));
@@ -619,16 +614,15 @@ describe('POST /api/entities/:id/transfer/export', () => {
   });
 
   it('records the export by counts and the hash only: no name, no text, no placeholder name', async () => {
-    const before = s.ctx.db.select().from(auditEvents).all().length;
+    const before = (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length;
     const res = await post(id.root as string, choose());
     const zip = new Uint8Array(await res.arrayBuffer());
-    const events = s.ctx.db
+    const events = (await s.ctx.db.rows(s.ctx.db
       .select()
-      .from(auditEvents)
-      .all()
+      .from(auditEvents)))
       .filter((e) => e.action === 'entity.transfer_export');
     const last = events.at(-1);
-    expect(s.ctx.db.select().from(auditEvents).all().length).toBe(before + 1);
+    expect((await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length).toBe(before + 1);
     expect(last).toMatchObject({
       actor: 'user',
       target_type: 'entity',
@@ -673,7 +667,7 @@ describe('what the export refuses or counts', () => {
       question: 'Only a session mentions @Host Sessions',
       mentions: [host],
     });
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(readings)
       .set({
         kind: 'session',
@@ -686,8 +680,7 @@ describe('what the export refuses or counts', () => {
           client_visible_summary: 'what the client was told',
         },
       })
-      .where(eq(readings.id, session))
-      .run();
+      .where(eq(readings.id, session)));
     expect(await related(host)).toEqual({
       entities: [],
       readings: 0,
@@ -712,7 +705,7 @@ describe('what the export refuses or counts', () => {
       question: 'About Quentin Brisbane',
     });
     const setCast = (cast: Record<string, unknown>) =>
-      s.ctx.db.update(readings).set({ cast }).where(eq(readings.id, mine)).run();
+      await s.ctx.db.exec(s.ctx.db.update(readings).set({ cast }).where(eq(readings.id, mine)));
     const skipped = async (name: string) => {
       const res = await post(host, { related: { [q]: { mode: 'placeholder', name } } });
       expect(res.status).toBe(200);
@@ -739,16 +732,15 @@ describe('what the export refuses or counts', () => {
 
   it('refuses what the importer would refuse, with the importer’s own answer', async () => {
     const host = await create({ type: 'person', name: 'Host Big' });
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(entities)
       .set({ summary: 'x'.repeat(TRANSFER_LIMITS.text_bytes + 1) })
-      .where(eq(entities.id, host))
-      .run();
-    const audits = s.ctx.db.select().from(auditEvents).all().length;
+      .where(eq(entities.id, host)));
+    const audits = (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length;
     const res = await post(host, {});
     expect(res.status).toBe(422);
     expect(((await res.json()) as { code: string }).code).toBe('TRANSFER_INVALID');
-    expect(s.ctx.db.select().from(auditEvents).all().length).toBe(audits);
+    expect((await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length).toBe(audits);
   });
 
   it('measures files, each text file, all text, each photo and everything against TRANSFER_LIMITS', () => {
@@ -790,10 +782,9 @@ describe('cross-user', () => {
     expect(z.everything).not.toContain(mine2.id);
     // Nothing of the owner's was written for the attacker.
     expect(
-      s.ctx.db
+      (await s.ctx.db.rows(s.ctx.db
         .select()
-        .from(auditEvents)
-        .all()
+        .from(auditEvents)))
         .filter((e) => e.user_id === other.userId && e.action === 'entity.transfer_export'),
     ).toEqual([]);
   });

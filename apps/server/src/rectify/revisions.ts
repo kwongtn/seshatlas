@@ -22,11 +22,10 @@ const summaryOf = (r: RevisionRow) => ({
 });
 
 const revisionRow = (tx: Exec, caseId: string, revision: number): RevisionRow => {
-  const r = tx
+  const r = await tx.row(tx
     .select()
     .from(revisions)
-    .where(and(eq(revisions.case_id, caseId), eq(revisions.revision, revision)))
-    .get();
+    .where(and(eq(revisions.case_id, caseId), eq(revisions.revision, revision))));
   if (!r) throw notFound('Revision');
   return r;
 };
@@ -42,12 +41,11 @@ export const revisionsHandlers = {
   // shortcut: each snapshot is parsed for its counts (no JSON query is allowed); at most max_revisions_per_case rows, upgrade if lists get slow.
   'GET /api/rectify/cases/:id/revisions': async ({ params }, req) => {
     const row = await ownCase(req, params.id);
-    const items = req.app.db
+    const items = (await req.app.db.rows(req.app.db
       .select()
       .from(revisions)
       .where(eq(revisions.case_id, row.id))
-      .orderBy(desc(revisions.revision))
-      .all()
+      .orderBy(desc(revisions.revision))))
       .map(summaryOf);
     return { items };
   },
@@ -55,7 +53,7 @@ export const revisionsHandlers = {
   'POST /api/rectify/cases/:id/revisions': async ({ params, body }, req) => {
     const { app } = req;
     const row = await ownCase(req, params.id, { live: true });
-    return app.db.transaction((tx) => {
+    return await app.db.tx(async (tx) => {
       const n = writeRevision(app, tx, liveRow(tx, uid(req), row.id), body.reason);
       return summaryOf(revisionRow(tx, row.id, n));
     });
@@ -70,12 +68,12 @@ export const revisionsHandlers = {
   'POST /api/rectify/cases/:id/revisions/:revision/restore': async ({ params }, req) => {
     const { app } = req;
     const row = await ownCase(req, params.id, { live: true });
-    const out = app.db.transaction((tx) => {
+    const out = await app.db.tx(async (tx) => {
       const snap: CaseRevisionSnapshot = revisionRow(tx, row.id, params.revision).snapshot;
       // The snapshot is read first: keeping the current state may drop the oldest `leave` revision, which could be this one.
       writeRevision(app, tx, liveRow(tx, uid(req), row.id), 'before_restore');
       // scope: by id after ownCase(req, id, { live: true })
-      tx.update(cases)
+      await tx.exec(tx.update(cases)
         .set({
           answers: snap.answers,
           settings: snap.settings,
@@ -87,8 +85,7 @@ export const revisionsHandlers = {
           updated_at: reqNow(req),
           updated_ms: app.clock(),
         })
-        .where(eq(cases.id, row.id))
-        .run();
+        .where(eq(cases.id, row.id)));
       const after = caseRow(tx, row.id);
       if (!after) throw notFound('Case');
       return after;

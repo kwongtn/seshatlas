@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Builders of entity-transfer zips for tests (ET.2): hand-built, in the layout of docs/handoffs/et-contracts.md section 2,
 // with the mirror's renderers. A test says what the zip holds (including what a hostile file would hold) and gets bytes.
 import { createHash } from 'node:crypto';
@@ -317,6 +318,7 @@ import { is } from 'drizzle-orm';
 import { SQLiteTable } from 'drizzle-orm/sqlite-core';
 import * as schema from '../../db/schema.js';
 import type { TestClient, TestServer } from '../../test/harness.js';
+import { sqliteClient } from '../../db/sqlite.js';
 
 export function importForm(
   bytes: Uint8Array,
@@ -364,9 +366,9 @@ export function dump(s: TestServer): Record<string, unknown[]> {
   const out: Record<string, unknown[]> = {};
   for (const [name, t] of Object.entries(schema))
     if (is(t, SQLiteTable) && name !== 'sessions')
-      out[name] = s.ctx.db.select().from(t).all() as unknown[];
+      out[name] = await s.ctx.db.rows(s.ctx.db.select().from(t)) as unknown[];
   for (const fts of ['entities_fts', 'readings_fts'])
-    out[fts] = s.ctx.db.$client.prepare(`SELECT rowid, * FROM ${fts}`).all();
+    out[fts] = sqliteClient(s.ctx.db).prepare(`SELECT rowid, * FROM ${fts}`).all();
   return out;
 }
 

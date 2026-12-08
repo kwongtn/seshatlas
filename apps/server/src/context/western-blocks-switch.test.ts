@@ -42,7 +42,7 @@ const HEAD = { lots: 'Lots', patterns: 'Aspect patterns', parallels: 'Declinatio
 const tag = async (path = `/api/entities/${f.entityId}/charts?as_of=${AS_OF}`) =>
   (await f.c.get(path)).headers.get('etag') ?? '';
 const stored = (entityId = f.entityId) =>
-  f.s.ctx.db
+  await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -51,8 +51,7 @@ const stored = (entityId = f.entityId) =>
         eq(contextSnapshots.owner_id, entityId),
         eq(contextSnapshots.provider_id, 'western-astrology'),
       ),
-    )
-    .all();
+    ));
 /** What the three blocks add to the options and labels of a payload. */
 const KEYS = ['lots', 'lot_set', 'sect_rule', 'patterns', 'parallels', 'fixed_stars', 'star_set'];
 const blockKeysOf = (o: Record<string, unknown> | undefined) =>

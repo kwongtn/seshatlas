@@ -330,7 +330,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       ),
     );
   const notImported = () =>
-    expect(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'kp-alt')).all()).toHaveLength(0);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'kp-alt')))).toHaveLength(0);
   let person: EntityView;
   beforeAll(async () => {
     person = await make('Option Olive', born(PROBE));
@@ -453,7 +453,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     const own = (await chart(person.id))?.payload as KpPayload | null;
     expect(own?.pack).toMatchObject({ pack: 'kp-alt@1.0.0', school: 'alt-school' });
     // the pack goes away behind the person's back (a restored mirror, a removed folder): the built-in stands in
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'kp-alt')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'kp-alt')));
     s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('SCHOOL_UNKNOWN', 'school_unknown'));
     const view = await c.ok<{
@@ -494,7 +494,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         ['CHART_SCHOOL_UNKNOWN', '/body/charts/kp/school'],
       ]);
       // the pack is gone behind the person's back: the saved value is stale, and a save that does not touch it goes through
-      s.ctx.db.delete(packs).where(eq(packs.pack_id, 'kp-alt')).run();
+      await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'kp-alt')));
       s.ctx.packs.reload();
       const cur = await settings();
       const other = await c.put('/api/settings', {
@@ -511,9 +511,9 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess', async () => {
-    const before = s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'kp-default')).all();
+    const before = await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'kp-default')));
     expect(before).toHaveLength(1);
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'kp-default')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'kp-default')));
     s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
@@ -528,7 +528,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         'kp',
       ]);
     } finally {
-      for (const row of before) s.ctx.db.insert(packs).values(row).run();
+      for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
       s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');

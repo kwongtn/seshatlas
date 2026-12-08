@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // "Download my data" (MU.5a, docs/handoffs/mu-contracts.md sections 3.14 and 5): GET /api/me/export and seshatctl users export.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { seedAccount, textOf } from '../mirror/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportAccountToDir } from './export.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {
@@ -15,7 +17,7 @@ beforeEach(async () => {
 afterEach(() => s.close());
 
 const audit = (action: string) =>
-  s.ctx.db.$client
+  sqliteClient(s.ctx.db)
     .prepare(
       'SELECT user_id, actor, target_type, details, created_at FROM audit_events WHERE action = ?',
     )
@@ -105,7 +107,7 @@ describe('seshatctl users export', () => {
   it('writes the same files to a new directory, for any account, and records it as the operator’s', async () => {
     const bea = await s.addUser({ name: 'Bea' });
     const mine = await seedAccount(bea, 'B', 2);
-    s.ctx.db.$client.prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
+    sqliteClient(s.ctx.db).prepare("UPDATE users SET status = 'disabled' WHERE username = 'bea'").run();
     await seedAccount(s.client, 'A', 1);
     const dir = join(s.dir, 'handover');
     const counts = await exportAccountToDir(s.ctx, 'Bea', dir);

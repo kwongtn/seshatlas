@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Per-entity export (SPEC P7, §13): one zip with everything about the entity, nothing else.
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -11,6 +12,7 @@ import { parse } from 'yaml';
 import { attachmentPath } from '../attachments/files.js';
 import { attachments, auditEvents } from '../db/schema.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let alex: string;
@@ -67,11 +69,11 @@ beforeAll(async () => {
   const file = attachmentPath(s.ctx, sha, 'webp');
   await mkdir(join(file, '..'), { recursive: true });
   await writeFile(file, photo);
-  s.ctx.db
+  await s.ctx.db.exec(s.ctx.db
     .insert(attachments)
     .values({
       id: newId(),
-      user_id: s.ctx.db.$client.prepare('SELECT id FROM users').pluck().get() as string,
+      user_id: sqliteClient(s.ctx.db).prepare('SELECT id FROM users').pluck().get() as string,
       owner_type: 'reading',
       owner_id: readingIds.querent,
       kind: 'photo',
@@ -85,8 +87,7 @@ beforeAll(async () => {
       exif_stripped: true,
       created_at: '2026-10-31T18:00:00+08:00',
       deleted_at: null,
-    })
-    .run();
+    }));
 }, 60_000);
 afterAll(() => s?.close());
 
@@ -146,10 +147,9 @@ describe('GET /api/entities/:id/export', () => {
     );
     expect(Buffer.from(again).equals(Buffer.from(zip))).toBe(true); // same data, same bytes
 
-    const events = s.ctx.db
+    const events = (await s.ctx.db.rows(s.ctx.db
       .select()
-      .from(auditEvents)
-      .all()
+      .from(auditEvents)))
       .filter((e) => e.action === 'entity.export');
     expect(events).toHaveLength(2);
     expect(events[0]).toMatchObject({ target_type: 'entity', target_id: alex, actor: 'user' });

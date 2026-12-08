@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // What leaves through MCP is on the record, and the record holds no content (P7, SPEC §10.5, §11.1): one
 // ExportRecord per content-bearing response, one AuditEvent per call, nothing about the text in either, and
 // no log line with a token, a question or a name.
@@ -19,6 +20,7 @@ import {
   scopesExcept,
   sha256,
 } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const lines: string[] = [];
 let srv: TestServer;
@@ -552,12 +554,12 @@ describe('logs', () => {
       body: `grant_type=refresh_token&client_id=${oauth.client_id}&refresh_token=stolen-${oauth.refresh_token}`,
     });
     // A stored value that cannot be read: the server fails, and the log may say so but not what was stored.
-    const row = srv.ctx.db.$client
+    const row = sqliteClient(srv.ctx.db)
       .prepare(
         "SELECT id FROM interpretations WHERE reading_id = ? AND status = 'accepted' LIMIT 1",
       )
       .get(w.rAlex) as { id: string };
-    srv.ctx.db.$client
+    sqliteClient(srv.ctx.db)
       .prepare('UPDATE interpretations SET structured = ? WHERE id = ?')
       .run('{"summary": "Alexandra Quill is {broken', row.id);
     const broken = await callTool(srv.app, local.token, 'get_reading', {

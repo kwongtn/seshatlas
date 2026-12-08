@@ -8,15 +8,14 @@ import { auditEvents } from '../db/schema.js';
 import { writeAudit } from './audit.js';
 
 function pendingReset(db: Exec, userId: string): { id: string; created_at: string } | undefined {
-  const last = db
+  const last = await db.row(db
     .select({ id: auditEvents.id, created_at: auditEvents.created_at })
     .from(auditEvents)
     .where(and(eq(auditEvents.user_id, userId), eq(auditEvents.action, 'account.reset')))
     .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
-    .limit(1)
-    .get();
+    .limit(1));
   if (!last) return undefined;
-  const seen = db
+  const seen = await db.row(db
     .select({ id: auditEvents.id })
     .from(auditEvents)
     .where(
@@ -26,8 +25,7 @@ function pendingReset(db: Exec, userId: string): { id: string; created_at: strin
         eq(auditEvents.target_id, last.id),
       ),
     )
-    .limit(1)
-    .get();
+    .limit(1));
   return seen ? undefined : last;
 }
 

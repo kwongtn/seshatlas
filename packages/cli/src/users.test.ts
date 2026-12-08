@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // seshatctl users on a temp data directory, run as a real process (tsx): list, disable, enable, reset, delete, and the way back in
 // when no administrator is left.
 import { execFile } from 'node:child_process';
@@ -37,7 +38,7 @@ const NAMES: Record<string, string> = { ada: 'Secret Ada', cy: 'Secret Cy', bea:
 
 /** Accounts straight into the file (an operator tool has no login to go through). */
 function seed(app: AppContext) {
-  const raw = app.db.$client;
+  const raw = sqliteClient(app.db);
   const at = '2026-10-31T10:00:00+08:00';
   const add = (
     id: string,
@@ -93,7 +94,7 @@ beforeAll(async () => {
   seed(app);
   closeDataDir(app);
   const again = await openDataDir(dir, { SESHATLAS_ENV: 'test', SESHATLAS_LOG_LEVEL: 'silent' });
-  db = again.db.$client; // read through one handle for the whole file (WAL: it sees the commands' writes)
+  db = sqliteClient(again.db); // read through one handle for the whole file (WAL: it sees the commands' writes)
 }, 60_000);
 afterAll(async () => {
   db?.close();

@@ -73,11 +73,10 @@ function freshPseudonym(
 }
 
 function writeAliases(tx: Exec, id: string, aliases: readonly string[]): void {
-  tx.delete(entityAliases).where(eq(entityAliases.entity_id, id)).run();
+  await tx.exec(tx.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
-    tx.insert(entityAliases)
-      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position })))
-      .run();
+    await tx.exec(tx.insert(entityAliases)
+      .values(aliases.map((alias, position) => ({ entity_id: id, alias, position }))));
 }
 
 /** Writes the entries: creates first (links wait until every row exists), then the merges. Returns the ids to re-index. */
@@ -107,7 +106,7 @@ function writeEntities(
     const e = p.incoming;
     const id = p.finalId;
     const pseudonym = freshPseudonym(tx, userId, e.type, taken);
-    tx.insert(entities)
+    await tx.exec(tx.insert(entities)
       .values({
         id,
         user_id: userId,
@@ -131,25 +130,23 @@ function writeEntities(
         created_at: e.created_at,
         updated_at: e.updated_at,
         deleted_at: null,
-      })
-      .run();
+      }));
     writeAliases(tx, id, c.aliases);
-    for (const s of c.stories) tx.insert(entityStories).values(s).run();
-    for (const r of c.consents) tx.insert(consentRecords).values(r).run();
+    for (const s of c.stories) await tx.exec(tx.insert(entityStories).values(s));
+    for (const r of c.consents) await tx.exec(tx.insert(consentRecords).values(r));
     indexed.add(id);
   }
   for (const p of planned)
     if (p.create && p.finalId)
       for (const [position, l] of p.create.links.entries())
-        tx.insert(entityLinks)
+        await tx.exec(tx.insert(entityLinks)
           .values({
             entity_id: p.finalId,
             target_id: l.target_id,
             relation: l.relation,
             note: l.note,
             position,
-          })
-          .run();
+          }));
 
   for (const p of planned) {
     if (!p.merge?.result.changed) continue;
@@ -170,32 +167,28 @@ function writeEntities(
       ...(r.patch.privacy_class !== undefined ? { privacy_class: r.patch.privacy_class } : {}),
       updated_at: now,
     };
-    tx.update(entities)
+    await tx.exec(tx.update(entities)
       .set(set)
-      .where(and(eq(entities.id, id), eq(entities.user_id, userId)))
-      .run();
+      .where(and(eq(entities.id, id), eq(entities.user_id, userId))));
     if (r.aliasesChanged) writeAliases(tx, id, r.next.aliases);
     for (const s of r.storyAdds)
-      tx.insert(entityStories)
-        .values({ ...s, entity_id: id })
-        .run();
+      await tx.exec(tx.insert(entityStories)
+        .values({ ...s, entity_id: id }));
     for (const s of r.storyEdits)
-      tx.update(entityStories)
+      await tx.exec(tx.update(entityStories)
         .set({ date: s.date, text: s.text, tags: s.tags, updated_at: now })
-        .where(and(eq(entityStories.id, s.id), eq(entityStories.entity_id, id)))
-        .run();
+        .where(and(eq(entityStories.id, s.id), eq(entityStories.entity_id, id))));
     for (const l of r.linkAdds)
-      tx.insert(entityLinks)
+      await tx.exec(tx.insert(entityLinks)
         .values({
           entity_id: id,
           target_id: l.target_id,
           relation: l.relation,
           note: l.note,
           position: l.position,
-        })
-        .run();
+        }));
     for (const l of r.linkNotes)
-      tx.update(entityLinks)
+      await tx.exec(tx.update(entityLinks)
         .set({ note: l.note })
         .where(
           and(
@@ -203,8 +196,7 @@ function writeEntities(
             eq(entityLinks.target_id, l.target_id),
             eq(entityLinks.relation, l.relation),
           ),
-        )
-        .run();
+        ));
     indexed.add(id);
     if (r.patch.name !== undefined || r.aliasesChanged) renamed.add(id);
   }
@@ -297,15 +289,14 @@ export async function commitPlan(
         if (!had) created.push({ sha: f.sha, ext: f.ext });
       }
       // Nothing awaits from here to the end of the transaction.
-      app.db.transaction((tx) => {
+      await app.db.tx(async (tx) => {
         // The plan was made before the awaits above: a target trashed or removed meanwhile is refused, not written to.
         for (const p of work.entities)
           if (p.merge) {
-            const t = tx
+            const t = await tx.row(tx
               .select({ deleted_at: entities.deleted_at })
               .from(entities)
-              .where(and(eq(entities.id, p.merge.target.id), eq(entities.user_id, userId)))
-              .get();
+              .where(and(eq(entities.id, p.merge.target.id), eq(entities.user_id, userId))));
             if (!t || t.deleted_at !== null)
               throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED });
           }
@@ -330,7 +321,7 @@ export async function commitPlan(
           work.readings.flatMap((r) => r.attachments),
         );
         for (const r of work.readings) reindexReading(app, tx, r.front.id);
-        tx.insert(auditEvents)
+        await tx.exec(tx.insert(auditEvents)
           .values({
             id: newId(),
             user_id: userId,
@@ -350,8 +341,7 @@ export async function commitPlan(
               sha256: work.zipSha256,
             },
             created_at: now,
-          })
-          .run();
+          }));
       });
     });
   } catch (e) {

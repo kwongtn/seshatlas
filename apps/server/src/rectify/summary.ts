@@ -24,11 +24,10 @@ export const summaryHandlers = {
     if (Buffer.byteLength(JSON.stringify(body)) > RECTIFY_LIMITS.max_summary_bytes)
       throw new AppError('PAYLOAD_TOO_LARGE');
     // scope: by id after ownCase(req, id, { live: true })
-    req.app.db
+    await req.app.db.exec(req.app.db
       .update(rectificationCases)
       .set({ summary: body, input_hash: body.input_hash })
-      .where(and(eq(rectificationCases.id, row.id), isNull(rectificationCases.deleted_at)))
-      .run();
+      .where(and(eq(rectificationCases.id, row.id), isNull(rectificationCases.deleted_at))));
     return { updated_at: row.updated_at };
   },
 } satisfies Partial<Handlers>;

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The `spellings` of an entity through the mirror (MM.3c.1; SPEC P5, 5.9): they survive an export and an import byte for
 // byte, nothing is written for an entity without them, and a file that holds one that breaks the rules is refused (as is
 // any key the strict Entity does not know: an older build cannot read a newer mirror that carries `spellings`).
@@ -11,6 +12,7 @@ import { type TestServer, testServer } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { MirrorError } from './format.js';
 import { importMirror } from './import.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let a: TestServer;
 let b: TestServer;
@@ -28,7 +30,7 @@ const entityFiles = async (root: string) =>
     ),
   );
 const rows = (s: TestServer) =>
-  s.ctx.db.$client.prepare('SELECT id, type, spellings FROM entities ORDER BY id').all();
+  sqliteClient(s.ctx.db).prepare('SELECT id, type, spellings FROM entities ORDER BY id').all();
 const front = (files: [string, string][], name: string) => {
   const text = files.find(([, t]) => t.includes(`name: ${name}`))?.[1] ?? '';
   return parse(text.slice(4, text.indexOf('\n---\n', 3))) as Record<string, unknown>;
@@ -124,7 +126,7 @@ describe('a file that is wrong', () => {
   it('removes the points of a Hebrew spelling that a person typed into the file by hand', async () => {
     const hand = await tampered((t) => t.replace('\nname:', '\nspellings:\n  hebrew: שָׁלוֹם\nname:'));
     await importMirror(c.ctx, hand);
-    const stored = c.ctx.db.$client
+    const stored = sqliteClient(c.ctx.db)
       .prepare("SELECT spellings FROM entities WHERE name = 'No Spelling'")
       .pluck()
       .get() as string;

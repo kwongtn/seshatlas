@@ -53,7 +53,7 @@ export const peopleHandlers = {
     const at = reqNow(req);
     assertRoom(app, app.db); // with SESHATLAS_MAX_USERS=1 the feature is off, whatever else is wrong with the request
     if (body.role === 'admin') await stepUp(req, body.passphrase);
-    const issued = app.db.transaction((tx) => {
+    const issued = await app.db.tx(async (tx) => {
       assertRoom(app, tx);
       assertInviteSlot(tx, app.clock());
       const i = issueLink(tx, {
@@ -85,12 +85,11 @@ export const peopleHandlers = {
   },
 
   'GET /api/people/invites': (_i, req) => ({
-    items: req.app.db
+    items: (await req.app.db.rows(req.app.db
       .select()
       .from(invites)
       .orderBy(desc(invites.id))
-      .limit(200)
-      .all()
+      .limit(200)))
       .filter((r) => kindOf(r.id) === 'invite')
       .slice(0, 50)
       .map((r) => inviteView(req, r)),
@@ -99,14 +98,13 @@ export const peopleHandlers = {
   'DELETE /api/people/invites/:id': ({ params }, req) => {
     const { app } = req;
     const adminId = uid(req);
-    app.db.transaction((tx) => {
-      const r = tx.select().from(invites).where(eq(invites.id, params.id)).get();
+    await app.db.tx(async (tx) => {
+      const r = await tx.row(tx.select().from(invites).where(eq(invites.id, params.id)));
       if (!r || kindOf(r.id) !== 'invite' || r.used_at || r.revoked_at)
         throw new AppError('NOT_FOUND', { detail: 'Invitation not found' });
-      tx.update(invites)
+      await tx.exec(tx.update(invites)
         .set({ revoked_at: reqNow(req) })
-        .where(eq(invites.id, r.id))
-        .run();
+        .where(eq(invites.id, r.id)));
       writeAudit(tx, app, {
         userId: adminId,
         action: 'invite.revoked',
@@ -129,7 +127,7 @@ export const peopleHandlers = {
     const before = accountById(app.db, params.id);
     if (!before) throw notFound();
     if (body.role !== undefined && body.role !== before.role) await stepUp(req, body.passphrase);
-    app.db.transaction((tx) => {
+    await app.db.tx(async (tx) => {
       const u = accountById(tx, params.id);
       if (!u) throw notFound();
       const role = body.role ?? u.role;
@@ -140,10 +138,9 @@ export const peopleHandlers = {
       if (status === 'active' && u.status === 'disabled') assertRoom(app, tx);
       const quota = body.quota_bytes === undefined ? u.quota_bytes : body.quota_bytes;
       if (role === u.role && status === u.status && quota === u.quota_bytes) return;
-      tx.update(users)
+      await tx.exec(tx.update(users)
         .set({ role, status, quota_bytes: quota, updated_at: reqNow(req) })
-        .where(eq(users.id, u.id))
-        .run();
+        .where(eq(users.id, u.id)));
       const act = (action: string, details = {}) =>
         auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
       if (quota !== u.quota_bytes) act('account.quota_changed', { from: u.quota_bytes, to: quota });
@@ -170,7 +167,7 @@ export const peopleHandlers = {
       });
     // A reset link is a way into the account, so it asks for the passphrase like a role change: a stolen cookie is not enough (MU.6b).
     await stepUp(req, body.passphrase);
-    const issued = app.db.transaction((tx) => {
+    const issued = await app.db.tx(async (tx) => {
       const i = issueReset(tx, req, adminId, target.id);
       auditAdminAction(tx, app, {
         adminId,

@@ -191,9 +191,9 @@ async function configure(
   );
 }
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
 const body = (chart: string, over: Over = {}) => ({
@@ -603,7 +603,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
     return join(s.ctx.paths.data, d.row.dir);
   };
   const flip = (id: string, enabled: boolean) => {
-    s.ctx.db.update(packs).set({ enabled }).where(eq(packs.pack_id, id)).run();
+    await s.ctx.db.exec(s.ctx.db.update(packs).set({ enabled }).where(eq(packs.pack_id, id)));
     s.ctx.packs.reload();
   };
 
@@ -766,14 +766,13 @@ describe('the file name, the style family, the slot and the budget', () => {
 
   it('the pack is coloured by the style the person chose for its family (cycles), and one that is gone falls back to the default and says so', async () => {
     await configure(OPEN_WITH_PLACE);
-    const userId = s.ctx.db.select().from(settings).all()[0]?.user_id as string;
+    const userId = (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
     const force = (chart_styles: Record<string, string>) => {
-      const row = s.ctx.db.select().from(settings).where(eq(settings.user_id, userId)).get();
-      s.ctx.db
+      const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId)));
+      await s.ctx.db.exec(s.ctx.db
         .update(settings)
         .set({ data: { ...row?.data, chart_styles } as never })
-        .where(eq(settings.user_id, userId))
-        .run();
+        .where(eq(settings.user_id, userId)));
     };
     const pack = EXAMPLE_PACKS[0];
     try {

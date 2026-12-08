@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The size cap of "Download my data" (MU.5a): over it the route answers 413 EXPORT_TOO_LARGE and the operator exports with seshatctl.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { seedAccount } from '../mirror/testing.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { exportAccountToDir } from './export.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 vi.mock('@seshatlas/core', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@seshatlas/core')>()),
@@ -21,7 +23,7 @@ it('answers 413 EXPORT_TOO_LARGE over the cap, writes nothing, frees the slot, a
   const res = await s.client.get('/api/me/export');
   expect(res.status).toBe(413);
   expect(await res.json()).toMatchObject({ code: 'EXPORT_TOO_LARGE', status: 413 });
-  const rows = s.ctx.db.$client
+  const rows = sqliteClient(s.ctx.db)
     .prepare("SELECT 1 FROM audit_events WHERE action = 'account.export'")
     .all();
   expect(rows).toEqual([]);

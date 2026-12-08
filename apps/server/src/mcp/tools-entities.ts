@@ -76,12 +76,11 @@ function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitiv
     relationship: redactNullable(red.text, row.relationship),
   };
   if (profile === 'strip') return { view: base, linked: [] as string[] };
-  const links = app.db
+  const links = (await app.db.rows(app.db
     .select()
     .from(entityLinks)
     .where(eq(entityLinks.entity_id, row.id))
-    .orderBy(asc(entityLinks.position))
-    .all()
+    .orderBy(asc(entityLinks.position))))
     .flatMap((l) => {
       if (ctx.hidden.includes(l.target_id)) return [];
       const g = profileFor(ctx, [l.target_id]);

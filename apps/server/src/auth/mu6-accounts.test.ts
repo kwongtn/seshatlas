@@ -63,7 +63,7 @@ const problem = async (res: Response) => ({
   status: res.status,
   code: ((await res.json()) as { code: string }).code,
 });
-const accounts = () => s.ctx.db.select().from(users).all();
+const accounts = () => await s.ctx.db.rows(s.ctx.db.select().from(users));
 
 describe('single use holds under a race (T2)', () => {
   it('five browsers present one invitation at the same instant: one account, one winner, one audit line', async () => {
@@ -82,17 +82,17 @@ describe('single use holds under a race (T2)', () => {
 
     expect(accounts()).toHaveLength(2); // Ada and one winner
     const winner = answers.findIndex((a) => a.status === 201);
-    const row = s.ctx.db.select().from(invites).where(eq(invites.id, inv.id)).get();
+    const row = await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id)));
     expect(row?.used_by).toBe(accounts().find((a) => a.username === names[winner])?.id);
     expect(
-      s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'account.created')).all(),
+      await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'account.created'))),
     ).toHaveLength(1);
     // only the winner's browser holds a session; the losers' are logged out
     for (const [i, c] of clients.entries()) {
       const info = await c.ok<SessionInfo>(c.get('/api/session'));
       expect(info.state).toBe(i === winner ? 'logged_in' : 'logged_out');
     }
-    expect(s.ctx.db.select().from(sessions).all()).toHaveLength(2); // Ada's and the winner's
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(sessions))).toHaveLength(2); // Ada's and the winner's
   });
 
   it('two invitations for the same username at once: one account, and the loser keeps an invitation that still works', async () => {
@@ -109,7 +109,7 @@ describe('single use holds under a race (T2)', () => {
     expect(accounts().filter((u) => u.username === 'bea')).toHaveLength(1);
     // The claim and the account are one transaction: the refused username did not burn the invitation.
     expect(
-      s.ctx.db.select().from(invites).where(eq(invites.id, lost.id)).get()?.used_at,
+      (await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, lost.id))))?.used_at,
     ).toBeNull();
     const retry = await (loser as TestClient).post(
       '/api/invites/accept',
@@ -146,8 +146,8 @@ describe('first-run setup under a race (S1)', () => {
         c.post('/api/setup', { name, passphrase: 'a long passphrase here', tz: 'UTC' });
       const [ra, rb] = await Promise.all([send(a, 'Eve'), send(b, 'Mallory')]);
       expect([ra.status, rb.status].sort()).toEqual([201, 409]);
-      expect(fresh.ctx.db.select().from(users).all()).toHaveLength(1);
-      expect(fresh.ctx.db.select().from(sessions).all()).toHaveLength(1);
+      expect(await fresh.ctx.db.rows(fresh.ctx.db.select().from(users))).toHaveLength(1);
+      expect(await fresh.ctx.db.rows(fresh.ctx.db.select().from(sessions))).toHaveLength(1);
     } finally {
       await fresh.close();
     }
@@ -246,7 +246,7 @@ describe('an invitation or a reset link is dead at its time and not a millisecon
       expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/); // 32 bytes in base64url
       expect(seen.has(token)).toBe(false);
       seen.add(token);
-      expect(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id)).get()?.token_hash).toBe(
+      expect((await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, inv.id))))?.token_hash).toBe(
         sha256Hex(token),
       );
       await s.client.delete(`/api/people/invites/${inv.id}`); // keep under the open-invitation cap
@@ -258,11 +258,10 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
   const PLANTED = 'planted-by-someone-else-0123456789abcdefghijklmnop';
   const plant = (c: TestClient) => c.cookies.set(SESSION_COOKIE, PLANTED);
   const planted = () =>
-    s.ctx.db
+    await s.ctx.db.rows(s.ctx.db
       .select()
       .from(sessions)
-      .where(eq(sessions.token_hash, sha256Hex(PLANTED)))
-      .all();
+      .where(eq(sessions.token_hash, sha256Hex(PLANTED))));
   const fresh = (c: TestClient) => {
     const now = c.cookies.get(SESSION_COOKIE);
     expect(now, 'a session cookie was issued').toBeTruthy();
@@ -299,11 +298,10 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
       await c.setup('Eve');
       expect(c.cookies.get(SESSION_COOKIE)).not.toBe(PLANTED);
       expect(
-        fresh0.ctx.db
+        await fresh0.ctx.db.rows(fresh0.ctx.db
           .select()
           .from(sessions)
-          .where(eq(sessions.token_hash, sha256Hex(PLANTED)))
-          .all(),
+          .where(eq(sessions.token_hash, sha256Hex(PLANTED)))),
       ).toHaveLength(0);
     } finally {
       await fresh0.close();
@@ -390,7 +388,7 @@ describe('what a stranger can tell apart (T3)', () => {
     const taken = await c3.post('/api/invites/accept', acceptBody(tokenOf(good.link), 'ada'));
     expect(await problem(taken)).toEqual({ status: 409, code: 'USERNAME_TAKEN' });
     expect(
-      s.ctx.db.select().from(invites).where(eq(invites.id, good.id)).get()?.used_at,
+      (await s.ctx.db.row(s.ctx.db.select().from(invites).where(eq(invites.id, good.id))))?.used_at,
     ).toBeNull();
   });
 

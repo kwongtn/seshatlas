@@ -48,7 +48,7 @@ afterAll(async () => {
 
 /** The stored KP snapshot rows of an entity, straight from the table. */
 const stored = (srv: TestServer, id: string) =>
-  srv.ctx.db
+  await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -57,8 +57,7 @@ const stored = (srv: TestServer, id: string) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, 'kp'),
       ),
-    )
-    .all();
+    ));
 const kp = (row: { payload: unknown } | undefined) => (row?.payload ?? {}) as KpPayload;
 const cusp1 = (row: { payload: unknown } | undefined) => {
   const k = kp(row).cusps;

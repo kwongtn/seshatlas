@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // The nightly jobs after MU.1: the schedule and the backup belong to the instance, the per-person loops visit every active
 // account and one account's failure does not stop the others (docs/handoffs/mu-contracts.md section 3.9).
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
@@ -7,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type TestServer, testServer } from '../test/harness.js';
 import { backupStatus, runBackup, runMirror, runRetention } from './run.js';
 import { Scheduler } from './scheduler.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const failFor = vi.hoisted(() => ({ id: '' }));
 vi.mock('../professional/retention.js', async (importOriginal) => {
@@ -29,12 +31,12 @@ beforeEach(async () => {
 afterEach(() => s.close());
 
 const events = (action: string) =>
-  s.ctx.db.$client
+  sqliteClient(s.ctx.db)
     .prepare('SELECT user_id, actor, target_type FROM audit_events WHERE action = ? ORDER BY id')
     .all(action) as { user_id: string | null; actor: string; target_type: string }[];
 const ids = () =>
   (
-    s.ctx.db.$client.prepare('SELECT id FROM users ORDER BY created_at, id').all() as {
+    sqliteClient(s.ctx.db).prepare('SELECT id FROM users ORDER BY created_at, id').all() as {
       id: string;
     }[]
   ).map((r) => r.id);
@@ -55,7 +57,7 @@ describe('the backup is the instance’s', () => {
   it('follows the instance schedule, whatever any account has in its own document', async () => {
     const bea = await s.addUser({ name: 'Bea', tz: 'America/New_York' });
     // the member's stored document says otherwise; it is not read
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare(
         "UPDATE settings SET data = json_set(data, '$.backup_time', '11:11', '$.backup_enabled', json('false')) WHERE user_id = ?",
       )
@@ -126,14 +128,14 @@ describe('per-person loops', () => {
     ).toEqual([ids().find((id) => id !== bea.userId && id !== cy.userId), cy.userId].sort());
     expect((await readdir(s.ctx.paths.mirror)).sort()).toEqual(['ada', 'bea', 'cyd']);
     // the person's name is in neither the record nor the log line: the folder is the username
-    const failed = s.ctx.db.$client
+    const failed = sqliteClient(s.ctx.db)
       .prepare("SELECT details FROM audit_events WHERE action = 'mirror.failed'")
       .get() as { details: string };
     expect(failed.details).not.toContain('bea');
     expect(failed.details).toContain('<user>');
     // the other two carry their own slot, and nobody's row is another's
     expect(
-      s.ctx.db.$client
+      sqliteClient(s.ctx.db)
         .prepare(
           "SELECT json_extract(details, '$.slot') AS slot FROM audit_events WHERE action = 'mirror.export'",
         )
@@ -159,7 +161,7 @@ describe('per-person loops', () => {
     await sch.tick();
     sch.stop();
     expect(events('backup.created')).toHaveLength(1);
-    const rows = s.ctx.db.$client
+    const rows = sqliteClient(s.ctx.db)
       .prepare(
         "SELECT user_id, created_at, json_extract(details, '$.slot') AS slot FROM audit_events WHERE action = 'mirror.export' ORDER BY id",
       )

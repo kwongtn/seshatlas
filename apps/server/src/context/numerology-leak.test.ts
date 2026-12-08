@@ -212,10 +212,9 @@ describe.each(PROFILES)('under %s', (_name, profile, keep, leaves) => {
 describe('what was stored, recorded and logged while all of that happened', () => {
   it('the stored snapshots (payload, rendered text, hash) hold no letter of the spelling, and the numbers are there', async () => {
     await c.ok<EntityDetail>(c.get(`/api/entities/${entityId}`));
-    const rows = s.ctx.db
+    const rows = (await s.ctx.db.rows(s.ctx.db
       .select()
-      .from(contextSnapshots)
-      .all()
+      .from(contextSnapshots)))
       .filter((r) => r.provider_id === 'numerology' || r.provider_id === 'gematria');
     expect(rows.map((r) => r.provider_id).sort()).toEqual(['gematria', 'numerology']);
     for (const r of rows) {
@@ -225,12 +224,12 @@ describe('what was stored, recorded and logged while all of that happened', () =
   });
 
   it('no ExportRecord and no audit event names the spelling', () => {
-    const exported = s.ctx.db.select().from(exportRecords).all();
+    const exported = await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
     expect(exported.length).toBeGreaterThan(0);
     clean(JSON.stringify(exported), 'export records');
     for (const r of exported.filter((x) => x.chart_ref))
       expect(r.chart_ref).not.toHaveProperty('view');
-    const audits = s.ctx.db.select().from(auditEvents).all();
+    const audits = await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
     expect(audits.length).toBeGreaterThan(0);
     clean(JSON.stringify(audits), 'audit events');
   });

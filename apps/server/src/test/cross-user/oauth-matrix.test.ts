@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // OAuth and connected-app scenarios of the cross-user matrix (MU.0b, docs/handoffs/mu-contracts.md section 2 and 3.11): what the
 // second account B can do to the apps, requests and permission requests of the first account A. Written for the CORRECT multi-user
 // behaviour; where today's single-user code differs, the scenario is in OAUTH_HOLES (slice MU.4) and is expected to fail with
@@ -23,6 +24,7 @@ import {
 import type { Slice } from './known-holes.js';
 import { buildWorld, type World } from './run.js';
 import { canary } from './seed.js';
+import { sqliteClient } from '../../db/sqlite.js';
 
 export interface OAuthHole {
   slice: Slice;
@@ -138,7 +140,7 @@ async function attackLikeUnknown(
 
 /** The row of a client as the database holds it (the columns a foreign approval must never change). */
 function clientRow(x: World, id: string) {
-  return x.srv.ctx.db.$client
+  return sqliteClient(x.srv.ctx.db)
     .prepare(
       'SELECT id, status, user_id, scopes, redaction_profile, can_see_clients, rate_limit_per_min, approved_at, revoked_at FROM oauth_clients WHERE id = ?',
     )
@@ -268,11 +270,11 @@ async function reauthorise(x: World): Promise<Failure[]> {
   const id = x.A.ids.app_oauth;
   const before = clientRow(x, id);
   const grants = () =>
-    x.srv.ctx.db.$client
+    sqliteClient(x.srv.ctx.db)
       .prepare('SELECT count(*) AS n FROM oauth_grants WHERE client_id = ?')
       .get(id) as { n: number };
   const codes = () =>
-    x.srv.ctx.db.$client
+    sqliteClient(x.srv.ctx.db)
       .prepare('SELECT count(*) AS n FROM oauth_codes WHERE client_id = ?')
       .get(id) as { n: number };
   const nGrants = grants().n;

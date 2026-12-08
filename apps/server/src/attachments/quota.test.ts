@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.5b: the storage quota and the free-disk guard (plan T12, T14). A photo is refused with QUOTA_EXCEEDED when the account's attachment
 // rows plus the new file pass its limit (its own, else the instance default), and with DISK_LOW when the data directory has under
 // 1 GiB free; neither answer may depend on whether another account already holds the same file.
@@ -6,6 +7,7 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { disk, MIN_FREE_BYTES } from './files.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let admin: TestClient;
@@ -33,7 +35,7 @@ const send = (c: TestClient, readingId: string, bytes: Uint8Array) => {
 const code = async (r: Response) => ((await r.json()) as { code?: string }).code;
 const rowBytes = (userId: string) =>
   (
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare('SELECT COALESCE(SUM(bytes), 0) AS n FROM attachments WHERE user_id = ?')
       .get(userId) as { n: number }
   ).n;

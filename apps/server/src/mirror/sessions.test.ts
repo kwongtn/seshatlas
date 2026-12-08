@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9: a session round-trips through the plain-file mirror (its fields travel in the reading file's front matter),
 // and reports stay out of it (contract section 5: they are regenerable from the reading).
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { readings } from '../db/schema.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 import { exportMirror } from './export.js';
 import { importMirror } from './import.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const SESSION = {
   duration_min: 50,
@@ -68,9 +70,9 @@ describe('sessions in the mirror', () => {
     expect(text).toContain('kind: session');
     expect(text).toContain('booking_ref:');
     await importMirror(b.ctx, dir);
-    const row = b.ctx.db.select().from(readings).all()[0];
+    const row = (await b.ctx.db.rows(b.ctx.db.select().from(readings)))[0];
     expect(row).toMatchObject({ id, kind: 'session', session: SESSION });
-    const before = a.ctx.db.select().from(readings).all()[0];
+    const before = (await a.ctx.db.rows(a.ctx.db.select().from(readings)))[0];
     expect(row).toEqual(before);
   });
 
@@ -86,7 +88,7 @@ describe('sessions in the mirror', () => {
       if (text.includes(reportId)) mentions.push(f);
     }
     expect(mentions).toEqual(['records.yaml']);
-    expect(b.ctx.db.$client.prepare('SELECT count(*) AS n FROM reports').get()).toEqual({ n: 0 });
-    expect(a.ctx.db.$client.prepare('SELECT count(*) AS n FROM reports').get()).toEqual({ n: 1 });
+    expect(sqliteClient(b.ctx.db).prepare('SELECT count(*) AS n FROM reports').get()).toEqual({ n: 0 });
+    expect(sqliteClient(a.ctx.db).prepare('SELECT count(*) AS n FROM reports').get()).toEqual({ n: 1 });
   });
 });

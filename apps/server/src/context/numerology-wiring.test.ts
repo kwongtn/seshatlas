@@ -43,7 +43,7 @@ afterAll(async () => {
 
 /** The stored snapshot rows of an entity for one system, straight from the table. */
 const stored = (srv: TestServer, id: string, provider: 'numerology' | 'gematria') =>
-  srv.ctx.db
+  await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -52,8 +52,7 @@ const stored = (srv: TestServer, id: string, provider: 'numerology' | 'gematria'
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, provider),
       ),
-    )
-    .all();
+    ));
 const num = (row: { payload: unknown } | undefined) => (row?.payload ?? {}) as NumerologyPayload;
 const gem = (row: { payload: unknown } | undefined) => (row?.payload ?? {}) as GematriaPayload;
 const make = (body: Record<string, unknown>) =>

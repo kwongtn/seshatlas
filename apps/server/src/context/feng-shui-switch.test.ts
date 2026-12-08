@@ -51,7 +51,7 @@ const OFF = { enabled: false, year_boundary: null, target: null, school: null };
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { feng_shui: { enabled } }));
 const storedOf = (id: string) =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -60,9 +60,8 @@ const storedOf = (id: string) =>
         eq(contextSnapshots.owner_id, id),
         eq(contextSnapshots.provider_id, 'feng-shui'),
       ),
-    )
-    .all();
-const records = () => s.ctx.db.select().from(exportRecords).all();
+    ));
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   s = await testServer();

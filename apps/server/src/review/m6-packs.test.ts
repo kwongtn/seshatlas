@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M6 independent review of pluggable method packs (ADR-0045): ids, collisions, the human-only choice, a gone pack.
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -7,6 +8,7 @@ import { zipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ALL_SCOPES, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs/valid');
 let s: TestServer;
@@ -136,10 +138,10 @@ describe("the active pack is the person's choice only", () => {
   it('an active pack that is not installed (a hostile or stale mirror) never breaks a reading or a bundle', async () => {
     const cur = await c.ok<{ id?: string }>(c.get('/api/settings'));
     expect(cur).toBeTruthy();
-    const row = s.ctx.db.$client.prepare('SELECT data FROM settings').get() as { data: string };
+    const row = sqliteClient(s.ctx.db).prepare('SELECT data FROM settings').get() as { data: string };
     const data = JSON.parse(row.data) as Record<string, unknown>;
     data.method_packs = { active: { iching: 'ghost/pack' } };
-    s.ctx.db.$client.prepare('UPDATE settings SET data = ?').run(JSON.stringify(data));
+    sqliteClient(s.ctx.db).prepare('UPDATE settings SET data = ?').run(JSON.stringify(data));
     const made = await cast();
     expect(made.status, await made.clone().text()).toBe(201);
     const d = (await made.json()) as ReadingDetail;

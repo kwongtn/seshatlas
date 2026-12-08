@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9 security review (slice G2), finding G3: in the zip of client X, a reading that only MENTIONS X (its querent is
 // another client Y) keeps its text but loses Y's `session` block and photos; a reading of X itself stays complete.
 import { createHash } from 'node:crypto';
@@ -9,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachmentPath } from '../attachments/files.js';
 import { attachments } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -44,8 +46,8 @@ async function photoOf(readingId: string, bytes: Buffer) {
   const real = createHash('sha256').update(bytes).digest('hex');
   await mkdir(dirname(attachmentPath(s.ctx, real, 'webp')), { recursive: true });
   await writeFile(attachmentPath(s.ctx, real, 'webp'), bytes);
-  const owner = s.ctx.db.$client.prepare('SELECT id FROM users').pluck().get() as string;
-  s.ctx.db
+  const owner = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').pluck().get() as string;
+  await s.ctx.db.exec(s.ctx.db
     .insert(attachments)
     .values({
       id: newId(),
@@ -63,8 +65,7 @@ async function photoOf(readingId: string, bytes: Buffer) {
       exif_stripped: true,
       created_at: '2026-10-31T17:10:00+08:00',
       deleted_at: null,
-    })
-    .run();
+    }));
   return real;
 }
 

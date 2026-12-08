@@ -91,10 +91,9 @@ beforeAll(async () => {
   s = await testServer({}, { log: createLogger('trace', sink) });
   c = s.client;
   await c.setup();
-  s.ctx.db
+  await s.ctx.db.exec(s.ctx.db
     .insert(users)
-    .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-    .run();
+    .values({ id: EVE, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
 }, 60_000);
 afterAll(() => s.close());
 afterEach(() => {
@@ -119,11 +118,10 @@ const historyOf = (v: CaseView, key = 'weekday') =>
     a.value?.kind === 'weekday' ? a.value.weekday : null,
   );
 const revisionsOf = (id: string) =>
-  db()
+  await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)
-    .where(eq(rectificationCaseRevisions.case_id, id))
-    .all();
+    .where(eq(rectificationCaseRevisions.case_id, id)));
 const rawCase = (id: string) => {
   const row = caseRow(db(), id);
   if (!row) throw new Error('no such case');
@@ -174,7 +172,7 @@ describe('create, read, autosave', () => {
     expect(saved).toMatchObject({ title: 'Renamed', notes: 'some notes', status: 'archived' });
     expect(await get(made.id)).toEqual(saved);
 
-    const audit = db().select().from(auditEvents).where(eq(auditEvents.target_id, made.id)).all();
+    const audit = await db().rows(db().select().from(auditEvents).where(eq(auditEvents.target_id, made.id)));
     expect(audit.map((a) => [a.action, a.details])).toEqual([['rectify.case.create', {}]]);
   });
 
@@ -252,11 +250,10 @@ describe('create, read, autosave', () => {
     expect(await get(id)).toEqual(full);
 
     // A row already over the cap (written around the API) refuses any edit that keeps it over.
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ notes: 'x'.repeat(RECTIFY_LIMITS.max_case_bytes) })
-      .where(eq(rectificationCases.id, id))
-      .run();
+      .where(eq(rectificationCases.id, id)));
     await problem(await c.patch(`${BASE}/${id}`, { title: 'Still big' }), 413, 'PAYLOAD_TOO_LARGE');
     expect(rawCase(id).title).toBe('Big');
   });
@@ -266,11 +263,10 @@ describe('ownership', () => {
   it('another user is a plain 404 on every route, and the case is untouched', async () => {
     const mine = await create({ title: 'Not yours', answers: { weekday: day(1) } });
     const before = rawCase(mine.id);
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ user_id: EVE })
-      .where(eq(rectificationCases.id, mine.id))
-      .run();
+      .where(eq(rectificationCases.id, mine.id)));
     await problem(await c.get(`${BASE}/${mine.id}`), 404, 'NOT_FOUND');
     await problem(await c.patch(`${BASE}/${mine.id}`, { title: 'Mine now' }), 404, 'NOT_FOUND');
     await problem(await c.post(`${BASE}/${mine.id}/answers/weekday/undo`), 404, 'NOT_FOUND');
@@ -282,11 +278,10 @@ describe('ownership', () => {
 
   it('a trashed case can be read but not edited', async () => {
     const mine = await create({ title: 'In the bin' });
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ deleted_at: mine.created_at })
-      .where(eq(rectificationCases.id, mine.id))
-      .run();
+      .where(eq(rectificationCases.id, mine.id)));
     expect((await get(mine.id)).deleted_at).toBe(mine.created_at);
     await problem(await c.patch(`${BASE}/${mine.id}`, { title: 'Edit' }), 404, 'NOT_FOUND');
     await problem(await c.post(`${BASE}/${mine.id}/answers/weekday/undo`), 404, 'NOT_FOUND');
@@ -302,7 +297,7 @@ describe('entity reference', () => {
     const gone = await person('Trashed Person');
     await c.ok(c.delete(`/api/entities/${gone}`));
     const theirs = await person('Eves Person');
-    db().update(entities).set({ user_id: EVE }).where(eq(entities.id, theirs)).run();
+    await db().exec(db().update(entities).set({ user_id: EVE }).where(eq(entities.id, theirs)));
     const unknown = '0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e';
 
     const a = await create({ title: 'Linked', entity_id: live });
@@ -392,11 +387,10 @@ describe('the list', () => {
     );
     expect(archived.items.filter((i) => ids.includes(i.id)).map((i) => i.id)).toEqual([ids[1]]);
 
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ deleted_at: '2026-11-12T10:00:00+08:00' })
-      .where(eq(rectificationCases.id, ids[2] as string))
-      .run();
+      .where(eq(rectificationCases.id, ids[2] as string)));
     const live = await c.ok<RouteResponse<'GET /api/rectify/cases'>>(c.get(`${BASE}?limit=100`));
     const trash = await c.ok<RouteResponse<'GET /api/rectify/cases'>>(
       c.get(`${BASE}?deleted=only`),
@@ -483,11 +477,10 @@ describe('summary and the upgrade revision', () => {
     conflicts: 0,
   };
   const withSummary = (id: string) =>
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ summary: SUMMARY, input_hash: SUMMARY.input_hash })
-      .where(eq(rectificationCases.id, id))
-      .run();
+      .where(eq(rectificationCases.id, id)));
 
   it('clears the summary when the derive input changes and keeps it otherwise', async () => {
     const { id } = await create({ title: 'Cache' });
@@ -513,11 +506,10 @@ describe('summary and the upgrade revision', () => {
   it('a new engine version makes the first PATCH keep the old state once; a GET never writes', async () => {
     const { id } = await create({ title: 'Old engine', answers: { weekday: day(5) } });
     withSummary(id);
-    db()
+    await db().exec(db()
       .update(rectificationCases)
       .set({ engine_version: '0.1.0' })
-      .where(eq(rectificationCases.id, id))
-      .run();
+      .where(eq(rectificationCases.id, id)));
     const before = rawCase(id);
     const view = await get(id);
     expect(view.stale).toEqual(['engine']);
@@ -565,7 +557,7 @@ describe('writeRevision', () => {
     const { id } = await create({ title: 'Many versions' });
     const cap = RECTIFY_LIMITS.max_revisions_per_case;
     const row = rawCase(id);
-    db().transaction((tx) => {
+    await db().tx(async (tx) => {
       expect(writeRevision(s.ctx, tx, row, 'manual', { previous_birth: null })).toBe(1);
       for (let n = 0; n < cap; n++) writeRevision(s.ctx, tx, row, 'leave');
     });
@@ -601,6 +593,6 @@ describe('privacy', () => {
     await problem(await c.patch(`${BASE}/${made.id}`, { title: '' }), 422, 'VALIDATION_FAILED');
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.join('')).not.toContain(M);
-    expect(JSON.stringify(db().select().from(auditEvents).all())).not.toContain(M);
+    expect(JSON.stringify(await db().rows(db().select().from(auditEvents)))).not.toContain(M);
   });
 });

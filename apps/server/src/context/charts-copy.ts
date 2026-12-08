@@ -92,10 +92,10 @@ export async function copyEntityChart(
     },
     created_at: now,
   };
-  app.db.transaction((tx) => {
+  await app.db.tx(async (tx) => {
     // scope: record is built above with user_id: userId
-    tx.insert(exportRecords).values(record).run();
-    tx.insert(auditEvents)
+    await tx.exec(tx.insert(exportRecords).values(record));
+    await tx.exec(tx.insert(auditEvents)
       .values({
         id: newId(),
         user_id: userId,
@@ -113,8 +113,7 @@ export async function copyEntityChart(
           bytes: record.bytes,
         },
         created_at: now,
-      })
-      .run();
+      }));
   });
   const { user_id: _u, ...view } = record;
   return { export_record: view as ExportRecord, content };

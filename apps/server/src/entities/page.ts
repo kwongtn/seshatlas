@@ -53,21 +53,19 @@ export function storyView(s: typeof entityStories.$inferSelect): EntityStoryView
 }
 
 export function consentState(db: Exec, row: EntityRow): EntityConsentState {
-  const history = db
+  const history = (await db.rows(db
     .select()
     .from(consentRecords)
     .where(eq(consentRecords.entity_id, row.id))
-    .orderBy(desc(consentRecords.created_at), desc(consentRecords.id))
-    .all()
+    .orderBy(desc(consentRecords.created_at), desc(consentRecords.id))))
     .map(({ entity_id: _e, ...c }) => c);
   const current =
-    db
+    (await db.row(db
       .select({ version: consentTexts.version })
       .from(consentTexts)
       .where(eq(consentTexts.user_id, row.user_id))
       .orderBy(desc(consentTexts.version))
-      .limit(1)
-      .get()?.version ?? null;
+      .limit(1)))?.version ?? null;
   const cited = history[0]?.text_version ?? null;
   return {
     status: consentStatus(row),
@@ -81,7 +79,7 @@ export function consentState(db: Exec, row: EntityRow): EntityConsentState {
 }
 
 function related(db: Exec, id: string): EntityDetail['related'] {
-  const rows = db
+  const rows = await db.rows(db
     .select({
       source: entityLinks.entity_id,
       target: entityLinks.target_id,
@@ -90,18 +88,16 @@ function related(db: Exec, id: string): EntityDetail['related'] {
     })
     .from(entityLinks)
     .where(sql`${entityLinks.entity_id} = ${id} OR ${entityLinks.target_id} = ${id}`)
-    .orderBy(asc(entityLinks.position))
-    .all();
+    .orderBy(asc(entityLinks.position)));
   const other = (r: (typeof rows)[number]) => (r.source === id ? r.target : r.source);
   const ids = [...new Set(rows.map(other))];
   // scope: ids are the link targets of an entity the caller owns
   const live = new Map(
     ids.length
-      ? db
+      ? (await db.rows(db
           .select({ id: entities.id, type: entities.type, name: entities.name })
           .from(entities)
-          .where(and(sql`${entities.id} IN ${ids}`, isNull(entities.deleted_at)))
-          .all()
+          .where(and(sql`${entities.id} IN ${ids}`, isNull(entities.deleted_at)))))
           .map((e) => [e.id, e])
       : [],
   );
@@ -121,7 +117,7 @@ function related(db: Exec, id: string): EntityDetail['related'] {
 }
 
 function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_system'] {
-  const exports = db
+  const exports = (await db.rows(db
     .select()
     .from(exportRecords)
     .where(
@@ -131,10 +127,9 @@ function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_sy
       ),
     )
     .orderBy(desc(exportRecords.created_at), desc(exportRecords.id))
-    .limit(EXPORTS_SHOWN)
-    .all()
+    .limit(EXPORTS_SHOWN)))
     .map(({ user_id: _u, ...e }) => e as ExportRecord);
-  const entity_exports = db
+  const entity_exports = (await db.rows(db
     .select()
     .from(auditEvents)
     .where(
@@ -146,8 +141,7 @@ function leftSystem(db: Exec, userId: string, id: string): EntityDetail['left_sy
       ),
     )
     .orderBy(desc(auditEvents.created_at), desc(auditEvents.id))
-    .limit(EXPORTS_SHOWN)
-    .all()
+    .limit(EXPORTS_SHOWN)))
     .map((a) => ({
       id: a.id,
       created_at: a.created_at,
@@ -187,12 +181,11 @@ export async function entityDetail(
   return {
     entity: entityView(db, row, app.config.fieldKey),
     consent: consentState(db, row),
-    stories: db
+    stories: (await db.rows(db
       .select()
       .from(entityStories)
       .where(and(eq(entityStories.entity_id, row.id), isNull(entityStories.deleted_at)))
-      .orderBy(desc(entityStories.date), desc(entityStories.created_at), desc(entityStories.id))
-      .all()
+      .orderBy(desc(entityStories.date), desc(entityStories.created_at), desc(entityStories.id))))
       .map(storyView),
     readings: {
       items: summaries.map((s, i) => {

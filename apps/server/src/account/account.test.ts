@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.5b: deleting an account (docs/handoffs/mu-contracts.md 3.14, plan T14 and T18). Three accounts hold one of everything (A and B
 // from the cross-user seed, C by hand). The administrator C removes A in two steps (disable, purge); B then deletes itself. After
 // each: every row of the others is untouched, nothing of the removed account is left in a row, the database bytes, the WAL, the files
@@ -20,6 +21,7 @@ import { B_PASSPHRASE, buildWorld, type World } from '../test/cross-user/run.js'
 import type { Seeded } from '../test/cross-user/seed.js';
 import { type Digest, digest } from '../test/cross-user/testing.js';
 import { PASSPHRASE, type TestClient, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let w: World;
 let C: TestClient & { readonly userId: string };
@@ -85,7 +87,7 @@ afterAll(async () => {
   await w?.srv.close();
 });
 
-const raw = () => w.srv.ctx.db.$client;
+const raw = () => sqliteClient(w.srv.ctx.db);
 const dbFile = () => join(w.srv.dir, 'db.sqlite');
 
 /** Every value of every table as lower-case text, FTS shadow tables included. */

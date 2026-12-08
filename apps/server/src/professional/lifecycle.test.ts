@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // M9 lifecycle routes (docs/handoffs/m9-contracts.md sections 6 and 8): `GET /api/clients/retention` computed live and
 // `GET /api/entities/:id/audit` (the merged per-client timeline). Both are scoped by uid; the subject export is in
 // subject-export.test.ts, the monthly job in jobs/scheduler.test.ts.
@@ -21,6 +22,7 @@ import {
 } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { addMonths } from './retention.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 // The harness clock is 2026-10-31 17:48 in Kuala Lumpur.
 const TODAY = '2026-10-31';
@@ -42,8 +44,7 @@ async function problem(res: Response, status: number, code: string) {
 const db = () => s.ctx.db;
 /** The user who set the server up (a second `users` row is inserted by hand for the cross-user checks). */
 const owner = () =>
-  db()
-    .$client.prepare('SELECT id FROM users WHERE passphrase_hash IS NOT NULL')
+  sqliteClient(db()).prepare('SELECT id FROM users WHERE passphrase_hash IS NOT NULL')
     .pluck()
     .get() as string;
 const person = (name: string, extra: Record<string, unknown> = {}) =>
@@ -51,7 +52,7 @@ const person = (name: string, extra: Record<string, unknown> = {}) =>
 /** A client with a retention policy, as the entity was created at `created`. */
 async function client(name: string, months: number | null, created: string) {
   const e = await person(name, { is_client: true });
-  db()
+  await db().exec(db()
     .update(entities)
     .set({
       created_at: created,
@@ -63,8 +64,7 @@ async function client(name: string, months: number | null, created: string) {
         purge_after_months: months,
       },
     })
-    .where(eq(entities.id, e.id))
-    .run();
+    .where(eq(entities.id, e.id)));
   return e;
 }
 const reading = (extra: Record<string, unknown>) =>
@@ -98,11 +98,10 @@ describe('GET /api/clients/retention', () => {
     const gone = await client('Retention Trashed', 1, '2020-01-01T09:00:00+08:00');
     await c.ok(c.delete(`/api/entities/${gone.id}`));
     const plain = await person('Retention Plain'); // not a client
-    db()
+    await db().exec(db()
       .update(entities)
       .set({ created_at: '2020-01-01T09:00:00+08:00' })
-      .where(eq(entities.id, plain.id))
-      .run();
+      .where(eq(entities.id, plain.id)));
 
     const r = await retention();
     expect(ids(r.due)).toEqual([past.id, today.id]);
@@ -149,7 +148,7 @@ describe('GET /api/clients/retention', () => {
       occurred_at: '2026-05-01T10:00:00+08:00',
       querent: { type: 'entity', id: a.id },
     });
-    db().update(readings).set({ kind: 'session' }).where(eq(readings.id, session.reading.id)).run();
+    await db().exec(db().update(readings).set({ kind: 'session' }).where(eq(readings.id, session.reading.id)));
 
     const after = await retention();
     const row = (id: string) => [...after.due, ...after.upcoming].find((x) => x.entity_id === id);
@@ -163,15 +162,14 @@ describe('GET /api/clients/retention', () => {
   it('answers for the caller only', async () => {
     const mine = await client('Retention Mine', 1, '2020-01-01T09:00:00+08:00');
     const eve = newId();
-    db()
+    await db().exec(db()
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    db().update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)).run();
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await db().exec(db().update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)));
     const r = await retention();
     expect(JSON.stringify(r)).not.toContain(mine.id);
     expect(JSON.stringify(r)).not.toContain('Retention Mine');
-    db().update(entities).set({ user_id: owner() }).where(eq(entities.id, mine.id)).run();
+    await db().exec(db().update(entities).set({ user_id: owner() }).where(eq(entities.id, mine.id)));
     expect(ids((await retention()).due)).toContain(mine.id);
   });
 });
@@ -185,7 +183,7 @@ describe('GET /api/entities/:id/audit', () => {
     const r = await reading({ querent: { type: 'entity', id: cl.id } });
     const user = owner();
     const rec = (id: string, ids: string[], destination: string, at: string, readingId?: string) =>
-      db()
+      await db().exec(db()
         .insert(exportRecords)
         .values({
           id,
@@ -201,8 +199,7 @@ describe('GET /api/entities/:id/audit', () => {
           prompt_ref: null,
           chart_ref: null,
           created_at: at,
-        })
-        .run();
+        }));
     const event = (
       action: string,
       at: string,
@@ -210,7 +207,7 @@ describe('GET /api/entities/:id/audit', () => {
       details: Record<string, unknown>,
       u = user,
     ) =>
-      db()
+      await db().exec(db()
         .insert(auditEvents)
         .values({
           id: newId(),
@@ -221,17 +218,15 @@ describe('GET /api/entities/:id/audit', () => {
           target_id: target,
           details,
           created_at: at,
-        })
-        .run();
+        }));
     rec(newId(), [cl.id, other.id], 'clipboard', stamp(2), r.reading.id);
     rec(newId(), [cl.id], 'mcp:app-1', stamp(3));
     rec(newId(), [other.id], 'clipboard', stamp(4)); // another client's export: not here
     await c.ok(c.post(`/api/entities/${cl.id}/consent`, { llm_export: true }), 201);
-    const consent = db()
+    const consent = await db().row(db()
       .select()
       .from(consentRecords)
-      .where(eq(consentRecords.entity_id, cl.id))
-      .get();
+      .where(eq(consentRecords.entity_id, cl.id)));
     const reportId = newId();
     event('report.create', stamp(6), reportId, { entity_ids: [cl.id], reading_id: r.reading.id });
     event('report.delete', stamp(7), reportId, { entity_ids: [cl.id], reading_id: r.reading.id });
@@ -240,10 +235,9 @@ describe('GET /api/entities/:id/audit', () => {
     event('retention.due', stamp(10), null, { count: 1, entity_ids: [other.id] }); // not this client
     event('report.create', stamp(11), newId(), { entity_ids: [other.id] });
     const eve = newId();
-    db()
+    await db().exec(db()
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
     event('entity.subject_export', stamp(12), cl.id, {}, eve); // someone else's row naming this id
 
     const page = await c.ok<ClientAuditPage>(c.get(`/api/entities/${cl.id}/audit`));
@@ -315,12 +309,11 @@ describe('GET /api/entities/:id/audit', () => {
 
     const mine = await client('Audit Foreign', 12, '2026-10-01T09:00:00+08:00');
     const eve = newId();
-    db()
+    await db().exec(db()
       .insert(users)
-      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    db().update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)).run();
-    db().update(entities).set({ user_id: eve }).where(eq(entities.id, plain.id)).run();
+      .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await db().exec(db().update(entities).set({ user_id: eve }).where(eq(entities.id, mine.id)));
+    await db().exec(db().update(entities).set({ user_id: eve }).where(eq(entities.id, plain.id)));
     await problem(await c.get(`/api/entities/${mine.id}/audit`), 404, 'NOT_FOUND');
     await problem(await c.get(`/api/entities/${plain.id}/audit`), 404, 'NOT_FOUND'); // not 409: no hint
   });
@@ -372,16 +365,14 @@ describe('with the real writers (sessions, reports, consent)', () => {
     expect(Object.keys(zip)).toContain(`readings/${session.reading.id}.md`);
     // and the retention policy of the same client is read from the field B1 writes
     await c.ok(c.patch(`/api/entities/${cl.id}`, { client: { purge_after_months: 1 } }));
-    db()
+    await db().exec(db()
       .update(entities)
       .set({ created_at: '2020-01-01T09:00:00+08:00' })
-      .where(eq(entities.id, cl.id))
-      .run();
-    db()
+      .where(eq(entities.id, cl.id)));
+    await db().exec(db()
       .update(readings)
       .set({ deleted_at: '2026-10-31T17:48:00+08:00' })
-      .where(eq(readings.id, session.reading.id))
-      .run(); // the session no longer counts as a reference
+      .where(eq(readings.id, session.reading.id))); // the session no longer counts as a reference
     expect(ids((await retention()).due)).toContain(cl.id);
   });
 });

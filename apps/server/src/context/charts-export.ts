@@ -709,8 +709,8 @@ function record(
   const now = reqNow(req);
   const userId = uid(req);
   const bundle_hash = `sha256:${sha256Hex(r.bytes)}`;
-  req.app.db.transaction((tx) => {
-    tx.insert(exportRecords)
+  await req.app.db.tx(async (tx) => {
+    await tx.exec(tx.insert(exportRecords)
       .values({
         id: r.id,
         user_id: userId,
@@ -725,9 +725,8 @@ function record(
         prompt_ref: null,
         chart_ref: r.chart,
         created_at: now,
-      })
-      .run();
-    tx.insert(auditEvents)
+      }));
+    await tx.exec(tx.insert(auditEvents)
       .values({
         id: newId(),
         user_id: userId,
@@ -751,7 +750,6 @@ function record(
           bytes: r.bytes.byteLength,
         },
         created_at: now,
-      })
-      .run();
+      }));
   });
 }

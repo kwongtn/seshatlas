@@ -1,8 +1,10 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // `GET /api/stats` (SPEC §5.14): live readings only, accepted interpretations only (P10), follow-ups only
 // when live and visible, the reading's own wall clock, and the filter applied as core defines it.
 import { newId, type ReadingDetail, type StatsResult } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -25,7 +27,7 @@ function interpretation(
   rating: number | null = 4,
 ) {
   const id = newId();
-  s.ctx.db.$client
+  sqliteClient(s.ctx.db)
     .prepare(
       `INSERT INTO interpretations (id, reading_id, reading_revision, author, author_type, provider, channel,
         status, body_markdown, language, rating, created_at, updated_at, deleted_at)

@@ -202,9 +202,9 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => f.s.ctx.db.select().from(exportRecords).all();
+const records = () => await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords));
 const copyAudits = () =>
-  f.s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')).all();
+  await f.s.ctx.db.rows(f.s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (language = 'en') =>
   f.c.post(`/api/entities/${f.entityId}/charts/copy`, {
     provider_id: 'vedic',
@@ -229,7 +229,7 @@ const variables = () =>
     }),
   );
 const storedVedic = () =>
-  f.s.ctx.db
+  await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -238,8 +238,7 @@ const storedVedic = () =>
         eq(contextSnapshots.owner_id, f.entityId),
         eq(contextSnapshots.provider_id, 'vedic'),
       ),
-    )
-    .all();
+    ));
 const ownerText = async (language = 'en') => {
   const d = await f.c.ok<EntityCharts>(
     f.c.get(`/api/entities/${f.entityId}/charts?as_of=${AS_OF}`),

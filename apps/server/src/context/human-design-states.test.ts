@@ -243,7 +243,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     );
   const notImported = () =>
     expect(
-      s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'human-design-alt')).all(),
+      await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'human-design-alt'))),
     ).toHaveLength(0);
   let person: EntityView;
   beforeAll(async () => {
@@ -320,7 +320,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
     const own = (await chart(person.id))?.payload as { pack: { school: string } } | undefined;
     expect(own?.pack.school).toBe('alt-school');
     // the pack goes away behind the person's back (a restored mirror, a removed folder): the built-in stands in
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'human-design-alt')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'human-design-alt')));
     s.ctx.packs.reload();
     expect(await chart(person.id)).toMatchObject(refusal('SCHOOL_UNKNOWN', 'school_unknown'));
     const view = await c.ok<{
@@ -341,13 +341,12 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
   });
 
   it('no pack at all (the built-in removed from the registry) is CHART_DATA_INVALID / chart_data_invalid, with no guess', async () => {
-    const before = s.ctx.db
+    const before = await s.ctx.db.rows(s.ctx.db
       .select()
       .from(packs)
-      .where(eq(packs.pack_id, 'human-design-default'))
-      .all();
+      .where(eq(packs.pack_id, 'human-design-default')));
     expect(before).toHaveLength(1);
-    s.ctx.db.delete(packs).where(eq(packs.pack_id, 'human-design-default')).run();
+    await s.ctx.db.exec(s.ctx.db.delete(packs).where(eq(packs.pack_id, 'human-design-default')));
     s.ctx.packs.reload();
     try {
       expect(await chart(person.id)).toMatchObject(
@@ -362,7 +361,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         'human-design',
       ]);
     } finally {
-      for (const row of before) s.ctx.db.insert(packs).values(row).run();
+      for (const row of before) await s.ctx.db.exec(s.ctx.db.insert(packs).values(row));
       s.ctx.packs.reload();
     }
     expect((await chart(person.id))?.status).toBe('ok');

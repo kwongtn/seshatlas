@@ -1,6 +1,8 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import { type EntityName, type EntityView, type LunarToSolar, Problem } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -131,7 +133,7 @@ describe('GET /api/birth/lunar-to-solar', () => {
   });
 
   test('validates its query and needs a session; nothing is stored', async () => {
-    const before = s.ctx.db.$client.prepare('SELECT count(*) AS n FROM entities').get();
+    const before = sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM entities').get();
     for (const q of [
       `year=1900&month=1&day=1&${tz}`,
       `year=2025&month=13&day=1&${tz}`,
@@ -147,6 +149,6 @@ describe('GET /api/birth/lunar-to-solar', () => {
       401,
       'UNAUTHENTICATED',
     );
-    expect(s.ctx.db.$client.prepare('SELECT count(*) AS n FROM entities').get()).toEqual(before);
+    expect(sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM entities').get()).toEqual(before);
   });
 });

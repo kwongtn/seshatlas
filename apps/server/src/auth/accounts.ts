@@ -27,7 +27,7 @@ export function freeUsername(db: Exec, base: string): string {
   for (let n = 1; ; n++) {
     const suffix = n === 1 ? '' : `-${n}`;
     const name = base.slice(0, 32 - suffix.length) + suffix;
-    if (!db.select({ id: users.id }).from(users).where(eq(users.username_key, name)).get())
+    if (!await db.row(db.select({ id: users.id }).from(users).where(eq(users.username_key, name))))
       return name;
   }
 }
@@ -39,11 +39,10 @@ export function checkUsername(db: Exec, raw: string, exceptId?: string): string 
     throw new AppError('USERNAME_INVALID', {
       errors: [{ code: 'USERNAME_INVALID', detail: USERNAME_RULE, pointer: '/body/username' }],
     });
-  const holder = db
+  const holder = await db.row(db
     .select({ id: users.id })
     .from(users)
-    .where(eq(users.username_key, username))
-    .get();
+    .where(eq(users.username_key, username)));
   if (holder && holder.id !== exceptId) throw new AppError('USERNAME_TAKEN');
   return username;
 }
@@ -62,34 +61,32 @@ export const loginAccounts = /*@m11*/async (app: AppContext): Promise<Account[]>
 /** True once any account holds a passphrase (any status): from then on setup is closed. */
 export function hasPassphrase(db: Exec): boolean {
   return (
-    (db.select({ n: count() }).from(users).where(isNotNull(users.passphrase_hash)).get()?.n ?? 0) >
+    ((await db.row(db.select({ n: count() }).from(users).where(isNotNull(users.passphrase_hash))))?.n ?? 0) >
     0
   );
 }
 
 /** True when any account row exists, set up or not (a mirror import leaves one with no passphrase). */
 export function hasAnyUser(db: Exec): boolean {
-  return (db.select({ n: count() }).from(users).get()?.n ?? 0) > 0;
+  return ((await db.row(db.select({ n: count() }).from(users)))?.n ?? 0) > 0;
 }
 
 /** The ids of the active accounts, oldest first: the loop of the jobs that run once per person. */
 export function activeUserIds(app: AppContext): string[] {
-  return app.db
+  return (await app.db.rows(app.db
     .select({ id: users.id })
     .from(users)
     .where(eq(users.status, 'active'))
-    .orderBy(asc(users.created_at), asc(users.id))
-    .all()
+    .orderBy(asc(users.created_at), asc(users.id))))
     .map((r) => r.id);
 }
 
 /** The account that holds this username (any status), looked up by its folded key. */
 export function accountByUsername(app: AppContext, raw: string): Account | undefined {
-  return app.db
+  return await app.db.row(app.db
     .select()
     .from(users)
-    .where(eq(users.username_key, foldUsername(raw)))
-    .get();
+    .where(eq(users.username_key, foldUsername(raw))));
 }
 
 /**
@@ -115,18 +112,16 @@ export function resolveAccount(app: AppContext, username?: string): Account {
  * nothing else may leave an instance with nobody to run it.
  */
 export function assertNotLastAdmin(db: Exec, userId: string): void {
-  const me = db
+  const me = await db.row(db
     .select({ role: users.role, status: users.status })
     .from(users)
-    .where(eq(users.id, userId))
-    .get();
+    .where(eq(users.id, userId)));
   if (me?.role !== 'admin' || me.status !== 'active') return;
   const others =
-    db
+    (await db.row(db
       .select({ n: count() })
       .from(users)
-      .where(and(eq(users.role, 'admin'), eq(users.status, 'active'), ne(users.id, userId)))
-      .get()?.n ?? 0;
+      .where(and(eq(users.role, 'admin'), eq(users.status, 'active'), ne(users.id, userId)))))?.n ?? 0;
   if (others === 0) throw new AppError('LAST_ADMIN');
 }
 
@@ -146,7 +141,7 @@ export function ensureInstanceRow(
   at?: string,
 ): void {
   const stamp = at ?? (await serverNow(app, seed.tz));
-  db.insert(instanceSettings)
+  await db.exec(db.insert(instanceSettings)
     .values({
       id: INSTANCE_ID,
       default_tz: seed.tz,
@@ -157,8 +152,7 @@ export function ensureInstanceRow(
       ...(seed.mcp_available ? { mcp_available: true } : {}),
       updated_at: stamp,
     })
-    .onConflictDoNothing()
-    .run();
+    .onConflictDoNothing());
 }
 
 /**
@@ -166,28 +160,25 @@ export function ensureInstanceRow(
  * unique with a number), and creates the instance row from the first account's settings when it is missing.
  */
 export function bootAccounts(app: AppContext): void {
-  app.db.transaction((tx) => {
-    const nameless = tx
+  await app.db.tx(async (tx) => {
+    const nameless = await tx.rows(tx
       .select({ id: users.id })
       .from(users)
       .where(isNull(users.username_key))
-      .orderBy(asc(users.created_at), asc(users.id))
-      .all();
+      .orderBy(asc(users.created_at), asc(users.id)));
     for (const { id } of nameless) {
-      const name = tx
+      const name = (await tx.row(tx
         .select({ data: settings.data })
         .from(settings)
-        .where(eq(settings.user_id, id))
-        .get()?.data.name;
+        .where(eq(settings.user_id, id))))?.data.name;
       const username = freeUsername(tx, slugUsername(name ?? ''));
-      tx.update(users).set({ username, username_key: username }).where(eq(users.id, id)).run();
+      await tx.exec(tx.update(users).set({ username, username_key: username }).where(eq(users.id, id)));
     }
-    const first = tx
+    const first = await tx.row(tx
       .select({ data: settings.data, mcp: settings.mcp_enabled })
       .from(settings)
       .innerJoin(users, eq(users.id, settings.user_id))
-      .orderBy(asc(users.created_at), asc(users.id))
-      .get();
+      .orderBy(asc(users.created_at), asc(users.id)));
     if (first)
       ensureInstanceRow(tx, app, {
         tz: first.data.tz,

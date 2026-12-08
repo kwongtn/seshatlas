@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Packs that are not shared (SPEC 14.3, ADR-0135): the mirror leaves out the files of a deck whose `share_pack` is false and of a diagram
 // pack that is `share_pack: false`, carries a `personal` credit or no longer parses; it writes `NOT-SHARED.yaml` in their place, marks the
 // entry `shared: false`, and the importer installs nothing for such an entry and names it. The backup keeps every pack.
@@ -19,6 +20,7 @@ import { fromYaml, toYaml } from './format.js';
 import { importMirror } from './import.js';
 import { NOT_SHARED_FILE, packIsShared } from './shared.js';
 import { textOf, tree } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const run = promisify(execFile);
 const PACKS = join(import.meta.dirname, '../../../../packages/packs');
@@ -116,7 +118,7 @@ function rewriteLoaded(t: TestServer, ref: string, edit: (loaded: Loose) => void
   if (!row) throw new Error(`${ref} is not installed`);
   const loaded = structuredClone(row.loaded) as unknown as Loose;
   edit(loaded);
-  t.ctx.db.$client
+  sqliteClient(t.ctx.db)
     .prepare('UPDATE packs SET loaded = ? WHERE pack_id = ? AND version = ?')
     .run(JSON.stringify(loaded), row.pack_id, row.version);
   t.ctx.packs.reload();
@@ -392,15 +394,14 @@ describe('the mirror import', () => {
       expect(r.packs.unchanged).not.toContain(ref);
     }
     expect(
-      t.ctx.db
+      (await t.ctx.db.rows(t.ctx.db
         .select()
-        .from(readings)
-        .all()
+        .from(readings)))
         .map((x) => x.id),
     ).toContain(privateReading);
     expect(r.readings).toBe(2);
     // a reading that cites the deck that was left out still comes in: its orientation is the file's, its canonical name waits for the deck
-    const cards = t.ctx.db.select().from(placements).all();
+    const cards = await t.ctx.db.rows(t.ctx.db.select().from(placements));
     expect(cards.filter((c) => c.reading_id === privateReading).map((c) => c.canonical)).toEqual([
       null,
       null,

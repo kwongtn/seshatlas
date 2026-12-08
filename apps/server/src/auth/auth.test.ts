@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import {
   buildPath,
   CSRF_HEADER,
@@ -8,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { PASSPHRASE, type TestServer, testServer } from '../test/harness.js';
 import { SESSION_ABSOLUTE_MS, SESSION_IDLE_MS } from './session.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 beforeEach(async () => {
@@ -73,13 +75,13 @@ describe('session lifecycle', () => {
   it('only stores the SHA-256 of session tokens', async () => {
     await s.client.setup();
     const token = s.client.cookies.get('seshatlas') ?? '';
-    const rows = s.ctx.db.$client.prepare('SELECT token_hash FROM sessions').all() as {
+    const rows = sqliteClient(s.ctx.db).prepare('SELECT token_hash FROM sessions').all() as {
       token_hash: string;
     }[];
     expect(rows).toHaveLength(1);
     expect(rows[0]?.token_hash).toMatch(/^[0-9a-f]{64}$/);
     expect(JSON.stringify(rows)).not.toContain(token);
-    const pass = s.ctx.db.$client.prepare('SELECT passphrase_hash FROM users').get() as {
+    const pass = sqliteClient(s.ctx.db).prepare('SELECT passphrase_hash FROM users').get() as {
       passphrase_hash: string;
     };
     expect(pass.passphrase_hash).toMatch(/^\$argon2id\$/);

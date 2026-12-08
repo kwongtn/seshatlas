@@ -1,9 +1,11 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // MU.5b: the plain-file mirror of a removed account goes with it, in both layouts (docs/handoffs/mu-5a-status.md).
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { type TestServer, testServer } from '../test/harness.js';
 import { purgeAccount } from './purge.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let ada: string;
@@ -11,7 +13,7 @@ let bea: string;
 beforeAll(async () => {
   s = await testServer({ SESHATLAS_MAX_USERS: '5' });
   await s.client.setup('Ada');
-  ada = (s.ctx.db.$client.prepare('SELECT id FROM users').get() as { id: string }).id;
+  ada = (sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string }).id;
   bea = (await s.addUser({ name: 'Bea' })).userId;
 }, 60_000);
 afterAll(() => s.close());

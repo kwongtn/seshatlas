@@ -1,6 +1,8 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 import { describe, expect, it } from 'vitest';
 import { testServer } from '../test/harness.js';
 import { connect, exchange, grantCode, refresh, register } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 describe('oauth housekeeping and small RFC points', () => {
   it('accepts the Basic scheme in any case (RFC 7617)', async () => {
@@ -37,7 +39,7 @@ describe('oauth housekeeping and small RFC points', () => {
     await srv.client.setup();
     await connect(srv, srv.client);
     const count = (t: string) =>
-      (srv.ctx.db.$client.prepare(`SELECT count(*) AS n FROM ${t}`).get() as { n: number }).n;
+      (sqliteClient(srv.ctx.db).prepare(`SELECT count(*) AS n FROM ${t}`).get() as { n: number }).n;
     expect(count('oauth_tokens')).toBe(2);
     expect(count('oauth_codes')).toBe(1);
     srv.advance(8 * 24 * 3_600_000);

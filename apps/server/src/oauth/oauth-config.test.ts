@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // OAuth server, configuration gates: MCP switched off, remote OAuth refusing to run without an https
 // public URL, the issuer never taken from the Host header, loopback port flexibility (any port by default).
 import { afterAll, describe, expect, it } from 'vitest';
@@ -13,6 +14,7 @@ import {
   redirectParams,
   register,
 } from './testing.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const servers: TestServer[] = [];
 async function server(env: Record<string, string> = {}): Promise<TestServer> {
@@ -58,7 +60,7 @@ async function expectOff(
   );
   if (mcpOff) await expectMcpOff(a);
   else await expectErrorPage(a, 404);
-  expect(s.ctx.db.$client.prepare('SELECT count(*) AS n FROM oauth_clients').get()).toEqual({
+  expect(sqliteClient(s.ctx.db).prepare('SELECT count(*) AS n FROM oauth_clients').get()).toEqual({
     n: 0,
   });
 }

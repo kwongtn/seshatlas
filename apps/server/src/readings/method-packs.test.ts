@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Several method packs per adapter (ADR-0045): they coexist, the person picks the active one, a reading
 // remembers the pack that displayed it, and switching never changes what an old reading shows. Everything
 // here is typed in by the test; nothing draws, casts or interprets (P1, P2).
@@ -14,6 +15,7 @@ import { exportMirror } from '../mirror/export.js';
 import { importMirror } from '../mirror/import.js';
 import { installPackFiles } from '../packs/install.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const FIXTURES = join(import.meta.dirname, '../../../../fixtures/packs/valid');
 const ALT = 'fixture/iching-alt';
@@ -220,7 +222,7 @@ describe('several I Ching packs', () => {
   });
 
   it('a recorded pack that is not installed is shown with the active one and says so', async () => {
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare('UPDATE readings SET method_pack = ? WHERE id = ?')
       .run('gone/pack@1.0.0', newReading.reading.id);
     const d = await view(newReading.reading.id);
@@ -231,13 +233,13 @@ describe('several I Ching packs', () => {
       substituted: true,
     });
     expect(primary(d)).toBe('Alt gloss 1');
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare('UPDATE readings SET method_pack = ? WHERE id = ?')
       .run(ALT_REF, newReading.reading.id);
   });
 
   it('a reading saved before packs were recorded shows with the default, never the active pack', async () => {
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare('UPDATE readings SET method_pack = NULL WHERE id = ?')
       .run(oldReading.reading.id);
     const d = await view(oldReading.reading.id);
@@ -247,7 +249,7 @@ describe('several I Ching packs', () => {
       substituted: false,
     });
     expect(primary(d)).toBe('Heaven; the strong');
-    s.ctx.db.$client
+    sqliteClient(s.ctx.db)
       .prepare('UPDATE readings SET method_pack = ? WHERE id = ?')
       .run('iching@1.0.0', oldReading.reading.id);
   });
@@ -276,7 +278,7 @@ describe('several I Ching packs', () => {
       await exportMirror(s.ctx, dir);
       await importMirror(t.ctx, dir);
       const row = (id: string) =>
-        t.ctx.db.$client.prepare('SELECT method_pack FROM readings WHERE id = ?').get(id) as
+        sqliteClient(t.ctx.db).prepare('SELECT method_pack FROM readings WHERE id = ?').get(id) as
           | { method_pack: string | null }
           | undefined;
       expect(row(newReading.reading.id)?.method_pack).toBe(ALT_REF);
@@ -300,10 +302,10 @@ describe('several I Ching packs', () => {
     await expect(
       installPackFiles(s.ctx, files, { source: 'import', onConflict: 'replace' }),
     ).rejects.toMatchObject({ code: 'PACK_CONFLICT' });
-    s.ctx.db.update(packs).set({ source: 'builtin' }).where(eq(packs.pack_id, ALT)).run();
+    await s.ctx.db.exec(s.ctx.db.update(packs).set({ source: 'builtin' }).where(eq(packs.pack_id, ALT)));
     s.ctx.packs.reload();
     await installPackFiles(s.ctx, files, { source: 'builtin', onConflict: 'replace' });
-    s.ctx.db.update(packs).set({ source: 'import' }).where(eq(packs.pack_id, ALT)).run();
+    await s.ctx.db.exec(s.ctx.db.update(packs).set({ source: 'import' }).where(eq(packs.pack_id, ALT)));
     s.ctx.packs.reload();
     expect(await ids('Second gloss')).toEqual([newReading.reading.id]);
     expect(await ids('Alt gloss')).toEqual([]);

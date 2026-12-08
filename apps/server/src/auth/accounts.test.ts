@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Accounts (MU.1, ADR-0116): the username rules, the boot step, the last-admin guard, and the offline account choice.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,6 +25,7 @@ import {
   resolveAccount,
   slugUsername,
 } from './accounts.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 describe('slugUsername', () => {
   it.each([
@@ -50,7 +52,7 @@ afterEach(() => s.close());
 
 describe('usernames are folded and unique', () => {
   it('the first account got the slug of its display name', () => {
-    expect(s.ctx.db.select().from(users).get()).toMatchObject({
+    expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({
       username: 'ada',
       username_key: 'ada',
       role: 'admin',
@@ -62,7 +64,7 @@ describe('usernames are folded and unique', () => {
     expect(freeUsername(s.ctx.db, 'ada')).toBe('ada-2');
     expect(freeUsername(s.ctx.db, 'bea')).toBe('bea');
     const long = 'y'.repeat(32);
-    s.ctx.db.update(users).set({ username_key: long }).run();
+    await s.ctx.db.exec(s.ctx.db.update(users).set({ username_key: long }));
     const next = freeUsername(s.ctx.db, long);
     expect(next).toHaveLength(32);
     expect(next.endsWith('-2')).toBe(true);
@@ -89,12 +91,12 @@ describe('usernames are folded and unique', () => {
       }
       expect((e as AppError).code, taken).toBe('USERNAME_TAKEN');
     }
-    const id = s.ctx.db.select().from(users).get()?.id;
+    const id = (await s.ctx.db.row(s.ctx.db.select().from(users)))?.id;
     expect(checkUsername(s.ctx.db, 'ADA', id)).toBe('ada'); // the account itself may keep its name
   });
 
   it('the unique index holds even when the code is bypassed', () => {
-    const raw = s.ctx.db.$client;
+    const raw = sqliteClient(s.ctx.db);
     expect(() =>
       raw
         .prepare(
@@ -107,14 +109,13 @@ describe('usernames are folded and unique', () => {
 
 describe('bootAccounts', () => {
   it('gives every nameless account a username from its display name, numbered when names collide', async () => {
-    const raw = s.ctx.db.$client;
+    const raw = sqliteClient(s.ctx.db);
     const bea = await s.addUser({ name: 'Bea' });
     raw.prepare('UPDATE users SET username = NULL, username_key = NULL').run();
     bootAccounts(s.ctx);
-    const names = s.ctx.db
+    const names = (await s.ctx.db.rows(s.ctx.db
       .select({ id: users.id, u: users.username_key })
-      .from(users)
-      .all()
+      .from(users)))
       .map((r) => r.u)
       .sort();
     expect(names).toEqual(['ada', 'bea']);
@@ -124,38 +125,37 @@ describe('bootAccounts', () => {
     raw.prepare('UPDATE users SET username = NULL, username_key = NULL').run();
     bootAccounts(s.ctx);
     expect(
-      s.ctx.db
+      (await s.ctx.db.rows(s.ctx.db
         .select({ u: users.username_key })
-        .from(users)
-        .all()
+        .from(users)))
         .map((r) => r.u)
         .sort(),
     ).toEqual(['ada', 'bea', 'bea-2']);
   });
 
   it('is idempotent and never renames an account that has a username', () => {
-    const before = s.ctx.db.select().from(users).all();
+    const before = await s.ctx.db.rows(s.ctx.db.select().from(users));
     bootAccounts(s.ctx);
     bootAccounts(s.ctx);
-    expect(s.ctx.db.select().from(users).all()).toEqual(before);
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(users))).toEqual(before);
   });
 
   it('falls back to "owner" for a name with no usable letters', () => {
-    s.ctx.db.$client.prepare('UPDATE users SET username = NULL, username_key = NULL').run();
-    s.ctx.db.$client.prepare("UPDATE settings SET data = json_set(data, '$.name', '李明')").run();
+    sqliteClient(s.ctx.db).prepare('UPDATE users SET username = NULL, username_key = NULL').run();
+    sqliteClient(s.ctx.db).prepare("UPDATE settings SET data = json_set(data, '$.name', '李明')").run();
     bootAccounts(s.ctx);
-    expect(s.ctx.db.select().from(users).get()?.username).toBe('owner');
+    expect((await s.ctx.db.row(s.ctx.db.select().from(users)))?.username).toBe('owner');
   });
 
   it('creates the instance row from the first account, once', () => {
-    s.ctx.db.delete(instanceSettings).run();
-    s.ctx.db.$client
+    await s.ctx.db.exec(s.ctx.db.delete(instanceSettings));
+    sqliteClient(s.ctx.db)
       .prepare(
         "UPDATE settings SET data = json_set(data, '$.backup_enabled', json('false'), '$.backup_time', '04:15', '$.backup_keep', 5, '$.tz', 'Europe/Paris', '$.ui_locale', 'zh-TW')",
       )
       .run();
     bootAccounts(s.ctx);
-    expect(s.ctx.db.select().from(instanceSettings).all()).toEqual([
+    expect(await s.ctx.db.rows(s.ctx.db.select().from(instanceSettings))).toEqual([
       expect.objectContaining({
         id: 'instance',
         backup_enabled: false,
@@ -168,16 +168,16 @@ describe('bootAccounts', () => {
       }),
     ]);
     // a second boot does not overwrite what the admin has set since
-    s.ctx.db.update(instanceSettings).set({ backup_keep: 9 }).run();
+    await s.ctx.db.exec(s.ctx.db.update(instanceSettings).set({ backup_keep: 9 }));
     bootAccounts(s.ctx);
-    expect(s.ctx.db.select().from(instanceSettings).get()?.backup_keep).toBe(9);
+    expect((await s.ctx.db.row(s.ctx.db.select().from(instanceSettings)))?.backup_keep).toBe(9);
   });
 
   it('creates no instance row while nobody exists, and readers fall back to the operator defaults', async () => {
     const empty = await testServer({ SESHATLAS_DEFAULT_TZ: 'Europe/Paris' });
     try {
       bootAccounts(empty.ctx);
-      expect(empty.ctx.db.select().from(instanceSettings).all()).toEqual([]);
+      expect(await empty.ctx.db.rows(empty.ctx.db.select().from(instanceSettings))).toEqual([]);
       expect(hasPassphrase(empty.ctx.db)).toBe(false);
     } finally {
       await empty.close();
@@ -223,20 +223,20 @@ describe('an instance written by the previous build (migration 0013)', () => {
     const config = loadConfig({ SESHATLAS_ENV: 'test', SESHATLAS_DATA_DIR: dataDir });
     const ctx = createContext(config, { dbFile: fixture });
     try {
-      expect(ctx.db.select().from(users).get()).toMatchObject({
+      expect(await ctx.db.row(ctx.db.select().from(users))).toMatchObject({
         id: 'owner-1',
         role: 'admin',
         status: 'active',
         username: null,
       });
       bootAccounts(ctx);
-      expect(ctx.db.select().from(users).get()).toMatchObject({
+      expect(await ctx.db.row(ctx.db.select().from(users))).toMatchObject({
         role: 'admin',
         status: 'active',
         username: 'grace-hopper',
         username_key: 'grace-hopper',
       });
-      expect(ctx.db.select().from(instanceSettings).get()).toMatchObject({
+      expect(await ctx.db.row(ctx.db.select().from(instanceSettings))).toMatchObject({
         backup_enabled: false,
         backup_time: '02:00',
         backup_keep: 3,
@@ -244,14 +244,14 @@ describe('an instance written by the previous build (migration 0013)', () => {
         default_locale: 'zh-CN',
       });
     } finally {
-      ctx.db.$client.close();
+      sqliteClient(ctx.db).close();
     }
   });
 });
 
 describe('the last administrator', () => {
   it('cannot be demoted, disabled or deleted: the guard says LAST_ADMIN', async () => {
-    const adaId = s.ctx.db.select().from(users).get()?.id ?? '';
+    const adaId = (await s.ctx.db.row(s.ctx.db.select().from(users)))?.id ?? '';
     expect(() => assertNotLastAdmin(s.ctx.db, adaId)).toThrow(/last active administrator/);
     let code: string | undefined;
     try {
@@ -263,10 +263,10 @@ describe('the last administrator', () => {
   });
 
   it('lets an admin go when another active admin remains, and a disabled admin does not count', async () => {
-    const adaId = s.ctx.db.select().from(users).get()?.id ?? '';
+    const adaId = (await s.ctx.db.row(s.ctx.db.select().from(users)))?.id ?? '';
     const bea = await s.addUser({ name: 'Bea', role: 'admin', status: 'disabled' });
     expect(() => assertNotLastAdmin(s.ctx.db, adaId)).toThrow(AppError);
-    s.ctx.db.update(users).set({ status: 'active' }).where(eq(users.id, bea.userId)).run();
+    await s.ctx.db.exec(s.ctx.db.update(users).set({ status: 'active' }).where(eq(users.id, bea.userId)));
     expect(() => assertNotLastAdmin(s.ctx.db, adaId)).not.toThrow();
     expect(() => assertNotLastAdmin(s.ctx.db, bea.userId)).not.toThrow();
   });
@@ -292,7 +292,7 @@ describe('resolveAccount (seshatctl mcp token --user)', () => {
     const out = createLocalMcpToken(s.ctx, { user: 'bea' });
     expect(out.token).toMatch(/^slp_/);
     expect(
-      s.ctx.db.$client.prepare('SELECT user_id FROM oauth_clients WHERE id = ?').get(out.id),
+      sqliteClient(s.ctx.db).prepare('SELECT user_id FROM oauth_clients WHERE id = ?').get(out.id),
     ).toEqual({ user_id: loginAccounts(s.ctx).find((a) => a.username === 'bea')?.id });
   });
 

@@ -88,7 +88,7 @@ const ownerText = async () => {
   return d.charts.find((x) => x.provider_id === 'kp')?.rendered_text?.en ?? '';
 };
 const storedKp = () =>
-  s.ctx.db
+  await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
     .where(
@@ -97,8 +97,7 @@ const storedKp = () =>
         eq(contextSnapshots.owner_id, entityId),
         eq(contextSnapshots.provider_id, 'kp'),
       ),
-    )
-    .all();
+    ));
 
 beforeAll(async () => {
   setEphemerisBackend(
@@ -265,9 +264,9 @@ async function configure(k: Case) {
   );
 }
 
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const copyAudits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (language = 'en') =>
   c.post(`/api/entities/${entityId}/charts/copy`, { provider_id: 'kp', language, as_of: AS_OF });
 async function tool(profile: Profile, args: Record<string, unknown>) {

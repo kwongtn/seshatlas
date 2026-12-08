@@ -15,7 +15,7 @@ let w: World;
 beforeAll(async () => {
   const srv = await testServer({ SESHATLAS_FIELD_KEY: FIELD_KEY, SESHATLAS_MAX_USERS: '10' });
   await srv.client.setup('Ada');
-  const first = srv.ctx.db.select().from(users).get();
+  const first = await srv.ctx.db.row(srv.ctx.db.select().from(users));
   if (!first) throw new Error('no first user');
   const bClient = await srv.addUser({ name: 'Bea', passphrase: B_PASSPHRASE, role: 'admin' });
   const A = await seedUser(srv, srv.client, first.id, 'A');

@@ -42,7 +42,7 @@ describe('left_system.entity_exports', () => {
 
   it('shows no export line of another account, either kind', async () => {
     for (const action of ['entity.export', 'entity.transfer_export'])
-      s.ctx.db
+      await s.ctx.db.exec(s.ctx.db
         .insert(auditEvents)
         .values({
           id: newId(),
@@ -53,8 +53,7 @@ describe('left_system.entity_exports', () => {
           target_id: entity,
           details: { readings: 9, attachments: 9, bytes: 999 },
           created_at: '2026-11-19T10:00:00+08:00',
-        })
-        .run();
+        }));
     const list = (await page(a)).left_system.entity_exports;
     expect(list).toHaveLength(2);
     expect(list.some((e) => e.bytes === 999)).toBe(false);

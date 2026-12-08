@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // POST /api/entities/:id/charts/export (ADR-0071): a chart as an SVG file. The heart of M7.5 is what the file may NOT say:
 // the gates in order (consent, birth date and time, birth place), a header that is refused rather than shortened, no name,
 // no hidden data, a record that holds neither the picture nor a name, and nothing returned when the record cannot be written.
@@ -20,6 +21,7 @@ import { ALL_SCOPES, localToken, rpc } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { inkShares, textBoxes, viewSize } from '../test/png-ink.js';
 import { exportLimits } from './charts-export.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -122,9 +124,9 @@ const exportBody = (chart: Kind, over: Over = {}) => ({
 });
 const send = (id: string, chart: Kind, over: Over = {}) =>
   c.post(`/api/entities/${id}/charts/export`, exportBody(chart, over));
-const records = () => s.ctx.db.select().from(exportRecords).all();
+const records = () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 const audits = () =>
-  s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')).all();
+  await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 async function setProfile(
   file: 'none' | 'pseudonymize' | 'strip',
@@ -427,10 +429,9 @@ describe('the record', () => {
       header: 'minimal',
     };
     const id = newId();
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .insert(exportRecords)
-      .values({ ...mine, id, chart_ref, created_at: '2026-11-29T10:00:00+08:00' })
-      .run();
+      .values({ ...mine, id, chart_ref, created_at: '2026-11-29T10:00:00+08:00' }));
     // The page answer passes the response schema (a stored `view` the enum did not know would be a 500 here).
     const page = await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`));
     expect(page.left_system.exports.find((x) => x.id === id)?.chart_ref).toEqual(chart_ref);
@@ -439,7 +440,7 @@ describe('the record', () => {
 
   it('a failing record write returns nothing and leaves nothing (record and audit are one transaction)', async () => {
     const e = await person({ name: 'Fail Closed' });
-    const db = s.ctx.db.$client;
+    const db = sqliteClient(s.ctx.db);
     for (const [table, when] of [
       ['export_records', ''],
       ['audit_events', "WHEN NEW.action = 'entity.chart_export'"],
@@ -483,22 +484,19 @@ describe('the gates, in order', () => {
     const gone = await person({ name: 'In The Bin' });
     await c.ok(c.delete(`/api/entities/${gone.id}`));
     await problem(await expectWrote(gone.id, 'western', {}, 404), 404, 'NOT_FOUND');
-    const owner = s.ctx.db.select().from(entities).where(eq(entities.id, mine.id)).get()?.user_id;
-    s.ctx.db
+    const owner = (await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, mine.id))))?.user_id;
+    await s.ctx.db.exec(s.ctx.db
       .insert(users)
-      .values({ id: 'eve-user-0000', passphrase_hash: null, created_at: 'x', updated_at: 'x' })
-      .run();
-    s.ctx.db
+      .values({ id: 'eve-user-0000', passphrase_hash: null, created_at: 'x', updated_at: 'x' }));
+    await s.ctx.db.exec(s.ctx.db
       .update(entities)
       .set({ user_id: 'eve-user-0000' })
-      .where(eq(entities.id, mine.id))
-      .run();
+      .where(eq(entities.id, mine.id)));
     await problem(await expectWrote(mine.id, 'western', {}, 404), 404, 'NOT_FOUND');
-    s.ctx.db
+    await s.ctx.db.exec(s.ctx.db
       .update(entities)
       .set({ user_id: owner ?? '' })
-      .where(eq(entities.id, mine.id))
-      .run();
+      .where(eq(entities.id, mine.id)));
     const nobody = '0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e';
     await problem(await send(nobody, 'western'), 404, 'NOT_FOUND');
   });
