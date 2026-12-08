@@ -61,7 +61,8 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
 - A schema change keeps `corepack pnpm check` green including the guard, and a new table or column uses only the column kinds
   in `schema.ts` today (`text`, `integer`, `real`, `bool()`, `json()`). New data access is `async` and goes through the
   aggregate's repository module where one exists (stage 1 of `docs/ideas/m11-postgres.md` section 5.5).
-- Nothing of Postgres storage (driver, `schema.pg.ts`, `seshatctl db migrate`) is built before M11.
+- Postgres storage (driver, `schema.pg.ts`, `seshatctl db migrate`) is built in M11, which the owner started on 2026-12-09
+  (decision 31). The only supported PostgreSQL version is 19.
 
 ## Product rules (from the spec; non-negotiable)
 - P1 nothing draws, shuffles or picks; P2 the app never writes interpretation text; P10 every write to the record
@@ -108,8 +109,8 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
     ("AT", "JT"), because "at" would otherwise vanish from every sentence. A person's primary name is never case-sensitive.
 21. J5 (MCP read tools past ~1,000 people) is an M10 hardening task. M11 (optional PostgreSQL storage) is planned; the
     ideation lives in `docs/ideas/m11-postgres.md`. Nothing of M11 is built before the owner approves the plan.
-22. The owner runs OrbStack as the Docker replacement: `docker` and `docker compose` work on this Mac; use them to verify
-    `deploy/` (image build, `caddy validate`, container smoke tests).
+22. The owner runs a Docker replacement on this Mac: `docker` and `docker compose` work; use them to verify `deploy/` (image
+    build, `caddy validate`, container smoke tests). It was OrbStack until 2026-12-09; since then it is **kiri** (decision 31).
 23. (agent defaults, 2026-11-04; the owner has not objected) A returning app that already holds a powerful permission keeps it
     ticked at re-authorization (unticking would silently narrow live tokens). Upgrading widens existing loopback
     clients to any port (decision 17). See ADR-0035 and ADR-0036.
@@ -178,12 +179,23 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
     swaps bother the owner); A6 is done lab-side (a bare `SceneSvg` while scrubbing), not as an M7 amendment; A7 to A10 are decided when
     L6 (the time stack) starts, with its own numbers. The plan's open questions take their recommended defaults. The SPEC edit round for
     `relations.yaml` and `slices.yaml` (12.8) and the `lessons` and `sandbox` files of the guide kind is NOT authorised yet.
+31. (2026-12-09) The owner said "According to the specs, please do M11" and approved the plan in `docs/ideas/m11-postgres.md`
+    (decisions 21 and 24 held M11 back until then; M10 is not built, and M11 starts anyway at the owner's word).
+    a. PostgreSQL **19** is the only supported PostgreSQL version: tests, CI, compose, docs and the migration tool. Older
+       versions only if something we need exists only there (none found; checked in `docs/handoffs/m11-status.md`). In
+       general only the latest and greatest version of everything we add is supported, where possible. This answers plan
+       question 2 (it said 16, 17 and 18) and drops the two-version CI matrix.
+    b. The container runtime is **kiri** (the `docker` CLI on the `kiri` context), not OrbStack.
+    c. Token count is not a concern; accuracy and speed are. Sub-agents nest to any depth and any model may be chosen for
+       the job (section "Sub-agents and models"). The owner may be asked anything that is genuinely unsure.
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models
-Use the cheapest model that can do the job: **Haiku 5.5** for simple, well-specified tasks, **Sonnet 5.5** for
-moderately hard ones. Do not use Opus unless the orchestrator tells you to. Spawn sub-agents only when they save
-real time or context; give them these rules.
+Token count is not a concern; accuracy and speed are (owner, 2026-12-09). Pick the model for the difficulty of the job:
+**Haiku 5.5** for data collection (search, reading, inventories, running commands), **Sonnet 5.5** for ordinary code and
+consolidation, **Opus 5.5 or Fable 5.2** for design, concurrency- or security-sensitive code, codemods and independent
+review. Sub-agents may spawn sub-agents of their own, to any depth; give each these rules and `AGENTS.md`, section
+"Subagents". This replaces the 2026-11-01 rule to use the cheapest model that can do the job.
 
 ## Done means
 Tests for the behaviour (unit/integration, plus a browser test for UI flows), `corepack pnpm check` green for your
