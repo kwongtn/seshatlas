@@ -332,7 +332,7 @@ describe('a cookie planted before a sign-in is never adopted (T6)', () => {
   it('changing the passphrase: the old cookie and every other session die, the new cookie differs', async () => {
     const bea = await s.addUser({ name: 'Bea', passphrase: BEA });
     const other = s.newClient();
-    other.cookies.set(SESSION_COOKIE, s.addSession(bea.userId));
+    other.cookies.set(SESSION_COOKIE, await s.addSession(bea.userId));
     expect((await other.get('/api/settings')).status).toBe(200);
     const before = bea.cookies.get(SESSION_COOKIE);
     expect(

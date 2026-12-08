@@ -66,7 +66,7 @@ const json = (data: unknown) => JSON.stringify(data, null, 2);
  */
 /*@m11*/async function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitive: boolean) {
   const { app } = ctx;
-  const red = ctx.redactor(profile);
+  const red = await ctx.redactor(profile);
   const e = (await redactableEntities(app.db, [row.id], sensitive)).get(row.id);
   if (!e) throw notFound('Entity');
   const base = {
@@ -139,7 +139,7 @@ export /*@m11*/async function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'
         .filter(Boolean)
         .map((t) => t.normalize('NFC').toLowerCase())
     : [];
-  const { kept, next } = pageVisible(
+  const { kept, next } = await pageVisible(
     app,
     { cursor: a.cursor, limit: a.limit, maxPages: SCAN_PAGES },
     async (at) =>
@@ -327,7 +327,7 @@ export /*@m11*/async function getStatistics(ctx: Ctx, a: Args<'get_statistics'>)
     granularity: a.granularity,
   } as Parameters<typeof statsReadings>[2];
   const excluded = hiddenSql([...ctx.hidden, ...await blockedByConsent(ctx)]);
-  const red: Redactor = ctx.redactor(ctx.p.redaction);
+  const red: Redactor = await ctx.redactor(ctx.p.redaction);
   // A tag filter is a name oracle ("tags: ['Alexandra Quill']" confirms the name): under redaction, tags
   // are compared as the client sees them (case-insensitively, like the tag names themselves).
   const redacted = ctx.p.redaction !== 'none';

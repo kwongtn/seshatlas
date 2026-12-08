@@ -37,8 +37,8 @@ export function getPolicy(): Outcome {
   return { text: POLICY_TEXT, target: { type: 'server', ids: [] } };
 }
 
-export function listDecks(ctx: Ctx): Outcome {
-  const decks = packHandlers['GET /api/decks']({} as never, ctx.req) as {
+export /*@m11*/async function listDecks(ctx: Ctx): Promise<Outcome> {
+  const decks = await packHandlers['GET /api/decks']({} as never, ctx.req) as {
     id: string;
     version: string;
     name: string;
@@ -62,9 +62,9 @@ export function listDecks(ctx: Ctx): Outcome {
   );
 }
 
-export function getDeck(ctx: Ctx, a: Args<'get_deck'>): Outcome {
-  const d = guard(() =>
-    packHandlers['GET /api/decks/:ref']({ params: { ref: a.deck_id } } as never, ctx.req),
+export /*@m11*/async function getDeck(ctx: Ctx, a: Args<'get_deck'>): Promise<Outcome> {
+  const d = await guard(async () =>
+    await packHandlers['GET /api/decks/:ref']({ params: { ref: a.deck_id } } as never, ctx.req),
   ) as {
     id: string;
     version: string;
@@ -111,8 +111,8 @@ export function getDeck(ctx: Ctx, a: Args<'get_deck'>): Outcome {
   });
 }
 
-export function listSpreads(ctx: Ctx): Outcome {
-  const spreads = packHandlers['GET /api/spreads']({} as never, ctx.req) as {
+export /*@m11*/async function listSpreads(ctx: Ctx): Promise<Outcome> {
+  const spreads = await packHandlers['GET /api/spreads']({} as never, ctx.req) as {
     id: string;
     version: string;
     name: string;
@@ -136,9 +136,9 @@ export function listSpreads(ctx: Ctx): Outcome {
   );
 }
 
-export function getSpread(ctx: Ctx, a: Args<'get_spread'>): Outcome {
-  const s = guard(() =>
-    packHandlers['GET /api/spreads/:ref'](
+export /*@m11*/async function getSpread(ctx: Ctx, a: Args<'get_spread'>): Promise<Outcome> {
+  const s = await guard(async () =>
+    await packHandlers['GET /api/spreads/:ref'](
       {
         params: { ref: a.spread_id },
         query: { cards: a.card_count },
@@ -212,7 +212,7 @@ export /*@m11*/async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Ou
   const keys = a.orientation_key
     ? [a.orientation_key]
     : orientationKeys(orientationModelFor(deck.loaded.manifest, card) as OrientationModel);
-  const red = ctx.redactor(ctx.p.redaction);
+  const red = await ctx.redactor(ctx.p.redaction);
   const text = red.text;
   const redactMeaning = (m: ResolvedMeaning) => ({
     ...m,

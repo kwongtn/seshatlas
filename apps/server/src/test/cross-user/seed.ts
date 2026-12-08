@@ -554,7 +554,7 @@ export async function seedUser(
     await second.ok<SessionInfo>(
       second.post('/api/login', { username: 'ada', passphrase: PASSPHRASE }),
     );
-  } else srv.addSession(userId);
+  } else await srv.addSession(userId);
   canaries.push(icsToken);
   const sessionList = await c.ok<{ items: { id: string; current: boolean }[] }>(
     c.get('/api/sessions'),

@@ -112,8 +112,8 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
     ? [...tokenize(q).long, ...tokenize(q).short].map((t) => t.normalize('NFC').toLowerCase())
     : [];
   const reds = new Map<RedactionProfile, Redactor>();
-  const red = (p: RedactionProfile) =>
-    reds.get(p) ?? (reds.set(p, ctx.redactor(p)).get(p) as Redactor);
+  const red = /*@m11*/async (p: RedactionProfile) =>
+    reds.get(p) ?? (reds.set(p, await ctx.redactor(p)).get(p) as Redactor);
   const kept: { r: Reading; profile: RedactionProfile; ms: number }[] = [];
   let lastScanned: { ms: number; id: string } | undefined;
   let exhausted = false;
@@ -133,7 +133,7 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
       const g = await profileFor(ctx, entityRefs(r));
       if (!g.ok) continue; // the consent gate: such a reading cannot leave
       const profile = strictestProfile(ctx.p.redaction, g.profile);
-      const rd = red(profile);
+      const rd = await red(profile);
       // A tag filter is a name oracle ("tags: ['Alexandra Quill']" confirms the name): compare the tags
       // as the client sees them. With no redaction the SQL filter above already did this.
       if (wantTags.length && profile !== 'none') {
@@ -175,7 +175,7 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
   );
   const items = await Promise.all(summaries.map(async (s, i) => {
     const profile = page[i]?.profile ?? ctx.p.redaction;
-    const rd = red(profile);
+    const rd = await red(profile);
     return {
       id: s.id,
       kind: s.kind,
@@ -227,7 +227,7 @@ export /*@m11*/async function getReading(ctx: Ctx, a: Args<'get_reading'>): Prom
   const { app } = ctx;
   const reading = await liveReading(ctx, a.reading_id);
   const profile = strictestProfile(ctx.p.redaction, await gateReading(ctx, reading));
-  const red = ctx.redactor(profile);
+  const red = await ctx.redactor(profile);
   const text = (s: string) => red.text(s);
   const detail = await readingDetail(app, reading, ctx.chain, ctx.userId);
   const include = new Set(a.include ?? []);
@@ -401,9 +401,9 @@ type OpenLoop = {
   author: { type: string; name?: string };
 };
 
-export function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>): Outcome {
+export /*@m11*/async function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>): Promise<Outcome> {
   const SCAN = 100;
-  const { kept, next } = pageVisible(
+  const { kept, next } = await pageVisible(
     ctx.app,
     { cursor: a.cursor, limit: a.limit, maxPages: 10 },
     async (at) =>

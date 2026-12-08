@@ -191,7 +191,7 @@ describe('removing account A (an administrator, the second step after disabling)
     const { srv, A, B } = w;
     // A has two live things an administrator's removal must also end: a second session and a pending invitation
     sessionA2 = srv.newClient();
-    sessionA2.cookies.set(cookieNames(false).session, srv.addSession(A.userId));
+    sessionA2.cookies.set(cookieNames(false).session, await srv.addSession(A.userId));
     await A.client.ok(A.client.post('/api/people/invites', { role: 'member' }), 201);
     // C issues a reset link for A (a row whose id names A)
     await C.ok(C.post(`/api/people/${A.userId}/reset-link`, { passphrase: PASSPHRASE }), 201);
@@ -318,7 +318,7 @@ describe('DELETE /api/me', () => {
   it('deletes the person, ends the session and the other one, and leaves the others alone', async () => {
     const { srv, B } = w;
     bSession.client = srv.newClient();
-    bSession.client.cookies.set(cookieNames(false).session, srv.addSession(B.userId));
+    bSession.client.cookies.set(cookieNames(false).session, await srv.addSession(B.userId));
     const cBefore = rowsOf(digest(srv), cOf());
     const sharedSha = (
       raw().prepare('SELECT sha256 FROM attachments WHERE id = ?').get(sharedPhotoId()) as {

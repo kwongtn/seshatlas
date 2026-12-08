@@ -45,14 +45,14 @@ export /*@m11*/async function ownInterpretation(
   const i = await req.app.db.row(req.app.db.select().from(interpretations).where(eq(interpretations.id, id)));
   if (i?.status !== 'accepted' || (deleted === 'live') !== (i.deleted_at === null))
     throw notFound('Interpretation');
-  await asChild('Interpretation', () => liveReadingOf(req, i.reading_id));
+  await asChild('Interpretation', async () => await liveReadingOf(req, i.reading_id));
   return i;
 }
 
 export /*@m11*/async function ownPrediction(req: Req, id: string): Promise<PredictionRow> {
   const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, id)));
   if (!p || p.deleted_at !== null) throw notFound('Prediction');
-  await asChild('Prediction', () => ownInterpretation(req, p.interpretation_id));
+  await asChild('Prediction', async () => await ownInterpretation(req, p.interpretation_id));
   return p;
 }
 
@@ -63,7 +63,7 @@ export /*@m11*/async function ownFollowUp(
 ): Promise<FollowUpRow> {
   const f = await req.app.db.row(req.app.db.select().from(followups).where(eq(followups.id, id)));
   if (!f || (deleted === 'live') !== (f.deleted_at === null)) throw notFound('Follow-up');
-  await asChild('Follow-up', () => liveReadingOf(req, f.reading_id));
+  await asChild('Follow-up', async () => await liveReadingOf(req, f.reading_id));
   return f;
 }
 

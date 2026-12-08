@@ -305,12 +305,12 @@ function idCollision(e: unknown): MirrorError | undefined {
  * (an orphan whose owner is nowhere stays as the file has it). A hand-edited file that names a record another account
  * holds is refused before anything is written.
  */
-function assertOnlyOwnRecords(
+/*@m11*/async function assertOnlyOwnRecords(
   db: Exec,
   parsed: readonly ParsedReading[],
   people: ReadonlySet<string>,
   loose: readonly z.output<typeof AttachmentRecord>[],
-): void {
+): Promise<void> {
   const owners = new Set([
     ...people,
     ...parsed.flatMap((r) => [r.front.id, ...r.interpretations.map((i) => i.id)]),
@@ -332,7 +332,7 @@ function assertOnlyOwnRecords(
     return false;
   };
   for (const a of [...parsed.flatMap((r) => r.attachments), ...loose])
-    if (!owners.has(a.owner_id) && held(a.owner_id))
+    if (!owners.has(a.owner_id) && await held(a.owner_id))
       throw new MirrorError('An attachment names a record of another account');
 }
 
@@ -432,7 +432,7 @@ export async function importMirror(
     if (!user)
       throw new MirrorError('--as needs the mirror of an account: settings.yaml has no user');
     await assertNewAccount(app, app.db, user.id);
-    assertOnlyOwnRecords(app.db, parsed, known, records.attachments);
+    await assertOnlyOwnRecords(app.db, parsed, known, records.attachments);
   }
   if (
     !user &&

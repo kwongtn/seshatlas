@@ -52,10 +52,10 @@ type Impl = { [N in ToolName]: (ctx: Ctx, a: Args<N>) => Outcome | Promise<Outco
 /** A missing implementation is a compile error. */
 const IMPL: Impl = {
   get_policy: () => getPolicy(),
-  list_decks: (c) => listDecks(c),
+  list_decks: /*@m11*/async (c) => await listDecks(c),
   get_deck: getDeck,
   get_card: getCard,
-  list_spreads: (c) => listSpreads(c),
+  list_spreads: /*@m11*/async (c) => await listSpreads(c),
   get_spread: getSpread,
   search_readings: searchReadings,
   get_reading: getReading,
@@ -247,9 +247,9 @@ export /*@m11*/async function buildMcpServer(app: AppContext, p: Principal): Pro
             throw new ToolError('INVALID_ARGUMENT', 'Not a Seshatlas resource URI.');
           switch (target.kind) {
             case 'decks':
-              return getDeck(ctx, { deck_id: target.id });
+              return await getDeck(ctx, { deck_id: target.id });
             case 'spreads':
-              return getSpread(ctx, { spread_id: target.id });
+              return await getSpread(ctx, { spread_id: target.id });
             case 'readings':
               return getContextBundle(ctx, {
                 reading_id: target.id,
