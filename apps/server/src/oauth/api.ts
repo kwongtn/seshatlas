@@ -12,7 +12,7 @@ import {
 } from '@seshatlas/core';
 import { desc, eq } from 'drizzle-orm';
 import { activeUserIds } from '../auth/accounts.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { oauthClients, permissionRequests } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';

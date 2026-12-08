@@ -6,7 +6,8 @@ import { randomToken } from './auth/crypto.js';
 import { type ArgonCost, DEFAULT_ARGON_COST } from './auth/passphrase.js';
 import { DEFAULT_THROTTLE, LoginThrottle, type ThrottlePolicy } from './auth/throttle.js';
 import type { Config } from './config.js';
-import { type Db, openDb, privateDir } from './db/open.js';
+import { openDb, privateDir } from './db/open.js';
+import type { Db } from './db/exec.js';
 import { createLogger, type Logger } from './log.js';
 import { PackRegistry } from './packs/registry.js';
 

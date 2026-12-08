@@ -3,7 +3,7 @@
 // (Not by comparing times: a test clock stands still and two lines can share a stamp.)
 import { and, desc, eq } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { auditEvents } from '../db/schema.js';
 import { writeAudit } from './audit.js';
 

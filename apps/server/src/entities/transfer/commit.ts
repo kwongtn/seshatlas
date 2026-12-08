@@ -20,7 +20,7 @@ import {
 import { chartSource, verifiedEntitySnapshots } from '../../context/charts.js';
 import { freshSnapshots, providerOptions, writeSnapshots } from '../../context/snapshots.js';
 import type { AppContext } from '../../context.js';
-import type { Exec } from '../../db/open.js';
+import type { Exec } from '../../db/exec.js';
 import {
   auditEvents,
   consentRecords,

@@ -9,7 +9,7 @@ import { sqliteClient } from '../db/sqlite.js';
 describe('seshatctl mcp token', () => {
   it('creates a working, revocable token that is stored hashed', async () => {
     const srv = await testServer();
-    expect(() => await createLocalMcpToken(srv.ctx)).toThrow(/Set up/); // nobody to own it yet
+    await expect(createLocalMcpToken(srv.ctx)).rejects.toThrow(/Set up/); // nobody to own it yet
     await srv.client.setup();
     // The test clock starts on 2026-10-31 and the HTTP layer checks the token against the real clock: 30 days ran out on 2026-11-30
     // ("Token has expired"). 365 is the most the command allows; it lasts until 2027-10-31.
@@ -30,7 +30,7 @@ describe('seshatctl mcp token', () => {
     expect(stored).not.toContain(token);
     await srv.client.ok(srv.client.post(`/api/connected-apps/${id}/revoke`));
     expect((await callTool(srv.app, token, 'get_policy')).status).toBe(401);
-    expect(() => await createLocalMcpToken(srv.ctx, { days: 0 })).toThrow(/--days/);
+    await expect(createLocalMcpToken(srv.ctx, { days: 0 })).rejects.toThrow(/--days/);
     await srv.close();
   });
 
@@ -42,10 +42,10 @@ describe('seshatctl mcp token', () => {
       srv.client.get('/api/connected-apps'),
     );
     expect(apps.find((a) => a.id === id)?.scopes).toEqual(['readings:read', 'stats:read']);
-    expect(() => await createLocalMcpToken(srv.ctx, { scopes: 'readings:raed' })).toThrow(
+    await expect(createLocalMcpToken(srv.ctx, { scopes: 'readings:raed' })).rejects.toThrow(
       /unknown scope readings:raed/,
     );
-    expect(() => await createLocalMcpToken(srv.ctx, { scopes: ' ' })).toThrow(/at least one scope/);
+    await expect(createLocalMcpToken(srv.ctx, { scopes: ' ' })).rejects.toThrow(/at least one scope/);
     await srv.close();
   });
 });

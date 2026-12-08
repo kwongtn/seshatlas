@@ -22,7 +22,7 @@ import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { decryptField, encryptField, FieldDecryptError } from '../auth/field-crypto.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   entities,
   entityAliases,

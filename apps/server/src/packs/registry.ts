@@ -15,7 +15,7 @@ import type {
 import { PackRef } from '@seshatlas/core';
 import { asc } from 'drizzle-orm';
 import compare from 'semver/functions/rcompare.js';
-import type { Db } from '../db/open.js';
+import type { Db } from '../db/exec.js';
 import { packs } from '../db/schema.js';
 
 export type PackRow = typeof packs.$inferSelect;

@@ -1,3 +1,4 @@
+// sqlite-only: raw SQLite handle (sqliteClient)
 // Differential test (ADR-0140): the shipped FTS5 search path (`ftsRowids` on `readings_fts`, built by the real
 // migrations) against the shared fold that PostgreSQL search uses (`foldTokens`, then `searchDocument(...).includes`),
 // on one corpus. Every row one finds and the other does not is explained by a named reason; an unexplained one fails.
@@ -10,8 +11,10 @@ import {
   searchScore,
 } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type Db, openDb } from '../db/open.js';
+import { openDb } from '../db/open.js';
+import type { Db } from '../db/exec.js';
 import { ftsRowids, snippet, tokenize } from './fts.js';
+import { sqliteClient } from '../db/sqlite.js';
 
 const ch = (...cp: number[]) => String.fromCodePoint(...cp);
 const [ZWSP, ZWNJ, ZWJ, SHY, BOM, VS16, NUL] = [
@@ -316,9 +319,9 @@ function classify(q: string, row: readonly string[], onlyFts5: boolean): string 
 let db: Db;
 let docs: string[][];
 let folded: string[];
-const fts = (q: string): Set<number> => {
+const fts = /*@m11*/async (q: string): Promise<Set<number>> => {
   const f = ftsRowids('readings_fts', q);
-  return new Set(f ? db.all<{ rowid: number }>(f.sql).map((r) => r.rowid - 1) : []);
+  return new Set(f ? (await db.rawRows<{ rowid: number }>(f.sql)).map((r) => r.rowid - 1) : []);
 };
 const byFold = (q: string): Set<number> => {
   const toks = foldTokens(q);
@@ -328,10 +331,10 @@ const byFold = (q: string): Set<number> => {
   return hit;
 };
 
-beforeAll(() => {
-  db = openDb(':memory:');
+beforeAll(/*@m11*/async () => {
+  db = await openDb(':memory:');
   docs = corpus();
-  const ins = db.$client.prepare(
+  const ins = sqliteClient(db).prepare(
     `INSERT INTO readings_fts(rowid, ${COLUMNS.join(', ')}) VALUES (?, ?, ?, ?, ?, ?, ?)`,
   );
   docs.forEach((d, i) => {
@@ -339,7 +342,7 @@ beforeAll(() => {
   });
   folded = docs.map(searchDocument);
 });
-afterAll(() => db.$client.close());
+afterAll(() => sqliteClient(db).close());
 
 describe('FTS5 against the shared fold (the contract for PostgreSQL search)', () => {
   it('has a corpus of 300+ documents and a few thousand queries of 1, 2 and 3+ characters', () => {
@@ -350,11 +353,11 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     expect(qs.length).toBeGreaterThan(2000);
   });
 
-  it('explains every row one side finds and the other does not, and none is a fault of the fold', () => {
+  it('explains every row one side finds and the other does not, and none is a fault of the fold', /*@m11*/async () => {
     const counts: Record<string, number> = {};
     const unexplained: string[] = [];
     for (const q of queries()) {
-      const a = fts(q);
+      const a = await fts(q);
       const b = byFold(q);
       for (const i of new Set([...a, ...b])) {
         if (a.has(i) === b.has(i)) {
@@ -401,8 +404,8 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     });
   });
 
-  it('the shipped snippet misses an accent-folded hit; matchRanges on the original text marks it', () => {
-    expect(fts('cafe').size).toBeGreaterThan(0);
+  it('the shipped snippet misses an accent-folded hit; matchRanges on the original text marks it', /*@m11*/async () => {
+    expect((await fts('cafe')).size).toBeGreaterThan(0);
     expect(snippet('cafe', [['question', 'Café au lait']])).toBeNull();
     const text = 'Café au lait';
     expect(matchRanges(text, foldTokens('cafe')).map(([a, b]) => text.slice(a, b))).toEqual([
@@ -410,12 +413,12 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     ]);
   });
 
-  it('ranks by occurrences over the square root of length, like bm25 at the top for a content word', () => {
+  it('ranks by occurrences over the square root of length, like bm25 at the top for a content word', /*@m11*/async () => {
     /** Of the rows both find, how many of the first five the two rankings share. */
-    const overlap = (q: string) => {
+    const overlap = /*@m11*/async (q: string) => {
       const f = ftsRowids('readings_fts', q);
       const bm25 = new Map(
-        f ? db.all<{ rowid: number; rank: number }>(f.sql).map((r) => [r.rowid - 1, r.rank]) : [],
+        f ? (await db.rawRows<{ rowid: number; rank: number }>(f.sql)).map((r) => [r.rowid - 1, r.rank]) : [],
       );
       const toks = foldTokens(q);
       const both = [...byFold(q)].filter((i) => bm25.has(i));
@@ -435,12 +438,12 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
       'ガイド',
       'οδοσ',
     ]) {
-      const [shared, of] = overlap(q);
+      const [shared, of] = await overlap(q);
       expect(of, q).toBeGreaterThan(0);
       expect(shared, q).toBe(of);
     }
     // No saturation and no idf: for a word in nearly every row, long rows that repeat it rank with the short ones.
-    expect(overlap('and')).toEqual([0, 5]);
+    expect(await overlap('and')).toEqual([0, 5]);
   });
 });
 

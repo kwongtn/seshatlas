@@ -25,7 +25,7 @@ import {
   writeSnapshots,
 } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   attachments,
   contextSnapshots,

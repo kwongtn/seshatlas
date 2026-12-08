@@ -2,7 +2,7 @@
 // both call it; it works on the tables directly, so it needs nothing from the OAuth code (MU.4 reuses it).
 import { and, eq, isNull } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { oauthGrants, oauthTokens, sessions, settings } from '../db/schema.js';
 
 export interface Revoked {

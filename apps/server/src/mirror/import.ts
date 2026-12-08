@@ -47,7 +47,7 @@ import { assertRoom } from '../auth/invites.js';
 import { verifiedEntitySnapshots } from '../context/charts.js';
 import { freshSnapshots, writeSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   attachments,
   auditEvents,

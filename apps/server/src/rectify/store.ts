@@ -30,7 +30,7 @@ import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, or } from 'd
 import type { z } from 'zod';
 import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { entities, rectificationCaseRevisions, rectificationCases } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';

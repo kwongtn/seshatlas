@@ -22,7 +22,7 @@ import type { z } from 'zod';
 import { assertQuota } from '../../attachments/files.js';
 import { decryptField } from '../../auth/field-crypto.js';
 import type { AppContext } from '../../context.js';
-import type { Exec } from '../../db/open.js';
+import type { Exec } from '../../db/exec.js';
 import {
   attachments,
   auditEvents,

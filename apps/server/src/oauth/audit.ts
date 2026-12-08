@@ -2,7 +2,7 @@
 // text, names, tokens, codes or secrets.
 import { type JsonObject, newId } from '@seshatlas/core';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { auditEvents } from '../db/schema.js';
 import { userNow } from '../time.js';
 

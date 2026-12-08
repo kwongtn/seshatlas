@@ -6,7 +6,7 @@ import { AppError, type GrantableScope, type McpScope } from '@seshatlas/core';
 import { and, eq, gt, isNull, lt, or } from 'drizzle-orm';
 import { safeEqual, sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   oauthClients,
   oauthCodes,

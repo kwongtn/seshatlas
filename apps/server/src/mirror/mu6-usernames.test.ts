@@ -146,7 +146,7 @@ describe('through the invitation, the display name and the importer', () => {
         expect.objectContaining({ code: 'USERNAME_INVALID' }),
       );
     // "ADA" is the same account as "ada": the second spelling is taken, not a second folder
-    expect(() => await checkUsername(s.ctx.db, 'ADA')).toThrow(
+    await expect(checkUsername(s.ctx.db, 'ADA')).rejects.toThrow(
       expect.objectContaining({ code: 'USERNAME_TAKEN' }),
     );
   });

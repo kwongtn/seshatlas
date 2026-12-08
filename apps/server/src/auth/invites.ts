@@ -7,7 +7,7 @@
 import { type AcceptInviteBody, AppError, linkFor, MAX_OPEN_INVITES, newId } from '@seshatlas/core';
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { invites, settings, users } from '../db/schema.js';
 import { rateLimited } from '../http/dispatch.js';
 import type { Req } from '../http/request.js';

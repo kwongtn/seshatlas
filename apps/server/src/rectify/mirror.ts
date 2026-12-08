@@ -21,7 +21,7 @@ import {
 import { asc, eq, getTableColumns } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { rectificationCaseRevisions, rectificationCases } from '../db/schema.js';
 import { wikilink } from '../mirror/entity-file.js';
 import { slugOf } from '../mirror/export.js';

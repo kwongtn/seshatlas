@@ -2,7 +2,7 @@
 // live in D1's `writeRevision`; this file only routes to it. A restore never touches the person's birth data (Adopt's undo does).
 import type { CaseRevisionSnapshot } from '@seshatlas/core';
 import { and, desc, eq } from 'drizzle-orm';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { rectificationCaseRevisions, rectificationCases } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import { notFound, uid } from '../http/util.js';

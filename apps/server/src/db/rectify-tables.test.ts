@@ -101,7 +101,7 @@ describe('MRE case tables', () => {
       reason: null,
       created_at: T,
     };
-    expect(() => await db.exec(db.insert(s.rectificationCaseRevisions).values(again))).toThrow(/UNIQUE/);
+    await expect(db.exec(db.insert(s.rectificationCaseRevisions).values(again))).rejects.toThrow(/UNIQUE/);
   });
 
   it('deleting the person sets the case entity_id to null and keeps the case', /*@m11*/async () => {

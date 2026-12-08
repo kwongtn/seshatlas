@@ -5,7 +5,7 @@ import { AppError, LIMITS, newId, shortId } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { sha256Hex } from '../auth/crypto.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { attachments, readings } from '../db/schema.js';
 import { etagMatches, exists, fileResponse, REVALIDATE, writeAtomic } from '../fs.js';
 import type { Handlers } from '../http/handlers.js';

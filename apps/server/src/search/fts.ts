@@ -5,7 +5,7 @@
 import type { Snippet } from '@seshatlas/core';
 import { type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 
 export type SnippetView = z.infer<typeof Snippet>;
 

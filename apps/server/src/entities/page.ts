@@ -12,7 +12,7 @@ import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import { ensureEntitySnapshots } from '../context/charts.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   auditEvents,
   consentRecords,

@@ -10,7 +10,7 @@ import { and, count, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   interpretations,
   oauthClients,

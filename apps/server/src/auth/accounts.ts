@@ -3,7 +3,7 @@
 import { AppError, foldUsername, isUsername, USERNAME_RULE } from '@seshatlas/core';
 import { and, asc, count, eq, isNotNull, isNull, ne } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { INSTANCE_ID, instanceSettings, settings, users } from '../db/schema.js';
 import { serverNow } from '../time.js';
 

@@ -69,7 +69,7 @@ describe('no way past the ceiling', () => {
     );
     const back = await s.client.patch(`/api/people/${beaId}`, { status: 'active' });
     expect([back.status, await code(back)]).toEqual([409, 'MAX_USERS_REACHED']);
-    expect(() => await enableAccount(s.ctx, 'bea')).toThrow(
+    await expect(enableAccount(s.ctx, 'bea')).rejects.toThrow(
       expect.objectContaining({ code: 'MAX_USERS_REACHED' }),
     );
     // a reset link made before the account was disabled cannot be used (it would not enable it), and none can be made now

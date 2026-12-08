@@ -98,7 +98,7 @@ describe('per-person loops', () => {
     const bea = await s.addUser({ name: 'Bea' });
     const cy = await s.addUser({ name: 'Cy' });
     failFor.id = bea.userId;
-    expect(() => await runRetention(s.ctx, 'schedule', 7)).toThrow('retention broke');
+    await expect(runRetention(s.ctx, 'schedule', 7)).rejects.toThrow('retention broke');
     expect(events('retention.failed').map((r) => r.user_id)).toEqual([bea.userId]);
     expect(events('retention.due').map((r) => r.user_id)).toEqual([ids()[0], cy.userId]);
   });

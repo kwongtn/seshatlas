@@ -10,7 +10,7 @@ import {
   type Trailer,
 } from '@seshatlas/core';
 import { and, desc, eq, isNull } from 'drizzle-orm';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { followups, interpretations, predictions, readings } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';

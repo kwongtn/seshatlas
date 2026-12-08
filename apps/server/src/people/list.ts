@@ -5,7 +5,7 @@ import { and, asc, eq, gt, sum } from 'drizzle-orm';
 import { openInvites } from '../auth/invites.js';
 import { SESSION_IDLE_MS } from '../auth/session.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { attachments, sessions, users } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { instanceDoc } from '../settings/instance.js';

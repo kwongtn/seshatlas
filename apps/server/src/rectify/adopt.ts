@@ -21,7 +21,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import type { z } from 'zod';
 import { clearChartCache, ensureEntitySnapshots } from '../context/charts.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { rectificationCaseRevisions, rectificationCases } from '../db/schema.js';
 import { lunarDateOf } from '../entities/birth.js';
 import { entityRow, patchEntity } from '../entities/store.js';

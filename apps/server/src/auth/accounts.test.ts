@@ -252,7 +252,7 @@ describe('an instance written by the previous build (migration 0013)', () => {
 describe('the last administrator', () => {
   it('cannot be demoted, disabled or deleted: the guard says LAST_ADMIN', async () => {
     const adaId = (await s.ctx.db.row(s.ctx.db.select().from(users)))?.id ?? '';
-    expect(() => await assertNotLastAdmin(s.ctx.db, adaId)).toThrow(/last active administrator/);
+    await expect(assertNotLastAdmin(s.ctx.db, adaId)).rejects.toThrow(/last active administrator/);
     let code: string | undefined;
     try {
       await assertNotLastAdmin(s.ctx.db, adaId);
@@ -265,16 +265,16 @@ describe('the last administrator', () => {
   it('lets an admin go when another active admin remains, and a disabled admin does not count', async () => {
     const adaId = (await s.ctx.db.row(s.ctx.db.select().from(users)))?.id ?? '';
     const bea = await s.addUser({ name: 'Bea', role: 'admin', status: 'disabled' });
-    expect(() => await assertNotLastAdmin(s.ctx.db, adaId)).toThrow(AppError);
+    await expect(assertNotLastAdmin(s.ctx.db, adaId)).rejects.toThrow(AppError);
     await s.ctx.db.exec(s.ctx.db.update(users).set({ status: 'active' }).where(eq(users.id, bea.userId)));
-    expect(() => await assertNotLastAdmin(s.ctx.db, adaId)).not.toThrow();
-    expect(() => await assertNotLastAdmin(s.ctx.db, bea.userId)).not.toThrow();
+    await expect(assertNotLastAdmin(s.ctx.db, adaId)).resolves.not.toThrow();
+    await expect(assertNotLastAdmin(s.ctx.db, bea.userId)).resolves.not.toThrow();
   });
 
   it('never guards a member, an unknown id or an account that is already disabled', async () => {
     const cy = await s.addUser({ name: 'Cy' });
-    expect(() => await assertNotLastAdmin(s.ctx.db, cy.userId)).not.toThrow();
-    expect(() => await assertNotLastAdmin(s.ctx.db, 'nobody')).not.toThrow();
+    await expect(assertNotLastAdmin(s.ctx.db, cy.userId)).resolves.not.toThrow();
+    await expect(assertNotLastAdmin(s.ctx.db, 'nobody')).resolves.not.toThrow();
   });
 });
 
@@ -286,8 +286,8 @@ describe('resolveAccount (seshatctl mcp token --user)', () => {
 
   it('asks for --user once there are two, and finds a name whatever its case', async () => {
     await s.addUser({ name: 'Bea' });
-    expect(() => await resolveAccount(s.ctx)).toThrow(/--user/);
-    expect(() => await createLocalMcpToken(s.ctx)).toThrow(/--user/);
+    await expect(resolveAccount(s.ctx)).rejects.toThrow(/--user/);
+    await expect(createLocalMcpToken(s.ctx)).rejects.toThrow(/--user/);
     expect((await resolveAccount(s.ctx, 'BEA')).username).toBe('bea');
     const out = await createLocalMcpToken(s.ctx, { user: 'bea' });
     expect(out.token).toMatch(/^slp_/);
@@ -298,11 +298,11 @@ describe('resolveAccount (seshatctl mcp token --user)', () => {
 
   it('refuses an unknown or disabled name, and says to set up first on an empty instance', async () => {
     await s.addUser({ name: 'Dee', status: 'disabled' });
-    expect(() => await resolveAccount(s.ctx, 'nobody')).toThrow(/no active account named nobody/);
-    expect(() => await resolveAccount(s.ctx, 'dee')).toThrow(/no active account/);
+    await expect(resolveAccount(s.ctx, 'nobody')).rejects.toThrow(/no active account named nobody/);
+    await expect(resolveAccount(s.ctx, 'dee')).rejects.toThrow(/no active account/);
     const empty = await testServer();
     try {
-      expect(() => await resolveAccount(empty.ctx)).toThrow(/Set up Seshatlas/);
+      await expect(resolveAccount(empty.ctx)).rejects.toThrow(/Set up Seshatlas/);
     } finally {
       await empty.close();
     }

@@ -9,7 +9,7 @@
 // MCP on does not leave every account at its default of off, and one who forces it off cannot be overruled by a person.
 import { eq } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { settings } from '../db/schema.js';
 import { instanceDoc } from './instance.js';
 

@@ -5,7 +5,7 @@ import { and, count, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { removeUnreferencedFiles } from '../attachments/files.js';
 import { deleteSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import {
   attachments,
   auditEvents,

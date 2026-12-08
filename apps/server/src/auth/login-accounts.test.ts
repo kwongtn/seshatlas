@@ -305,7 +305,7 @@ describe('setup (ADR-0014) is unchanged on a fresh instance', () => {
   it('the development user is the admin "dev"', async () => {
     await createUser(s.ctx, { name: 'Dev', username: 'dev', passphrase: PASSPHRASE, tz: 'UTC' });
     expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({ username: 'dev', role: 'admin' });
-    expect(() => await checkUsername(s.ctx.db, 'dev')).toThrow(/already uses/);
+    await expect(checkUsername(s.ctx.db, 'dev')).rejects.toThrow(/already uses/);
     const c = s.newClient();
     expect(await c.ok<SessionInfo>(c.login())).toMatchObject({ user: { username: 'dev' } });
   });

@@ -15,7 +15,7 @@ import {
 } from '@seshatlas/core';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { contextSnapshots } from '../db/schema.js';
 import { settingsDoc } from '../settings/store.js';
 import { serverNow } from '../time.js';

@@ -3,7 +3,7 @@
 // The honest limit: an administrator who opens the link takes the account over. The screen and docs/DEPLOY.md say so.
 import { type AcceptResetBody, AppError, RESET_TTL_MS } from '@seshatlas/core';
 import { and, eq, isNull } from 'drizzle-orm';
-import type { Exec } from '../db/open.js';
+import type { Exec } from '../db/exec.js';
 import { invites, users } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { writeAudit } from '../people/audit.js';
