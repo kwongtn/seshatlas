@@ -48,7 +48,8 @@ first 16, removes duplicates; tokens of 3+ code points go to `MATCH` as quoted s
    which is out of scope. **Whitespace and punctuation** stay in place and in order (NFKD turns exotic spaces into
    U+0020 and full-width punctuation into ASCII); a token never contains whitespace, so whitespace in a document only
    separates. **Unicode version**: the fold follows the engine (Node 24 ships Unicode 17, ICU 78). Normalization and case
-   mappings are stable for assigned characters, so engines agree on every character both know; a character assigned
+   mappings are stable for assigned characters, but the dropped set rests on `Script`, `General_Category` and
+   `Default_Ignorable_Code_Point`, which Unicode may still revise for an existing character, and a character assigned
    later folds as itself on an older engine. Both paths run on the server, so one engine folds both sides; after a Node
    upgrade that raises the Unicode version, `rebuild()` the PostgreSQL search tables. A browser may use the fold for
    highlighting only.
@@ -82,6 +83,10 @@ first 16, removes duplicates; tokens of 3+ code points go to `MATCH` as quoted s
      and `\` escaped; in a JavaScript template literal the SQL is written `ESCAPE '\\'`);
    - a token of **1 or 2 code points**: `strpos(s.doc, $k) > 0` with `$k = t` as it is (no wildcards to escape).
 
+   **Name trap:** core `likePattern` returns the escaped token **without** wildcards (they are in the SQL); the private
+   `likePattern` in `search/fts.ts` returns `%tok%`. Swapping one for the other silently turns a substring search into an
+   exact match (no rows, no error).
+
    **Deviation from the plan's "LIKE for every token", from a measurement:** a trigram index cannot serve a pattern with
    no trigram, and when the plan is generic (a named prepared statement after five runs, or `plan_cache_mode =
    force_generic_plan`) the planner cannot see the pattern and picks a full GIN scan: 131 ms for a 2-character Han token
@@ -108,7 +113,8 @@ first 16, removes duplicates; tokens of 3+ code points go to `MATCH` as quoted s
    Hangul vowel or final jamo), so the folds of the runs concatenate to the fold of the whole text (proven for every such
    code point in ten contexts and for all three-character strings of a 27-character alphabet), and each folded unit
    knows its run. A match `[a, b)` in the folded text is `[from[a], to[b - 1])` in the original: `ss` marks `ß`, `cafe`
-   marks `Café`, `ガイド` marks `ｶﾞｲﾄﾞ`. Today `snippet()` uses a `giu` regex on the original text, which folds no accent:
+   marks `Café`, `ガイド` marks `ｶﾞｲﾄﾞ`. Cost: 0.12 to 0.14 ms for a 1.6 KB field (Latin, or Latin with Han), with
+   each character's join test and each run's fold computed once per call; 1.5 ms without that memo. Today `snippet()` uses a `giu` regex on the original text, which folds no accent:
    `cafe` finds `Café` but its snippet is null (pinned in the differential test). M11.2 keeps the window logic (first
    field with a range, width 160, start a third before) and takes the ranges from `matchRanges`. Snippets are
    presentation shared by both backends: switching them improves SQLite too without changing which rows match
@@ -132,7 +138,10 @@ first 16, removes duplicates; tokens of 3+ code points go to `MATCH` as quoted s
    | | FTS5-only: カ finds a decomposed ガ or half-width ｶﾞ, never a precomposed ガ | 18 |
    | (c) the fold is wrong | | **0** |
 
-   A row only FTS5 finds exists in two cases only (63 pairs), both FTS5 artefacts. During the work the brute-force tests
+   How to read (c): the classifier can call a row wrong only when the fold **misses** it (a row only FTS5 finds); there
+   are 63 such pairs, both FTS5 artefacts, so the fold misses nothing FTS5 rightly finds. A row only the fold finds is
+   placed in a category by the first fold step that makes it match; those categories were accepted as a whole, on the
+   reasons above and on samples read by hand, not pair by pair. During the work the brute-force tests
    found two gaps in the first fold design, fixed before the differential run: lower-casing alone missed ı/I and the old
    Cyrillic letters ᲀ to ᲈ (now upper-then-lower), and a per-character offset map would have split ｶ from ﾞ (now runs).
    On PostgreSQL 19.0, with a builtin `C.UTF-8` database and `pg_trgm` 1.6, every query returns exactly the fold's rows,
