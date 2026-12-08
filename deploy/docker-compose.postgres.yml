@@ -1,0 +1,80 @@
+# PostgreSQL 19 beside Seshatlas, as an OVERRIDE of docker-compose.yml, not a replacement (ADR-0142; plan: docs/ideas/m11-postgres.md 6.3).
+# For operators. The throwaway container of `corepack pnpm pg:up` (RAM, fsync off, a published port) shares none of these settings.
+#   cd deploy
+#   mkdir -p secrets && openssl rand -hex 32 | tr -d '\n' > secrets/database_password && chmod 600 secrets/database_password
+#   SESHATLAS_DOMAIN=journal.example.com docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d --build
+# Give every later `docker compose` command the same two -f flags, or put COMPOSE_FILE=docker-compose.yml:docker-compose.postgres.yml
+# in deploy/.env. Like secrets/session_secret, the file must be readable by uid 1000 inside the seshatlas container once the app reads it
+# (on Linux, if your user is not uid 1000: `sudo chown 1000 secrets/database_password`); the postgres container reads it as root.
+#
+# NOT WIRED YET. SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE are the names plan section 6.3 gives; the server config
+# that reads them is M11.1 and does not exist. Until it does, the app ignores both, keeps running on SQLite in the seshatlas-data
+# volume, and this file only starts a PostgreSQL that nothing uses. Do not move a diary to it yet.
+#
+# What it gives: one PostgreSQL 19 on an internal network (no published port, no route out), its data in the postgres-data volume,
+# the password in a secret file, and the app started only once PostgreSQL answers. The app connects as the bootstrap role `seshatlas`,
+# which is a superuser in the official image; a least-privilege role and TLS settings come with M11.4. `seshatctl backup` does not
+# cover PostgreSQL until M11.3: snapshot the volume or run pg_dump yourself (see docs/POSTGRES.md once it is written).
+services:
+  postgres:
+    # The major version only, like the node and caddy images. Pin with POSTGRES_IMAGE=postgres:19@sha256:<digest> in deploy/.env.
+    image: ${POSTGRES_IMAGE:-postgres:19}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: seshatlas
+      POSTGRES_DB: seshatlas
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+      # Text compares in byte order, like SQLite, and case follows the Unicode rules. initdb runs once, on an empty volume, so this
+      # cannot be changed later without a new cluster. (PostgreSQL 19 has no `lc_collate` setting: read pg_database.datlocprovider.)
+      POSTGRES_INITDB_ARGS: "--locale-provider=builtin --builtin-locale=C.UTF-8 --encoding=UTF8"
+    secrets:
+      - database_password
+    volumes:
+      # The 18+ image keeps its data in /var/lib/postgresql/19/docker and declares /var/lib/postgresql as the volume: mount that
+      # directory, not .../data (a mount on .../data would leave the cluster in an anonymous volume).
+      - postgres-data:/var/lib/postgresql
+    networks:
+      - database
+    expose:
+      - "5432"
+    healthcheck:
+      # Over TCP on purpose: while the image sets up an empty volume, a temporary server answers on the socket only, and the app
+      # must not start against that one.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "seshatlas", "-d", "seshatlas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s # the first start runs initdb
+    # Docker's default /dev/shm is 64 MB, which a parallel query or a large sort can fill ("could not resize shared memory segment").
+    shm_size: 256mb
+    # 128 MB of shared buffers plus a few pooled connections (the app's pool is 4) is far below this; a purge's VACUUM (FULL) works
+    # in reclaimable page cache. A runaway query is stopped here instead of swapping the host. Raise it if you raise shared_buffers.
+    mem_limit: 1g
+    # A clean shutdown writes a checkpoint; Docker's 10 s could kill it into crash recovery on a slow disk.
+    stop_grace_period: 30s
+
+  seshatlas:
+    environment:
+      # NOT READ YET (M11.1, see the top of this file). The password is never part of the URL: it comes from the secret file.
+      SESHATLAS_DATABASE_URL: postgres://seshatlas@postgres:5432/seshatlas
+      SESHATLAS_DATABASE_PASSWORD_FILE: /run/secrets/database_password
+    secrets:
+      - database_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Listing a network turns the implicit `default` off, so it is named again (Caddy reaches the app there).
+    networks:
+      - default
+      - database
+
+secrets:
+  database_password:
+    file: ./secrets/database_password
+
+volumes:
+  postgres-data:
+
+networks:
+  database:
+    internal: true
