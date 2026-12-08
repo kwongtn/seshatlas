@@ -7,6 +7,16 @@
       "reason": "The one place that opens SQLite: driver import, the five PRAGMAs, the FTS5 secure-delete command. A Postgres twin (db/open.pg.ts) sits beside it in M11."
     },
     {
+      "file": "apps/server/src/db/sqlite.ts",
+      "patterns": ["driver-import", "pragma", "raw-statement", "vacuum", "fts-table", "txn-mode"],
+      "reason": "The SQLite implementation of the Db facade (ADR-0138): driver import, the PRAGMAs of db/open.ts, BEGIN IMMEDIATE and the savepoint statements, and the named adapter operations (wal_checkpoint, VACUUM INTO, integrity_check). db/pg.ts is its PostgreSQL twin behind the same interface."
+    },
+    {
+      "file": "apps/server/src/db/exec.ts",
+      "patterns": ["driver-import"],
+      "reason": "Type-only imports: the static types of the Db facade stay SQLite on both backends (m11-status decision 4, ADR-0138), so the builder entry points are typed from Drizzle's SQLite database type. Nothing is imported at run time."
+    },
+    {
       "file": "apps/server/src/db/schema.ts",
       "patterns": ["driver-import", "autoincrement"],
       "reason": "The Drizzle SQLite schema is the source of truth; the Postgres schema is generated from it (m11 doc section 5.1). autoIncrement is only used on the two integer seq keys."
