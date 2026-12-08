@@ -17,6 +17,9 @@ supported version.** The container runtime is kiri. Updated by the orchestrator;
 | 7 | Every SQLite `integer()` becomes `bigint({ mode: 'number' })` on PostgreSQL; `seq` keys are identity `BY DEFAULT`; `real` is double precision. | Advisor review, ADR-0139 |
 | 8 | Transactions: async mutex, `BEGIN IMMEDIATE` on SQLite, one dedicated client on PostgreSQL; `AsyncLocalStorage` scopes a transaction so a statement issued through the root `db` inside a transaction body joins it; a nested `tx` is a SAVEPOINT; a finished transaction is dead (a late continuation fails loudly); test-mode watchdog for a transaction held across slow work. | Advisor review, ADR-0138 |
 | 9 | The conversion lands as one patch built in a scratch clone, accepted only with: the async-misuse guard green, the user-scope guard and its mutation proof still working, the check-then-write audit done (each flow one SQL statement or inside `db.tx`, with parallel-claim tests), the whole suite green. | Advisor review |
+| 10 | Snippets use `matchRanges` (from the shared fold) on BOTH backends, so a hit found through folding (`cafe` on `Café`) gets its snippet instead of none; this changes SQLite snippets for those cases only, never which rows match. Search tests that pinned the old null snippet are updated in M11.2. | Orchestrator, on the search track's recommendation (ADR-0140 decision 8), 2026-12-09 |
+| 11 | The tag filter in `search/routes.ts` (today NFKC plus `toLocaleLowerCase`, which depends on the server locale) moves to `foldForSearch` in M11.2. SQLite adopting the fold for FTS5 itself (ADR-0140 decision 11) is NOT in M11: it is an idea for after M11, the owner's call. | Orchestrator, 2026-12-09 |
+| 12 | Search statements are never prepared by name on PostgreSQL; tokens of 1 or 2 characters use `strpos(doc, $k) > 0`, 3 or more use `LIKE '%..%' ESCAPE '\'` (measured: a generic plan scans the whole trigram index for a short token, 131 to 189 ms against 11 ms). | ADR-0140 decision 5 |
 
 ## Baseline at HEAD (2026-12-09, before any M11 code)
 
@@ -56,12 +59,15 @@ search contract, 0141 async-misuse guard, 0142 PG tooling, 0143 PG migration run
 |---|---|---|---|
 | A | async-misuse guard (`scripts/check-async-misuse.mjs`, rules R1 to R6) | done; in `pnpm check` | e63b759, 47d75a0, 1e640f7; ADR-0141, `m11-async-guard.md`. 0 findings on the tree; 22 of 22 injected mistakes caught; one real missing `await` in a test fixed |
 | C | generated PG schema twin, baseline migration, drift checks | done | 6dbaf29, 9910a69, 9607bed; ADR-0139, `m11-pg-schema.md`. 41 tables; column order differs from a migrated SQLite database in 8 tables, so every copy goes by column name; `drizzle-pg/` is not yet shipped by `build.mjs` (track I) |
-| E | search fold (`foldForSearch`) and the PG search contract | in progress | 311b750, 73f2520 (differential test: FTS5 against the fold, same rows on PostgreSQL LIKE) |
-| B | async `Db` facade, SQLite driver, contract | in progress (files exist in the working tree) | `db/exec.ts`, `facade.ts`, `mutex.ts`, `sqlite.ts`; ADR-0138 and `m11-contracts.md` to come |
-| D | local PG 19 tooling on kiri (`pnpm pg:*`), compose override | in progress | `scripts/pg.mjs` |
-| G | the sync-to-async conversion in a scratch clone | in progress (reading and classifying) | one patch when done |
-| H | database settings in `config.ts` | started | |
-| I | PG migration runner, lock keys, shipping `drizzle-pg/` | started | |
+| E | search fold (`foldForSearch`) and the PG search contract | done | 311b750, 73f2520, d95390e, 1e7bb78, 70c01fa; ADR-0140, `m11-search-fold.md`. Differential test against FTS5: 554 documents, 2,739 queries, the fold misses no row FTS5 rightly finds; on PostgreSQL 19 LIKE on the folded doc returns exactly the fold's rows. Call sites of FTS in the server are listed in ADR-0140 decision 12 |
+| B | async `Db` facade, SQLite driver, contract; then the PostgreSQL driver | phase 1 done; phase 2 (`db/pg.ts`, `openPgDb`, spike) in progress | 6b98d4a; ADR-0138, `m11-contracts.md` (code wins over the document). Facade overhead measured under 0.1 microsecond per statement |
+| D | local PG 19 tooling on kiri (`pnpm pg:*`), compose override | done | b221024, ac05c71, e38290a; ADR-0142, `m11-pg-tooling.md`. Every database is created with the builtin `C.UTF-8` locale (byte order); `pg_trgm` makes trigrams of Chinese there; `pnpm pg:reset` drops every agent's databases; in compose the app connects as a superuser (M11.4 documents restricted roles) |
+| G | the sync-to-async conversion in a scratch clone | codemod run, hand fixes and typecheck in progress | one patch when done |
+| H | database settings in `config.ts` | done | f26d3b0. `Config.database`, `storageSummary()`, log redaction of passwords; older secrets (`sessionSecret`, `setupToken`, `devPassphrase`, `fieldKey`) are still not in `REDACT_PATHS` (M11.4) |
+| I | PG migration runner, lock keys, shipping `drizzle-pg/` | in progress | |
+| J | `scripts/check-db-access.mjs` (the guard that keeps data access behind the facade) | in progress | |
+| K | retarget the portability, user-scope and mutation guards for two schemas and the facade shapes | in progress | |
+| L | `apps/server/src/dbtool/`: dump format, copy engine, verify (library of `seshatctl db`) | in progress | |
 
 ## Owner-only items (cannot be done by an agent)
 
