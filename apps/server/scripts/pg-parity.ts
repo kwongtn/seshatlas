@@ -9,7 +9,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
-import { getTableColumns, getTableName, is } from 'drizzle-orm';
+import { eq, getTableColumns, getTableName, is } from 'drizzle-orm';
 import { drizzle as liteDrizzle } from 'drizzle-orm/better-sqlite3';
 import { migrate as liteMigrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { drizzle as pgDrizzle } from 'drizzle-orm/node-postgres';
@@ -398,6 +398,7 @@ export async function roundTrip(pool: pg.Pool): Promise<{ problems: string[]; fa
   facts.push(`${tables.length} tables, one row each, read back equal through Drizzle and raw pg`);
 
   // Identity BY DEFAULT: the explicit seq values above (past 2^41) were accepted; after setval the next default follows them.
+  // The second row also leaves every nullable column null: SQL NULL must come back as null, never the JSON text 'null'.
   for (const table of [pgSchema.readings, pgSchema.entities] as (PgTable & { seq: PgColumn })[]) {
     const name = getTableName(table);
     const first = rows.get(name) ?? {};
@@ -409,12 +410,16 @@ export async function roundTrip(pool: pg.Pool): Promise<{ problems: string[]; fa
       getTableConfig(table).foreignKeys.flatMap((f) => f.reference().columns.map((c) => c.name)),
     );
     const second: Record<string, unknown> = {};
-    for (const [key, col] of Object.entries(getTableColumns(table)))
-      if (key !== 'seq')
-        second[key] =
-          col.columnType === 'PgText' && !col.enumValues && !fkCols.has(col.name)
-            ? `${first[col.name]}-2`
-            : first[col.name];
+    const nullable: string[] = [];
+    for (const [key, col] of Object.entries(getTableColumns(table))) {
+      if (key === 'seq') continue;
+      if (!col.notNull) nullable.push(col.name);
+      second[key] = !col.notNull
+        ? null
+        : col.columnType === 'PgText' && !col.enumValues && !fkCols.has(col.name)
+          ? `${first[col.name]}-2`
+          : first[col.name];
+    }
     const [res] = (await db
       .insert(table)
       .values(second as never)
@@ -424,6 +429,20 @@ export async function roundTrip(pool: pg.Pool): Promise<{ problems: string[]; fa
     if (res?.seq !== (first.seq as number) + 1)
       problems.push(`${name}.seq: identity gave ${res?.seq} after setval to ${first.seq}`);
     else facts.push(`${name}.seq: explicit ${first.seq}, setval, next default ${res.seq}`);
+    const [back] = await db
+      .select()
+      .from(table)
+      .where(eq(table.seq, res?.seq ?? 0));
+    if (JSON.stringify(back) !== JSON.stringify({ seq: res?.seq, ...second }))
+      problems.push(`${name}: the row with nulls read back as ${JSON.stringify(back)}`);
+    const raw = (await pool.query(`SELECT * FROM "${name}" WHERE seq = $1`, [res?.seq])).rows[0];
+    const notNull = nullable.filter((c) => raw?.[c] !== null);
+    if (notNull.length)
+      problems.push(`${name}: not SQL NULL after inserting null: ${notNull.join(', ')}`);
+    else
+      facts.push(
+        `${name}: ${nullable.length} nullable columns stored as SQL NULL and read back as null`,
+      );
   }
   return { problems, facts };
 }

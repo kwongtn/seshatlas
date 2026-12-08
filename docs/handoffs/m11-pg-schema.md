@@ -32,8 +32,9 @@ Decision record: [ADR-0139](../adr/0139-pg-schema-generator.md). Index of M11: [
 3. **Values**: one row in each of the 41 tables through Drizzle's pg-core builders (parents first), read back equal through
    Drizzle and checked raw through `pg`: bigints at 2^41 + n (raw int8 is a string, Drizzle gives the number), booleans,
    `0.1 + 0.2` in double precision, JSON with key order `z, a, nested` stored as exactly `JSON.stringify(value)`, Chinese text.
-   Identity: explicit `seq` 2199023255667 accepted, `setval`, the next default is 2199023255668 (same for `entities`). The scratch
-   database is dropped after each run.
+   Identity: explicit `seq` 2199023255667 accepted, `setval`, the next default is 2199023255668 (same for `entities`). That second
+   row leaves every nullable column null (10 in `readings`, 9 in `entities`, most of them JSON): SQL NULL in a raw read, `null`
+   through Drizzle, never the text `'null'`. The scratch database is dropped after each run.
 4. `corepack pnpm --filter @seshatlas/server typecheck` green; Biome clean on these paths; `corepack pnpm schemas:pg:check` and
    `node scripts/db-generate.mjs --check` pass. `db:generate` was run end to end in a scratch copy with two new columns on
    `tags` (an integer and a `bool()` with a default): it wrote `drizzle/0018_tag_weight.sql` and `drizzle-pg/0001_tag_weight.sql`

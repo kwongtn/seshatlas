@@ -33,5 +33,8 @@ describe.skipIf(!url)('PostgreSQL baseline migration (SESHATLAS_TEST_DATABASE_UR
     expect(r.roundTrip.facts.join('\n')).toMatch(
       /readings\.seq: explicit \d+, setval, next default/,
     );
+    expect(r.roundTrip.facts.join('\n')).toMatch(
+      /entities: \d+ nullable columns stored as SQL NULL/,
+    );
   }, 120_000);
 });

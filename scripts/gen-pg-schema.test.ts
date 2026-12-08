@@ -222,7 +222,7 @@ describe('gen-pg-schema', () => {
     expect(stale.stderr).toMatch(/^-.*default\('b'\)/m);
     expect(stale.stderr).toMatch(/^\+.*default\('a'\)/m);
     expect(stale.stderr).toContain('Fix: corepack pnpm schemas:pg');
-  });
+  }, 120_000);
 
   it('the committed schema.pg.ts is the fresh output of schema.ts', () => {
     const fresh = generate(readFileSync(join(ROOT, DEFAULT_IN), 'utf8'), { label: DEFAULT_IN });

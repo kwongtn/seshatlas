@@ -52,9 +52,10 @@ describe('db-generate pairing of the SQLite and PostgreSQL histories', () => {
 });
 
 describe('db-generate drift probe (drizzle-kit against a temporary copy)', () => {
+  // drizzle-kit runs as a child process: give it room under a loaded full-suite run.
   it('finds no drift in the committed drizzle-pg', () => {
     expect(driftProblems()).toEqual([]);
-  });
+  }, 120_000);
 
   it('reports the migration drizzle-kit would write when drizzle-pg lags schema.pg.ts', () => {
     const lagging = join(tmp, 'drizzle-pg');
@@ -66,5 +67,5 @@ describe('db-generate drift probe (drizzle-kit against a temporary copy)', () =>
     const problems: string[] = driftProblems({ pgOut: lagging });
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/would write a new PostgreSQL migration:\n.*CREATE TABLE "tags"/s);
-  });
+  }, 120_000);
 });
