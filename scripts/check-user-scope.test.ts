@@ -313,6 +313,95 @@ export const extras = sqliteTable('extras', { id: text('id'), user_id: text('use
     ]);
   });
 
+  it('judges the M11 facade shapes (db.row, db.rows, tx.exec) by the statement that builds the chain', () => {
+    const r = scan(
+      tree(
+        src(`
+export async function a(db, id, userId) { return await db.row(db.select().from(readings).where(and(eq(readings.id, id), eq(readings.user_id, userId)))); }
+export async function b(db, id) { return await db.row(db.select().from(readings).where(eq(readings.id, id))); }
+export async function c(db, userId) { return (await db.rows(db.select().from(readings).where(eq(readings.user_id, userId)))).map((x) => x.id); }
+export async function d(db) { return (await db.rows(db.select().from(readings))).length; }
+export async function e(db, row, userId) { await db.tx(async (tx) => { await tx.exec(tx.insert(readings).values({ ...row, user_id: userId })); }); }
+export async function f(db, row) { await db.tx(async (tx) => { await tx.exec(tx.insert(readings).values(row)); }); }
+export async function g(db) { return await db.row(db.select().from(users).limit(1)); }
+export async function h(db, id) { return (await db.exec(db.delete(readings).where(eq(readings.id, id)))).changes; }
+`),
+      ),
+    );
+    expect(lines(r)).toEqual([
+      'apps/server/src/x/store.ts:4: .from(readings) does not name the user (user_id, userId or uid)',
+      'apps/server/src/x/store.ts:6: .from(readings) does not name the user (user_id, userId or uid)',
+      'apps/server/src/x/store.ts:8: .insert(readings) does not name the user (user_id, userId or uid)',
+      'apps/server/src/x/store.ts:9: .limit(1) on users does not name the user (user_id, userId or uid)',
+      'apps/server/src/x/store.ts:10: .delete(readings) does not name the user (user_id, userId or uid)',
+    ]);
+    expect(r).toMatchObject({ checked: 8, scoped: 3 });
+  });
+
+  it('judges a builder kept in a variable, or returned by a helper, where it is built', () => {
+    const r = scan(
+      tree(
+        src(`
+export async function a(db, cond, userId) {
+  const q = db.select().from(readings).where(eq(readings.user_id, userId));
+  return await db.rows(cond ? q : q.limit(5));
+}
+export async function b(db) {
+  const q = db.select().from(readings);
+  return await db.rows(q);
+}
+const own = (db, userId) => db.select().from(readings).where(eq(readings.user_id, userId));
+const every = (db) => db.select().from(readings);
+export const c = async (db, userId) => await db.row(own(db, userId));
+export const d = async (db) => await db.rows(every(db));
+`),
+      ),
+    );
+    expect(lines(r)).toEqual([
+      'apps/server/src/x/store.ts:8: .from(readings) does not name the user (user_id, userId or uid)',
+      'apps/server/src/x/store.ts:12: .from(readings) does not name the user (user_id, userId or uid)',
+    ]);
+  });
+
+  it('checks tables imported from schema.sqlite, the generated schema.pg and the backend switch', () => {
+    const body = `
+export const a = async (db, id) => await db.row(db.select().from(readings).where(eq(readings.id, id)));
+`;
+    const r = scan(
+      tree({
+        'apps/server/src/x/a.ts': `import { readings } from '../db/schema.pg.js';${body}`,
+        'apps/server/src/x/b.ts': `import { readings } from '../db/schema.sqlite.js';${body}`,
+        'apps/server/src/x/c.ts': `import { readings } from '../db/backend.js';${body}`,
+        'apps/server/src/x/d.ts': `import * as s from '../db/schema.pg.js';
+export const a = async (db) => await db.rows(db.select().from(s.readings));
+`,
+        'apps/server/src/x/e.ts': `import { readings } from '../db/schema.pg.js';
+export const a = async (db, userId) => await db.rows(db.select().from(readings).where(eq(readings.user_id, userId)));
+`,
+      }),
+    );
+    expect(r.violations.map((v: { file: string; line: number }) => `${v.file}:${v.line}`)).toEqual([
+      'apps/server/src/x/a.ts:2',
+      'apps/server/src/x/b.ts:2',
+      'apps/server/src/x/c.ts:2',
+      'apps/server/src/x/d.ts:2',
+    ]);
+  });
+
+  it('reads the tables from schema.sqlite.ts when schema.ts is the switch, and fails on a schema it cannot read', () => {
+    const files = {
+      ...src(
+        `export const a = async (db, id) => await db.row(db.select().from(readings).where(eq(readings.id, id)));`,
+      ),
+      'apps/server/src/db/schema.ts': "export * from './schema.sqlite.js';\n",
+    };
+    expect(() => scan(tree(files))).toThrow(/no sqliteTable with a user_id column/);
+    const r = scan(tree({ ...files, 'apps/server/src/db/schema.sqlite.ts': SCHEMA }));
+    expect(lines(r)).toEqual([
+      'apps/server/src/x/store.ts:2: .from(readings) does not name the user (user_id, userId or uid)',
+    ]);
+  });
+
   it('passes on the real repository, and quickly', () => {
     const t = Date.now();
     const r = scan(join(import.meta.dirname, '..'));

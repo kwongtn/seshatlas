@@ -108,7 +108,7 @@ export interface SearchFold {
 
 // A code point that folds to nothing, or whose decomposition starts with a mark or a Hangul vowel or final jamo, can
 // change how the one before it folds (a mark composes with its base, ﾞ voices the kana before it): it stays in its run.
-const JOINS = /^[\p{M}ᅠ-ᇿힰ-퟿]/u;
+const JOINS = /^[\p{M}\u1160-\u11FF\uD7B0-\uD7FF]/u;
 const joins = (ch: string) => foldForSearch(ch) === '' || JOINS.test(ch.normalize('NFKD'));
 
 /**
@@ -120,10 +120,18 @@ export function foldWithOffsets(text: string): SearchFold {
   let out = '';
   const from: number[] = [];
   const to: number[] = [];
+  // A text repeats few characters and runs: folding each once keeps a 1.6 KB field well under a millisecond.
+  const joining = new Map<string, boolean>();
+  const folds = new Map<string, string>();
   let start = 0;
   let i = 0;
   const flush = () => {
-    const f = foldForSearch(text.slice(start, i));
+    const run = text.slice(start, i);
+    let f = folds.get(run);
+    if (f === undefined) {
+      f = foldForSearch(run);
+      folds.set(run, f);
+    }
     for (let k = 0; k < f.length; k++) {
       from.push(start);
       to.push(i);
@@ -132,7 +140,12 @@ export function foldWithOffsets(text: string): SearchFold {
     start = i;
   };
   for (const ch of text) {
-    if (i > start && !joins(ch)) flush();
+    let j = joining.get(ch);
+    if (j === undefined) {
+      j = joins(ch);
+      joining.set(ch, j);
+    }
+    if (i > start && !j) flush();
     i += ch.length;
   }
   if (i > start) flush();

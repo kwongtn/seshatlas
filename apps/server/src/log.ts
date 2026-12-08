@@ -22,6 +22,11 @@ export const REDACT_PATHS = [
   '*.current',
   '*.body',
   'body',
+  // M11: the PostgreSQL passwords (`Config.database`, its `migrate` role, a pg connection config), logged whole or as a
+  // field; a wildcard matches one level only, hence three
+  '*.password',
+  '*.*.password',
+  '*.*.*.password',
 ];
 
 export function createLogger(level: string, destination?: pino.DestinationStream): Logger {

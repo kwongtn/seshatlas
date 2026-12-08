@@ -6,8 +6,9 @@
 // What it flags, per STATEMENT (the expression statement, return, variable statement or arrow body that holds the
 // chain):
 //   - a Drizzle chain `.from(T)`, `.update(T)`, `.delete(T)` or `.insert(T)` where T is a user table (a
-//     `sqliteTable` in db/schema.ts whose columns include `user_id`, found by reading the schema, so a new table is
-//     covered when it is written), directly, through a namespace import, or through a local `const X = T` alias,
+//     `sqliteTable` in db/schema.sqlite.ts or db/schema.ts whose columns include `user_id`, found by reading the schema,
+//     so a new table is covered when it is written), imported from `schema`, `schema.sqlite`, the generated `schema.pg`
+//     or the `backend` switch, directly, through a namespace import, or through a local `const X = T` alias,
 //   - a `sql` tagged template (or `sql.raw`) that names a user table after FROM, JOIN, INTO or UPDATE,
 //   - `.limit(1)` on a `users` or `settings` query (the "pick the one user" idiom).
 // A statement passes when it contains the identifier or property name `user_id`, `userId` or `uid` (a call `uid(req)`
@@ -15,22 +16,28 @@
 // and `set(...)` and destructuring patterns are skipped. Anything else needs the line directly above the statement (or
 // a trailing comment inside it) to say `// scope: <reason of at least 8 characters>`.
 //
+// The terminal does not matter: `q.all()` and the M11 facade's `await db.rows(q)`, `db.row`, `tx.exec` are judged by the
+// statement that holds `.from(T)`, so a builder kept in a variable or returned by a helper is judged where it is built.
+//
 // Limits (a tripwire, not a proof; the cross-user matrix is the proof): a table passed to a helper as a parameter is
 // not followed; a by-id helper such as `entityRow(db, id)` is judged where it is written, not where it is called; a
 // statement that names the user for one table passes for every chain inside it; joins are not examined; a variable
 // that holds a user id under another name needs a `// scope:` line. Child tables (no `user_id` column) are not covered.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// Drizzle's relational API (`db.query.readings.findMany()`) is invisible here: the M11 `Exec` does not offer it and
+// scripts/check-db-access.mjs bans it, so it cannot reach a user table unseen.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const SERVER_SRC = 'apps/server/src';
-const SCHEMA = `${SERVER_SRC}/db/schema.ts`;
+// The SQLite tables live in schema.ts today and in schema.sqlite.ts once schema.ts becomes the backend switch (M11.0).
+const SCHEMAS = [`${SERVER_SRC}/db/schema.sqlite.ts`, `${SERVER_SRC}/db/schema.ts`];
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', '.data']);
 /** Test files and test helpers: they build their own databases and are not served. */
 const TEST_FILE =
   /\.test\.ts$|\.fixtures?\.ts$|\.fixture-worker\.ts$|(?:^|\/)fixtures-[^/]+\.ts$|(?:^|\/)testing\.ts$|(?:^|\/)(?:test|perf)\//;
-const SCHEMA_MODULE = /(?:^|\/)schema(?:\.js)?$/;
+const SCHEMA_MODULE = /(?:^|\/)(?:schema(?:\.sqlite|\.pg)?|backend)(?:\.js)?$/;
 const WRITE_CALLS = new Set(['from', 'update', 'delete', 'insert']);
 const SCOPE_IDS = new Set(['user_id', 'userId', 'uid']);
 const SQL_KEYWORD = /\b(?:FROM|JOIN|INTO|UPDATE)\s+["`]?([a-z_][a-z0-9_]*)\b/gi;
@@ -233,14 +240,22 @@ function scopeComment(sf, lines, stmt) {
  */
 export function scan(root) {
   const srcDir = join(root, SERVER_SRC);
-  const tables = schemaTables(readFileSync(join(root, SCHEMA), 'utf8'));
+  const tables = new Map();
+  for (const f of SCHEMAS)
+    if (existsSync(join(root, f)))
+      for (const [k, t] of schemaTables(readFileSync(join(root, f), 'utf8'))) tables.set(k, t);
+  // A schema the guard cannot read must fail, never pass every statement.
+  if (![...tables.values()].some((t) => t.user))
+    throw new Error(
+      `user-scope guard: no sqliteTable with a user_id column in ${SCHEMAS.join(' or ')}`,
+    );
   const userSql = new Map([...tables].filter(([, t]) => t.user).map(([k, t]) => [t.sql, k]));
   const out = { checked: 0, scoped: 0, annotated: 0, violations: [], annotations: [] };
   for (const file of [...walk(srcDir, root)].sort()) {
     const rel = relative(root, file).split(sep).join('/');
-    if (rel === SCHEMA) continue;
+    if (SCHEMAS.includes(rel)) continue;
     const text = readFileSync(file, 'utf8');
-    if (!/\b(?:schema|sql)\b/.test(text)) continue; // no table, no template: nothing to see
+    if (!/\b(?:schema|backend|sql)\b/.test(text)) continue; // no table, no template: nothing to see
     const sf = parse(rel, text);
     const lines = text.split('\n');
     const { resolve } = fileEnv(sf, tables);

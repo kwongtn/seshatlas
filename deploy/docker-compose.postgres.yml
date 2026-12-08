@@ -58,6 +58,10 @@ services:
       # NOT READ YET (M11.1, see the top of this file). The password is never part of the URL: it comes from the secret file.
       SESHATLAS_DATABASE_URL: postgres://seshatlas@postgres:5432/seshatlas
       SESHATLAS_DATABASE_PASSWORD_FILE: /run/secrets/database_password
+      # The `database` network is internal (no route out) and holds only these two containers, so TLS is switched off for this one
+      # link, on purpose: a host that is not loopback otherwise defaults to verify-full and the bundled server has no certificate.
+      # Any other PostgreSQL server (another host, a managed service) keeps verify-full and gets its CA with SESHATLAS_DATABASE_CA_FILE.
+      SESHATLAS_DATABASE_SSL: "off"
     secrets:
       - database_password
     depends_on:
