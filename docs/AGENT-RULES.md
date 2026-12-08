@@ -44,6 +44,10 @@ own finished area. The exact safe procedure (several agents share one working tr
   the numbering: `mkdir apps/server/drizzle/.lock` (it fails if someone holds it: wait 30 s and retry), then edit
   `apps/server/src/db/schema.ts`, run `drizzle-kit generate`, check the new migration file, run the server tests,
   and `rmdir apps/server/drizzle/.lock` (also if something fails). Never edit an existing migration.
+  Since M11 (ADR-0139) the same change, under the same `.lock`, also regenerates `apps/server/src/db/schema.pg.ts` (generated
+  from `schema.ts`, never edited by hand) and writes the matching PostgreSQL migration in `apps/server/drizzle-pg` with the
+  same tag suffix: `corepack pnpm db:generate --have-lock --name <what>` does all three while you hold the lock
+  (`corepack pnpm db:generate` alone takes and releases the lock itself). `corepack pnpm check` fails when they drift.
 - UI strings: add them to both `en` and `zh-CN` catalogs. Web tests live beside the code; browser tests in `e2e/tests`.
 
 ## Database portability (standing, 2026-11-06)
