@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Gate } from './mutex.js';
+import { Gate, TxScope } from './mutex.js';
 
 describe('Gate', () => {
   it('is taken at once when free and refuses a second taker', () => {
@@ -51,5 +51,39 @@ describe('Gate', () => {
     expect(order.slice(0, 5000)).toEqual(Array.from({ length: 5000 }, (_, n) => n));
     expect(order.slice(5000)).toEqual(Array.from({ length: 2500 }, (_, n) => 5000 + 2 * n));
     expect(gate.held).toBe(false);
+  });
+});
+
+describe('TxScope', () => {
+  it('does not commit a transaction whose savepoint could not be rolled back', async () => {
+    const said: string[] = [];
+    const scope = new TxScope<null>({
+      kind: 'pg',
+      begin: () => null,
+      commit: () => {
+        said.push('commit');
+      },
+      rollback: () => {
+        said.push('rollback');
+      },
+      savepoint: () => {},
+      release: () => {},
+      rollbackTo: () => {
+        throw new Error('connection lost');
+      },
+      mapError: (e) => e,
+    });
+    const ended = await scope
+      .tx(undefined, async (outer) => {
+        // the inner failure is swallowed, and its writes are still in the transaction
+        await scope
+          .tx(outer, async () => {
+            throw new Error('inner');
+          })
+          .catch(() => undefined);
+      })
+      .catch((e: unknown) => e);
+    expect(ended).toMatchObject({ kind: 'misuse', code: 'TX_ABORTED' });
+    expect(said).toEqual(['rollback']);
   });
 });

@@ -132,9 +132,10 @@ initialisers, template spans and conditions need none (Biome formats `!(await x)
    statements, and it never waits on the root gate. Sibling savepoints started together (`Promise.all`) run one after
    the other; a statement issued beside an open savepoint waits for it.
 5. **A failed statement dooms its transaction.** PostgreSQL aborts a transaction at the first error; SQLite would carry on.
-   Both now behave the same: if a statement fails inside a body and the body swallows the error, the commit is refused
-   with `TX_ABORTED` and everything rolls back. To tolerate an expected failure, run that statement in a nested `tx`
-   (the savepoint confines it), or avoid the failure (`onConflictDoNothing`). No code relies on the old behaviour today.
+   Both now behave the same: if a statement fails inside a body and the body swallows the error, every later statement
+   in that transaction and its commit are refused with `TX_ABORTED`, and everything rolls back (PostgreSQL would answer
+   `25P02` to each of them). To tolerate an expected failure, run that statement in a nested `tx` (the savepoint
+   confines it), or avoid the failure (`onConflictDoNothing`). No code relies on the old behaviour today.
 6. **Everything started in a body is awaited in the body.** When the body's Promise settles the transaction ends and its
    frame is dead. A continuation that still carries it (a floating Promise, a timer or listener started inside the body,
    a `tx` handle kept in a variable) fails on its first statement with `TX_FINISHED`; it never runs on a closed
@@ -161,7 +162,8 @@ initialisers, template spans and conditions need none (Biome formats `!(await x)
 - **Finishing.** If the rollback itself fails (SQLite has already ended the transaction on a full disk; the connection is
   gone on PostgreSQL) the first error is still the one thrown. A failing `COMMIT` is rolled back and thrown as a `DbError`.
   In every case the frame is marked dead and the gate is released. An orphaned savepoint under a dead parent issues no
-  SQL at all: the connection may already serve someone else.
+  SQL at all: the connection may already serve someone else. A savepoint whose rollback failed is still in its parent,
+  so the parent is doomed (`TX_ABORTED`) and cannot commit it.
 - **`close()`** queues like a statement, so it waits for everything already queued; anything issued afterwards, or queued
   behind it, fails with `DB_CLOSED`. It is idempotent.
 
@@ -174,7 +176,7 @@ initialisers, template spans and conditions need none (Biome formats `!(await x)
 | `txStrict` / `SESHATLAS_TX_STRICT=1` | off | Tests, SQLite: a transaction fails with `TX_YIELDED` at commit time when the event loop turned while it was open. **This is the exact check for rule 2:** on SQLite an awaited statement resolves without leaving the microtask queue, so a turn of the loop means the body awaited something that is not a statement. No threshold, no flakiness. Turn it on for the whole SQLite suite. It has no meaning on PostgreSQL, where every statement is I/O; there `txFailMs` and `onSlowTx` remain. |
 
 An explicit option wins over the environment variable. The variables are test hooks, not configuration: they are read in
-`db/sqlite.ts`, not in `config.ts`.
+`db/mutex.ts` (`watchFromEnv`, used by both backends), not in `config.ts`. `openPgDb` forces `txStrict` off.
 
 ### 4.4 What SQLite cannot show (read before trusting a green suite)
 
@@ -254,25 +256,72 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
 7. Inspect a failure with the predicates of section 5, never a driver code or message.
 8. `sqliteClient(db)` only in `db/`, in the named SQLite adapters and in SQLite-only tests. It bypasses the gate.
 
-## 9. How PostgreSQL maps (`db/pg.ts`; the spike confirms or corrects this section)
+## 9. How PostgreSQL maps (`db/pg.ts`; proved on PostgreSQL 19.0 by `db/pg.test.ts`)
 
-| Facade | PostgreSQL 19, `pg` 8 + `drizzle-orm/node-postgres` |
+`Exec`, `Db` and `Driver` did not change: the PostgreSQL side is one more `Driver` for `createDb`. This section replaces
+the forecast the SQLite commit carried; 9.1 lists what the proof corrected.
+
+| Facade | PostgreSQL 19, `pg` 8.23 + `drizzle-orm/node-postgres` 0.45 |
 |---|---|
-| open | `openPgDb(url, opts)`: one `pg.Pool` (`SESHATLAS_DATABASE_POOL_MAX`, default 4); the pool's own `types` option parses `int8` (OID 20) to a JavaScript number and refuses a value beyond 2^53 (not the global parser); one extra client holds `pg_try_advisory_lock` for the life of the process, so a second server on the same database refuses to start |
-| root statement | runs on the pool through the root gate, held for the statement: one statement at a time outside transactions, as on SQLite (today's single-writer behaviour, kept on purpose; letting reads bypass the gate is a later optimisation) |
-| `tx` | root gate, `pool.connect()`, `BEGIN`, a Drizzle instance bound to that client, the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (destroyed after an error) |
-| nested `tx` | `SAVEPOINT sN`, `RELEASE SAVEPOINT sN`, or `ROLLBACK TO SAVEPOINT sN` then `RELEASE` |
-| statement in a body | the frame's gate is held for the statement, so one client never has two queries in flight (`Promise.all` in a body is serialised) |
-| `rows`, `row`, `exec` | the builder is run on the frame's session whatever handle built it; `row` is `rows[0]`; `changes` is `rowCount ?? 0` |
-| raw variants | `session.execute(sql)`: `rows`, `rows[0]`, `rowCount` |
-| integers | every SQLite `integer` is `bigint` (m11-status decision 7); `count()` arrives as a number through the pool's parser |
-| errors | `DrizzleQueryError` is unwrapped; SQLSTATE `23505` unique, `23503` foreign_key, `23502` not_null, `23514` check, `40001`/`40P01`/`55P03` busy, class `08`, `57P01`-`57P03`, `53300` and socket errors unavailable, else other; `code` is the SQLSTATE; `table`, `constraint` from the error fields, `columns` from the names in `detail` (values discarded); the message is the server's for the four constraint kinds (identifiers only) and a fixed text otherwise, because PostgreSQL puts values into messages such as `22P02` |
-| `close` | root gate, release the advisory lock, `pool.end()` |
+| open | `openPgDb(config: pg.PoolConfig, opts: TxWatch)`: one `pg.Pool` (boot passes host, port, database, user, password, ssl and `max` from `config.database`); `connectionTimeoutMillis` is 5000 unless given, so an unreachable host cannot hold the gate; resolves after one `ping`, and an unreachable server rejects with `unavailable`. **It does not migrate and takes no server lock**: boot calls `migratePg` first and holds `SERVER_LOCK_KEY` itself (ADR-0143) |
+| builders | **one** Drizzle instance for the whole database, made with a stand-in client. Each query is sent to the session of the statement that runs it (the pool, or the transaction's client), so a builder runs where its statement belongs whichever handle built it, also one built before the transaction began |
+| root statement | runs on the pool through the root gate, held for the statement: one statement at a time outside transactions, as on SQLite (today's single-writer behaviour, kept on purpose; letting reads bypass the gate is a later optimisation). So one connection is in use at a time, whatever `max` is |
+| `tx` | root gate, `pool.connect()`, `BEGIN`, the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (the client is destroyed when `BEGIN` or `ROLLBACK` failed). The client carries an `error` listener while it is checked out: without one, a backend that dies between two statements ends the process |
+| nested `tx` | `SAVEPOINT sN`, `RELEASE SAVEPOINT sN`, or `ROLLBACK TO SAVEPOINT sN; RELEASE SAVEPOINT sN` in one round trip |
+| statement in a body | the frame's gate is held for the statement, so one client never has two queries in flight (`Promise.all` in a body is serialised; `pg` 9 removes its own queue) |
+| `rows`, `row`, `exec` | `q.execute()`; `row` is `rows[0]` (**the whole result is read: add `.limit(1)` where more than one row can match**); `changes` is `rowCount ?? 0`, or the number of rows of a `returning()` |
+| raw variants | `orm.execute(sql)`: `rows`, `rows[0]`, `rowCount` |
+| integers | every SQLite `integer` is `bigint` (m11-status decision 7). `int8` (also `count(*)`) and `numeric` (`sum()` of a bigint, a literal such as `1.5`) arrive as JavaScript numbers; an `int8` beyond 2^53 is refused (`INT8_RANGE`), never rounded. The parsers are set **per query**, not on the pool and not globally |
+| errors | `DrizzleQueryError` (it carries the statement and the parameters) is unwrapped and dropped; SQLSTATE `23505` unique, `23503` foreign_key, `23502` not_null, `23514` check, `40001`/`40P01`/`55P03` busy, class `08`, `57P01`-`57P03`, `53300` unavailable, else other; an error without SQLSTATE that is a socket error or a `pg` connection error is unavailable (`code` `ECONNREFUSED`..., else `CONNECTION`); `code` is otherwise the SQLSTATE; `table`, `constraint` from the error fields, `columns` from `column` or from the names in `detail` (values discarded; an expression index gives none, as on SQLite); the message is the server's for class 23 and class 42 (identifiers only) and a fixed text otherwise, because PostgreSQL puts values into messages such as `22P02` |
+| `close` | root gate, `pool.end()` |
 | `ping` | `SELECT 1` |
 | `checkpoint` | nothing (the purge rewrite of m11-status decision 2 is a separate step, M11.5) |
-| `backupTo` | refuses: the portable dump is the backup (M11.3) |
+| `backupTo` | refuses with a plain `Error`: the portable dump is the backup (M11.3) |
 | `integrityCheck` | `[]` (the server guarantees its own constraints) |
 | `sqliteClient` | throws |
+
+### 9.1 What the proof corrected
+
+1. **A type parser on the pool never applies.** Drizzle's node-postgres session sets `types` on every query and falls
+   back to the global parsers, so `pg.Pool({ types })` is ignored for everything Drizzle runs. Without a parser
+   ``sql<number>`count(*)` `` arrives as the string `'2'` (seen with the parsers taken out). The stand-in client
+   therefore wraps `types` per query, keeping Drizzle's own overrides.
+2. **No Drizzle instance per transaction client.** Drizzle binds a builder to the session it was built on; a builder made
+   on the root handle before `db.tx` would run on the pool, outside the transaction, and nothing would fail. Rebinding
+   means reaching into the builder's private `session` field. One instance over a stand-in client that routes by
+   `AsyncLocalStorage` uses only public API and has no such case.
+3. **`orm.execute(sql)` is lazy** (it sends nothing until `then()` is called). Awaited outside the routing scope it went
+   to the pool in autocommit: a raw `INSERT` inside a transaction survived the rollback. Found by the real outage run
+   (below), fixed, and pinned by "a raw statement belongs to the transaction of its handle".
+4. **Rule 5 is now enforced at every statement**, not only at commit (4.1): otherwise the same body ended with
+   `TX_ABORTED` on SQLite and with `25P02` on PostgreSQL.
+5. **A savepoint whose rollback failed dooms its parent** (4.2).
+6. `watchFromEnv` moved from `db/sqlite.ts` to `db/mutex.ts`; `txStrict` is forced off on PostgreSQL.
+7. `openPgDb` neither migrates nor takes the advisory lock (the forecast said it would hold `pg_try_advisory_lock`): both
+   belong to boot, with ADR-0143's `migratePg` and `pg-locks.ts`.
+
+### 9.2 Raw SQL is where the backends differ (each line run through `rawRows` on both, 2026-12-09)
+
+| Raw SQL | SQLite | PostgreSQL 19 | Write it as |
+|---|---|---|---|
+| `SELECT ${5} AS n` | `5` | `'5'` (an untyped parameter in a select list is text) | `CAST(${5} AS bigint)` |
+| `SELECT 1 AS camelCase` | key `camelCase` | key `camelcase` | lower-case aliases, or `AS "camelCase"` |
+| `SELECT 1 = 1 AS yes`, a boolean column | `1` | `true` | compare with `=== true` only through a typed column; in raw SQL cast or use `CASE` |
+| a JavaScript boolean as a parameter | the driver throws `TypeError` | `true` | bind `1`/`0` only against integer columns; booleans go through builders |
+| `'Abc' LIKE 'abc'` | true (ASCII case-insensitive) | false | the search fold (ADR-0140), or `lower()` on both sides |
+| `ORDER BY` a text column | byte order (`B Z _ a b`) | the database's collation (`_ a b B Z` under `en_US.utf8`) | the cluster must be created with the builtin `C.UTF-8` locale (ADR-0142; `pnpm pg:up` does, a plain `docker run postgres:19` does not) |
+| `7 / 2`, `sum()` of no rows, `count()` | `3`, `null`, `0` | the same | |
+
+Not parsed: arrays of `int8` (`array_agg`) arrive as strings. No column is an array.
+
+### 9.3 The outage, for real
+
+`pg.test.ts` kills the backend with `pg_terminate_backend` (safe on a shared test server). The container itself was
+stopped once by hand under an open `Db` (scratch script `outage.mts`): the statement of the open transaction failed with
+`unavailable` `57P01`, every root statement and every `BEGIN` while the server was down failed within 2 ms with
+`unavailable` `ECONNREFUSED`, the first `ping` after `docker start` succeeded on a new connection, the row written by
+the interrupted transaction was gone, and the next transaction committed. No `uncaughtException`, no unhandled
+rejection. `kind` and `code` are the only things a caller may rely on.
 
 ## 10. What `scripts/check-db-access.mjs` will ban outside `apps/server/src/db/`
 
@@ -302,6 +351,10 @@ Counted per file like the portability guard, zero allowed (tests included unless
 - `sqliteClient` bypasses the gate: fine in a test that awaits each step, wrong while a transaction is open elsewhere.
 - The harness closes with `await ctx.db.close()`. The SQLite project sets `SESHATLAS_TX_STRICT=1` and
   `SESHATLAS_TX_FAIL_MS=10000` in its Vitest `env`.
+- **PostgreSQL tests** are skipped unless `SESHATLAS_TEST_DATABASE_URL` is set (`corepack pnpm pg:up` prints one); each
+  file creates its own scratch database on that server, applies `drizzle-pg/`, and drops it. `db/pg.test.ts` shows the
+  pattern for code that must run on both: one body typed against the SQLite tables (`type Tables = typeof lite`), run
+  once with `schema.ts` on `openSqliteDb(':memory:')` and once with `schema.pg.ts as unknown as Tables` on `openPgDb`.
 - Fake timers do not reach the watchdog (it holds the real timers from module load).
 - A helper such as `rolledBack(srv, on, fn)` (today `SAVEPOINT` through `$client.exec`) becomes a `db.tx` that throws a
   sentinel.
@@ -332,6 +385,25 @@ flips); a Drizzle statement costs 16 to 45 microseconds to build and run (most o
 end the difference is inside the machine's noise (about 5% in the A/B run), so the milestone bar (within 10% on
 request-level work) is not at risk from the facade. Not measured: a whole request, and the suite's wall time.
 
+### 12.1 PostgreSQL 19.0 in a local container (same day, same noisy machine)
+
+Scripts: `bench-pg.mts`, `bench-pg2.mts` beside the ones above. One `select ... where id = ?` per call, 2 000 calls, 7
+alternating rounds; the minimum is the honest figure on a loaded machine.
+
+| Case | us per call, median (min) |
+|---|---:|
+| Drizzle on a checked-out client, no facade | 132 (109) |
+| the same inside `BEGIN` | 126 (100) |
+| `await db.row(q)` at the root | 212 (111) |
+| `await tx.row(q)` inside one transaction | 178 (110) |
+| `BEGIN`, one text query, `COMMIT` on a pooled client, by hand | 349 (250) |
+| `await db.tx((tx) => tx.row(q))` | 399 (299) |
+
+A round trip to the server is about 100 microseconds; the facade adds nothing measurable to a statement, and about 50
+to a one-statement transaction, of which some 18 are Drizzle building the select that the hand-written case sends as
+text. A transaction is three round trips where SQLite has none: a handler that ran 10 statements in 0.3 ms takes about
+1.2 ms on PostgreSQL.
+
 ## 13. Where this contract departs from its brief, and why
 
 1. **A failed statement dooms its transaction (4.1 rule 5), new.** Without it a body that catches a constraint error and
@@ -348,3 +420,8 @@ request-level work) is not at risk from the facade. Not measured: a whole reques
    PostgreSQL side reuses the gate, the frames and the watchdog instead of copying them.
 8. **`scripts/sql-portability-baseline.json`** gained two adapter entries (`db/sqlite.ts`, and `db/exec.ts` for its
    type-only imports), or the portability guard fails on the new files.
+9. **PostgreSQL (section 9.1):** the int8 parser is set per query, not on the pool (the pool's is never used by Drizzle);
+   one Drizzle instance with routed queries, not one per transaction client; `numeric` is parsed too; `openPgDb` takes
+   a `pg.PoolConfig`, pings, and leaves migration and the advisory lock to boot.
+10. **A doomed transaction refuses every later statement**, not only its commit, so both backends fail at the same
+    place with the same code.

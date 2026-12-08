@@ -17,7 +17,7 @@ import {
   type Exec,
 } from './exec.js';
 import { createDb, type Driver } from './facade.js';
-import type { TxWatch } from './mutex.js';
+import { type TxWatch, watchFromEnv } from './mutex.js';
 import { migrationsDir, privateDir } from './open.js';
 import * as schema from './schema.js';
 
@@ -156,16 +156,6 @@ function driver(client: Database.Database, orm: Orm): Driver<Orm> {
 }
 
 export type SqliteOptions = TxWatch;
-
-/** Test hooks (docs/handoffs/m11-contracts.md section 4.5): an explicit option wins over the environment. */
-function watchFromEnv(opts: SqliteOptions): TxWatch {
-  const failMs = Number(process.env.SESHATLAS_TX_FAIL_MS);
-  return {
-    ...opts,
-    txFailMs: opts.txFailMs ?? (failMs > 0 ? failMs : undefined),
-    txStrict: opts.txStrict ?? process.env.SESHATLAS_TX_STRICT === '1',
-  };
-}
 
 /** `:memory:` or a file created 0600 (SQLite gives -wal/-shm the same mode). Migrations run before it resolves. */
 export async function openSqliteDb(file: string, opts: SqliteOptions = {}): Promise<Db> {
