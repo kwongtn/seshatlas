@@ -1,0 +1,350 @@
+# M11 contract: the async data-access facade (`Db`, `Exec`, `db.tx`), M11.0
+
+Status: the contract the conversion (codemod and hand fixes), the guards and the PostgreSQL implementation work to. Written
+2026-12-09 by the facade agent. Plan: `docs/ideas/m11-postgres.md` (5.4, 6.1); decisions in force: `docs/handoffs/m11-status.md`;
+decision record: [ADR-0138](../adr/0138-db-facade.md). The code is `apps/server/src/db/exec.ts` (types, `DbError`),
+`mutex.ts` (gate, transaction scope), `facade.ts` (the backend-neutral engine), `sqlite.ts` (SQLite), with tests beside them.
+**Where this file and the code disagree, the code wins and this file is the bug.** `SPEC.md` and `README.md` are not edited.
+
+## 1. What changes, in one paragraph
+
+Today `apps/server/src` calls better-sqlite3 through Drizzle synchronously (561 terminal calls in 89 files, 73 transactions in
+32 files). Nothing can interleave, which is what makes today's check-then-write code safe. PostgreSQL drivers are asynchronous,
+so every execution becomes a Promise behind one facade that both backends implement. The Drizzle **builder** code does not
+change (`db.select().from(t).where(...)`); only the **terminal** does: `.get()`, `.all()`, `.run()` become `await db.row(q)`,
+`await db.rows(q)`, `await db.exec(q)`, and `db.transaction(cb)` becomes `await db.tx(async cb)`. Static types stay SQLite on
+both backends (m11-status decision 4); the table objects are swapped at module load.
+
+## 2. The API (exact; `apps/server/src/db/exec.ts`)
+
+```ts
+type Builders = Pick<BaseSQLiteDatabase<'sync', Database.RunResult, typeof schema>,
+  'select' | 'selectDistinct' | 'insert' | 'update' | 'delete'>;
+
+interface Exec extends Builders {
+  readonly kind: 'sqlite' | 'pg';
+  rows<T>(q: { all(): T[] }): Promise<T[]>;                    // replaces .all()
+  row<T>(q: { get(): T | undefined }): Promise<T | undefined>; // replaces .get(): the first row
+  exec(q: { run(): unknown }): Promise<{ changes: number }>;   // replaces .run()
+  rawRows<T = unknown>(q: SQL): Promise<T[]>;                  // replaces db.all(sql`...`)
+  rawRow<T = unknown>(q: SQL): Promise<T | undefined>;         // replaces db.get(sql`...`)
+  rawExec(q: SQL): Promise<{ changes: number }>;               // replaces db.run(sql`...`)
+  tx<T>(fn: (tx: Exec) => Promise<T>): Promise<T>;             // replaces .transaction(...)
+}
+
+interface Db extends Exec {
+  close(): Promise<void>;                 // replaces $client.close()
+  ping(): Promise<void>;                  // replaces db.get(sql`SELECT 1`) in /readyz
+  checkpoint(): Promise<void>;            // replaces $client.pragma('wal_checkpoint(TRUNCATE)')
+  backupTo(file: string): Promise<void>;  // replaces $client.prepare('VACUUM INTO ?').run(file)
+  integrityCheck(): Promise<string[]>;    // PRAGMA integrity_check + foreign_key_check; [] when sound (new)
+}
+
+// db/sqlite.ts
+openSqliteDb(file: string, opts?: SqliteOptions): Promise<Db>;   // what db/open.ts openDb() does, plus the facade
+sqliteClient(db: Db): Database.Database;                         // the raw handle; throws on PostgreSQL or a transaction
+type SqliteOptions = { txSlowMs?: number; onSlowTx?: (t: SlowTx) => void; txFailMs?: number; txStrict?: boolean };
+type SlowTx = { ms: number; state: 'open' | 'committed' | 'rolled_back'; stack: string };
+
+// db/exec.ts: errors
+class DbError extends Error { kind; code; backend; table?; columns?; constraint? }   // section 5
+dbErrorOf(e), isDbError(e), isUniqueViolation(e), isForeignKeyViolation(e), isNotNullViolation(e), isCheckViolation(e),
+isRetryable(e), uniqueViolationOn(e, ...columns): string | undefined
+```
+
+- **`Exec` is what a query helper takes** (the database or a transaction), `Db` is what `AppContext.db` holds. Both types
+  replace the ones of the same name in `db/open.ts`; import them from `db/exec.js` (type-only, no driver is loaded).
+- **Not on the type, on purpose:** `transaction`, `run`, `all`, `get`, `values`, `$client`, `query`, `$count`, `with`, `batch`.
+  The compiler flags those leftovers (proof: `db/exec.types.test.ts`, the `@ts-expect-error` block). It cannot flag the
+  terminal on a chain (`db.select().from(t).get()` still types, because the chain is Drizzle's own type): the guard in
+  section 10 does.
+- **Typing is proved** on chains copied from the real code (`db/exec.types.test.ts`: whole table, fields, `count()`, `max()`,
+  `selectDistinct`, inner and left joins, `getTableColumns`, a nested table selection, subquery in `inArray`, a dynamic
+  `where` array, a table passed as a parameter, a helper that returns a builder, a chain kept in a variable with a
+  conditional `.limit()`, `onConflictDoUpdate`, `onConflictDoNothing`, `update().set().where()`, `delete().where()`,
+  `.returning()`). `T` is inferred from the builder; for the raw variants it is given by the caller, as today.
+- **`changes`** is the number of rows inserted, updated or deleted, on both backends. An update that matches no row gives 0;
+  an update that writes the same value gives the matched rows (SQLite and PostgreSQL agree). `lastInsertRowid` is not
+  offered (unused in the server).
+- **`row`** returns the first row. On PostgreSQL the whole result is fetched first: a query that can match many rows gets
+  `.limit(1)`.
+- **`rawRow<T>` is `T | undefined`**, where Drizzle's `db.get<T>` claimed `T`. A site that reads a field of an aggregate
+  directly (`db.get<{ n: number }>(sql`...`).n`) needs `?.n ?? 0`.
+- **Entry points resolve when they are called.** `db.select()` and the other four pick their Drizzle source from the
+  transaction the caller is in (section 4.2). Building runs nothing and never throws.
+
+## 3. OLD to NEW (every synchronous idiom found by collectors c2, c3, c4)
+
+`DB` stands for the receiver the chain starts from (`db`, `tx`, `app.db`, `req.app.db`, `ctx.db`, `s.ctx.db`); `Q` for the
+builder chain without its terminal.
+
+| # | Old | New |
+|---|---|---|
+| 1 | `Q.get()` | `await DB.row(Q)` |
+| 2 | `Q.all()` | `await DB.rows(Q)` |
+| 3 | `Q.run()` (statement) | `await DB.exec(Q)` |
+| 4 | `Q.run().changes`, `Q.run().changes === 1` | `(await DB.exec(Q)).changes`, `(await DB.exec(Q)).changes === 1` |
+| 5 | `Q.get()?.n ?? 0`, `Q.all().map(f)`, `Q.get()!.id` | `(await DB.row(Q))?.n ?? 0`, `(await DB.rows(Q)).map(f)`, `(await DB.row(Q))!.id` |
+| 6 | `if (Q.get())`, `!Q.get()`, `Q.all().length` | `if (await DB.row(Q))`, `!(await DB.row(Q))`, `(await DB.rows(Q)).length` |
+| 7 | `const q = DB.select()...; q.all()` or `cond ? q.all() : q.limit(n).all()` | `await DB.rows(q)`, `await DB.rows(cond ? q : q.limit(n))` |
+| 8 | a helper returns a builder: `pending(db).get()` | `await db.row(pending(db))` (any live handle in scope; prefer the one passed to the helper) |
+| 9 | a builder used as a subquery (`inArray(col, db.select()...)`) | unchanged: it is never executed by itself |
+| 10 | `Q.values()` (Drizzle's array-mode terminal) | not offered and not used today: flag |
+| 11 | `DB.transaction((tx) => { ... })` | `await DB.tx(async (tx) => { ... })`, the body converted by these same rows |
+| 12 | `return DB.transaction((tx): R => { ... })` | `return await DB.tx(async (tx): Promise<R> => { ... })` |
+| 13 | `tx.transaction((inner) => ...)` (none today) | `await tx.tx(async (inner) => ...)`: a SAVEPOINT |
+| 14 | `DB.run(sql`...`)` | `await DB.rawExec(sql`...`)` |
+| 15 | `DB.all<T>(sql`...`)`, `DB.get<T>(sql`...`)` | `await DB.rawRows<T>(sql`...`)`, `await DB.rawRow<T>(sql`...`)` (now `T | undefined`) |
+| 16 | `app.db.get(sql`SELECT 1`)` (`app.ts:109`) | `await app.db.ping()` |
+| 17 | `app.db.$client.close()` (`main.ts:54`, `lib.ts:61`, test harness) | `await app.db.close()` |
+| 18 | `app.db.$client.pragma('wal_checkpoint(TRUNCATE)')` (`readings/purge.ts:99`, `entities/purge.ts:587`, `rectify/case-trash.ts:95`) | `await app.db.checkpoint()` |
+| 19 | `app.db.$client.prepare('VACUUM INTO ?').run(file)` (`backup/backup.ts:111`; tests) | `await app.db.backupTo(file)` |
+| 20 | tests: `db.$client.prepare(sql).all()/.get()/.run()`, `.pluck()`, `.pragma(...)`, `.exec(...)` | `sqliteClient(db).prepare(sql)...` unchanged and synchronous (SQLite-only test), or a portable `await db.rawRows(sql`...`)` |
+| 21 | `openDb(file)` | `await openSqliteDb(file, opts)` |
+| 22 | `import type { Db, Exec } from '.../db/open.js'` | `from '.../db/exec.js'` |
+| 23 | `/UNIQUE constraint failed/.test(e.message + e.cause)` (`entities/transfer/commit.ts:361`) | `isUniqueViolation(e)` |
+| 24 | `/constraint failed: (\w+)\.id$/.exec(err.message)?.[1]` over the cause chain (`mirror/import.ts:293`) | `uniqueViolationOn(e, 'id')` (the table name, or undefined) |
+| 25 | `tx.rollback()`, `.transaction(cb, { behavior })` (neither used today) | throw an error to roll back; there is one behaviour |
+
+**Parentheses.** `await` binds looser than member access and calls. Wrap the awaited call in parentheses exactly when it is
+the object of a property access, an optional chain, an element access, a call, a non-null `!` or a tagged template, or the
+left operand of `**`. Nowhere else: `await DB.row(Q) ?? d`, `!await x`, `await x === 1`, arguments, spreads, `return`,
+initialisers, template spans and conditions need none (Biome formats `!(await x)` itself).
+
+**`return await`, always.** A converted `return DB.tx(...)` or `return f(db)` inside `try` must be `return await`, or the
+`catch` and `finally` no longer cover it. The codemod writes `return await` everywhere; it costs nothing.
+
+## 4. Transactions
+
+### 4.1 The rules (binding for all data code)
+
+1. **One transaction at a time per database.** `db.tx` queues on one FIFO gate; so does every statement issued outside a
+   transaction. A root statement therefore never runs inside another request's open transaction and never reads its
+   uncommitted rows; it waits and then sees the committed state. Arrival order is kept: nothing starves.
+2. **A body awaits database statements only.** No `argon2`, `sharp`, `fs/promises`, `fetch`, timers or any other awaited
+   work inside `db.tx`: every other request waits behind it. Do that work before or after, and pass the result in.
+   Synchronous work (pure computation, `lstatSync`, `renameSync` as in `glyphs/install.ts`) is allowed and should be short.
+3. **Inside a body every handle joins the transaction.** A statement issued through the root `db` (or `app.db` inside a
+   helper that was not given `tx`) from inside the body's async context runs in the transaction: it cannot deadlock on the
+   gate the transaction holds and it cannot escape the rollback. Passing `tx` is still the convention (it documents intent
+   and survives a lost async context).
+4. **A nested `tx` is a SAVEPOINT**, whether called on `tx` or on `db` inside a body: its failure rolls back only its own
+   statements, and it never waits on the root gate. Sibling savepoints started together (`Promise.all`) run one after
+   the other; a statement issued beside an open savepoint waits for it.
+5. **A failed statement dooms its transaction.** PostgreSQL aborts a transaction at the first error; SQLite would carry on.
+   Both now behave the same: if a statement fails inside a body and the body swallows the error, the commit is refused
+   with `TX_ABORTED` and everything rolls back. To tolerate an expected failure, run that statement in a nested `tx`
+   (the savepoint confines it), or avoid the failure (`onConflictDoNothing`). No code relies on the old behaviour today.
+6. **Everything started in a body is awaited in the body.** When the body's Promise settles the transaction ends and its
+   frame is dead. A continuation that still carries it (a floating Promise, a timer or listener started inside the body,
+   a `tx` handle kept in a variable) fails on its first statement with `TX_FINISHED`; it never runs on a closed
+   transaction and never falls back to the root. A body that returns while a nested `tx` it started is still open does
+   not commit (`TX_UNFINISHED`).
+7. **The body's error comes out unchanged.** `throw new AppError(...)` inside a body rolls back and the caller catches that
+   same object. Throwing is the only way to roll back.
+8. **Claims are one statement.** State that must change once (setup code, invite, reset link, authorization code, refresh
+   token, pending interpretation) is `UPDATE ... WHERE state = 'x'` and `changes === 1`, alone or inside a `tx`.
+   Read-then-write outside a transaction is a race (proved in `db/sqlite.test.ts`: 50 naive claimers all win).
+9. **Read-modify-write goes in `db.tx`**, so does anything that must leave the database consistent across several writes.
+10. `close()`, `checkpoint()`, `backupTo()`, `integrityCheck()` are refused inside a transaction (`IN_TX`).
+
+### 4.2 The mechanics (`db/mutex.ts`, `db/facade.ts`)
+
+- **One rule for every level.** A statement passes through the gate of the frame it belongs to; an open transaction holds
+  the gate of its parent for as long as it lives. The root's gate serialises transactions and root statements; a
+  frame's own gate keeps sibling savepoints, and a statement beside a savepoint, apart. `Gate` is a FIFO mutex with a
+  synchronous fast path: a release hands the gate straight to the oldest waiter (no barging).
+- **Frames live in `AsyncLocalStorage`** (one store per database). `tx` takes the gate, runs `BEGIN IMMEDIATE` (not
+  deferred: a deferred transaction fails with `SQLITE_BUSY` when it upgrades to a write lock), runs the body inside
+  `store.run(frame)`, then `COMMIT`s, or `ROLLBACK`s and rethrows. A call resolves its frame as: the innermost live frame
+  of the calling async context, else the frame its handle was made for, else the root.
+- **Finishing.** If the rollback itself fails (SQLite has already ended the transaction on a full disk; the connection is
+  gone on PostgreSQL) the first error is still the one thrown. A failing `COMMIT` is rolled back and thrown as a `DbError`.
+  In every case the frame is marked dead and the gate is released. An orphaned savepoint under a dead parent issues no
+  SQL at all: the connection may already serve someone else.
+- **`close()`** queues like a statement, so it waits for everything already queued; anything issued afterwards, or queued
+  behind it, fails with `DB_CLOSED`. It is idempotent.
+
+### 4.3 The watchdog
+
+| Option | Default | What it does |
+|---|---|---|
+| `onSlowTx`, `txSlowMs` | no reporter; 500 ms | With a reporter: a transaction still open after `txSlowMs` is reported once as `state: 'open'` (a body that never settles is only ever seen this way), and again when it ends (`committed` or `rolled_back`) with the total time. `stack` is where `tx` was called. Production wiring: `onSlowTx: (t) => log.warn({ ms: t.ms, state: t.state, at: t.stack }, 'slow database transaction')` (no values in it). |
+| `txFailMs` / `SESHATLAS_TX_FAIL_MS` | off | Tests: a transaction held longer fails with `TX_HELD_TOO_LONG`, at commit time, or by a timer when the body never settles (rolled back, gate freed, so a suite cannot hang on it). A hang breaker: set it generously (10 000), because a long but honest body (mirror import, pack install) is slow by CPU alone. |
+| `txStrict` / `SESHATLAS_TX_STRICT=1` | off | Tests, SQLite: a transaction fails with `TX_YIELDED` at commit time when the event loop turned while it was open. **This is the exact check for rule 2:** on SQLite an awaited statement resolves without leaving the microtask queue, so a turn of the loop means the body awaited something that is not a statement. No threshold, no flakiness. Turn it on for the whole SQLite suite. It has no meaning on PostgreSQL, where every statement is I/O; there `txFailMs` and `onSlowTx` remain. |
+
+An explicit option wins over the environment variable. The variables are test hooks, not configuration: they are read in
+`db/sqlite.ts`, not in `config.ts`.
+
+### 4.4 What SQLite cannot show (read before trusting a green suite)
+
+Because awaited SQLite statements stay in the microtask queue, a handler's run of statements is still nearly atomic on
+SQLite: another request gets in only where the handler awaits real I/O, or when two start in the same tick (`Promise.all`).
+On PostgreSQL every statement yields. So the SQLite suite does not prove the absence of check-then-write races; the audit
+(c3 section h), the parallel-claim tests (N claimers started in one tick) and the PostgreSQL test project do.
+
+## 5. Errors (`DbError`)
+
+- Every failure of a statement, `BEGIN` or `COMMIT` passes through one mapper per backend and comes out as `DbError`:
+  `kind` (`unique`, `foreign_key`, `not_null`, `check`, `busy`, `unavailable`, `misuse`, `other`), `code` (the driver's:
+  `SQLITE_CONSTRAINT_UNIQUE`, or SQLSTATE `23505`), `backend`, and when known `table`, `columns`, `constraint`.
+- **SQLite keeps the driver's message and code** (`UNIQUE constraint failed: users.username_key`), so a test that matches
+  the message still passes. `PRIMARYKEY` is `unique`; `SQLITE_BUSY`/`SQLITE_LOCKED` are `busy`. SQLite names table and
+  columns and never a value (checked with a marker value in `db/sqlite.test.ts`). The error of a raw `run(sql)`, which
+  Drizzle wraps as "Failed to run the query '...'", is unwrapped: the statement text is dropped.
+- **Never a bound value.** `DbError` has no `cause`, no query text, no parameters, no PostgreSQL `detail`, `hint` or
+  `where`. It is safe to log as it is (security review S11). Code outside `db/` never sees a driver error.
+- **`unavailable`** is a PostgreSQL outage (the route answers `503 STORAGE_UNAVAILABLE`); SQLite never yields it.
+  `isRetryable(e)` is `busy` or `unavailable`.
+- **`misuse`** is the facade refusing a use against its rules: `TX_FINISHED`, `TX_ABORTED`, `TX_UNFINISHED`, `TX_YIELDED`,
+  `TX_HELD_TOO_LONG`, `IN_TX`, `DB_CLOSED`. A bug in the caller, never the data: answer 500 and log it.
+- **What is not a database error passes through untouched**: an `AppError` thrown in a body, a `TypeError`, a JSON parse
+  error from a column codec.
+- **The two sites that inspect SQLite errors today** get the neutral predicates (section 3, rows 23 and 24). The predicates
+  look through `cause` (an `AppError` may wrap a `DbError`). No other site in `apps/server/src` or `packages/cli/src`
+  tests `SQLITE_`, `UNIQUE constraint` or a driver `.code` (grep, 2026-12-09).
+
+## 6. What a codemod must flag for a human (never rewrite silently)
+
+1. **Callbacks of array and collection methods** that contain a database call: `map`, `flatMap`, `forEach`, `filter`,
+   `some`, `every`, `find`, `findIndex`, `reduce`, `sort`, `Array.from(x, f)`, `Map`/`Set` `forEach`. `forEach(async)`
+   floats, `filter(async)` and `some(async)` are always truthy, `sort(async)` is wrong. Rewrite as a `for...of` loop
+   (sequential, the default, and the only choice inside a `tx`) or `await Promise.all(xs.map(async ...))`.
+2. **Constructors, getters and setters, class field initialisers, module top level, static blocks**: they cannot await.
+   Known: `PackRegistry.all()` (`packs/registry.ts:35`) reads the database lazily and synchronously behind
+   `app.packs.*`; it needs an explicit async `load()`/`reload()` at boot and after each install, and stays a synchronous
+   in-memory read elsewhere.
+3. **Synchronous callbacks handed to a library**: zod `.refine`/`.transform`/`.superRefine`, `String.replace` callbacks,
+   `JSON.stringify` replacers, comparators, event listeners, generators and `Symbol.iterator`.
+4. **A transaction body that awaits anything but a statement** (`tx-io` in c3 section h), and any body with a `try/catch`
+   around a statement (rule 5). Today: `glyphs/install.ts:41` and `:83` do synchronous file work in a body (allowed).
+5. **A chain whose receiver the codemod cannot resolve** (a builder that arrives as a parameter or from another module).
+6. **`rawRow` sites that read a field without `?.`** (section 2) and every `Q.get()!` non-null assertion.
+7. **Functions used as values**: a converted function stored in a table, passed as a callback or assigned to a typed
+   field changes type to `(...) => Promise<T>`; the type it is assigned to must change with it (handler maps, the
+   cross-user recipes, `ContextOverrides`).
+8. **A discarded result**: `lib.enableAccount(app, username);` (`packages/cli/src/users.ts:136`) compiles after the
+   conversion and floats. Every call of a converted function is awaited; the async-misuse guard (ADR-0141) checks it.
+9. **Test hooks**: `beforeAll(() => { ... })` and `it('...', () => { ... })` bodies become `async`.
+10. **Conditions on a Promise**: `if (hasPassphrase(db))` is always true once `hasPassphrase` is async. TypeScript reports
+    most (TS2801); the guard reports the rest.
+
+## 7. How functions change
+
+- A function whose body gains an `await` becomes `async`; its return type `T` becomes `Promise<T>` (written out where it
+  was written out). Arrow functions the same: `(db: Exec): Row | undefined =>` becomes `async (db: Exec): Promise<Row | undefined> =>`.
+- Then every caller is converted the same way, to a fixed point over the call graph, across packages (`packages/cli`
+  calls `accountByUsername`, `listAccounts`, `disableAccount`, `enableAccount`, `createLocalMcpToken`, all synchronous today).
+- Type aliases, interfaces and overloads that describe such functions change with them.
+- A function that only returns another converted function's Promise may stay non-`async` (`return f(db)`), except inside
+  `try`. The codemod makes it `async` and writes `return await` for uniformity.
+- `Exec` parameters keep their name and position. A helper keeps taking `db: Exec`; no helper learns about frames.
+
+## 8. Rules for new data code
+
+1. Always `async`, always through `Exec`: `await db.rows(db.select()...)`. Never a synchronous terminal, never `await` or
+   `.then` on a builder itself, never `.execute()` (they run outside the gate and outside the error mapper).
+2. A claim is one statement checked by `changes`; read-modify-write is `db.tx` (4.1 rules 8 and 9).
+3. No I/O in a transaction body (4.1 rule 2). No timers, listeners or background work started in one (rule 6).
+4. Every `ORDER BY` on a nullable column says `NULLS FIRST` or `NULLS LAST` (SQLite sorts NULL first ascending,
+   PostgreSQL last).
+5. No raw SQL outside the named adapters, except the portable fragments the portability guard allows; raw statements go
+   through `rawRows`, `rawRow`, `rawExec` with a Drizzle `sql` template, never a string.
+6. Build a statement where it runs. Do not keep a builder across a `tx` boundary or in a module-level variable.
+7. Inspect a failure with the predicates of section 5, never a driver code or message.
+8. `sqliteClient(db)` only in `db/`, in the named SQLite adapters and in SQLite-only tests. It bypasses the gate.
+
+## 9. How PostgreSQL maps (`db/pg.ts`; the spike confirms or corrects this section)
+
+| Facade | PostgreSQL 19, `pg` 8 + `drizzle-orm/node-postgres` |
+|---|---|
+| open | `openPgDb(url, opts)`: one `pg.Pool` (`SESHATLAS_DATABASE_POOL_MAX`, default 4); the pool's own `types` option parses `int8` (OID 20) to a JavaScript number and refuses a value beyond 2^53 (not the global parser); one extra client holds `pg_try_advisory_lock` for the life of the process, so a second server on the same database refuses to start |
+| root statement | runs on the pool through the root gate, held for the statement: one statement at a time outside transactions, as on SQLite (today's single-writer behaviour, kept on purpose; letting reads bypass the gate is a later optimisation) |
+| `tx` | root gate, `pool.connect()`, `BEGIN`, a Drizzle instance bound to that client, the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (destroyed after an error) |
+| nested `tx` | `SAVEPOINT sN`, `RELEASE SAVEPOINT sN`, or `ROLLBACK TO SAVEPOINT sN` then `RELEASE` |
+| statement in a body | the frame's gate is held for the statement, so one client never has two queries in flight (`Promise.all` in a body is serialised) |
+| `rows`, `row`, `exec` | the builder is run on the frame's session whatever handle built it; `row` is `rows[0]`; `changes` is `rowCount ?? 0` |
+| raw variants | `session.execute(sql)`: `rows`, `rows[0]`, `rowCount` |
+| integers | every SQLite `integer` is `bigint` (m11-status decision 7); `count()` arrives as a number through the pool's parser |
+| errors | `DrizzleQueryError` is unwrapped; SQLSTATE `23505` unique, `23503` foreign_key, `23502` not_null, `23514` check, `40001`/`40P01`/`55P03` busy, class `08`, `57P01`-`57P03`, `53300` and socket errors unavailable, else other; `code` is the SQLSTATE; `table`, `constraint` from the error fields, `columns` from the names in `detail` (values discarded); the message is the server's for the four constraint kinds (identifiers only) and a fixed text otherwise, because PostgreSQL puts values into messages such as `22P02` |
+| `close` | root gate, release the advisory lock, `pool.end()` |
+| `ping` | `SELECT 1` |
+| `checkpoint` | nothing (the purge rewrite of m11-status decision 2 is a separate step, M11.5) |
+| `backupTo` | refuses: the portable dump is the backup (M11.3) |
+| `integrityCheck` | `[]` (the server guarantees its own constraints) |
+| `sqliteClient` | throws |
+
+## 10. What `scripts/check-db-access.mjs` will ban outside `apps/server/src/db/`
+
+Counted per file like the portability guard, zero allowed (tests included unless noted):
+
+1. Zero-argument Drizzle terminals on a chain: `.get()`, `.all()`, `.run()`; and `.values()` when the receiver is a builder.
+2. Raw execution on a handle: `(db|tx|\.db)\.(get|all|run|values)\(`.
+3. `.transaction(`.
+4. `$client`.
+5. `await`, `.then(`, `.catch(`, `.execute(` or `.prepare(` applied to a builder (it runs outside the gate and the mapper).
+6. Imports of `better-sqlite3`, `drizzle-orm/better-sqlite3`, `pg`, `drizzle-orm/node-postgres`, and of `db/facade.js`,
+   `db/mutex.js`, `db/open.js`, `db/sqlite.js`, `db/pg.js` (allowed: `db/exec.js`, `db/schema.js`, the backend switch;
+   `context.ts` opens the database; SQLite-only tests may import `sqliteClient` and `better-sqlite3`).
+7. `sqliteClient(` outside `*.test.ts`, `testing.ts`, `fixtures-*.ts` and the named SQLite adapters.
+8. `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `RELEASE` in a `sql` template or string.
+9. `drizzle(` and `new Database(` outside SQLite-only tests.
+10. `AsyncLocalStorage.exit` or `.enterWith` anywhere in the server (they would detach a call from its transaction).
+
+## 11. Tests and test helpers
+
+- **Portable tests** (the default) reach the database only through the facade: `await s.ctx.db.rows(...)`, or a helper
+  built on `rawRows` with portable SQL. They never call `sqliteClient` and never name `rowid`, `sqlite_master`, a PRAGMA
+  or an FTS table. "Latest row" is an `ORDER BY` on a real column.
+- **SQLite-only tests** (file bytes and WAL, FTS5 internals, `VACUUM INTO`, triggers as fault injection, a second
+  `new Database(file)`, migrations replay) use `sqliteClient(db)` and stay synchronous there. They are skipped on the
+  PostgreSQL project (`describe.skipIf(db.kind !== 'sqlite')` or a file list in the project config).
+- `sqliteClient` bypasses the gate: fine in a test that awaits each step, wrong while a transaction is open elsewhere.
+- The harness closes with `await ctx.db.close()`. The SQLite project sets `SESHATLAS_TX_STRICT=1` and
+  `SESHATLAS_TX_FAIL_MS=10000` in its Vitest `env`.
+- Fake timers do not reach the watchdog (it holds the real timers from module load).
+- A helper such as `rolledBack(srv, on, fn)` (today `SAVEPOINT` through `$client.exec`) becomes a `db.tx` that throws a
+  sentinel.
+
+## 12. Measured (2026-12-09, Node 24.22.1, Apple silicon, `:memory:`, other agents running on the machine)
+
+Script: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/facade/bench.mts` and `bench2.mts` (scratch, not in the repo).
+
+Statement: `select({ id }).from(users).where(eq(users.id, ?))` on 10 rows.
+
+| Case | us per call | Against sync `.get()` |
+|---|---:|---|
+| sync `.get()` (what is replaced) | 23.5 | |
+| sync `.get()` with a bare `await` (the floor of any async API) | 24.1 | +2.7% |
+| `await db.row(q)`, root, gate free | 25.8 | +9.6% in this run; x0.992 in the A/B run |
+| `await tx.row(q)` inside one transaction | 25.5 | +8.6% in this run; x1.048 in the A/B run |
+| `await db.row(q)` through the root handle inside a transaction | 18.7 | -20.5% (the size of the noise) |
+| 100 000 `db.row(q)` queued behind an open transaction, then run | 27.3 | +16.0% (the mutex queue: about 3.8 us per queued call) |
+| no SQL at all: `stub.get()` / `await db.row(stub)` / `await tx.row(stub)` | 0.005 / 0.068 / 0.096 | the facade alone |
+| one transaction: `orm.transaction(() => get())` / `await db.tx((tx) => tx.row(q))` | 40.1 / 30.5 per transaction | faster (prepared `BEGIN IMMEDIATE`/`COMMIT`) |
+
+First seven rows: 100 000 calls, median of 5 interleaved rounds (`bench.mts`). The A/B figures are the median of 21
+alternating rounds of 20 000 calls, each round's ratio to its own sync run (`bench2.mts`): bare `await` x1.012, root
+x0.992, in a transaction x1.048, building through the facade's entry points x0.96 of Drizzle's own.
+
+The facade itself costs under 0.1 microseconds per statement (one resolved Promise, two context lookups, two flag
+flips); a Drizzle statement costs 16 to 45 microseconds to build and run (most of it Drizzle building the SQL). End to
+end the difference is inside the machine's noise (about 5% in the A/B run), so the milestone bar (within 10% on
+request-level work) is not at risk from the facade. Not measured: a whole request, and the suite's wall time.
+
+## 13. Where this contract departs from its brief, and why
+
+1. **A failed statement dooms its transaction (4.1 rule 5), new.** Without it a body that catches a constraint error and
+   carries on would commit on SQLite and fail on PostgreSQL (`25P02`, and `COMMIT` silently rolls back).
+2. **`txStrict` (4.3), new.** A time limit cannot tell a long honest body from one that awaits a file; on SQLite the
+   event-loop turn can, exactly. `txFailMs` stays as asked, as the hang breaker.
+3. **`txFailMs` also ends a body that never settles**, by a timer, not only at commit time: a hung body never reaches it.
+4. **A body that returns with a nested `tx` still open does not commit** (`TX_UNFINISHED`).
+5. **Building never throws**, also for a dead frame: a throw in a timer callback is an uncaught exception that takes the
+   process down. The statement fails when it is run, as a rejected Promise.
+6. **`kind` gains `unavailable` and `misuse`**; `ping()` is added to `Db` (the outage probe needs the error mapper);
+   `rawRow<T>` is honest about `undefined`.
+7. **One more file, `db/facade.ts`**: the engine is backend-neutral (a `Driver` of about twenty functions), so the
+   PostgreSQL side reuses the gate, the frames and the watchdog instead of copying them.
+8. **`scripts/sql-portability-baseline.json`** gained two adapter entries (`db/sqlite.ts`, and `db/exec.ts` for its
+   type-only imports), or the portability guard fails on the new files.

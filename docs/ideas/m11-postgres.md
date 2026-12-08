@@ -8,6 +8,14 @@ Written 2026-11-04 (study), rewritten 2026-11-06 after the owner decision. Count
 `node scripts/check-sql-portability.mjs --report` and `grep` on 2026-11-06; counts marked 2026-11-04 come from the first
 study and were not redone. Library facts (Drizzle 0.45.4, `pg` 8.23.1, Postgres 17.11 and 18.6, PGlite) are from that study.
 
+> **Update, 2026-12-09: approved and started.** The owner said "According to the specs, please do M11" (AGENT-RULES decision
+> 31); progress is in `docs/handoffs/m11-status.md`. Changes to the text below, folded in by the final docs sweep:
+> PostgreSQL **19** is the only supported version (the text says 16, 17 and 18: question 2 is answered and the CI matrix is
+> one version); the container runtime is kiri, not OrbStack; PostgreSQL `json` columns are replaced by `text` plus a codec
+> (section 5.3: `json` has no equality operator, `jsonb` reorders keys); every SQLite `integer` is a `bigint` there; there are
+> no per-aggregate repository modules (section 5.5 stage 1 is replaced by the `Db` facade and a guard, ADR-0138); purge on
+> PostgreSQL is delete, rewrite the tables, and say plainly what is not erased (question 3, answered: option a).
+>
 > **Owner decision, 2026-11-06:** "Multi user after M9, safe migration pathway from SQLite to Postgres required and should
 > be maintained long-term."
 >

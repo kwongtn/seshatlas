@@ -16,6 +16,9 @@ test-results/
 *.tsbuildinfo
 .vitest/
 
+# Compose secret files (deploy/docker-compose*.yml read secrets/session_secret and secrets/database_password): never committed.
+deploy/secrets/
+
 # A person's own glyph sets (docs/GLYPH-SETS.md). The mayankin plugin holds a copy of a third party's artwork
 # (all rights reserved) that this repository must never carry: keep these folders out of git.
 /glyph-sets/

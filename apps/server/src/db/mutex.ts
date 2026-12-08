@@ -204,6 +204,9 @@ export class TxScope<S> {
     } catch (error) {
       failure = { error };
     }
+    // Dead from here, before COMMIT or ROLLBACK is issued: a floating statement that wakes up while the transaction
+    // is ending must not run on the connection right after it, outside any transaction.
+    frame.done = true;
     cancel(slow);
     cancel(fail);
     cancelTurn(turn);
@@ -229,7 +232,6 @@ export class TxScope<S> {
       } catch {
         // the first error is the one to report; the transaction is gone either way
       }
-    frame.done = true;
     gate.release();
     if (site && this.slowMs && ms >= this.slowMs)
       this.report(ms, failure ? 'rolled_back' : 'committed', site);
