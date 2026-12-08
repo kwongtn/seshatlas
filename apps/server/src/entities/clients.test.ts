@@ -50,7 +50,7 @@ const person = (cl: TestClient, body: Record<string, unknown>) =>
   cl.ok<EntityView>(cl.post('/api/entities', { type: 'person', ...body }), 201);
 const entityOf = async (cl: TestClient, id: string) =>
   (await cl.ok<EntityDetail>(cl.get(`/api/entities/${id}`))).entity;
-const storedClient = /*@m11*/async (srv: TestServer, id: string) =>
+const storedClient = async (srv: TestServer, id: string) =>
   (await srv.ctx.db.row(srv.ctx.db.select({ client: entities.client }).from(entities).where(eq(entities.id, id))))
     ?.client;
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');

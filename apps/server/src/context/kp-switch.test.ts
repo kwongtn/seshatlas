@@ -60,7 +60,7 @@ const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { kp: { enabled } }));
 const setKp = (kp: Record<string, unknown>) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { kp }));
-const stored = /*@m11*/async (id = entityId) =>
+const stored = async (id = entityId) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -71,7 +71,7 @@ const stored = /*@m11*/async (id = entityId) =>
         eq(contextSnapshots.provider_id, 'kp'),
       ),
     ));
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   setEphemerisBackend(

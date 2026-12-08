@@ -22,7 +22,7 @@ export interface AccountLine {
 }
 
 /** Metadata only, oldest account first. */
-export /*@m11*/async function listAccounts(app: AppContext): Promise<AccountLine[]> {
+export async function listAccounts(app: AppContext): Promise<AccountLine[]> {
   return (await app.db.rows(app.db
     .select()
     .from(users)
@@ -35,13 +35,13 @@ export /*@m11*/async function listAccounts(app: AppContext): Promise<AccountLine
     }));
 }
 
-/*@m11*/async function named(app: AppContext, username: string) {
+async function named(app: AppContext, username: string) {
   const a = await accountByUsername(app, username);
   if (!a) throw new Error(`no account named ${foldUsername(username)}`);
   return a;
 }
 
-const operatorAudit = /*@m11*/async (
+const operatorAudit = async (
   app: AppContext,
   db: Parameters<typeof writeAudit>[0],
   id: string,
@@ -56,7 +56,7 @@ const operatorAudit = /*@m11*/async (
   });
 
 /** Signs the account out everywhere and revokes its connected apps; its data stays. */
-export /*@m11*/async function disableAccount(
+export async function disableAccount(
   app: AppContext,
   username: string,
 ): Promise<{ sessions: number; tokens: number }> {
@@ -75,7 +75,7 @@ export /*@m11*/async function disableAccount(
   });
 }
 
-export /*@m11*/async function enableAccount(app: AppContext, username: string): Promise<void> {
+export async function enableAccount(app: AppContext, username: string): Promise<void> {
   const a = await named(app, username);
   await app.db.tx(async (tx) => {
     if (a.status === 'active') return;

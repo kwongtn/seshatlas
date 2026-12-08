@@ -39,7 +39,7 @@ const rectificationRows = (app: AppContext): Row[] =>
  * The pack new cases use: the person's choice (`method_packs.active.rectification`) if installed and enabled, else the built-in
  * `rectification-default`, else the first enabled pack (ADR-0045). A saved choice that is gone or retired (`rectification-soft`) falls back the same way.
  */
-export /*@m11*/async function activePackRow(app: AppContext, userId: string): Promise<Row | undefined> {
+export async function activePackRow(app: AppContext, userId: string): Promise<Row | undefined> {
   const rows = rectificationRows(app).filter((r) => r.enabled);
   const chosen = (await activeMethodPacks(app, userId)).rectification;
   return (
@@ -71,7 +71,7 @@ export function currentPackHash(app: AppContext, ref: string): string | null {
 
 export const rectifyPackHandlers = {
   // An unknown `ref` (a case's pack that was removed) answers `pack: null` with the list, so the web can offer another bank.
-  'GET /api/rectify/pack': /*@m11*/async ({ query }, req) => {
+  'GET /api/rectify/pack': async ({ query }, req) => {
     const active = await activePackRow(req.app, uid(req));
     const ref = query.ref ?? (active ? refOf(active) : undefined);
     return {

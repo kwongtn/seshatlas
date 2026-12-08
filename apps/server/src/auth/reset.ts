@@ -22,7 +22,7 @@ import { hashPassphrase } from './passphrase.js';
 import { endSession, startSession } from './session.js';
 
 /** A new reset link for `accountId`; the ones still open for it are withdrawn, so only the newest works. */
-export /*@m11*/async function issueReset(
+export async function issueReset(
   db: Exec,
   req: Req,
   adminId: string,
@@ -53,7 +53,7 @@ export async function acceptReset(req: Req, body: AcceptResetBody): Promise<stri
   const row = await openLink(app.db, body.token, 'reset', app.clock());
   const id = row ? resetTarget(row.id) : undefined;
   if (!row || !id) throw new AppError('INVITE_INVALID');
-  const active = /*@m11*/async (db: Exec) =>
+  const active = async (db: Exec) =>
     await db.row(db
       .select({ id: users.id })
       .from(users)

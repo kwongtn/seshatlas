@@ -88,8 +88,8 @@ async function configure(
 }
 const WITH_PLACE = () => configure('none', false, false);
 const NO_PLACE = () => configure('pseudonymize', true, false);
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;

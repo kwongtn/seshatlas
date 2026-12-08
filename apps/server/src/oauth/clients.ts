@@ -91,7 +91,7 @@ export type Registration =
  * Housekeeping, called when a client registers or the list is read: deletes registrations nobody approved
  * in time (their requests go with them), and old requests, codes and tokens, so the tables stay small.
  */
-export /*@m11*/async function sweepClients(app: AppContext, db: Exec = app.db): Promise<number> {
+export async function sweepClients(app: AppContext, db: Exec = app.db): Promise<number> {
   const now = app.clock();
   const hour = 3_600_000;
   // scope: global expiry prune of requests that ended an hour ago, every account's
@@ -112,7 +112,7 @@ export /*@m11*/async function sweepClients(app: AppContext, db: Exec = app.db): 
  * Registrations waiting for THIS account: an anonymous registration has no owner, so it is counted for the account that opened
  * its (still open) authorization request, and for nobody else.
  */
-export /*@m11*/async function pendingClientCount(app: AppContext, userId: string): Promise<number> {
+export async function pendingClientCount(app: AppContext, userId: string): Promise<number> {
   const rows = await app.db.rows(app.db
     .select({ client: oauthRequests.client_id })
     .from(oauthRequests)
@@ -130,7 +130,7 @@ export /*@m11*/async function pendingClientCount(app: AppContext, userId: string
 }
 
 /** Every registration nobody has approved yet: the abuse cap of anonymous dynamic registration is one for the whole server. */
-export /*@m11*/async function pendingClientTotal(app: AppContext): Promise<number> {
+export async function pendingClientTotal(app: AppContext): Promise<number> {
   // scope: the cap on anonymous registrations (ADR-0021) counts every pending client, whoever may decide it
   return (
     (await app.db.row(app.db
@@ -140,7 +140,7 @@ export /*@m11*/async function pendingClientTotal(app: AppContext): Promise<numbe
   );
 }
 
-export /*@m11*/async function registerClient(
+export async function registerClient(
   app: AppContext,
   body: z.output<typeof RegistrationBody>,
   /** `coarsenIp` of the (proxy-aware) caller address: a network, never an address (ADR-0035). Null when unknown. */
@@ -206,22 +206,22 @@ export /*@m11*/async function registerClient(
   return { ok: true, client: row, secret };
 }
 
-export /*@m11*/async function clientById(db: Exec, id: string): Promise<ClientRow | undefined> {
+export async function clientById(db: Exec, id: string): Promise<ClientRow | undefined> {
   // scope: lookup by the public client_id; callers compare the owner (own(), assertClientUsable) or are the OAuth endpoints
   return await db.row(db.select().from(oauthClients).where(eq(oauthClients.id, id)));
 }
 
 /** An unexpired registration, or an approved client. */
-export /*@m11*/async function usableClient(app: AppContext, id: string): Promise<ClientRow | undefined> {
+export async function usableClient(app: AppContext, id: string): Promise<ClientRow | undefined> {
   const c = await clientById(app.db, id);
   if (!c || c.status === 'revoked') return undefined;
   if (c.status === 'pending' && (c.expires_ms ?? 0) < app.clock()) return undefined;
   return c;
 }
 
-export /*@m11*/async function appView(app: AppContext, c: ClientRow): Promise<ConnectedApp> {
+export async function appView(app: AppContext, c: ClientRow): Promise<ConnectedApp> {
   const now = app.clock();
-  const at = /*@m11*/async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
+  const at = async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
   // scope: tokens of the one client c being shown; which clients are listed is MU.4's (see GET /api/connected-apps)
   const tokens = (await app.db.rows(app.db
     .select({ expires_ms: oauthTokens.expires_ms, kind: oauthTokens.kind })

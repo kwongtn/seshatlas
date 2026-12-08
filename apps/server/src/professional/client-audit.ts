@@ -38,7 +38,7 @@ const idsIn = (details: unknown): string[] => {
 };
 
 /** Newest first, ties by row id; every entry of the client, no paging. */
-export /*@m11*/async function clientTimeline(app: AppContext, userId: string, clientId: string): Promise<TimelineEntry[]> {
+export async function clientTimeline(app: AppContext, userId: string, clientId: string): Promise<TimelineEntry[]> {
   const db = app.db;
   const out: TimelineEntry[] = [];
   const add = (key: string, item: ClientAuditItem) => out.push({ key, ms: epochMs(item.at), item });
@@ -128,7 +128,7 @@ function decodeCursor(raw: string, f: string): Cursor {
 }
 
 /** One page of the timeline: keyset on (instant, row id), newest first. */
-export /*@m11*/async function clientAuditPage(
+export async function clientAuditPage(
   app: AppContext,
   userId: string,
   clientId: string,

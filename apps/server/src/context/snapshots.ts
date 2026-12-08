@@ -40,7 +40,7 @@ export const snapshotView = (r: Row): ContextSnapshot => ({
   created_at: r.created_at,
 });
 
-export /*@m11*/async function providerOptions(app: AppContext, userId: string | null): Promise<ProviderOptions> {
+export async function providerOptions(app: AppContext, userId: string | null): Promise<ProviderOptions> {
   const s = await settingsDoc(app, userId);
   return {
     late_zi_next_day: s.late_zi_next_day,
@@ -53,7 +53,7 @@ export /*@m11*/async function providerOptions(app: AppContext, userId: string | 
 }
 
 /** Stored snapshots of the enabled providers, in `SESHATLAS_PROVIDERS` order. */
-export /*@m11*/async function storedSnapshots(
+export async function storedSnapshots(
   app: AppContext,
   db: Exec,
   owner: Owner,
@@ -141,14 +141,14 @@ export async function freshSnapshots(
 }
 
 /** Replaces the owner's snapshots (all providers, so a disabled provider's old rows go too). */
-export /*@m11*/async function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
+export async function writeSnapshots(db: Exec, owner: Owner, snapshots: readonly ContextSnapshot[]) {
   await deleteSnapshots(db, owner);
   if (snapshots.length)
     await db.exec(db.insert(contextSnapshots)
       .values(snapshots.map((s) => ({ ...s, owner_type: owner.type, owner_id: owner.id }))));
 }
 
-export /*@m11*/async function deleteSnapshots(db: Exec, owner: Owner): Promise<number> {
+export async function deleteSnapshots(db: Exec, owner: Owner): Promise<number> {
   return (await db.exec(db
     .delete(contextSnapshots)
     .where(

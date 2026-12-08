@@ -211,7 +211,7 @@ describe('access', () => {
 // ADR-0114: `rectification-soft` is gone. A person who chose it keeps working on the default, and a case that recorded it is stale, not broken.
 describe('the retired soft pack', () => {
   // The stored settings an older version left behind: the choice is checked when it is made, so this reaches the table the way it was left.
-  const leaveChoice = /*@m11*/async () => {
+  const leaveChoice = async () => {
     const row = await s.ctx.db.row(s.ctx.db.select().from(settings));
     if (!row) throw new Error('no settings row');
     await s.ctx.db.exec(s.ctx.db

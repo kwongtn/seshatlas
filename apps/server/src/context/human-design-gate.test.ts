@@ -223,8 +223,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = () =>
   c.post(`/api/entities/${entityId}/charts/copy`, {

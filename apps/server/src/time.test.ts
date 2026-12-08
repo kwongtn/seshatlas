@@ -56,7 +56,7 @@ describe('reqNow', () => {
     expect(await userTz(s.ctx, user.id)).toBe('UTC'); // a new request reads it afresh
   });
 
-  it('falls back to the instance zone with no session or no settings', /*@m11*/async () => {
+  it('falls back to the instance zone with no session or no settings', async () => {
     const anon = { app: s.ctx, session: null } as unknown as Req;
     expect(await reqTz(anon)).toBe('Asia/Kuala_Lumpur');
     expect(await userTz(s.ctx, null)).toBe('Asia/Kuala_Lumpur');

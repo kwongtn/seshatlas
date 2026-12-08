@@ -365,9 +365,36 @@ describe('exported symbols', () => {
   });
 });
 
+/** The index of the parenthesis that closes the one at `open`, or -1; strings and comments are skipped. */
+function closing(src: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === '/' && src[i + 1] === '/') {
+      i = src.indexOf('\n', i);
+      if (i < 0) return -1;
+    } else if (ch === '/' && src[i + 1] === '*') {
+      i = src.indexOf('*/', i + 2);
+      if (i < 0) return -1;
+      i++;
+    } else if (ch === "'" || ch === '"' || ch === '`') {
+      for (i++; i < src.length && src[i] !== ch; i++) {
+        if (src[i] === '\\') i++;
+      }
+    } else if (ch === '(') {
+      depth++;
+    } else if (ch === ')' && --depth === 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 describe('the one write', () => {
   const tools = sourceFiles(SERVER_MCP).filter((f) => /\/tools-[a-z]+\.ts$/.test(f.file));
   const readings = tools.find((f) => f.file.endsWith('tools-readings.ts'))?.src ?? '';
+  /** The `(` of the one `exec(` in the tool files (M11: every write runs through `db.exec`). */
+  const execOpen = readings.indexOf('.exec(') + '.exec'.length;
 
   it('is a single INSERT into interpretations, and no tool body updates or deletes anything', () => {
     expect(tools.map((t) => t.file.split('/').pop()).sort()).toEqual([
@@ -379,10 +406,21 @@ describe('the one write', () => {
       [...t.src.matchAll(/\.insert\((\w+)\)/g)].map((m) => `${t.file.split('/').pop()}:${m[1]}`),
     );
     expect(inserts).toEqual(['tools-readings.ts:interpretations']);
+    // exactly one statement is executed for its effect, and what it executes is that insert
+    const execs = tools.flatMap((t) =>
+      [...t.src.matchAll(/\.exec\(/g)].map(() => t.file.split('/').pop()),
+    );
+    expect(execs).toEqual(['tools-readings.ts']);
+    const insertAt = readings.indexOf('.insert(interpretations)');
+    expect(insertAt).toBeGreaterThan(execOpen);
+    expect(insertAt).toBeLessThan(closing(readings, execOpen));
     for (const t of tools) {
       expect(t.src, t.file).not.toMatch(/\.(update|delete)\(/);
       expect(t.src, t.file).not.toMatch(/\b(INSERT|UPDATE|DELETE)\b\s+(INTO|FROM|\w+\s+SET)/i);
-      expect(t.src, t.file).not.toMatch(/\.exec\(|\$client|\.prepare\(/); // no raw statements
+      // no raw or transactional write path beside the one exec
+      expect(t.src, t.file).not.toMatch(
+        /rawExec\(|sqliteClient\(|\$client|\.prepare\(|\.tx\(|\.transaction\(/,
+      );
     }
     // The server module and the context hold no write of their own; the ExportRecord and audit helpers do.
     for (const f of sourceFiles(SERVER_MCP).filter((f) =>
@@ -392,8 +430,10 @@ describe('the one write', () => {
   });
 
   it('stores the proposal as pending and never names the accepted status', () => {
-    const insert = readings.slice(readings.indexOf('.insert(interpretations)'));
-    const statement = insert.slice(0, insert.indexOf('.run()'));
+    const statement = readings.slice(
+      readings.indexOf('.insert(interpretations)'),
+      closing(readings, execOpen),
+    );
     // The slice covers the whole statement, so the checks below mean something.
     expect(statement).toContain("author_type: 'llm'");
     expect(statement).toContain('deleted_at: null');

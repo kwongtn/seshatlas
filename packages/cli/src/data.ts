@@ -30,7 +30,7 @@ async function withDataDir<T>(
   }
 }
 
-/*@m11*/async function accountId(lib: Lib, app: App, username: string): Promise<string> {
+async function accountId(lib: Lib, app: App, username: string): Promise<string> {
   const account = await lib.accountByUsername(app, username);
   if (!account) throw new Error(`--user: no account named ${username.toLowerCase()}`);
   return account.id;

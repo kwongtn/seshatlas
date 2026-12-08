@@ -60,7 +60,7 @@ import {
 } from './store.js';
 
 /** The scopes a PATCH leaves the app with: the list as sent, or the named additions and removals on its current ones. */
-/*@m11*/async function scopesAfter(
+async function scopesAfter(
   tx: Exec,
   clientId: string,
   b: {
@@ -102,7 +102,7 @@ function redirectParts(uri: string) {
 }
 
 /** What the Connected apps screen shows above the list, for the caller: the instance level and the account's own switch. */
-/*@m11*/async function mcpStatus(req: Req) {
+async function mcpStatus(req: Req) {
   const { app } = req;
   const userId = uid(req);
   const eps = await oauthEndpoints(app, req.origin);
@@ -146,14 +146,14 @@ const lockedByOperator = () =>
   });
 
 export const oauthApiHandlers = {
-  'GET /api/mcp/status': /*@m11*/async (_i, req) => {
+  'GET /api/mcp/status': async (_i, req) => {
     uid(req);
     return await mcpStatus(req);
   },
 
   // The instance switch (an administrator's: the dispatcher refuses everybody else). On an instance with one account there is
   // only one person to ask, so the same click moves that account's own switch too: one switch, as before accounts existed.
-  'PUT /api/mcp/enabled': /*@m11*/async ({ body }, req) => {
+  'PUT /api/mcp/enabled': async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
     // The operator's variable decides: the switches are read-only while it is set (ADR-0029).
@@ -178,7 +178,7 @@ export const oauthApiHandlers = {
   },
 
   // The personal switch: this account's own say, which counts while the instance switch is on.
-  'PUT /api/me/mcp': /*@m11*/async ({ body }, req) => {
+  'PUT /api/me/mcp': async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
     if ((await mcpState(app)).locked_by_operator) throw lockedByOperator();
@@ -197,7 +197,7 @@ export const oauthApiHandlers = {
     return await mcpStatus(req);
   },
 
-  'GET /api/connected-apps': /*@m11*/async (_i, req) => {
+  'GET /api/connected-apps': async (_i, req) => {
     const { app } = req;
     const userId = uid(req);
     await sweepClients(app);
@@ -210,10 +210,10 @@ export const oauthApiHandlers = {
       .map((c) => appView(app, c)));
   },
 
-  'GET /api/connected-apps/:id': /*@m11*/async ({ params }, req) =>
+  'GET /api/connected-apps/:id': async ({ params }, req) =>
     await appView(req.app, own(await clientById(req.app.db, params.id), uid(req))),
 
-  'PATCH /api/connected-apps/:id': /*@m11*/async ({ params, body }, req) => {
+  'PATCH /api/connected-apps/:id': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const c = own(await clientById(app.db, params.id), userId);
@@ -254,7 +254,7 @@ export const oauthApiHandlers = {
     return await appView(app, own(await clientById(app.db, c.id), userId));
   },
 
-  'POST /api/connected-apps/:id/revoke': /*@m11*/async ({ params }, req) => {
+  'POST /api/connected-apps/:id/revoke': async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
     const c = own(await clientById(app.db, params.id), userId);
@@ -277,7 +277,7 @@ export const oauthApiHandlers = {
     return await appView(app, own(await clientById(app.db, c.id), userId));
   },
 
-  'DELETE /api/connected-apps/:id': /*@m11*/async ({ params }, req) => {
+  'DELETE /api/connected-apps/:id': async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
     const c = own(await clientById(app.db, params.id), userId);
@@ -297,7 +297,7 @@ export const oauthApiHandlers = {
     return { id: c.id };
   },
 
-  'POST /api/connected-apps/local-tokens': /*@m11*/async ({ body }, req) => {
+  'POST /api/connected-apps/local-tokens': async ({ body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const id = newClientId();
@@ -311,7 +311,7 @@ export const oauthApiHandlers = {
     return { app: await appView(app, own(await clientById(app.db, id), userId)), token };
   },
 
-  'GET /api/oauth/requests/:id': /*@m11*/async ({ params }, req) => {
+  'GET /api/oauth/requests/:id': async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
     // The first account to open a request holds it; any other account (and an unknown id) gets the same 404.
@@ -366,7 +366,7 @@ export const oauthApiHandlers = {
     return view;
   },
 
-  'POST /api/oauth/requests/:id/decision': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/oauth/requests/:id/decision': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     // Another account's request and an unknown id are both "closed": a request id proves nothing to anyone but its holder.
@@ -401,22 +401,22 @@ export const oauthApiHandlers = {
     return finish({ code });
   },
 
-  'POST /api/oauth/requests/:id/release': /*@m11*/async ({ params }, req) => {
+  'POST /api/oauth/requests/:id/release': async ({ params }, req) => {
     // "Not you? Switch account": the account that opened the request lets go of it, so the one the person logs in as next can.
     if (!await releaseRequest(req.app, params.id, uid(req)))
       throw new AppError('NOT_FOUND', { detail: 'Authorization request not found' });
     return { id: params.id };
   },
 
-  'GET /api/permission-requests': /*@m11*/async ({ query }, req) => ({
+  'GET /api/permission-requests': async ({ query }, req) => ({
     items: await listPermissionRequests(req.app, uid(req), query.status),
   }),
 
-  'GET /api/permission-requests/count': /*@m11*/async (_i, req) => ({
+  'GET /api/permission-requests/count': async (_i, req) => ({
     count: await permissionRequestCount(req.app, uid(req)),
   }),
 
-  'POST /api/permission-requests/:id/grant': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/permission-requests/:id/grant': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const { row, client } = await app.db.tx(async (tx) => {
@@ -440,7 +440,7 @@ export const oauthApiHandlers = {
     return { request: await permissionRequestView(app, row, client), app: await appView(app, client) };
   },
 
-  'POST /api/permission-requests/:id/deny': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/permission-requests/:id/deny': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const { row, client } = await app.db.tx(async (tx) => {
@@ -458,7 +458,7 @@ export const oauthApiHandlers = {
     return await permissionRequestView(app, row, client);
   },
 
-  'GET /api/permissions/overview': /*@m11*/async (_i, req) => {
+  'GET /api/permissions/overview': async (_i, req) => {
     uid(req);
     return await permissionsOverview(req.app, uid(req), DEFAULT_OAUTH_SCOPES);
   },

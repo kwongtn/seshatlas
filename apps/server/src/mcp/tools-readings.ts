@@ -53,19 +53,19 @@ import {
 const json = (data: unknown) => JSON.stringify(data, null, 2);
 const MAX_PENDING_PER_CLIENT = 100;
 
-/*@m11*/async function liveReading(ctx: Ctx, id: string): Promise<Reading> {
+async function liveReading(ctx: Ctx, id: string): Promise<Reading> {
   const row = await readingRow(ctx.app.db, id);
   if (!row || row.user_id !== ctx.userId || row.deleted_at !== null) throw notFound('Reading');
   return await toReading(ctx.app.db, row, false);
 }
 
 /** The name of a querent or reader entity as the profile allows; null when trashed or unknown. */
-/*@m11*/async function entityLabel(ctx: Ctx, red: Redactor, id: string): Promise<string | null> {
+async function entityLabel(ctx: Ctx, red: Redactor, id: string): Promise<string | null> {
   const e = (await redactableEntities(ctx.app.db, [id], false)).get(id);
   return e && !e.deleted ? red.entityName(e) : null;
 }
 
-/*@m11*/async function party(ctx: Ctx, red: Redactor, p: Reading['querent'] | Reading['reader']) {
+async function party(ctx: Ctx, red: Redactor, p: Reading['querent'] | Reading['reader']) {
   if (p.type !== 'entity') return { type: p.type };
   return { type: 'entity', id: p.id, name: await entityLabel(ctx, red, p.id) };
 }
@@ -78,7 +78,7 @@ function readCursor(raw: string): [number, string] {
   return [Number(m), id];
 }
 
-export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Promise<Outcome> {
+export async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Promise<Outcome> {
   const { app } = ctx;
   const q = a.query?.trim() || undefined;
   const filter = defined({
@@ -112,7 +112,7 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
     ? [...tokenize(q).long, ...tokenize(q).short].map((t) => t.normalize('NFC').toLowerCase())
     : [];
   const reds = new Map<RedactionProfile, Redactor>();
-  const red = /*@m11*/async (p: RedactionProfile) =>
+  const red = async (p: RedactionProfile) =>
     reds.get(p) ?? (reds.set(p, await ctx.redactor(p)).get(p) as Redactor);
   const kept: { r: Reading; profile: RedactionProfile; ms: number }[] = [];
   let lastScanned: { ms: number; id: string } | undefined;
@@ -223,7 +223,7 @@ export /*@m11*/async function searchReadings(ctx: Ctx, a: Args<'search_readings'
   } as Outcome;
 }
 
-export /*@m11*/async function getReading(ctx: Ctx, a: Args<'get_reading'>): Promise<Outcome> {
+export async function getReading(ctx: Ctx, a: Args<'get_reading'>): Promise<Outcome> {
   const { app } = ctx;
   const reading = await liveReading(ctx, a.reading_id);
   const profile = strictestProfile(ctx.p.redaction, await gateReading(ctx, reading));
@@ -401,7 +401,7 @@ type OpenLoop = {
   author: { type: string; name?: string };
 };
 
-export /*@m11*/async function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>): Promise<Outcome> {
+export async function listOpenPredictions(ctx: Ctx, a: Args<'list_open_predictions'>): Promise<Outcome> {
   const SCAN = 100;
   const { kept, next } = await pageVisible(
     ctx.app,
@@ -458,7 +458,7 @@ export /*@m11*/async function listOpenPredictions(ctx: Ctx, a: Args<'list_open_p
 }
 
 /** P10: the only write. The interpretation is `pending`; no Prediction, no check-in, no index entry. */
-export /*@m11*/async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Promise<Outcome> {
+export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>): Promise<Outcome> {
   const { app } = ctx;
   const reading = await liveReading(ctx, a.reading_id);
   // Same gate as every read: a reading the client may not see, or that names someone who has not

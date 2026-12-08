@@ -21,7 +21,7 @@ const summaryOf = (r: RevisionRow) => ({
   created_at: r.created_at,
 });
 
-const revisionRow = /*@m11*/async (tx: Exec, caseId: string, revision: number): Promise<RevisionRow> => {
+const revisionRow = async (tx: Exec, caseId: string, revision: number): Promise<RevisionRow> => {
   const r = await tx.row(tx
     .select()
     .from(revisions)
@@ -31,7 +31,7 @@ const revisionRow = /*@m11*/async (tx: Exec, caseId: string, revision: number): 
 };
 
 /** The case read again inside the transaction, so that two tabs never write over each other (an edit needs a live case). */
-const liveRow = /*@m11*/async (tx: Exec, userId: string, id: string) => {
+const liveRow = async (tx: Exec, userId: string, id: string) => {
   const row = await caseRow(tx, id);
   if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Case');
   return row;

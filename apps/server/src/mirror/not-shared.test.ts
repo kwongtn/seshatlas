@@ -113,7 +113,7 @@ const credits = (layoutUse: 'shared' | 'personal') => [
 type Loose = { manifest: Record<string, unknown>; data: Record<string, unknown> };
 
 /** One installed pack's `loaded` form, rewritten in the database (the way a later build, or a future schema, could leave it). */
-/*@m11*/async function rewriteLoaded(t: TestServer, ref: string, edit: (loaded: Loose) => void) {
+async function rewriteLoaded(t: TestServer, ref: string, edit: (loaded: Loose) => void) {
   const row = t.ctx.packs.byRef(ref);
   if (!row) throw new Error(`${ref} is not installed`);
   const loaded = structuredClone(row.loaded) as unknown as Loose;

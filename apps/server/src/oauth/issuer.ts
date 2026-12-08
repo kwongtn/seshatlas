@@ -36,7 +36,7 @@ export function endpointsFor(issuer: string): Endpoints {
 }
 
 /** `requestOrigin`: scheme and host the request arrived on (used only in development on loopback). */
-export /*@m11*/async function oauthEndpoints(
+export async function oauthEndpoints(
   app: AppContext,
   requestOrigin: string,
 ): Promise<{ endpoints: Endpoints } | { off: OAuthOff }> {

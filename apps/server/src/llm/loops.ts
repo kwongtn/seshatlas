@@ -13,7 +13,7 @@ import { icsToken } from '../settings/routes.js';
 const WEEK_MS = 7 * 86_400_000;
 
 /** Open predictions with a check-in, from accepted interpretations of live readings. */
-/*@m11*/async function openPredictions(req: Req, userId: string, extra: SQL[] = [], limit?: number) {
+async function openPredictions(req: Req, userId: string, extra: SQL[] = [], limit?: number) {
   const q = req.app.db
     .select({
       p: predictions,
@@ -41,7 +41,7 @@ const WEEK_MS = 7 * 86_400_000;
   return limit === undefined ? await req.app.db.rows(q) : await req.app.db.rows(q.limit(limit));
 }
 
-export /*@m11*/async function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
+export async function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
   const userId = uid(req);
   const until = q.until ? epochMs(q.until) : req.app.clock() + WEEK_MS;
   const extra: SQL[] = [lte(predictions.check_in_ms, until)];
@@ -109,7 +109,7 @@ const utc = (ms: number) =>
  * The check-in feed, and since M9 the sessions. Event text stays generic on purpose: calendar apps sync to
  * third parties, so the journal's words stay home (P7); the event links back to the reading.
  */
-export /*@m11*/async function checkinsFeed(req: Req, token: string): Promise<Response> {
+export async function checkinsFeed(req: Req, token: string): Promise<Response> {
   // scope: feed-token lookup before the user is known; the owner found by it scopes every later read
   // A disabled account has no live secret: its calendar link answers like an unknown one until it is enabled again (MU.6).
   const rows = await req.app.db.rows(req.app.db

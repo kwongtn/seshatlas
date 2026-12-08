@@ -17,7 +17,7 @@ import { reqNow } from '../time.js';
 import { assertDiskRoom, assertQuota, attachmentPath, thumbPath, withFileLock } from './files.js';
 import { MAX_PIXELS, reencode, THUMB_EDGE } from './image.js';
 
-/*@m11*/async function ownAttachment(req: Req, id: string, includeDeleted = false) {
+async function ownAttachment(req: Req, id: string, includeDeleted = false) {
   const row = await req.app.db.row(req.app.db
     .select()
     .from(attachments)
@@ -27,14 +27,14 @@ import { MAX_PIXELS, reencode, THUMB_EDGE } from './image.js';
 }
 
 /** The reading's `attachments` list changed: a non-core edit in place (SPEC §5.2). */
-/*@m11*/async function touch(db: Exec, readingId: string, now: string) {
+async function touch(db: Exec, readingId: string, now: string) {
   // scope: by id; every caller ran ownReading or ownAttachment first
   await db.exec(db.update(readings).set({ updated_at: now }).where(eq(readings.id, readingId)));
 }
 
 // A trashed reading is read-only (as for PATCH): its photos can be deleted or restored again once the
 // reading is restored. Restoring the reading brings back exactly the photos it had when trashed.
-/*@m11*/async function setDeleted(req: Req, id: string, deleted: boolean) {
+async function setDeleted(req: Req, id: string, deleted: boolean) {
   const a = await ownAttachment(req, id, true);
   await ownReading(req, a.owner_id, true);
   const now = await reqNow(req);
@@ -111,7 +111,7 @@ export const attachmentHandlers = {
     return attachmentView(row);
   },
 
-  'GET /api/attachments/:id': /*@m11*/async ({ params }, req) => {
+  'GET /api/attachments/:id': async ({ params }, req) => {
     const a = await ownAttachment(req, params.id);
     const { headers, notModified } = served(
       req,
@@ -146,6 +146,6 @@ export const attachmentHandlers = {
     return fileResponse(path, headers);
   },
 
-  'DELETE /api/attachments/:id': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, true),
-  'POST /api/attachments/:id/restore': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, false),
+  'DELETE /api/attachments/:id': async ({ params }, req) => await setDeleted(req, params.id, true),
+  'POST /api/attachments/:id/restore': async ({ params }, req) => await setDeleted(req, params.id, false),
 } satisfies Partial<Handlers>;

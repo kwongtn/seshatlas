@@ -31,7 +31,7 @@ const waiting = (userId: string) =>
     isNull(readings.deleted_at),
   );
 
-export /*@m11*/async function pendingCount(app: AppContext, userId: string): Promise<number> {
+export async function pendingCount(app: AppContext, userId: string): Promise<number> {
   return (
     (await app.db.row(app.db
       .select({ n: count() })
@@ -41,7 +41,7 @@ export /*@m11*/async function pendingCount(app: AppContext, userId: string): Pro
   );
 }
 
-/*@m11*/async function view(app: AppContext, row: Row): Promise<PendingItem | undefined> {
+async function view(app: AppContext, row: Row): Promise<PendingItem | undefined> {
   const reading = await loadReading(app.db, row.reading_id);
   if (!reading || reading.deleted_at !== null) return undefined;
   const clientId = row.author.type === 'llm' ? row.author.client_id : null;
@@ -92,7 +92,7 @@ function decode<T>(raw: string): T {
   }
 }
 
-/*@m11*/async function pendingRow(app: AppContext, userId: string, id: string): Promise<Row> {
+async function pendingRow(app: AppContext, userId: string, id: string): Promise<Row> {
   const r = (await app.db.row(app.db
     .select({ i: interpretations })
     .from(interpretations)
@@ -112,9 +112,9 @@ function decode<T>(raw: string): T {
 }
 
 export const queueHandlers = {
-  'GET /api/pending/count': /*@m11*/async (_i, req) => ({ count: await pendingCount(req.app, uid(req)) }),
+  'GET /api/pending/count': async (_i, req) => ({ count: await pendingCount(req.app, uid(req)) }),
 
-  'GET /api/pending': /*@m11*/async ({ query }, req) => {
+  'GET /api/pending': async ({ query }, req) => {
     const { app } = req;
     const userId = uid(req);
     const cur = query.cursor ? decode<{ t: string; id: string }>(query.cursor) : undefined;
@@ -145,7 +145,7 @@ export const queueHandlers = {
     };
   },
 
-  'POST /api/interpretations/:id/accept': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/interpretations/:id/accept': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const row = await pendingRow(app, userId, params.id);
@@ -197,7 +197,7 @@ export const queueHandlers = {
     };
   },
 
-  'POST /api/interpretations/:id/reject': /*@m11*/async ({ params }, req) => {
+  'POST /api/interpretations/:id/reject': async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
     const row = await pendingRow(app, userId, params.id);
@@ -220,7 +220,7 @@ export const queueHandlers = {
     return { id: row.id, status: 'rejected' as const, status_changed_at: now };
   },
 
-  'GET /api/audit-events': /*@m11*/async ({ query }, req) => {
+  'GET /api/audit-events': async ({ query }, req) => {
     const { app } = req;
     const userId = uid(req);
     const cur = query.cursor ? decode<{ t: string; id: string }>(query.cursor) : undefined;

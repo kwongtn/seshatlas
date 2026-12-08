@@ -50,7 +50,7 @@ export const methodChoices = (app: AppContext): Choice[] =>
   }));
 
 /** The person's choice per adapter (`method_packs.active`); empty without a user (write checks). */
-export const activeMethodPacks = /*@m11*/async (app: AppContext, userId: string | null) =>
+export const activeMethodPacks = async (app: AppContext, userId: string | null) =>
   userId ? ((await settingsDoc(app, userId)).method_packs?.active ?? {}) : {};
 
 /**
@@ -58,7 +58,7 @@ export const activeMethodPacks = /*@m11*/async (app: AppContext, userId: string 
  * which method pack serves `method` for a reading that recorded `recorded` (`id@version`, or null). See
  * core `resolveMethodPack`. The settings are read only when the recorded pack is gone.
  */
-export /*@m11*/async function pickMethodPack(
+export async function pickMethodPack(
   app: AppContext,
   userId: string | null,
   method: string,
@@ -72,7 +72,7 @@ export /*@m11*/async function pickMethodPack(
 }
 
 /** Data tables for a reading's method (iching today); null if none. */
-export /*@m11*/async function methodDataFor(
+export async function methodDataFor(
   app: AppContext,
   userId: string | null,
   method: string,
@@ -92,7 +92,7 @@ export /*@m11*/async function methodDataFor(
 }
 
 /** The pack ref a new reading of `method` is saved with: the person's active pack; null if none serves it. */
-export /*@m11*/async function activeMethodRef(app: AppContext, userId: string, method: string): Promise<string | null> {
+export async function activeMethodRef(app: AppContext, userId: string, method: string): Promise<string | null> {
   const p = activeMethodPack(methodChoices(app), method, await activeMethodPacks(app, userId));
   return p ? refOf(p.row) : null;
 }
@@ -102,7 +102,7 @@ export /*@m11*/async function activeMethodRef(app: AppContext, userId: string, m
  * of this method (the form showed its names). Unchanged: kept even if no longer installed. Not given: kept from
  * the stored reading of the same method, else the active pack.
  */
-export /*@m11*/async function methodPackToStore(
+export async function methodPackToStore(
   app: AppContext,
   userId: string,
   draft: { method: string; method_pack: string | null },
@@ -128,7 +128,7 @@ export /*@m11*/async function methodPackToStore(
 }
 
 /** How the reading view says which pack it used (and whether it stands in for the recorded one). */
-export /*@m11*/async function readingMethodPack(
+export async function readingMethodPack(
   app: AppContext,
   userId: string | null,
   r: Pick<ReadingLike, 'method'> & { method_pack?: string | null | undefined },
@@ -151,7 +151,7 @@ type ReadingForContext = ReadingLike & {
 };
 
 /** Adapter context of a stored reading or a draft; packs that are not installed are simply absent. */
-export /*@m11*/async function adapterContext(
+export async function adapterContext(
   app: AppContext,
   r: ReadingForContext,
   userId: string | null = null,
@@ -172,7 +172,7 @@ export /*@m11*/async function adapterContext(
 }
 
 /** The reading view's adapter output: facts as in the bundle sidecar (`{ adapter, ...facts }`) and warnings. */
-export /*@m11*/async function readingMethodView(app: AppContext, r: ReadingForContext, userId: string | null) {
+export async function readingMethodView(app: AppContext, r: ReadingForContext, userId: string | null) {
   const ctx = await adapterContext(app, r, userId);
   const facts = deriveFacts(r, ctx);
   return {
@@ -193,7 +193,7 @@ const nameWords = (n: HexagramRef['name']) =>
  * Search text of an I Ching cast (hexagram numbers and names, changing lines), for the `cards` FTS column:
  * "hexagram 11" and "泰" find it. Pack text and numbers only; never the cast note.
  */
-export /*@m11*/async function castSearchText(
+export async function castSearchText(
   app: AppContext,
   userId: string | null,
   r: Pick<ReadingLike, 'method' | 'cast'> & { method_pack?: string | null | undefined },

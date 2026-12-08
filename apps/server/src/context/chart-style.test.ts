@@ -74,8 +74,8 @@ const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
 });
 const exported = (id: string, chart: Kind, over: Record<string, unknown> = {}) =>
   c.post(`/api/entities/${id}/charts/export`, body(chart, over));
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const lastRecord = /*@m11*/async () => {
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const lastRecord = async () => {
   const all = await records();
   const rec = all.at(-1);
   if (!rec) throw new Error('no record');
@@ -92,9 +92,9 @@ async function putStyles(styles: Record<string, string> | undefined, expectStatu
     return r;
   });
 }
-const userId = /*@m11*/async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
 /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
-/*@m11*/async function forceStyles(styles: Record<string, string>) {
+async function forceStyles(styles: Record<string, string>) {
   const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
   await s.ctx.db.exec(s.ctx.db
     .update(settings)

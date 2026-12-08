@@ -37,9 +37,9 @@ const owner = (srv: TestServer) =>
     .get() as string;
 const make = async (cl: TestClient, body: Record<string, unknown>) =>
   (await cl.ok<{ id: string }>(cl.post('/api/entities', { type: 'person', ...body }), 201)).id;
-const row = /*@m11*/async (srv: TestServer, id: string) =>
+const row = async (srv: TestServer, id: string) =>
   await srv.ctx.db.row(srv.ctx.db.select().from(entities).where(eq(entities.id, id)));
-const aliasesOf = /*@m11*/async (srv: TestServer, id: string) =>
+const aliasesOf = async (srv: TestServer, id: string) =>
   (await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(entityAliases)

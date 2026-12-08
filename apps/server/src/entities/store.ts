@@ -43,20 +43,20 @@ export type EntityRow = typeof entities.$inferSelect;
 type CreateBody = z.output<typeof CreateEntity>;
 type PatchBody = z.output<typeof PatchEntity>;
 
-export /*@m11*/async function entityRow(db: Exec, id: string): Promise<EntityRow | undefined> {
+export async function entityRow(db: Exec, id: string): Promise<EntityRow | undefined> {
   // scope: by-id helper; every caller compares row.user_id (ownEntity, visibleEntity, personOf)
   return await db.row(db.select().from(entities).where(eq(entities.id, id)));
 }
 
 /** The caller's entity (trashed ones too unless `live`); NOT_FOUND otherwise. */
-export /*@m11*/async function ownEntity(req: Req, id: string, live = false): Promise<EntityRow> {
+export async function ownEntity(req: Req, id: string, live = false): Promise<EntityRow> {
   const row = await entityRow(req.app.db, id);
   if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))
     throw notFound('Entity');
   return row;
 }
 
-export /*@m11*/async function aliasesOf(db: Exec, ids: readonly string[]): Promise<Map<string, string[]>> {
+export async function aliasesOf(db: Exec, ids: readonly string[]): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>(ids.map((id) => [id, []]));
   if (!ids.length) return out;
   for (const a of await db.rows(db
@@ -160,7 +160,7 @@ function nextClient(
   };
 }
 
-export /*@m11*/async function entityView(db: Exec, row: EntityRow, key: Buffer | null): Promise<EntityView> {
+export async function entityView(db: Exec, row: EntityRow, key: Buffer | null): Promise<EntityView> {
   const links = await db.rows(db
     .select()
     .from(entityLinks)
@@ -196,7 +196,7 @@ const STORY_LIMIT = 10;
  * Entities as the redaction layer and the bundle take them (deleted ones included: a trashed entity's
  * name still has to be redacted and its consent still applies). Stories: the 10 most recent live ones.
  */
-export /*@m11*/async function redactableEntities(
+export async function redactableEntities(
   db: Exec,
   ids: readonly string[],
   withStories: boolean,
@@ -243,7 +243,7 @@ export /*@m11*/async function redactableEntities(
 }
 
 /** Live entities' names and aliases, for `@` matching. */
-export /*@m11*/async function mentionTargets(db: Exec, userId: string): Promise<MentionTarget[]> {
+export async function mentionTargets(db: Exec, userId: string): Promise<MentionTarget[]> {
   const rows = await db.rows(db
     .select({ id: entities.id, name: entities.name })
     .from(entities)
@@ -256,7 +256,7 @@ export /*@m11*/async function mentionTargets(db: Exec, userId: string): Promise<
 }
 
 /** Rewrites the entity's FTS row (live stories only). */
-export /*@m11*/async function reindexEntity(db: Exec, id: string): Promise<void> {
+export async function reindexEntity(db: Exec, id: string): Promise<void> {
   const row = await entityRow(db, id);
   if (!row) return;
   await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`);
@@ -275,7 +275,7 @@ export /*@m11*/async function reindexEntity(db: Exec, id: string): Promise<void>
 }
 
 /** Every reading (trashed ones too) where the entity is querent, reader or mentioned. */
-export /*@m11*/async function readingIdsOf(db: Exec, entityId: string): Promise<string[]> {
+export async function readingIdsOf(db: Exec, entityId: string): Promise<string[]> {
   // scope: readings naming an entity the caller owns; mentions are checked at write time
   return (await db
     .rawRows<{ id: string }>(
@@ -287,7 +287,7 @@ export /*@m11*/async function readingIdsOf(db: Exec, entityId: string): Promise<
 }
 
 /** Readings whose FTS `entities` column shows this entity's names. */
-export /*@m11*/async function reindexReadingsOf(app: AppContext, db: Exec, entityId: string): Promise<void> {
+export async function reindexReadingsOf(app: AppContext, db: Exec, entityId: string): Promise<void> {
   for (const id of await readingIdsOf(db, entityId)) await reindexReading(app, db, id);
 }
 
@@ -310,7 +310,7 @@ function letters(n: number): string {
 }
 
 /** Next free "Person A/B/…" for the type; the counter never goes back, so purged ones are not reused. */
-export /*@m11*/async function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): Promise<string> {
+export async function allocatePseudonym(db: Exec, userId: string, type: EntityRow['type']): Promise<string> {
   const at =
     (await db.row(db
       .select({ next: pseudonymCounters.next })
@@ -328,7 +328,7 @@ export /*@m11*/async function allocatePseudonym(db: Exec, userId: string, type: 
   return label;
 }
 
-/*@m11*/async function pseudonymTaken(db: Exec, userId: string, label: string, self: string | null): Promise<boolean> {
+async function pseudonymTaken(db: Exec, userId: string, label: string, self: string | null): Promise<boolean> {
   const key = foldName(label);
   return !!await db.row(db
     .select({ id: entities.id })
@@ -346,7 +346,7 @@ export /*@m11*/async function allocatePseudonym(db: Exec, userId: string, type: 
  * A chosen pseudonym must be unique and must not be anyone's name or alias: redaction would then
  * "replace" a name with itself (or with another person's name).
  */
-/*@m11*/async function checkPseudonym(
+async function checkPseudonym(
   db: Exec,
   userId: string,
   label: string,
@@ -383,7 +383,7 @@ export /*@m11*/async function allocatePseudonym(db: Exec, userId: string, type: 
     });
 }
 
-/*@m11*/async function writeAliases(db: Exec, id: string, aliases: readonly string[]) {
+async function writeAliases(db: Exec, id: string, aliases: readonly string[]) {
   await db.exec(db.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
     await db.exec(db.insert(entityAliases)
@@ -402,7 +402,7 @@ function checkProperty(type: EntityRow['type'], property: EntityRow['property'])
   if (property && type !== 'property') throw new AppError('PROPERTY_NOT_ALLOWED');
 }
 
-export /*@m11*/async function createEntity(app: AppContext, userId: string, body: CreateBody): Promise<string> {
+export async function createEntity(app: AppContext, userId: string, body: CreateBody): Promise<string> {
   const id = newId();
   const now = await userNow(app, userId);
   checkProperty(body.type, body.property);
@@ -446,7 +446,7 @@ export /*@m11*/async function createEntity(app: AppContext, userId: string, body
   return id;
 }
 
-export /*@m11*/async function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): Promise<void> {
+export async function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): Promise<void> {
   const now = await userNow(app, row.user_id);
   // The facts after this write: a patch that leaves property alone still has to fit a new type.
   checkProperty(body.type ?? row.type, body.property === undefined ? row.property : body.property);
@@ -498,7 +498,7 @@ export /*@m11*/async function patchEntity(app: AppContext, row: EntityRow, body:
 }
 
 /** Ids that do not name a live entity of the user (deleted ones count as missing). */
-export /*@m11*/async function missingEntities(db: Exec, userId: string, ids: readonly string[]): Promise<string[]> {
+export async function missingEntities(db: Exec, userId: string, ids: readonly string[]): Promise<string[]> {
   if (!ids.length) return [];
   const live = new Set(
     (await db.rows(db
@@ -517,7 +517,7 @@ export /*@m11*/async function missingEntities(db: Exec, userId: string, ids: rea
 }
 
 /** Reading counts per entity (live readings where it is querent, reader or mentioned). */
-export /*@m11*/async function readingCounts(db: Exec, ids: readonly string[]): Promise<Map<string, number>> {
+export async function readingCounts(db: Exec, ids: readonly string[]): Promise<Map<string, number>> {
   if (!ids.length) return new Map();
   const list = sql.join(
     ids.map((id) => sql`${id}`),

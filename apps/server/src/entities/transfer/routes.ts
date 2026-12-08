@@ -7,7 +7,7 @@ import { exportTransfer } from './export.js';
 import { relatedOf, travellingAttachments, travellingInterpretations } from './related.js';
 
 export const transferExportHandlers = {
-  'GET /api/entities/:id/transfer/related': /*@m11*/async ({ params }, req) => {
+  'GET /api/entities/:id/transfer/related': async ({ params }, req) => {
     const root = await ownEntity(req, params.id);
     const { app } = req;
     const { entities, readings, sessionsExcluded } = await relatedOf(app, uid(req), root, true);

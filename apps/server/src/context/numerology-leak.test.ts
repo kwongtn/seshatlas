@@ -223,7 +223,7 @@ describe('what was stored, recorded and logged while all of that happened', () =
     }
   });
 
-  it('no ExportRecord and no audit event names the spelling', /*@m11*/async () => {
+  it('no ExportRecord and no audit event names the spelling', async () => {
     const exported = await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
     expect(exported.length).toBeGreaterThan(0);
     clean(JSON.stringify(exported), 'export records');

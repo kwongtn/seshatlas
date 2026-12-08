@@ -7,7 +7,7 @@ import type { Exec } from '../db/exec.js';
 import { auditEvents } from '../db/schema.js';
 import { writeAudit } from './audit.js';
 
-/*@m11*/async function pendingReset(db: Exec, userId: string): Promise<{ id: string; created_at: string } | undefined> {
+async function pendingReset(db: Exec, userId: string): Promise<{ id: string; created_at: string } | undefined> {
   const last = await db.row(db
     .select({ id: auditEvents.id, created_at: auditEvents.created_at })
     .from(auditEvents)
@@ -30,13 +30,13 @@ import { writeAudit } from './audit.js';
 }
 
 /** The notice for the session info, or undefined. */
-export /*@m11*/async function resetNotice(db: Exec, userId: string): Promise<{ at: string } | undefined> {
+export async function resetNotice(db: Exec, userId: string): Promise<{ at: string } | undefined> {
   const p = await pendingReset(db, userId);
   return p ? { at: p.created_at } : undefined;
 }
 
 /** Ends the notice (idempotent). */
-export /*@m11*/async function dismissResetNotice(app: AppContext, userId: string): Promise<void> {
+export async function dismissResetNotice(app: AppContext, userId: string): Promise<void> {
   const p = await pendingReset(app.db, userId);
   if (p)
     await writeAudit(app.db, app, {

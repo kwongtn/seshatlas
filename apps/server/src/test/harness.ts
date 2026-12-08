@@ -132,7 +132,7 @@ export interface TestServer {
    */
   addUser(o?: AddUserOptions): Promise<TestClient & { readonly userId: string }>;
   /** Another session row for an account (its cookie value is returned): where the account is logged in a second time. */
-  /*@m11*/addSession(userId: string): Promise<string>;
+  addSession(userId: string): Promise<string>;
   close(): Promise<void>;
 }
 
@@ -177,7 +177,7 @@ export async function testServer(
   const app = createApp(ctx);
   let added = 0;
   let sessionCount = 0;
-  const insertSession = /*@m11*/async (userId: string, n: number) => {
+  const insertSession = async (userId: string, n: number) => {
     // A fixed literal, not a random token (the randomness guard scans tests): the cookie only has to be unguessable
     // to the other test client, and the row stores its SHA-256 as `startSession` does.
     const token = sha256Hex(`test-session:${dir}:${n}`);

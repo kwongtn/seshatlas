@@ -55,7 +55,7 @@ const weekdayOf = (v: CaseView) => {
   const a = v.answers.weekday?.value;
   return a?.kind === 'weekday' ? a.weekday : undefined;
 };
-const revisionsOf = /*@m11*/async (id: string) =>
+const revisionsOf = async (id: string) =>
   await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)

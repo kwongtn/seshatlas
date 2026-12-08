@@ -44,11 +44,11 @@ export type ReadingPurged = {
 };
 
 /** What a purge will remove: the counts for the audit line and the stored files to look at afterwards. */
-export /*@m11*/async function readingPurgePlan(
+export async function readingPurgePlan(
   db: Exec,
   row: ReadingRow,
 ): Promise<{ purged: ReadingPurged; files: { sha: string; ext: string }[] }> {
-  const n = /*@m11*/async (
+  const n = async (
     table: typeof revisions | typeof interpretations | typeof predictions | typeof followups,
   ) => (await db.row(db.select({ n: count() }).from(table).where(eq(table.reading_id, row.id))))?.n ?? 0;
   const owned = ownedBy(db, row.id);
@@ -73,7 +73,7 @@ export /*@m11*/async function readingPurgePlan(
  * The deletes of a purge, in the caller's transaction. `trashedOnly` keeps the reading's own row unless it is in the trash (the
  * route's belt and braces); `sweepTags` drops the tag names no other reading uses (an account purge deletes every tag instead).
  */
-export /*@m11*/async function deleteReadingRows(
+export async function deleteReadingRows(
   tx: Exec,
   row: ReadingRow,
   o: { trashedOnly: boolean; sweepTags: boolean } = { trashedOnly: true, sweepTags: true },
@@ -93,7 +93,7 @@ export /*@m11*/async function deleteReadingRows(
 }
 
 /** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
-export /*@m11*/async function checkpointWal(app: AppContext): Promise<void> {
+export async function checkpointWal(app: AppContext): Promise<void> {
   await app.db.checkpoint();
 }
 

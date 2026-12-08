@@ -704,7 +704,7 @@ describe('what the export refuses or counts', () => {
       querent: { type: 'entity', id: host },
       question: 'About Quentin Brisbane',
     });
-    const setCast = /*@m11*/async (cast: Record<string, unknown>) =>
+    const setCast = async (cast: Record<string, unknown>) =>
       await s.ctx.db.exec(s.ctx.db.update(readings).set({ cast }).where(eq(readings.id, mine)));
     const skipped = async (name: string) => {
       const res = await post(host, { related: { [q]: { mode: 'placeholder', name } } });

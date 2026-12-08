@@ -399,9 +399,9 @@ describe('retention dates (attack list 7)', () => {
       .where(eqId(e.id)));
     const owner = (await s.ctx.db.row(s.ctx.db.select({ u: entities.user_id }).from(entities).where(eqId(e.id))))
       ?.u as string;
-    const due = /*@m11*/async (ms: number) =>
+    const due = async (ms: number) =>
       (await retentionOf(s.ctx, owner, ms)).due.find((r) => r.entity_id === e.id)?.due_on;
-    const upcoming = /*@m11*/async (ms: number) =>
+    const upcoming = async (ms: number) =>
       (await retentionOf(s.ctx, owner, ms)).upcoming.find((r) => r.entity_id === e.id)?.due_on;
     // 23:30 on 31 October in Kuala Lumpur (15:30 UTC): not yet; 00:30 on 1 November there (16:30 UTC, still 31 October in UTC): due
     expect(await due(Date.parse('2026-10-31T15:30:00Z'))).toBeUndefined();

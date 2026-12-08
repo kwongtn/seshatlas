@@ -29,6 +29,6 @@ export function privateDir(path: string): void {
 }
 
 /** `:memory:` for tests; otherwise a file created 0600 (SQLite gives -wal/-shm the same mode). */
-export /*@m11*/async function openDb(file: string): Promise<Db> {
+export async function openDb(file: string): Promise<Db> {
   return openSqliteDb(file);
 }

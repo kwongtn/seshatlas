@@ -36,7 +36,7 @@ function cookieOptions(secure: boolean, maxAge?: number) {
  * from the database on every request (one indexed join, MU.1): a disabled or missing account has no session, whatever the
  * cookie says, and a role change takes effect on the next request.
  */
-export /*@m11*/async function readSession(app: AppContext, c: Context, secure: boolean): Promise<SessionRef | null> {
+export async function readSession(app: AppContext, c: Context, secure: boolean): Promise<SessionRef | null> {
   const token = getCookie(c, cookieNames(secure).session);
   if (!token || token.length > 128) return null;
   const tokenHash = sha256Hex(token);
@@ -68,7 +68,7 @@ export /*@m11*/async function readSession(app: AppContext, c: Context, secure: b
   return { tokenHash, userId: row.user_id, role: row.role };
 }
 
-/*@m11*/async function roleOf(app: AppContext, userId: string): Promise<SessionRef['role']> {
+async function roleOf(app: AppContext, userId: string): Promise<SessionRef['role']> {
   return (
     (await app.db.row(app.db.select({ role: users.role }).from(users).where(eq(users.id, userId))))?.role ??
     'member'
@@ -76,7 +76,7 @@ export /*@m11*/async function readSession(app: AppContext, c: Context, secure: b
 }
 
 /** New session for `userId`; sets the cookie and returns its reference. */
-export /*@m11*/async function startSession(req: Req, userId: string): Promise<SessionRef> {
+export async function startSession(req: Req, userId: string): Promise<SessionRef> {
   const role = await roleOf(req.app, userId);
   const { app, c } = req;
   const token = randomToken();
@@ -103,7 +103,7 @@ export /*@m11*/async function startSession(req: Req, userId: string): Promise<Se
   return req.session;
 }
 
-export /*@m11*/async function endSession(req: Req): Promise<void> {
+export async function endSession(req: Req): Promise<void> {
   if (req.session)
     // scope: ends the session of the request, by its own token hash
     await req.app.db.exec(req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)));
@@ -112,7 +112,7 @@ export /*@m11*/async function endSession(req: Req): Promise<void> {
 }
 
 /** Revokes every other session of the user (after a passphrase change). */
-export /*@m11*/async function revokeOtherSessions(req: Req): Promise<number> {
+export async function revokeOtherSessions(req: Req): Promise<number> {
   if (!req.session) return 0;
   return (await req.app.db.exec(req.app.db
     .delete(sessions)

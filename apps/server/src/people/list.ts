@@ -13,7 +13,7 @@ import { settingsDoc } from '../settings/store.js';
 
 type Account = typeof users.$inferSelect;
 
-export /*@m11*/async function personView(app: AppContext, u: Account, callerId: string): Promise<Person> {
+export async function personView(app: AppContext, u: Account, callerId: string): Promise<Person> {
   const now = app.clock();
   const sessionRows = await app.db.rows(app.db
     .select({ at: sessions.token_hash })
@@ -45,10 +45,10 @@ export /*@m11*/async function personView(app: AppContext, u: Account, callerId: 
   };
 }
 
-export const accountById = /*@m11*/async (db: Exec, id: string): Promise<Account | undefined> =>
+export const accountById = async (db: Exec, id: string): Promise<Account | undefined> =>
   await db.row(db.select().from(users).where(eq(users.id, id)));
 
-export /*@m11*/async function peopleList(req: Req, callerId: string): Promise<PeopleList> {
+export async function peopleList(req: Req, callerId: string): Promise<PeopleList> {
   const { app } = req;
   const rows = await app.db.rows(app.db.select().from(users).orderBy(asc(users.created_at), asc(users.id)));
   return {

@@ -54,7 +54,7 @@ function unfence(region: string, where: string): unknown {
  * `cases/<date>-<slug>-<shortid>.md` per case (trashed ones too, with `deleted_at`), keyed by mirror path. `entityPaths` is the map of
  * `entities/<slug>` the entity files were given, so the person link is an Obsidian wikilink as well as an id.
  */
-export /*@m11*/async function renderCaseFiles(
+export async function renderCaseFiles(
   app: AppContext,
   userId: string,
   entityPaths: ReadonlyMap<string, string>,
@@ -251,7 +251,7 @@ export function parseCases(
 // ------------------------------------------------------------------------------------------------ write
 
 /** Inside the import transaction, after the entities (a case points at one). The cache is not carried: `summary` is null. */
-export /*@m11*/async function writeCases(tx: Exec, userId: string, cases: readonly ParsedCase[]): Promise<void> {
+export async function writeCases(tx: Exec, userId: string, cases: readonly ParsedCase[]): Promise<void> {
   for (const c of cases) {
     const f = c.front;
     await tx.exec(tx.insert(rectificationCases)

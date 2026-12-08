@@ -191,8 +191,8 @@ async function configure(
   );
 }
 
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -602,7 +602,7 @@ describe('a pack that cannot draw the picture is DIAGRAM_PACK_UNKNOWN with one r
     if (!d) throw new Error(`${id} is not installed`);
     return join(s.ctx.paths.data, d.row.dir);
   };
-  const flip = /*@m11*/async (id: string, enabled: boolean) => {
+  const flip = async (id: string, enabled: boolean) => {
     await s.ctx.db.exec(s.ctx.db.update(packs).set({ enabled }).where(eq(packs.pack_id, id)));
     await s.ctx.packs.reload();
   };
@@ -767,7 +767,7 @@ describe('the file name, the style family, the slot and the budget', () => {
   it('the pack is coloured by the style the person chose for its family (cycles), and one that is gone falls back to the default and says so', async () => {
     await configure(OPEN_WITH_PLACE);
     const userId = (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
-    const force = /*@m11*/async (chart_styles: Record<string, string>) => {
+    const force = async (chart_styles: Record<string, string>) => {
       const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, userId)));
       await s.ctx.db.exec(s.ctx.db
         .update(settings)

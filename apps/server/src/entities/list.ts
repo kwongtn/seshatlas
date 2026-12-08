@@ -40,7 +40,7 @@ function decodeCursor(raw: string, hash: string): Cursor {
   return c;
 }
 
-export /*@m11*/async function listEntities(
+export async function listEntities(
   app: AppContext,
   userId: string,
   query: ListQuery,
@@ -121,7 +121,7 @@ export /*@m11*/async function listEntities(
  * `@` autocomplete: live entities whose folded name or alias starts with (first) or contains the
  * folded query; without a query, the most recently updated.
  */
-export /*@m11*/async function suggestEntities(
+export async function suggestEntities(
   app: AppContext,
   userId: string,
   query: z.output<typeof EntitySuggestQuery>,

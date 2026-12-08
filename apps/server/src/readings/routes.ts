@@ -13,17 +13,17 @@ import { purgeReading } from './purge.js';
 import { createReading, loadReading, patchReading, readingRow } from './store.js';
 import { readingDetail, readingSummaries } from './views.js';
 
-const chain = /*@m11*/async (req: Req) => await localeChain(req.app, uid(req));
+const chain = async (req: Req) => await localeChain(req.app, uid(req));
 
 /** The caller's reading (trashed ones too unless `live`); NOT_FOUND otherwise. */
-export /*@m11*/async function ownReading(req: Req, id: string, live = false) {
+export async function ownReading(req: Req, id: string, live = false) {
   const row = await readingRow(req.app.db, id);
   if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))
     throw notFound('Reading');
   return row;
 }
 
-/*@m11*/async function setDeleted(req: Req, id: string, deleted: boolean) {
+async function setDeleted(req: Req, id: string, deleted: boolean) {
   await ownReading(req, id);
   const deleted_at = deleted ? await reqNow(req) : null;
   // scope: by id after ownReading(req, id)
@@ -32,7 +32,7 @@ export /*@m11*/async function ownReading(req: Req, id: string, live = false) {
 }
 
 export const readingHandlers = {
-  'GET /api/readings': /*@m11*/async ({ query }, req) => {
+  'GET /api/readings': async ({ query }, req) => {
     const res = await listReadings(req.app, uid(req), query);
     return {
       items: await readingSummaries(
@@ -53,7 +53,7 @@ export const readingHandlers = {
     return await readingDetail(req.app, reading, await chain(req), uid(req));
   },
 
-  'GET /api/readings/:id': /*@m11*/async ({ params }, req) => {
+  'GET /api/readings/:id': async ({ params }, req) => {
     await ownReading(req, params.id);
     const reading = await loadReading(req.app.db, params.id);
     if (!reading) throw notFound('Reading');
@@ -70,10 +70,10 @@ export const readingHandlers = {
     return await readingDetail(req.app, after, await chain(req), uid(req));
   },
 
-  'DELETE /api/readings/:id': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, true),
-  'POST /api/readings/:id/restore': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, false),
+  'DELETE /api/readings/:id': async ({ params }, req) => await setDeleted(req, params.id, true),
+  'POST /api/readings/:id/restore': async ({ params }, req) => await setDeleted(req, params.id, false),
 
-  'GET /api/readings/:id/revisions': /*@m11*/async ({ params }, req) => {
+  'GET /api/readings/:id/revisions': async ({ params }, req) => {
     await ownReading(req, params.id);
     return await req.app.db.rows(req.app.db
       .select()

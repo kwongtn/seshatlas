@@ -60,7 +60,7 @@ async function withLocks<T>(shas: readonly string[], fn: () => Promise<T>): Prom
 }
 
 /** The next free "Person A" that is no name or alias of this account or of this import (a redaction would swap a name for itself). */
-/*@m11*/async function freshPseudonym(
+async function freshPseudonym(
   tx: Exec,
   userId: string,
   type: EntityRow['type'],
@@ -72,7 +72,7 @@ async function withLocks<T>(shas: readonly string[], fn: () => Promise<T>): Prom
   }
 }
 
-/*@m11*/async function writeAliases(tx: Exec, id: string, aliases: readonly string[]): Promise<void> {
+async function writeAliases(tx: Exec, id: string, aliases: readonly string[]): Promise<void> {
   await tx.exec(tx.delete(entityAliases).where(eq(entityAliases.entity_id, id)));
   if (aliases.length)
     await tx.exec(tx.insert(entityAliases)
@@ -80,7 +80,7 @@ async function withLocks<T>(shas: readonly string[], fn: () => Promise<T>): Prom
 }
 
 /** Writes the entries: creates first (links wait until every row exists), then the merges. Returns the ids to re-index. */
-/*@m11*/async function writeEntities(
+async function writeEntities(
   app: AppContext,
   tx: Exec,
   userId: string,

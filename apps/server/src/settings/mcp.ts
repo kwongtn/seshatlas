@@ -25,12 +25,12 @@ export interface McpState {
 }
 
 /** The administrator's instance switch as stored, whatever the operator says. Null: nobody has decided, which is off. */
-export /*@m11*/async function storedInstanceMcp(app: AppContext): Promise<boolean> {
+export async function storedInstanceMcp(app: AppContext): Promise<boolean> {
   return (await instanceDoc(app)).mcp_available === true;
 }
 
 /** One account's own switch as stored, whatever the operator or the instance say. */
-export /*@m11*/async function storedMcpEnabled(app: AppContext, userId: string): Promise<boolean> {
+export async function storedMcpEnabled(app: AppContext, userId: string): Promise<boolean> {
   return (
     (await app.db.row(app.db
       .select({ on: settings.mcp_enabled })
@@ -39,12 +39,12 @@ export /*@m11*/async function storedMcpEnabled(app: AppContext, userId: string):
   );
 }
 
-export /*@m11*/async function setStoredMcpEnabled(db: Exec, userId: string, enabled: boolean): Promise<void> {
+export async function setStoredMcpEnabled(db: Exec, userId: string, enabled: boolean): Promise<void> {
   await db.exec(db.update(settings).set({ mcp_enabled: enabled }).where(eq(settings.user_id, userId)));
 }
 
 /** `userId` names the asker for the account level; leave it out for what only the instance decides (discovery, authorize). */
-export /*@m11*/async function mcpState(app: AppContext, userId?: string): Promise<McpState> {
+export async function mcpState(app: AppContext, userId?: string): Promise<McpState> {
   const personal = userId === undefined ? false : await storedMcpEnabled(app, userId);
   const operator = app.config.mcp.enabledOverride;
   if (operator !== undefined)

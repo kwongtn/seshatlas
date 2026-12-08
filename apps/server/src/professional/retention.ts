@@ -30,7 +30,7 @@ export function addMonths(date: string, months: number): string {
 }
 
 /** The clients of `userId` past (`due`) or near (`upcoming`) their retention policy, soonest first. */
-export /*@m11*/async function retentionOf(
+export async function retentionOf(
   app: AppContext,
   userId: string,
   nowMs: number = app.clock(),

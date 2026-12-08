@@ -246,8 +246,8 @@ export interface ParsedReading {
 }
 
 /** Refuses unless the database has no user and no readings (built-in packs are fine). */
-/*@m11*/async function assertEmpty(db: Exec): Promise<void> {
-  const n = /*@m11*/async (t: typeof users | typeof readings) => (await db.row(db.select({ n: count() }).from(t)))?.n ?? 0;
+async function assertEmpty(db: Exec): Promise<void> {
+  const n = async (t: typeof users | typeof readings) => (await db.row(db.select({ n: count() }).from(t)))?.n ?? 0;
   if (await n(users) > 0 || await n(readings) > 0)
     throw new MirrorError(
       'The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory.',
@@ -264,7 +264,7 @@ export interface MirrorImportOptions {
 }
 
 /** The folded username of the new account, or why `--as` cannot have it. */
-/*@m11*/async function newUsername(app: AppContext, raw: string): Promise<string> {
+async function newUsername(app: AppContext, raw: string): Promise<string> {
   const name = foldUsername(raw);
   if (!isUsername(name)) throw new MirrorError(`--as: the username must be ${USERNAME_RULE}.`);
   if (await app.db.row(app.db.select({ id: users.id }).from(users).where(eq(users.username_key, name))))
@@ -273,7 +273,7 @@ export interface MirrorImportOptions {
 }
 
 /** Everything `--as` can refuse before a file is copied: the mirror's account must be new here, and there must be room for it. */
-/*@m11*/async function assertNewAccount(app: AppContext, db: Exec, userId: string): Promise<void> {
+async function assertNewAccount(app: AppContext, db: Exec, userId: string): Promise<void> {
   if (await db.row(db.select({ id: users.id }).from(users).where(eq(users.id, userId))))
     throw new MirrorError(
       'This mirror belongs to an account that already exists in this database (the same user id). Nothing was imported.',
@@ -303,7 +303,7 @@ function idCollision(e: unknown): MirrorError | undefined {
  * (an orphan whose owner is nowhere stays as the file has it). A hand-edited file that names a record another account
  * holds is refused before anything is written.
  */
-/*@m11*/async function assertOnlyOwnRecords(
+async function assertOnlyOwnRecords(
   db: Exec,
   parsed: readonly ParsedReading[],
   people: ReadonlySet<string>,
@@ -324,7 +324,7 @@ function idCollision(e: unknown): MirrorError | undefined {
         throw new MirrorError(`${r.file}: a ${what} belongs to another reading`);
   }
   // scope: asks whether the id is held by ANY account, which is exactly what makes it foreign
-  const held = /*@m11*/async (id: string) => {
+  const held = async (id: string) => {
     for (const t of [readings, interpretations, entities])
       if ((await db.row(db.select({ id: t.id }).from(t).where(eq(t.id, id)))) !== undefined) return true;
     return false;
@@ -628,7 +628,7 @@ async function parseEntities(
   return out;
 }
 
-/*@m11*/async function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): Promise<void> {
+async function writeEntities(tx: Exec, userId: string, people: ParsedEntity[]): Promise<void> {
   for (const { front: e, stories, consents } of people) {
     const created = e.created_at ?? e.updated_at ?? '';
     const pseudonym = pseudonymOf(e);
@@ -679,7 +679,7 @@ async function parseEntities(
  * One reading row and the rows that hang off it alone (placements, tags, mentions, snapshots, revisions), in the caller's
  * transaction. The rows that point at each other across readings (interpretations onwards) are the functions below.
  */
-export /*@m11*/async function insertReading(
+export async function insertReading(
   app: AppContext,
   tx: Exec,
   userId: string,
@@ -753,7 +753,7 @@ export /*@m11*/async function insertReading(
   for (const v of r.revisions) await tx.exec(tx.insert(revisions).values(v));
 }
 
-export /*@m11*/async function insertInterpretations(
+export async function insertInterpretations(
   tx: Exec,
   rows: readonly ParsedReading['interpretations'][number][],
 ): Promise<void> {
@@ -766,7 +766,7 @@ export /*@m11*/async function insertInterpretations(
       }));
 }
 
-export /*@m11*/async function insertPredictions(
+export async function insertPredictions(
   tx: Exec,
   rows: readonly ParsedReading['predictions'][number][],
 ): Promise<void> {
@@ -775,7 +775,7 @@ export /*@m11*/async function insertPredictions(
       .values({ ...p, check_in_ms: p.check_in_at === null ? null : epochMs(p.check_in_at) }));
 }
 
-export /*@m11*/async function insertFollowups(
+export async function insertFollowups(
   tx: Exec,
   rows: readonly ParsedReading['followups'][number][],
 ): Promise<void> {
@@ -784,7 +784,7 @@ export /*@m11*/async function insertFollowups(
       .values({ ...fu, recorded_ms: epochMs(fu.recorded_at) }));
 }
 
-export /*@m11*/async function insertAttachments(
+export async function insertAttachments(
   tx: Exec,
   userId: string,
   rows: readonly ParsedReading['attachments'][number][],
@@ -794,7 +794,7 @@ export /*@m11*/async function insertAttachments(
       .values({ ...a, user_id: userId }));
 }
 
-/*@m11*/async function writeRows(
+async function writeRows(
   app: AppContext,
   index: z.output<typeof IndexFile>,
   prefs: z.output<typeof SettingsFile>,

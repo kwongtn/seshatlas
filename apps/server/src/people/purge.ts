@@ -85,7 +85,7 @@ export async function purgeAccount(
   const folder = mirrorFolderOf({ id: account.id, username: account.username });
 
   const purged = await app.db.tx(async (tx): Promise<AccountPurged> => {
-    const n = /*@m11*/async (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
+    const n = async (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
       (await tx.row(tx.select({ n: count() }).from(t).where(eq(t.user_id, userId))))?.n ?? 0;
     const mine = await tx.rows(tx.select().from(readings).where(eq(readings.user_id, userId)));
     const people = await tx.rows(tx
@@ -107,7 +107,7 @@ export async function purgeAccount(
       .from(oauthRequests)
       .where(eq(oauthRequests.user_id, userId)));
     await tx.exec(tx.delete(oauthRequests).where(eq(oauthRequests.user_id, userId)));
-    const askedByOthers = /*@m11*/async (client: string) =>
+    const askedByOthers = async (client: string) =>
       // scope: a request of any account keeps the app; only one nobody else asked about goes
       await tx.row(tx
         .select({ id: oauthRequests.id })

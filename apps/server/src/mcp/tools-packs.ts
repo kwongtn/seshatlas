@@ -22,7 +22,7 @@ const out = (type: string, ids: string[], data: unknown): Outcome => ({
   target: { type, ids },
 });
 
-const guard = /*@m11*/async <T>(fn: () => T | Promise<T>): Promise<T> => {
+const guard = async <T>(fn: () => T | Promise<T>): Promise<T> => {
   try {
     return await fn();
   } catch (e) {
@@ -37,7 +37,7 @@ export function getPolicy(): Outcome {
   return { text: POLICY_TEXT, target: { type: 'server', ids: [] } };
 }
 
-export /*@m11*/async function listDecks(ctx: Ctx): Promise<Outcome> {
+export async function listDecks(ctx: Ctx): Promise<Outcome> {
   const decks = await packHandlers['GET /api/decks']({} as never, ctx.req) as {
     id: string;
     version: string;
@@ -62,7 +62,7 @@ export /*@m11*/async function listDecks(ctx: Ctx): Promise<Outcome> {
   );
 }
 
-export /*@m11*/async function getDeck(ctx: Ctx, a: Args<'get_deck'>): Promise<Outcome> {
+export async function getDeck(ctx: Ctx, a: Args<'get_deck'>): Promise<Outcome> {
   const d = await guard(async () =>
     await packHandlers['GET /api/decks/:ref']({ params: { ref: a.deck_id } } as never, ctx.req),
   ) as {
@@ -111,7 +111,7 @@ export /*@m11*/async function getDeck(ctx: Ctx, a: Args<'get_deck'>): Promise<Ou
   });
 }
 
-export /*@m11*/async function listSpreads(ctx: Ctx): Promise<Outcome> {
+export async function listSpreads(ctx: Ctx): Promise<Outcome> {
   const spreads = await packHandlers['GET /api/spreads']({} as never, ctx.req) as {
     id: string;
     version: string;
@@ -136,7 +136,7 @@ export /*@m11*/async function listSpreads(ctx: Ctx): Promise<Outcome> {
   );
 }
 
-export /*@m11*/async function getSpread(ctx: Ctx, a: Args<'get_spread'>): Promise<Outcome> {
+export async function getSpread(ctx: Ctx, a: Args<'get_spread'>): Promise<Outcome> {
   const s = await guard(async () =>
     await packHandlers['GET /api/spreads/:ref'](
       {
@@ -183,7 +183,7 @@ function orientationKeys(model: OrientationModel): string[] {
   return ['upright'];
 }
 
-export /*@m11*/async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Outcome> {
+export async function getCard(ctx: Ctx, a: Args<'get_card'>): Promise<Outcome> {
   const { app } = ctx;
   let deckRef: string;
   let cardKey: string;

@@ -30,7 +30,7 @@ export function personalManifest(deckId: string, doc: PersonalOverlayInput): Ove
   };
 }
 
-export /*@m11*/async function personalOverlayRow(app: AppContext, userId: string, deckId: string) {
+export async function personalOverlayRow(app: AppContext, userId: string, deckId: string) {
   return await app.db.row(app.db
     .select()
     .from(packOverlays)
@@ -46,7 +46,7 @@ export interface MeaningRequest {
   includeOverlays?: boolean | undefined;
 }
 
-export /*@m11*/async function meaningFor(
+export async function meaningFor(
   app: AppContext,
   userId: string,
   deck: Installed<LoadedDeck>,

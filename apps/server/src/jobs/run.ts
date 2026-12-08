@@ -116,7 +116,7 @@ export async function runMirror(
   const actor = trigger === 'schedule' ? 'system' : 'user';
   const slotDetail = slot === undefined ? {} : { slot };
   const root = app.paths.mirror;
-  const failed = /*@m11*/async (userId: string | null, e: unknown, folders: readonly string[] = []) => {
+  const failed = async (userId: string | null, e: unknown, folders: readonly string[] = []) => {
     // A folder is a username: neither the log nor the record keeps it.
     const error = folders.reduce((text, f) => text.replaceAll(f, '<user>'), safeError(app, e));
     app.log.error({ userId, error, trigger }, 'mirror export failed');
@@ -166,14 +166,14 @@ export async function runMirror(
  * when there are any, nothing otherwise. It only reads: no client, reading or report is ever deleted or edited
  * here; purging stays the person's typed confirmation. Returns the number of clients due.
  */
-export /*@m11*/async function runRetention(app: AppContext, trigger: Trigger, slot?: number): Promise<number> {
+export async function runRetention(app: AppContext, trigger: Trigger, slot?: number): Promise<number> {
   const actor = trigger === 'schedule' ? 'system' : 'user';
   const slotDetail = slot === undefined ? {} : { slot };
   let due = 0;
   let failure: unknown;
   // One account's failure is recorded for that account and does not stop the others.
   for (const userId of await activeUserIds(app)) {
-    const write = /*@m11*/async (action: string, details: Record<string, unknown>) =>
+    const write = async (action: string, details: Record<string, unknown>) =>
       await app.db.exec(app.db
         .insert(auditEvents)
         .values({
@@ -204,7 +204,7 @@ export /*@m11*/async function runRetention(app: AppContext, trigger: Trigger, sl
 type Details = { trigger?: Trigger; bytes?: number; error?: string; slot?: number };
 
 /** The newest attempt of a job: of one account's (`userId`), or, for the scheduler's slot bookkeeping, of any account. */
-/*@m11*/async function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean, userId?: string) {
+async function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean, userId?: string) {
   const { ok, failed } = ACTIONS[kind];
   const kinds = inArray(auditEvents.action, [ok, failed]);
   const wanted = [
@@ -223,7 +223,7 @@ type Details = { trigger?: Trigger; bytes?: number; error?: string; slot?: numbe
 }
 
 /** The last attempt of a job, manual or scheduled; the mirror's is the one of the account asking. */
-export /*@m11*/async function lastRun(app: AppContext, kind: JobKind, userId?: string): Promise<JobRun | null> {
+export async function lastRun(app: AppContext, kind: JobKind, userId?: string): Promise<JobRun | null> {
   const r = await latest(app, kind, false, userId);
   if (!r) return null;
   return {
@@ -236,7 +236,7 @@ export /*@m11*/async function lastRun(app: AppContext, kind: JobKind, userId?: s
 }
 
 /** The slot (epoch ms) the last scheduled attempt answered; 0 when the job never ran on schedule. */
-export /*@m11*/async function lastScheduledSlot(app: AppContext, kind: JobKind): Promise<number> {
+export async function lastScheduledSlot(app: AppContext, kind: JobKind): Promise<number> {
   const slot = (await latest(app, kind, true))?.details.slot;
   return typeof slot === 'number' ? slot : 0;
 }

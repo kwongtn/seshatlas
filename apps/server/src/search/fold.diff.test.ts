@@ -319,7 +319,7 @@ function classify(q: string, row: readonly string[], onlyFts5: boolean): string 
 let db: Db;
 let docs: string[][];
 let folded: string[];
-const fts = /*@m11*/async (q: string): Promise<Set<number>> => {
+const fts = async (q: string): Promise<Set<number>> => {
   const f = ftsRowids('readings_fts', q);
   return new Set(f ? (await db.rawRows<{ rowid: number }>(f.sql)).map((r) => r.rowid - 1) : []);
 };
@@ -331,7 +331,7 @@ const byFold = (q: string): Set<number> => {
   return hit;
 };
 
-beforeAll(/*@m11*/async () => {
+beforeAll(async () => {
   db = await openDb(':memory:');
   docs = corpus();
   const ins = sqliteClient(db).prepare(
@@ -353,7 +353,7 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     expect(qs.length).toBeGreaterThan(2000);
   });
 
-  it('explains every row one side finds and the other does not, and none is a fault of the fold', /*@m11*/async () => {
+  it('explains every row one side finds and the other does not, and none is a fault of the fold', async () => {
     const counts: Record<string, number> = {};
     const unexplained: string[] = [];
     for (const q of queries()) {
@@ -404,7 +404,7 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     });
   });
 
-  it('the shipped snippet misses an accent-folded hit; matchRanges on the original text marks it', /*@m11*/async () => {
+  it('the shipped snippet misses an accent-folded hit; matchRanges on the original text marks it', async () => {
     expect((await fts('cafe')).size).toBeGreaterThan(0);
     expect(snippet('cafe', [['question', 'Café au lait']])).toBeNull();
     const text = 'Café au lait';
@@ -413,9 +413,9 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     ]);
   });
 
-  it('ranks by occurrences over the square root of length, like bm25 at the top for a content word', /*@m11*/async () => {
+  it('ranks by occurrences over the square root of length, like bm25 at the top for a content word', async () => {
     /** Of the rows both find, how many of the first five the two rankings share. */
-    const overlap = /*@m11*/async (q: string) => {
+    const overlap = async (q: string) => {
       const f = ftsRowids('readings_fts', q);
       const bm25 = new Map(
         f ? (await db.rawRows<{ rowid: number; rank: number }>(f.sql)).map((r) => [r.rowid - 1, r.rank]) : [],

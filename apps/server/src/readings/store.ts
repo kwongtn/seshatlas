@@ -50,13 +50,13 @@ export type ReadingRow = typeof readings.$inferSelect;
 const querentKey = (q: Reading['querent']) => (q.type === 'entity' ? q.id : q.type);
 const packId = (ref: string | null) => (ref ? ref.slice(0, ref.lastIndexOf('@')) : null);
 
-export /*@m11*/async function readingRow(db: Exec, id: string): Promise<ReadingRow | undefined> {
+export async function readingRow(db: Exec, id: string): Promise<ReadingRow | undefined> {
   // scope: by-id helper; every caller compares row.user_id (ownReading, liveReading, queue, bundle)
   return await db.row(db.select().from(readings).where(eq(readings.id, id)));
 }
 
 /** The stored reading as the API returns it; lists skip the snapshots (they never show them). */
-export /*@m11*/async function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Promise<Reading> {
+export async function toReading(db: Exec, row: ReadingRow, withSnapshots = true): Promise<Reading> {
   const ps = await db.rows(db
     .select()
     .from(placements)
@@ -132,7 +132,7 @@ export /*@m11*/async function toReading(db: Exec, row: ReadingRow, withSnapshots
   };
 }
 
-export /*@m11*/async function loadReading(db: Exec, id: string): Promise<Reading | undefined> {
+export async function loadReading(db: Exec, id: string): Promise<Reading | undefined> {
   const row = await readingRow(db, id);
   return row ? await toReading(db, row) : undefined;
 }
@@ -178,7 +178,7 @@ export function entityRefs(r: Pick<Reading, 'querent' | 'reader' | 'mentions'>):
 }
 
 /** Names and aliases of the live entities among `ids` (search finds a reading by them). */
-/*@m11*/async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<string[]> {
+async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<string[]> {
   if (!ids.length) return [];
   // scope: names of entity ids of a reading the caller already loaded
   const rows = await db.rows(db
@@ -202,7 +202,7 @@ export function entityRefs(r: Pick<Reading, 'querent' | 'reader' | 'mentions'>):
 }
 
 /** Rewrites the reading's FTS row. P10: only accepted, non-deleted interpretation bodies. */
-export /*@m11*/async function reindexReading(app: AppContext, db: Exec, readingId: string): Promise<void> {
+export async function reindexReading(app: AppContext, db: Exec, readingId: string): Promise<void> {
   const row = await readingRow(db, readingId);
   if (!row) return;
   await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`);
@@ -245,7 +245,7 @@ interface WriteBase {
   deleted_at: string | null;
 }
 
-/*@m11*/async function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPlacement[]): Promise<void> {
+async function writeRows(db: Exec, base: WriteBase, draft: ReadingDraft, ps: StoredPlacement[]): Promise<void> {
   const values = {
     ...base,
     kind: draft.kind,
@@ -311,7 +311,7 @@ interface WriteBase {
   }
 }
 
-/*@m11*/async function insertRevision(
+async function insertRevision(
   db: Exec,
   readingId: string,
   revision: number,
@@ -353,7 +353,7 @@ function placementPublic(p: StoredPlacement): Reading['placements'][number] {
   return rest;
 }
 
-/*@m11*/async function assertFreshIds(db: Exec, ids: string[], pointer: (i: number) => string): Promise<void> {
+async function assertFreshIds(db: Exec, ids: string[], pointer: (i: number) => string): Promise<void> {
   if (!ids.length) return;
   const clash = await db.rows(db
     .select({ id: placements.id })
@@ -376,7 +376,7 @@ const MENTIONS_MAX = 100;
  * in the text (SPEC §9). A new reference must name a live entity of the user; one the reading already
  * had may point at a trashed entity (trashing an entity does not lock its readings).
  */
-/*@m11*/async function referencedMentions(
+async function referencedMentions(
   app: AppContext,
   userId: string,
   draft: ReadingDraft,
@@ -427,7 +427,7 @@ const MENTIONS_MAX = 100;
  * only when the kind becomes `session` or the querent changes: a purged client leaves an anonymous querent behind,
  * and that session stays editable. Runs after `referencedMentions`, so an unknown entity answers REFERENCE_INVALID.
  */
-/*@m11*/async function assertSessionClient(
+async function assertSessionClient(
   app: AppContext,
   userId: string,
   draft: ReadingDraft,
@@ -584,7 +584,7 @@ export async function patchReading(
  * Recomputes `orientation_key` and `canonical` of every placement drawn from `deckRef` (after the pack
  * was replaced). Derived caches only: no Revision (P3). Returns the number of placements changed.
  */
-export /*@m11*/async function rederivePlacements(app: AppContext, deckRef: string): Promise<number> {
+export async function rederivePlacements(app: AppContext, deckRef: string): Promise<number> {
   // scope: global derived-cache refresh after a deck replace: every user's placements, by design
   const rows = await app.db.rawRows<{
     id: string;

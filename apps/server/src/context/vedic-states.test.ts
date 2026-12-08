@@ -424,7 +424,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
       ),
     );
   };
-  const notImported = /*@m11*/async () =>
+  const notImported = async () =>
     expect(await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'vedic-alt')))).toHaveLength(
       0,
     );

@@ -79,10 +79,10 @@ export const onIds = (s: Pick<ChartSource, 'charts'>): ChartId[] => enabledChart
 /** The renderings stored with a chart snapshot: the two UI locales and Traditional (ADR-0044). */
 const LOCALES = ['zh-CN', 'zh-TW', 'en'] as const;
 
-export const chartSource = /*@m11*/async (app: AppContext, userId: string | null): Promise<ChartSource> =>
+export const chartSource = async (app: AppContext, userId: string | null): Promise<ChartSource> =>
   await settingsDoc(app, userId);
 
-export const chartSettings = /*@m11*/async (app: AppContext, userId: string | null): Promise<ChartSettings> =>
+export const chartSettings = async (app: AppContext, userId: string | null): Promise<ChartSettings> =>
   resolveChartSettings((await settingsDoc(app, userId)).charts);
 
 /**
@@ -103,7 +103,7 @@ export interface ChartSubject {
 export const noonOf = (date: string, tz: string) => zonedTimestamp(`${date}T12:00:00`, tz);
 
 /** Today's date in the owner's zone. */
-export const todayOf = /*@m11*/async (app: AppContext, tz: string) => (await serverNow(app, tz)).slice(0, 10);
+export const todayOf = async (app: AppContext, tz: string) => (await serverNow(app, tz)).slice(0, 10);
 
 /** Every error code has a reason: a code added to `ChartErrorCode` without a row here fails the type check. */
 export const REASON: Record<ChartErrorCode, ChartReason> = {

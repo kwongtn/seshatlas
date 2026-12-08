@@ -61,7 +61,7 @@ export function attachmentView(a: AttachmentRow): AttachmentView {
 }
 
 /** Names of the live entities among `ids` (a trashed entity's name is not shown anywhere). */
-export /*@m11*/async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<Map<string, string>> {
+export async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<Map<string, string>> {
   if (!ids.length) return new Map();
   // scope: names of entity ids of readings the caller already loaded
   return new Map(
@@ -159,7 +159,7 @@ export function followupView(f: typeof followups.$inferSelect): FollowUp {
   };
 }
 
-export /*@m11*/async function acceptedInterpretations(db: Exec, readingId: string): Promise<InterpretationRow[]> {
+export async function acceptedInterpretations(db: Exec, readingId: string): Promise<InterpretationRow[]> {
   return await db.rows(db
     .select()
     .from(interpretations)
@@ -168,7 +168,7 @@ export /*@m11*/async function acceptedInterpretations(db: Exec, readingId: strin
 }
 
 /** Predictions of accepted, non-deleted interpretations (P10). */
-export /*@m11*/async function visiblePredictions(db: Exec, interpretationIds: string[]) {
+export async function visiblePredictions(db: Exec, interpretationIds: string[]) {
   if (!interpretationIds.length) return [];
   return await db.rows(db
     .select()
@@ -182,7 +182,7 @@ export /*@m11*/async function visiblePredictions(db: Exec, interpretationIds: st
     .orderBy(asc(predictions.created_at), asc(predictions.id)));
 }
 
-export /*@m11*/async function readingDetail(
+export async function readingDetail(
   app: AppContext,
   reading: Reading,
   chain: readonly string[],
@@ -269,7 +269,7 @@ export /*@m11*/async function readingDetail(
 }
 
 /** List rows for many readings at once (one query per related table, not per reading). */
-export /*@m11*/async function readingSummaries(
+export async function readingSummaries(
   app: AppContext,
   list: Reading[],
   chain: readonly string[],

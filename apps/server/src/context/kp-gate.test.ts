@@ -87,7 +87,7 @@ const ownerText = async () => {
   const d = await c.ok<EntityCharts>(c.get(`/api/entities/${entityId}/charts?as_of=${AS_OF}`));
   return d.charts.find((x) => x.provider_id === 'kp')?.rendered_text?.en ?? '';
 };
-const storedKp = /*@m11*/async () =>
+const storedKp = async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -264,8 +264,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copyAudits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copyAudits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (language = 'en') =>
   c.post(`/api/entities/${entityId}/charts/copy`, { provider_id: 'kp', language, as_of: AS_OF });
@@ -300,7 +300,7 @@ function expected(k: Case, whole = true) {
   return { present: [...FREE, ...pack, ...WITHHELD], absent: [...PLACED, ...RAW_PLACED] };
 }
 
-it('is in PLACE_GATED, and the owner page stored a snapshot computed WITH the place (the thing the bundle must not serve)', /*@m11*/async () => {
+it('is in PLACE_GATED, and the owner page stored a snapshot computed WITH the place (the thing the bundle must not serve)', async () => {
   expect(PLACE_GATED).toContain('kp');
   const row = (await storedKp())[0];
   expect(row, 'a stored snapshot of the owner page').toBeDefined();

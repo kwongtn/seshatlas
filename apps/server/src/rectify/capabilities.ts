@@ -16,7 +16,7 @@ export interface ComputeAvailability {
   reason: 'operator' | 'person' | null;
 }
 
-export /*@m11*/async function computeAvailable(app: AppContext, userId: string): Promise<ComputeAvailability> {
+export async function computeAvailable(app: AppContext, userId: string): Promise<ComputeAvailability> {
   const operator_enabled = app.config.compute.enabled;
   const person_enabled = ((await settingsDoc(app, userId)).compute ?? DEFAULT_COMPUTE_PERSON).server;
   return {
@@ -28,7 +28,7 @@ export /*@m11*/async function computeAvailable(app: AppContext, userId: string):
 }
 
 export const capabilitiesHandlers = {
-  'GET /api/rectify/capabilities': /*@m11*/async (_i, req) => {
+  'GET /api/rectify/capabilities': async (_i, req) => {
     const userId = uid(req);
     const { available, operator_enabled, person_enabled } = await computeAvailable(req.app, userId);
     const limits = req.app.config.compute;

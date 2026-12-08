@@ -37,16 +37,16 @@ function icsUrl(req: Req, feedId: string | null): string | null {
 }
 
 /** True when exactly one account exists, whatever its status. */
-const soleAccount = /*@m11*/async (app: AppContext) =>
+const soleAccount = async (app: AppContext) =>
   ((await app.db.row(app.db.select({ n: count() }).from(users)))?.n ?? 0) === 1;
 
-/*@m11*/async function row(req: Req) {
+async function row(req: Req) {
   const r = await loadSettings(req.app, uid(req));
   if (!r) throw notFound('Settings');
   return r;
 }
 
-/*@m11*/async function setFeed(req: Req, feedId: string | null) {
+async function setFeed(req: Req, feedId: string | null) {
   const updated_at = await reqNow(req);
   await req.app.db.exec(req.app.db
     .update(settings)
@@ -207,12 +207,12 @@ function keepAbsentGroups(sent: unknown, body: SettingsDoc, stored: SettingsDoc)
 }
 
 export const settingsHandlers = {
-  'GET /api/settings': /*@m11*/async (_i, req) => {
+  'GET /api/settings': async (_i, req) => {
     const r = await row(req);
     return await settingsView(req.app, r, icsUrl(req, r.ics_feed_id));
   },
 
-  'PUT /api/settings': /*@m11*/async ({ body: sent }, req) => {
+  'PUT /api/settings': async ({ body: sent }, req) => {
     const r = await row(req);
     // `backup_*` are the instance's (MU.1): the stored copy may be stale, so compare with the instance's values. A field the
     // body leaves out keeps the instance value; a changed one is an admin's to change.
@@ -255,7 +255,7 @@ export const settingsHandlers = {
     return await settingsView(req.app, { ...r, data: body, updated_at }, icsUrl(req, r.ics_feed_id));
   },
 
-  'GET /api/settings/charts': /*@m11*/async (_i, req) => {
+  'GET /api/settings/charts': async (_i, req) => {
     const d = (await row(req)).data;
     return chartsView(req.app, d.charts, d.method_packs?.active);
   },
@@ -263,7 +263,7 @@ export const settingsHandlers = {
   // Only the keys sent change (ADR-0047, 0054); null clears one. A school, preset or body that the chart-data pack in
   // use does not declare is a 422 with a fixed sentence. A changed option changes the providers' cache keys, so the
   // stored charts are recomputed the next time they are read; nothing is deleted here.
-  'PATCH /api/settings/charts': /*@m11*/async ({ body }, req) => {
+  'PATCH /api/settings/charts': async ({ body }, req) => {
     const r = await row(req);
     const active = r.data.method_packs?.active;
     const problems = chartChoiceProblems(req.app, body, active, '/body');
@@ -277,12 +277,12 @@ export const settingsHandlers = {
     return chartsView(req.app, charts, active);
   },
 
-  'POST /api/settings/ics-feed': /*@m11*/async (_i, req) => {
+  'POST /api/settings/ics-feed': async (_i, req) => {
     await row(req);
     return await setFeed(req, randomHex(16));
   },
 
-  'DELETE /api/settings/ics-feed': /*@m11*/async (_i, req) => {
+  'DELETE /api/settings/ics-feed': async (_i, req) => {
     await row(req);
     return await setFeed(req, null);
   },

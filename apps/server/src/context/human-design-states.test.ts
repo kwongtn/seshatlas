@@ -241,7 +241,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         '\nschools:\n  alt-school:\n    name: { en: "Alt" }\n    source: "test"\n    wheel: default\n    centres: default\n    channels: default\n    type: type-narrow\n    authority: authority-by-type\n    crosses: default\n',
       ),
     );
-  const notImported = /*@m11*/async () =>
+  const notImported = async () =>
     expect(
       await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'human-design-alt'))),
     ).toHaveLength(0);

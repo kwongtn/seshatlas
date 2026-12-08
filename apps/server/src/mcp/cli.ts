@@ -8,7 +8,7 @@ import { newClientId } from '../oauth/crypto.js';
 import { parseScopeParam } from '../oauth/scopes.js';
 import { createLocalToken } from '../oauth/store.js';
 
-export /*@m11*/async function createLocalMcpToken(
+export async function createLocalMcpToken(
   app: AppContext,
   o: { name?: string; days?: number; scopes?: string | undefined; user?: string | undefined } = {},
 ): Promise<{ id: string; token: string }> {

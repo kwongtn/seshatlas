@@ -41,7 +41,7 @@ const NAMES = ['lots', 'patterns', 'parallels'] as const;
 const HEAD = { lots: 'Lots', patterns: 'Aspect patterns', parallels: 'Declination parallels' };
 const tag = async (path = `/api/entities/${f.entityId}/charts?as_of=${AS_OF}`) =>
   (await f.c.get(path)).headers.get('etag') ?? '';
-const stored = /*@m11*/async (entityId = f.entityId) =>
+const stored = async (entityId = f.entityId) =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)

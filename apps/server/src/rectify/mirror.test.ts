@@ -51,14 +51,14 @@ let one = '';
 let three = '';
 
 const day = (weekday: number) => ({ state: 'answered', value: { kind: 'weekday', weekday } });
-const casesOf = /*@m11*/async (s: TestServer) =>
+const casesOf = async (s: TestServer) =>
   await s.ctx.db.rows(s.ctx.db.select().from(rectificationCases).orderBy(asc(rectificationCases.id)));
-const versionsOf = /*@m11*/async (s: TestServer) =>
+const versionsOf = async (s: TestServer) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(rectificationCaseRevisions)
     .orderBy(asc(rectificationCaseRevisions.id)));
-const saveVersion = /*@m11*/async (s: TestServer, id: string, reason: 'leave' | 'manual' | 'adopt', extra = {}) =>
+const saveVersion = async (s: TestServer, id: string, reason: 'leave' | 'manual' | 'adopt', extra = {}) =>
   await s.ctx.db.tx(async (tx) => {
     const row = await caseRow(tx, id);
     if (!row) throw new Error('no such case');
@@ -335,7 +335,7 @@ describe('MRE cases in the mirror', () => {
   });
 
   it('puts no case text in an audit row or a log line', async () => {
-    const audit = /*@m11*/async (s: TestServer) => JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
+    const audit = async (s: TestServer) => JSON.stringify(await s.ctx.db.rows(s.ctx.db.select().from(auditEvents)));
     for (const secret of ['Zebra', 'Quokka', '八字', 'indented', 'marriage'])
       for (const text of [await audit(a), await audit(b), lines.join('')])
         expect([secret, text.includes(secret)]).toEqual([secret, false]);

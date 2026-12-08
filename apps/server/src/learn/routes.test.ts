@@ -86,7 +86,7 @@ interface Problem {
 const codes = (p: { body: Problem }) => (p.body.errors ?? []).map((e) => e.code);
 
 /** Rows in every table: the routes must leave them as they were. */
-/*@m11*/async function rowCounts(): Promise<Record<string, number>> {
+async function rowCounts(): Promise<Record<string, number>> {
   const out: Record<string, number> = {};
   for (const [name, t] of Object.entries(schema))
     if (is(t, SQLiteTable)) out[name] = (await s.ctx.db.row(s.ctx.db.select({ n: count() }).from(t)))?.n ?? -1;
@@ -886,7 +886,7 @@ describe('flow: the items are what the providers return, through the route', () 
     calendar: 'solar' as const,
     location: { lat: 3.139, lon: 101.6869 },
   };
-  const owner = /*@m11*/async () =>
+  const owner = async () =>
     await chartSource(s.ctx, (await s.ctx.db.row(s.ctx.db.select().from(schema.users).limit(1)))?.id ?? null);
   const instants = [
     '2024-02-10T20:15:00+08:00',

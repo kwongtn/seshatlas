@@ -59,7 +59,7 @@ export class Scheduler {
     this.timers = o.timers ?? realTimers;
   }
 
-  /*@m11*/async start(): Promise<void> {
+  async start(): Promise<void> {
     if (this.handle !== null) return;
     this.startedAt = this.app.clock();
     for (const j of JOBS) this.done[j] = await lastScheduledSlot(this.app, j);
@@ -87,7 +87,7 @@ export class Scheduler {
    * at noon must not back up at once); a changed schedule (switched on, moved, other zone) does the
    * same, so a slot the change itself made is never run retroactively. Null before setup.
    */
-  private /*@m11*/async settle() {
+  private async settle() {
     // The schedule is the instance's (MU.1); it runs once any account exists, as it did once any user row existed.
     if (!await hasAnyUser(this.app.db)) return null;
     const s = await instanceDoc(this.app);

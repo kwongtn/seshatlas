@@ -29,7 +29,7 @@ const body = async (res: Response) => ({
   json: (await res.json()) as Record<string, unknown>,
 });
 const tokenOf = (link: string) => link.slice(link.indexOf('=') + 1);
-const resetLinks = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(invites).where(like(invites.id, 'reset.%')));
+const resetLinks = async () => await s.ctx.db.rows(s.ctx.db.select().from(invites).where(like(invites.id, 'reset.%')));
 const auditOf = (c: TestClient) =>
   c.ok<{ items: { action: string; details: Record<string, unknown> }[] }>(
     c.get('/api/audit-events?limit=200'),

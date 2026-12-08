@@ -39,8 +39,8 @@ const copy = (id: string, body: Record<string, unknown> = {}) =>
     as_of: AS_OF,
     ...body,
   });
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const copies = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const copies = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 
 async function setProfile(

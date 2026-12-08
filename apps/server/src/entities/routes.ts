@@ -34,9 +34,9 @@ import {
   reindexReadingsOf,
 } from './store.js';
 
-const liveRow = /*@m11*/async (req: Req, id: string) => await ownEntity(req, id, true);
+const liveRow = async (req: Req, id: string) => await ownEntity(req, id, true);
 
-/*@m11*/async function reloaded(req: Req, id: string) {
+async function reloaded(req: Req, id: string) {
   const row = await entityRow(req.app.db, id);
   if (!row) throw new AppError('INTERNAL');
   return row;
@@ -46,7 +46,7 @@ async function refreshCharts(req: Req, id: string, force = false) {
   return ensureEntitySnapshots(req.app, uid(req), await reloaded(req, id), force);
 }
 
-/*@m11*/async function setDeleted(req: Req, id: string, deleted: boolean) {
+async function setDeleted(req: Req, id: string, deleted: boolean) {
   await ownEntity(req, id);
   const now = await reqNow(req);
   const deleted_at = deleted ? now : null;
@@ -60,7 +60,7 @@ async function refreshCharts(req: Req, id: string, force = false) {
 }
 
 /** A story of a live entity of the caller; `trashed` to reach soft-deleted ones (restore). */
-/*@m11*/async function ownStory(req: Req, id: string, state: 'live' | 'trashed' = 'live') {
+async function ownStory(req: Req, id: string, state: 'live' | 'trashed' = 'live') {
   const s = await req.app.db.row(req.app.db.select().from(entityStories).where(eq(entityStories.id, id)));
   if (!s || (state === 'live') !== (s.deleted_at === null)) throw notFound('Story');
   try {
@@ -73,7 +73,7 @@ async function refreshCharts(req: Req, id: string, force = false) {
   return s;
 }
 
-/*@m11*/async function setStoryDeleted(req: Req, id: string, deleted: boolean) {
+async function setStoryDeleted(req: Req, id: string, deleted: boolean) {
   const s = await ownStory(req, id, deleted ? 'live' : 'trashed');
   const now = await reqNow(req);
   const deleted_at = deleted ? now : null;
@@ -93,7 +93,7 @@ const CITE_POINTER = { pointer: '/body/text_version' };
  * an existing version and a channel; a version that is named must exist in any case, so a record never holds a hash that
  * resolves to nothing.
  */
-/*@m11*/async function citedText(req: Req, row: EntityRow, body: RecordConsent) {
+async function citedText(req: Req, row: EntityRow, body: RecordConsent) {
   const required =
     (await settingsDoc(req.app, uid(req))).professional?.enabled === true &&
     row.is_client &&
@@ -114,9 +114,9 @@ const CITE_POINTER = { pointer: '/body/text_version' };
 }
 
 export const entityHandlers = {
-  'GET /api/entities': /*@m11*/async ({ query }, req) => await listEntities(req.app, uid(req), query),
+  'GET /api/entities': async ({ query }, req) => await listEntities(req.app, uid(req), query),
 
-  'GET /api/entity-suggestions': /*@m11*/async ({ query }, req) => await suggestEntities(req.app, uid(req), query),
+  'GET /api/entity-suggestions': async ({ query }, req) => await suggestEntities(req.app, uid(req), query),
 
   'POST /api/entities': async ({ body }, req) => {
     const id = await createEntity(req.app, uid(req), body);
@@ -142,14 +142,14 @@ export const entityHandlers = {
     return await entityView(req.app.db, await reloaded(req, params.id), req.app.config.fieldKey);
   },
 
-  'DELETE /api/entities/:id': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, true),
-  'POST /api/entities/:id/restore': /*@m11*/async ({ params }, req) => await setDeleted(req, params.id, false),
+  'DELETE /api/entities/:id': async ({ params }, req) => await setDeleted(req, params.id, true),
+  'POST /api/entities/:id/restore': async ({ params }, req) => await setDeleted(req, params.id, false),
   'POST /api/entities/:id/purge': ({ params, body }, req) => purgeEntity(req, params.id, body),
-  'POST /api/entities/:id/purge-preview': /*@m11*/async ({ params, body }, req) =>
+  'POST /api/entities/:id/purge-preview': async ({ params, body }, req) =>
     await previewPurge(req, params.id, body.scrub),
   'GET /api/entities/:id/export': ({ params }, req) => exportEntity(req, params.id),
 
-  'POST /api/entities/:id/stories': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/entities/:id/stories': async ({ params, body }, req) => {
     await liveRow(req, params.id);
     const now = await reqNow(req);
     const row = {
@@ -169,7 +169,7 @@ export const entityHandlers = {
     return storyView(row);
   },
 
-  'PATCH /api/stories/:id': /*@m11*/async ({ params, body }, req) => {
+  'PATCH /api/stories/:id': async ({ params, body }, req) => {
     const s = await ownStory(req, params.id);
     const now = await reqNow(req);
     const next = {
@@ -188,10 +188,10 @@ export const entityHandlers = {
     return storyView(next);
   },
 
-  'DELETE /api/stories/:id': /*@m11*/async ({ params }, req) => await setStoryDeleted(req, params.id, true),
-  'POST /api/stories/:id/restore': /*@m11*/async ({ params }, req) => await setStoryDeleted(req, params.id, false),
+  'DELETE /api/stories/:id': async ({ params }, req) => await setStoryDeleted(req, params.id, true),
+  'POST /api/stories/:id/restore': async ({ params }, req) => await setStoryDeleted(req, params.id, false),
 
-  'PUT /api/entities/:id/links': /*@m11*/async ({ params, body }, req) => {
+  'PUT /api/entities/:id/links': async ({ params, body }, req) => {
     const row = await liveRow(req, params.id);
     const seen = new Set<string>();
     const links = body.links.filter((l) => {
@@ -240,7 +240,7 @@ export const entityHandlers = {
     return await entityView(req.app.db, await reloaded(req, row.id), req.app.config.fieldKey);
   },
 
-  'POST /api/entities/:id/consent': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/entities/:id/consent': async ({ params, body }, req) => {
     const row = await liveRow(req, params.id);
     // SPEC §13: a client's floor is pseudonymize; the bundle gate enforces it, so never store less.
     if (row.is_client && body.redaction_min === 'none')

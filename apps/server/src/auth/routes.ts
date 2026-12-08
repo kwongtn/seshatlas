@@ -24,7 +24,7 @@ import { hashPassphrase, verifyDummy, verifyPassphrase } from './passphrase.js';
 import { csrfToken, endSession, revokeOtherSessions, startSession } from './session.js';
 import { checkSetupCode, setupCodeRequired } from './setup.js';
 
-export /*@m11*/async function sessionInfo(req: Req): Promise<SessionInfo> {
+export async function sessionInfo(req: Req): Promise<SessionInfo> {
   const { app } = req;
   if (!await hasPassphrase(app.db))
     return {
@@ -140,7 +140,7 @@ export async function createUser(
 }
 
 export const authHandlers = {
-  'GET /api/session': /*@m11*/async (_i, req) => await sessionInfo(req),
+  'GET /api/session': async (_i, req) => await sessionInfo(req),
 
   'POST /api/setup': async ({ body }, req) => {
     if (await hasPassphrase(req.app.db)) throw new AppError('SETUP_ALREADY_DONE');
@@ -218,7 +218,7 @@ export const authHandlers = {
     return await sessionInfo(req);
   },
 
-  'POST /api/logout': /*@m11*/async (_i, req) => {
+  'POST /api/logout': async (_i, req) => {
     await endSession(req);
     // Photos may sit in the browser's HTTP cache (S7); where supported, drop them with the session.
     req.c.header('clear-site-data', '"cache"');

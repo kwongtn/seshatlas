@@ -23,7 +23,7 @@ export function slugUsername(name: string): string {
 }
 
 /** `base`, else `base-2`, `base-3`, ...: the first whose key nobody holds (the unique index stays the last word). */
-export /*@m11*/async function freeUsername(db: Exec, base: string): Promise<string> {
+export async function freeUsername(db: Exec, base: string): Promise<string> {
   for (let n = 1; ; n++) {
     const suffix = n === 1 ? '' : `-${n}`;
     const name = base.slice(0, 32 - suffix.length) + suffix;
@@ -33,7 +33,7 @@ export /*@m11*/async function freeUsername(db: Exec, base: string): Promise<stri
 }
 
 /** The folded, valid username, or USERNAME_INVALID; USERNAME_TAKEN when another account holds it (`exceptId` is the account itself). */
-export /*@m11*/async function checkUsername(db: Exec, raw: string, exceptId?: string): Promise<string> {
+export async function checkUsername(db: Exec, raw: string, exceptId?: string): Promise<string> {
   const username = foldUsername(raw);
   if (!isUsername(username))
     throw new AppError('USERNAME_INVALID', {
@@ -55,11 +55,11 @@ const loginRows = (app: AppContext) =>
     .orderBy(asc(users.created_at), asc(users.id));
 
 /** The accounts that can log in: active, with a passphrase. One predicate for the login path and `username_required`. */
-export const loginAccounts = /*@m11*/async (app: AppContext): Promise<Account[]> =>
+export const loginAccounts = async (app: AppContext): Promise<Account[]> =>
   await app.db.rows(loginRows(app));
 
 /** True once any account holds a passphrase (any status): from then on setup is closed. */
-export /*@m11*/async function hasPassphrase(db: Exec): Promise<boolean> {
+export async function hasPassphrase(db: Exec): Promise<boolean> {
   return (
     ((await db.row(db.select({ n: count() }).from(users).where(isNotNull(users.passphrase_hash))))?.n ?? 0) >
     0
@@ -67,12 +67,12 @@ export /*@m11*/async function hasPassphrase(db: Exec): Promise<boolean> {
 }
 
 /** True when any account row exists, set up or not (a mirror import leaves one with no passphrase). */
-export /*@m11*/async function hasAnyUser(db: Exec): Promise<boolean> {
+export async function hasAnyUser(db: Exec): Promise<boolean> {
   return ((await db.row(db.select({ n: count() }).from(users)))?.n ?? 0) > 0;
 }
 
 /** The ids of the active accounts, oldest first: the loop of the jobs that run once per person. */
-export /*@m11*/async function activeUserIds(app: AppContext): Promise<string[]> {
+export async function activeUserIds(app: AppContext): Promise<string[]> {
   return (await app.db.rows(app.db
     .select({ id: users.id })
     .from(users)
@@ -82,7 +82,7 @@ export /*@m11*/async function activeUserIds(app: AppContext): Promise<string[]> 
 }
 
 /** The account that holds this username (any status), looked up by its folded key. */
-export /*@m11*/async function accountByUsername(app: AppContext, raw: string): Promise<Account | undefined> {
+export async function accountByUsername(app: AppContext, raw: string): Promise<Account | undefined> {
   return await app.db.row(app.db
     .select()
     .from(users)
@@ -93,7 +93,7 @@ export /*@m11*/async function accountByUsername(app: AppContext, raw: string): P
  * The account an offline command acts for: the one named with `--user`, else the only account that can log in.
  * Errors are plain sentences for the person at the terminal.
  */
-export /*@m11*/async function resolveAccount(app: AppContext, username?: string): Promise<Account> {
+export async function resolveAccount(app: AppContext, username?: string): Promise<Account> {
   const accounts = await loginAccounts(app);
   if (username !== undefined) {
     const named = accounts.find((a) => a.username_key === foldUsername(username));
@@ -111,7 +111,7 @@ export /*@m11*/async function resolveAccount(app: AppContext, username?: string)
  * The last active admin cannot be demoted, disabled or deleted. MU.2 calls this before it changes a role or a status;
  * nothing else may leave an instance with nobody to run it.
  */
-export /*@m11*/async function assertNotLastAdmin(db: Exec, userId: string): Promise<void> {
+export async function assertNotLastAdmin(db: Exec, userId: string): Promise<void> {
   const me = await db.row(db
     .select({ role: users.role, status: users.status })
     .from(users)
@@ -126,7 +126,7 @@ export /*@m11*/async function assertNotLastAdmin(db: Exec, userId: string): Prom
 }
 
 /** Creates the instance row (first writer wins) from the first account's choices; a no-op when it exists. */
-export /*@m11*/async function ensureInstanceRow(
+export async function ensureInstanceRow(
   db: Exec,
   app: AppContext,
   seed: {
@@ -159,7 +159,7 @@ export /*@m11*/async function ensureInstanceRow(
  * At startup, next to `prepareSetup`: gives every account without a username one (the slug of its display name, made
  * unique with a number), and creates the instance row from the first account's settings when it is missing.
  */
-export /*@m11*/async function bootAccounts(app: AppContext): Promise<void> {
+export async function bootAccounts(app: AppContext): Promise<void> {
   await app.db.tx(async (tx) => {
     const nameless = await tx.rows(tx
       .select({ id: users.id })

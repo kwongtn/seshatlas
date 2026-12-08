@@ -15,7 +15,7 @@ export interface AuditInput {
   details?: JsonObject;
 }
 
-export /*@m11*/async function recordAudit(app: AppContext, db: Exec, e: AuditInput): Promise<string> {
+export async function recordAudit(app: AppContext, db: Exec, e: AuditInput): Promise<string> {
   const id = newId();
   await db.exec(db.insert(auditEvents)
     .values({

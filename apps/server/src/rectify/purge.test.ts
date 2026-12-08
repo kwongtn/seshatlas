@@ -65,7 +65,7 @@ function answers(name: string): AnswersMap {
   });
 }
 
-/*@m11*/async function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name: string }) {
+async function addCase(over: Partial<typeof rectificationCases.$inferInsert> & { name: string }) {
   const { name, ...rest } = over;
   const owner = await db().row(db().select().from(users));
   if (!owner) throw new Error('no owner');
@@ -111,12 +111,12 @@ function answers(name: string): AnswersMap {
     }));
   return id;
 }
-const row = /*@m11*/async (id: string) => {
+const row = async (id: string) => {
   const r = await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
   if (!r) throw new Error('case is gone');
   return r;
 };
-const snapshot = /*@m11*/async (id: string) =>
+const snapshot = async (id: string) =>
   (await db().row(db()
     .select()
     .from(rectificationCaseRevisions)

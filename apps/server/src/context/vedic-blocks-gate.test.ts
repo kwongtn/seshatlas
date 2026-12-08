@@ -202,8 +202,8 @@ async function configure(k: Case) {
   );
 }
 
-const records = /*@m11*/async () => await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords));
-const copyAudits = /*@m11*/async () =>
+const records = async () => await f.s.ctx.db.rows(f.s.ctx.db.select().from(exportRecords));
+const copyAudits = async () =>
   await f.s.ctx.db.rows(f.s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_copy')));
 const copy = (language = 'en') =>
   f.c.post(`/api/entities/${f.entityId}/charts/copy`, {
@@ -228,7 +228,7 @@ const variables = () =>
       template_draft: { blocks: [f.blockId] },
     }),
   );
-const storedVedic = /*@m11*/async () =>
+const storedVedic = async () =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)

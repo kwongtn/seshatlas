@@ -87,10 +87,10 @@ const caseFor = (entity_id: string | null) =>
   );
 const adopt = (id: string, o: object = {}) => c.post(`${BASE}/${id}/adopt`, adoptBody(o));
 const undo = (id: string) => c.post(`${BASE}/${id}/adopt/undo`);
-const birthOf = /*@m11*/async (id: string) => (await entityRow(db(), id))?.birth ?? null;
-const rawCase = /*@m11*/async (id: string) =>
+const birthOf = async (id: string) => (await entityRow(db(), id))?.birth ?? null;
+const rawCase = async (id: string) =>
   await db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
-const revisionsOf = /*@m11*/async (id: string) =>
+const revisionsOf = async (id: string) =>
   await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)

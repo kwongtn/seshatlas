@@ -62,7 +62,7 @@ beforeAll(async () => {
 }, 90_000);
 afterAll(() => f.close());
 
-const stored = /*@m11*/async () =>
+const stored = async () =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)

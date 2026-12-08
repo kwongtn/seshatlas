@@ -52,7 +52,7 @@ export function storyView(s: typeof entityStories.$inferSelect): EntityStoryView
   };
 }
 
-export /*@m11*/async function consentState(db: Exec, row: EntityRow): Promise<EntityConsentState> {
+export async function consentState(db: Exec, row: EntityRow): Promise<EntityConsentState> {
   const history = (await db.rows(db
     .select()
     .from(consentRecords)
@@ -78,7 +78,7 @@ export /*@m11*/async function consentState(db: Exec, row: EntityRow): Promise<En
   };
 }
 
-/*@m11*/async function related(db: Exec, id: string): Promise<EntityDetail['related']> {
+async function related(db: Exec, id: string): Promise<EntityDetail['related']> {
   const rows = await db.rows(db
     .select({
       source: entityLinks.entity_id,
@@ -116,7 +116,7 @@ export /*@m11*/async function consentState(db: Exec, row: EntityRow): Promise<En
   });
 }
 
-/*@m11*/async function leftSystem(db: Exec, userId: string, id: string): Promise<EntityDetail['left_system']> {
+async function leftSystem(db: Exec, userId: string, id: string): Promise<EntityDetail['left_system']> {
   const exports = (await db.rows(db
     .select()
     .from(exportRecords)

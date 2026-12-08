@@ -124,8 +124,8 @@ const exportBody = (chart: Kind, over: Over = {}) => ({
 });
 const send = (id: string, chart: Kind, over: Over = {}) =>
   c.post(`/api/entities/${id}/charts/export`, exportBody(chart, over));
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 async function setProfile(
@@ -1176,7 +1176,7 @@ describe('the export-privacy matrix', () => {
     }
   });
 
-  it('every file the matrix let out is closed and carries no person, and the records hold none of it', /*@m11*/async () => {
+  it('every file the matrix let out is closed and carries no person, and the records hold none of it', async () => {
     expect(allowed.length).toBeGreaterThan(40);
     expect(allowedOutlined.length).toBe(allowed.length);
     expect(pngs).toBe(allowed.length);

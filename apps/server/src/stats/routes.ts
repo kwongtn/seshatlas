@@ -38,7 +38,7 @@ interface ReadingRow {
 const json = <T>(s: string | null): T | null => (s === null ? null : (JSON.parse(s) as T));
 
 /** Every live reading matching the filter, as core's statistics take it. */
-export /*@m11*/async function statsReadings(
+export async function statsReadings(
   app: AppContext,
   userId: string,
   q: Query,
@@ -190,7 +190,7 @@ function cached<T>(f: (key: string) => T): (key: string) => T {
 }
 
 /** Deck data plus the resolved `correspondences.element` (base meanings, overlays, personal). */
-/*@m11*/async function statsCard(
+async function statsCard(
   app: AppContext,
   userId: string,
   deck: Installed<LoadedDeck>,
@@ -225,7 +225,7 @@ function gridCells(app: AppContext, spreadRef: string) {
 }
 
 export const statsHandlers = {
-  'GET /api/stats': /*@m11*/async ({ query }, req) => {
+  'GET /api/stats': async ({ query }, req) => {
     const filter: StatsFilter = {
       method: query.method,
       deck: query.deck,

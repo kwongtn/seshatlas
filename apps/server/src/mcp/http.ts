@@ -77,7 +77,7 @@ export function originAllowed(app: AppContext, origin: string | undefined, own: 
 
 export function mountMcp(web: Hono, app: AppContext): void {
   const handler = createMcpHandler(
-    /*@m11*/async (ctx) => {
+    async (ctx) => {
       const p = ctx.authInfo?.extra?.principal as Principal | undefined;
       if (!p) throw new Error('unauthenticated request reached the MCP factory');
       return await buildMcpServer(app, p);

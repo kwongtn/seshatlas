@@ -51,7 +51,7 @@ beforeEach(async () => {
 afterEach(() => s.close());
 
 describe('usernames are folded and unique', () => {
-  it('the first account got the slug of its display name', /*@m11*/async () => {
+  it('the first account got the slug of its display name', async () => {
     expect(await s.ctx.db.row(s.ctx.db.select().from(users))).toMatchObject({
       username: 'ada',
       username_key: 'ada',
@@ -60,7 +60,7 @@ describe('usernames are folded and unique', () => {
     });
   });
 
-  it('freeUsername numbers a taken name and keeps within 32 characters', /*@m11*/async () => {
+  it('freeUsername numbers a taken name and keeps within 32 characters', async () => {
     expect(await freeUsername(s.ctx.db, 'ada')).toBe('ada-2');
     expect(await freeUsername(s.ctx.db, 'bea')).toBe('bea');
     const long = 'y'.repeat(32);
@@ -70,7 +70,7 @@ describe('usernames are folded and unique', () => {
     expect(next.endsWith('-2')).toBe(true);
   });
 
-  it('checkUsername folds, validates and refuses a taken name whatever its case', /*@m11*/async () => {
+  it('checkUsername folds, validates and refuses a taken name whatever its case', async () => {
     expect(await checkUsername(s.ctx.db, '  Bea.One ')).toBe('bea.one');
     for (const bad of ['', 'ab', 'has space', 'x'.repeat(33), 'añb']) {
       let e: unknown;
@@ -133,21 +133,21 @@ describe('bootAccounts', () => {
     ).toEqual(['ada', 'bea', 'bea-2']);
   });
 
-  it('is idempotent and never renames an account that has a username', /*@m11*/async () => {
+  it('is idempotent and never renames an account that has a username', async () => {
     const before = await s.ctx.db.rows(s.ctx.db.select().from(users));
     await bootAccounts(s.ctx);
     await bootAccounts(s.ctx);
     expect(await s.ctx.db.rows(s.ctx.db.select().from(users))).toEqual(before);
   });
 
-  it('falls back to "owner" for a name with no usable letters', /*@m11*/async () => {
+  it('falls back to "owner" for a name with no usable letters', async () => {
     sqliteClient(s.ctx.db).prepare('UPDATE users SET username = NULL, username_key = NULL').run();
     sqliteClient(s.ctx.db).prepare("UPDATE settings SET data = json_set(data, '$.name', '李明')").run();
     await bootAccounts(s.ctx);
     expect((await s.ctx.db.row(s.ctx.db.select().from(users)))?.username).toBe('owner');
   });
 
-  it('creates the instance row from the first account, once', /*@m11*/async () => {
+  it('creates the instance row from the first account, once', async () => {
     await s.ctx.db.exec(s.ctx.db.delete(instanceSettings));
     sqliteClient(s.ctx.db)
       .prepare(
@@ -189,7 +189,7 @@ describe('an instance written by the previous build (migration 0013)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'seshatlas-accounts-'));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  it('boots into an active admin with a username and an instance row built from its settings', /*@m11*/async () => {
+  it('boots into an active admin with a username and an instance row built from its settings', async () => {
     // 1. the database as 0013 left it, with the owner the old build had made
     const old = join(dir, 'm13');
     cpSync(migrationsDir(), old, { recursive: true });
@@ -279,7 +279,7 @@ describe('the last administrator', () => {
 });
 
 describe('resolveAccount (seshatctl mcp token --user)', () => {
-  it('is the only account that can log in when --user is left out', /*@m11*/async () => {
+  it('is the only account that can log in when --user is left out', async () => {
     expect((await resolveAccount(s.ctx)).username).toBe('ada');
     expect((await createLocalMcpToken(s.ctx)).token).toMatch(/^slp_/);
   });

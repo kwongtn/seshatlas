@@ -112,9 +112,9 @@ async function scene(name: string, who: string) {
 const db = () => s.ctx.db;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });
-const stored = /*@m11*/async (id: string) =>
+const stored = async (id: string) =>
   (await db().row(db().select({ c: entities.client }).from(entities).where(eq(entities.id, id))))?.c;
-const frozen = /*@m11*/async (id: string) =>
+const frozen = async (id: string) =>
   (await db().row(db().select({ c: reports.content }).from(reports).where(eq(reports.id, id))))?.c;
 
 /** Every value of every table, as text. */

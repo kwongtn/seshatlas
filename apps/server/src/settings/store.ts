@@ -49,7 +49,7 @@ export function defaultSettings(
   });
 }
 
-export /*@m11*/async function loadSettings(app: AppContext, userId: string) {
+export async function loadSettings(app: AppContext, userId: string) {
   return await app.db.row(app.db.select().from(settings).where(eq(settings.user_id, userId)));
 }
 
@@ -71,7 +71,7 @@ export const redactsUnlinkedNames = (doc: Pick<SettingsDoc, 'redaction_options'>
   doc.redaction_options.redact_unlinked_names !== false;
 
 /** The user's settings document, or the configured defaults before setup. */
-export /*@m11*/async function settingsDoc(app: AppContext, userId: string | null): Promise<SettingsDoc> {
+export async function settingsDoc(app: AppContext, userId: string | null): Promise<SettingsDoc> {
   const row = userId ? await loadSettings(app, userId) : undefined;
   return row
     ? withDefaults(row.data)
@@ -83,7 +83,7 @@ export /*@m11*/async function settingsDoc(app: AppContext, userId: string | null
  * then English, then `deckLocales[0]`. The stored `locale_chain` is not read. Deck-bound text is
  * completed with `withDeckLocale` where the deck is known.
  */
-export /*@m11*/async function localeChain(
+export async function localeChain(
   app: AppContext,
   userId: string | null,
   deckLocales?: readonly string[],
@@ -96,7 +96,7 @@ export /*@m11*/async function localeChain(
   });
 }
 
-export /*@m11*/async function settingsView(
+export async function settingsView(
   app: AppContext,
   row: NonNullable<Awaited<ReturnType<typeof loadSettings>>>,
   icsUrl: string | null,

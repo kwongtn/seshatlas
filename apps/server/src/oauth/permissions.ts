@@ -41,7 +41,7 @@ const sorted = (scopes: readonly string[]): GrantableScope[] =>
   [...new Set(scopes)].filter(isGrantable).sort();
 
 /** Adds scopes to what an app has asked for so far (the overview's "asked for"). */
-export /*@m11*/async function noteRequested(db: Exec, clientId: string, scopes: readonly string[]): Promise<void> {
+export async function noteRequested(db: Exec, clientId: string, scopes: readonly string[]): Promise<void> {
   // scope: by client id of a verified principal or of an authorization request; not user data until approved (MU.4)
   const row = await db.row(db
     .select({ r: oauthClients.requested_scopes })
@@ -60,7 +60,7 @@ export /*@m11*/async function noteRequested(db: Exec, clientId: string, scopes: 
  * A call was refused: `missing` are the scopes the app lacked. Upserts the request unless the owner muted it,
  * and never throws into the refusal path. Returns nothing: the caller refuses either way.
  */
-export /*@m11*/async function recordPermissionRequest(
+export async function recordPermissionRequest(
   app: AppContext,
   clientId: string,
   tool: string,
@@ -148,7 +148,7 @@ export /*@m11*/async function recordPermissionRequest(
 }
 
 /** A successful call used these scopes: the overview's last use and call count. */
-export /*@m11*/async function recordScopeUse(app: AppContext, clientId: string, scopes: readonly string[]): Promise<void> {
+export async function recordScopeUse(app: AppContext, clientId: string, scopes: readonly string[]): Promise<void> {
   const now = app.clock();
   for (const scope of sorted(scopes))
     await app.db.exec(app.db
@@ -163,7 +163,7 @@ export /*@m11*/async function recordScopeUse(app: AppContext, clientId: string, 
 // ---- owner side ----
 
 /** Requests of approved apps of this owner that have not expired; `sweep` also deletes the expired rows. */
-/*@m11*/async function liveRows(app: AppContext, userId: string, pendingOnly: boolean, sweep = true) {
+async function liveRows(app: AppContext, userId: string, pendingOnly: boolean, sweep = true) {
   const now = app.clock();
   if (sweep) await app.db.exec(app.db.delete(permissionRequests).where(lte(permissionRequests.expires_ms, now)));
   return await app.db.rows(app.db
@@ -182,12 +182,12 @@ export /*@m11*/async function recordScopeUse(app: AppContext, clientId: string, 
 }
 
 /** The badge: read on every session summary, so it never writes. */
-export /*@m11*/async function permissionRequestCount(app: AppContext, userId: string): Promise<number> {
+export async function permissionRequestCount(app: AppContext, userId: string): Promise<number> {
   return (await liveRows(app, userId, true, false)).length;
 }
 
-/*@m11*/async function view(app: AppContext, r: RequestRow, c: ClientRow): Promise<PermissionRequestView> {
-  const at = /*@m11*/async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
+async function view(app: AppContext, r: RequestRow, c: ClientRow): Promise<PermissionRequestView> {
+  const at = async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
   const scopes = sorted(r.scopes);
   return {
     id: r.id,
@@ -206,7 +206,7 @@ export /*@m11*/async function permissionRequestCount(app: AppContext, userId: st
   };
 }
 
-export const listPermissionRequests = /*@m11*/async (
+export const listPermissionRequests = async (
   app: AppContext,
   userId: string,
   status: 'pending' | 'all',
@@ -214,14 +214,14 @@ export const listPermissionRequests = /*@m11*/async (
   await Promise.all((await liveRows(app, userId, status === 'pending')).map(({ r, c }) => view(app, r, c)));
 
 /** A row of this owner's approved app, or a 404 (an unknown id and someone else's are the same). */
-/*@m11*/async function ownRow(app: AppContext, userId: string, id: string) {
+async function ownRow(app: AppContext, userId: string, id: string) {
   const hit = (await liveRows(app, userId, false)).find((x) => x.r.id === id);
   if (!hit) throw new AppError('NOT_FOUND', { detail: 'Permission request not found' });
   return hit;
 }
 
 /** Marks every pending row of the client whose scopes the grant now covers as granted. */
-export /*@m11*/async function settleRequests(
+export async function settleRequests(
   app: AppContext,
   db: Exec,
   clientId: string,
@@ -245,7 +245,7 @@ export /*@m11*/async function settleRequests(
       ));
 }
 
-export /*@m11*/async function denyPermissionRequest(
+export async function denyPermissionRequest(
   app: AppContext,
   userId: string,
   id: string,
@@ -269,7 +269,7 @@ export /*@m11*/async function denyPermissionRequest(
  * grants, so the token it already holds works on its next call without a new authorization, and settles the
  * permission requests the new scopes cover. A token can never hold more than the client does.
  */
-export /*@m11*/async function setClientScopes(
+export async function setClientScopes(
   app: AppContext,
   db: Exec,
   clientId: string,
@@ -315,7 +315,7 @@ export /*@m11*/async function setClientScopes(
   return { added, removed };
 }
 
-export /*@m11*/async function grantPermissionRequest(
+export async function grantPermissionRequest(
   app: AppContext,
   db: Exec,
   userId: string,
@@ -353,8 +353,8 @@ export /*@m11*/async function grantPermissionRequest(
 
 // ---- the overview ----
 
-export /*@m11*/async function appPermissions(app: AppContext, c: ClientRow): Promise<AppPermission[]> {
-  const at = /*@m11*/async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
+export async function appPermissions(app: AppContext, c: ClientRow): Promise<AppPermission[]> {
+  const at = async (ms: number) => toOffsetTimestamp(ms, await userTz(app, c.user_id));
   const now = app.clock();
   const granted = new Set(knownScopes(c.scopes));
   const asked = new Set(knownScopes(c.requested_scopes));
@@ -396,7 +396,7 @@ export /*@m11*/async function appPermissions(app: AppContext, c: ClientRow): Pro
   }));
 }
 
-export /*@m11*/async function permissionsOverview(
+export async function permissionsOverview(
   app: AppContext,
   userId: string,
   defaults: readonly GrantableScope[],

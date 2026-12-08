@@ -85,9 +85,9 @@ afterAll(async () => {
 });
 
 const create = (c: TestClient, body: object) => c.ok<CaseView>(c.post(BASE, body), 201);
-const rawCase = /*@m11*/async (s: TestServer, id: string) =>
+const rawCase = async (s: TestServer, id: string) =>
   await s.ctx.db.row(s.ctx.db.select().from(rectificationCases).where(eq(rectificationCases.id, id)));
-const rectifyAudit = /*@m11*/async (s: TestServer) =>
+const rectifyAudit = async (s: TestServer) =>
   (await s.ctx.db.rows(s.ctx.db
     .select()
     .from(auditEvents)))

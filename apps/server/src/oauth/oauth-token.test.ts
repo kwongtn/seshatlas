@@ -37,7 +37,7 @@ const tokens = async (res: Response) => {
   expect(res.status).toBe(200);
   return (await res.json()) as Tokens;
 };
-const valid = /*@m11*/async (access: string) => await verifyBearer(srv.ctx, access, RESOURCE) !== undefined;
+const valid = async (access: string) => await verifyBearer(srv.ctx, access, RESOURCE) !== undefined;
 const count = (sql: string, ...args: unknown[]) =>
   (dbAll<{ n: number }>(srv, sql, ...args)[0] as { n: number }).n;
 const actions = () =>

@@ -83,7 +83,7 @@ export async function assertDiskRoom(app: AppContext): Promise<void> {
  * limit: its own `quota_bytes`, else the instance default, else none. Counts row bytes, not files, so it does not depend on
  * whether another account holds the same photo (T14).
  */
-export /*@m11*/async function assertQuota(app: AppContext, userId: string, adding: number): Promise<void> {
+export async function assertQuota(app: AppContext, userId: string, adding: number): Promise<void> {
   const own = (await app.db.row(app.db
     .select({ q: users.quota_bytes })
     .from(users)

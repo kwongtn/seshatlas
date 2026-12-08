@@ -329,7 +329,7 @@ describe('OPTION_INVALID, SCHOOL_UNKNOWN and CHART_DATA_INVALID', () => {
         '\nschools:\n  alt-school:\n    name: { en: "Alt" }\n    source: "test"\n    table: default\n',
       ),
     );
-  const notImported = /*@m11*/async () =>
+  const notImported = async () =>
     expect(await s.ctx.db.rows(s.ctx.db.select().from(packs).where(eq(packs.pack_id, 'kp-alt')))).toHaveLength(0);
   let person: EntityView;
   beforeAll(async () => {

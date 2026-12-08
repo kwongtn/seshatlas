@@ -182,7 +182,7 @@ describe('GET /api/entities/:id/audit', () => {
     const other = await client('Audit Other', 12, '2026-10-01T09:00:00+08:00');
     const r = await reading({ querent: { type: 'entity', id: cl.id } });
     const user = owner();
-    const rec = /*@m11*/async (id: string, ids: string[], destination: string, at: string, readingId?: string) =>
+    const rec = async (id: string, ids: string[], destination: string, at: string, readingId?: string) =>
       await db().exec(db()
         .insert(exportRecords)
         .values({
@@ -200,7 +200,7 @@ describe('GET /api/entities/:id/audit', () => {
           chart_ref: null,
           created_at: at,
         }));
-    const event = /*@m11*/async (
+    const event = async (
       action: string,
       at: string,
       target: string | null,

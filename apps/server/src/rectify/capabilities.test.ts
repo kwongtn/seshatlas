@@ -29,7 +29,7 @@ async function put(c: TestClient, over: Record<string, unknown> = {}, without: s
   for (const k of without) delete body[k];
   return c.put('/api/settings', { ...body, ...over });
 }
-const userId = /*@m11*/async (s: TestServer) => {
+const userId = async (s: TestServer) => {
   const row = await s.ctx.db.row(s.ctx.db.select().from(users));
   if (!row) throw new Error('no user');
   return row.id;

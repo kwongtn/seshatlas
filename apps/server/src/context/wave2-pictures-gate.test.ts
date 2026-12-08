@@ -146,7 +146,7 @@ async function mk(over: Record<string, unknown> = {}): Promise<string> {
     )
   ).id;
 }
-const stored = /*@m11*/async (provider: string, id = entityId) =>
+const stored = async (provider: string, id = entityId) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -290,8 +290,8 @@ async function configure(
 const setDay = (day_begins: 'midnight' | 'sunset') =>
   c.ok(c.patch('/api/settings/charts', { hebrew: { day_begins } }));
 
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -808,7 +808,7 @@ describe('the Hebrew year: the provider is place-gated under `sunset`, and only 
 
 describe('a snapshot stored before rounds R-5a2 and R-3b3 is not served: the file is made from a chart computed afresh', () => {
   /** Rewrites the stored payload of a provider (the snapshot keeps its version and its input hash, so it is "current"). */
-  /*@m11*/async function rewrite(provider: string, change: (payload: Record<string, unknown>) => unknown) {
+  async function rewrite(provider: string, change: (payload: Record<string, unknown>) => unknown) {
     for (const row of await stored(provider))
       await s.ctx.db.exec(s.ctx.db
         .update(contextSnapshots)
@@ -834,7 +834,7 @@ describe('a snapshot stored before rounds R-5a2 and R-3b3 is not served: the fil
       hebrew: (await stored('hebrew'))[0]?.payload,
     };
   });
-  afterEach(/*@m11*/async () => {
+  afterEach(async () => {
     // Put the stored rows back as the owner page wrote them.
     await rewrite('vedic', () => structuredClone(originals.vedic));
     await rewrite('hebrew', () => structuredClone(originals.hebrew));
@@ -1098,9 +1098,9 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the families `vedic` and `cycles`', () => {
-  const userId = /*@m11*/async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
-  /*@m11*/async function forceStyles(styles: Record<string, string>) {
+  async function forceStyles(styles: Record<string, string>) {
     const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
     await s.ctx.db.exec(s.ctx.db
       .update(settings)

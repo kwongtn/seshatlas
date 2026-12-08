@@ -219,7 +219,7 @@ export async function addPending(
 }
 
 /** An interpretation row written straight into the database (for caps and old data). */
-export /*@m11*/async function insertInterpretation(
+export async function insertInterpretation(
   srv: TestServer,
   o: {
     reading_id: string;

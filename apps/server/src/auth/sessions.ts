@@ -20,7 +20,7 @@ export const publicSessionId = (app: AppContext, tokenHash: string): string =>
     .slice(0, 32);
 
 export const sessionHandlers = {
-  'GET /api/sessions': /*@m11*/async (_i, req) => {
+  'GET /api/sessions': async (_i, req) => {
     const { app } = req;
     const now = app.clock();
     // Expired rows linger until someone presents their cookie; do not list them (and sweep them here).
@@ -46,7 +46,7 @@ export const sessionHandlers = {
     return { items };
   },
 
-  'DELETE /api/sessions/:id': /*@m11*/async ({ params }, req) => {
+  'DELETE /api/sessions/:id': async ({ params }, req) => {
     const { app } = req;
     const mine = await app.db.rows(app.db
       .select()
@@ -68,7 +68,7 @@ export const sessionHandlers = {
     return { id: params.id };
   },
 
-  'POST /api/sessions/revoke-others': /*@m11*/async (_i, req) => {
+  'POST /api/sessions/revoke-others': async (_i, req) => {
     const revoked = await revokeOtherSessions(req);
     await audit(req.app, {
       userId: uid(req),

@@ -77,7 +77,7 @@ const validate = (bytes: Uint8Array, c = admin) => post(c, '/api/glyph-sets/vali
 const install = (bytes: Uint8Array, fields: Record<string, string> = { ack: 'true' }, c = admin) =>
   post(c, '/api/glyph-sets', bytes, fields);
 
-const audit = /*@m11*/async () =>
+const audit = async () =>
   (await s.ctx.db.rows(s.ctx.db
     .select()
     .from(auditEvents)))
@@ -98,7 +98,7 @@ beforeAll(async () => {
   member = await s.addUser({ name: 'Bea' });
 }, 60_000);
 afterAll(() => s.close());
-beforeEach(/*@m11*/async () => {
+beforeEach(async () => {
   rmSync(root(), { recursive: true, force: true });
   await s.ctx.db.exec(s.ctx.db.delete(auditEvents));
   lines.length = 0;

@@ -41,14 +41,14 @@ import { defined, hiddenSql, redactNullable, redactStrings } from './visibility.
 
 const json = (data: unknown) => JSON.stringify(data, null, 2);
 
-/*@m11*/async function visibleEntity(ctx: Ctx, id: string): Promise<EntityRow> {
+async function visibleEntity(ctx: Ctx, id: string): Promise<EntityRow> {
   const row = await entityRow(ctx.app.db, id);
   if (!row || row.user_id !== ctx.userId || row.deleted_at !== null) throw notFound('Entity');
   if (ctx.hidden.includes(id)) throw notFound('Entity');
   return row;
 }
 
-/*@m11*/async function profileOrRefuse(ctx: Ctx, id: string): Promise<RedactionProfile> {
+async function profileOrRefuse(ctx: Ctx, id: string): Promise<RedactionProfile> {
   const g = await profileFor(ctx, [id]);
   if (!g.ok)
     throw new ToolError(
@@ -64,7 +64,7 @@ const json = (data: unknown) => JSON.stringify(data, null, 2);
  * the client may not see is dropped; the rest is named under the stricter of this profile and the target's
  * own consent floor.
  */
-/*@m11*/async function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitive: boolean) {
+async function entityOut(ctx: Ctx, row: EntityRow, profile: RedactionProfile, sensitive: boolean) {
   const { app } = ctx;
   const red = await ctx.redactor(profile);
   const e = (await redactableEntities(app.db, [row.id], sensitive)).get(row.id);
@@ -123,14 +123,14 @@ const json = (data: unknown) => JSON.stringify(data, null, 2);
 }
 
 /** What the client can see of an entity, as one string: used to keep search from naming real people. */
-/*@m11*/async function visibleText(ctx: Ctx, row: EntityRow, profile: RedactionProfile): Promise<string> {
+async function visibleText(ctx: Ctx, row: EntityRow, profile: RedactionProfile): Promise<string> {
   return json((await entityOut(ctx, row, profile, false)).view).toLowerCase();
 }
 
 const SCAN_PAGE = 100;
 const SCAN_PAGES = 10;
 
-export /*@m11*/async function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Promise<Outcome> {
+export async function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'>): Promise<Outcome> {
   const { app } = ctx;
   const tokens = a.query
     ? a.query
@@ -189,7 +189,7 @@ export /*@m11*/async function listEntitiesTool(ctx: Ctx, a: Args<'list_entities'
   };
 }
 
-export /*@m11*/async function getEntity(ctx: Ctx, a: Args<'get_entity'>): Promise<Outcome> {
+export async function getEntity(ctx: Ctx, a: Args<'get_entity'>): Promise<Outcome> {
   const row = await visibleEntity(ctx, a.entity_id);
   const profile = await profileOrRefuse(ctx, row.id);
   const sensitive = ctx.p.scopes.includes('entities:read_sensitive');
@@ -312,7 +312,7 @@ export async function getEntityChart(ctx: Ctx, a: Args<'get_entity_chart'>): Pro
   };
 }
 
-export /*@m11*/async function getStatistics(ctx: Ctx, a: Args<'get_statistics'>): Promise<Outcome> {
+export async function getStatistics(ctx: Ctx, a: Args<'get_statistics'>): Promise<Outcome> {
   const query = {
     ...defined({
       method: a.method,

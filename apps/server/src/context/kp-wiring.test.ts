@@ -47,7 +47,7 @@ afterAll(async () => {
 });
 
 /** The stored KP snapshot rows of an entity, straight from the table. */
-const stored = /*@m11*/async (srv: TestServer, id: string) =>
+const stored = async (srv: TestServer, id: string) =>
   await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)

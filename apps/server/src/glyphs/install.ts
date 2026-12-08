@@ -76,7 +76,7 @@ export async function installGlyphSet(
 }
 
 /** Removes an installed set's folder (a folder that fails its checks too: this is also how a broken one is cleaned up). */
-export /*@m11*/async function deleteGlyphSet(app: AppContext, userId: string, id: string): Promise<void> {
+export async function deleteGlyphSet(app: AppContext, userId: string, id: string): Promise<void> {
   if (id === BUILTIN_GLYPH_SET_ID)
     throw refuse('GLYPH_SET_BUILTIN', 'The built-in set cannot be deleted.', '/params/id');
   const dir = safeJoin(app.paths.glyphSets, id);

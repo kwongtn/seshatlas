@@ -106,7 +106,7 @@ describe('two accounts', () => {
 
   it('let each account change its own passphrase with its own current one', async () => {
     const bea = await two();
-    const adaHash = /*@m11*/async () => await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')));
+    const adaHash = async () => await s.ctx.db.row(s.ctx.db.select().from(users).where(eq(users.username, 'ada')));
     const before = (await adaHash())?.passphrase_hash;
     await bea.ok(
       bea.post('/api/session/passphrase', {

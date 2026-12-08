@@ -132,7 +132,7 @@ export interface ListResult {
 }
 
 /** SnippetView fields of a reading, in the order the contract lists them. */
-/*@m11*/async function snippetFields(
+async function snippetFields(
   app: AppContext,
   userId: string,
   r: Reading,
@@ -158,7 +158,7 @@ export interface ListResult {
   ];
 }
 
-export /*@m11*/async function listReadings(app: AppContext, userId: string, q: ListQuery): Promise<ListResult> {
+export async function listReadings(app: AppContext, userId: string, q: ListQuery): Promise<ListResult> {
   const { cursor, limit, sort, ...filter } = q;
   const own = await personalNames(app, userId);
   const hash = filterHash(filter);

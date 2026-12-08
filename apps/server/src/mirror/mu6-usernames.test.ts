@@ -123,7 +123,7 @@ describe('a username is a single safe path segment, whatever it was made from', 
     expect(isUsername(id)).toBe(false);
   });
 
-  it('a free name keeps to 32 characters and the rule however many people share the base', /*@m11*/async () => {
+  it('a free name keeps to 32 characters and the rule however many people share the base', async () => {
     const taken = new Set<string>();
     const fake = { select: () => ({ from: () => ({ where: () => ({ get: () => undefined }) }) }) };
     expect(await freeUsername(fake as never, 'a'.repeat(32))).toBe('a'.repeat(32));

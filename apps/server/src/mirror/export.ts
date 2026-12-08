@@ -157,7 +157,7 @@ interface Journal {
  * subject export ever gets slow. A `bare` reading keeps its text and loses its `session` block and every photo
  * (the subject export, for a reading that only mentions the client: security review G3).
  */
-export /*@m11*/async function renderJournal(
+export async function renderJournal(
   app: AppContext,
   userId: string,
   paths: EntityPathMap,
@@ -316,7 +316,7 @@ export interface EntityDoc {
  * adds the stored derived charts (the mirror carries them, the per-entity export does not). Children carry no user id:
  * each is read through its entity's owner.
  */
-export /*@m11*/async function entityDocs(app: AppContext, userId: string, withCharts = false): Promise<EntityDoc[]> {
+export async function entityDocs(app: AppContext, userId: string, withCharts = false): Promise<EntityDoc[]> {
   const db = app.db;
   const rows = await db.rows(db
     .select()
@@ -396,7 +396,7 @@ export /*@m11*/async function entityDocs(app: AppContext, userId: string, withCh
  * tombstone written before accounts existed) are the instance's and stay in that one person's mirror, as they always were;
  * with more accounts they are in nobody's.
  */
-export /*@m11*/async function renderMirror(
+export async function renderMirror(
   app: AppContext,
   forUser: string | null,
   exportedAt: string,

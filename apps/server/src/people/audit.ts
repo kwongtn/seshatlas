@@ -8,7 +8,7 @@ import { userNow } from '../time.js';
 
 type Details = Record<string, string | number | boolean | null>;
 
-export /*@m11*/async function writeAudit(
+export async function writeAudit(
   db: Exec,
   app: AppContext,
   e: {
@@ -33,7 +33,7 @@ export /*@m11*/async function writeAudit(
 }
 
 /** An administrator's action on an account: one line in the member's audit and one in the administrator's own. */
-export /*@m11*/async function auditAdminAction(
+export async function auditAdminAction(
   db: Exec,
   app: AppContext,
   e: { adminId: string; accountId: string; action: string; details?: Details },

@@ -20,7 +20,7 @@ afterAll(() => {
 
 const T = '2026-11-12T10:00:00+08:00';
 
-/*@m11*/async function fresh(name: string): Promise<Db> {
+async function fresh(name: string): Promise<Db> {
   const db = await openDb(join(dir, `${name}.sqlite`));
   opened.push(db);
   await db.exec(db.insert(s.users).values({ id: 'u1', created_at: T, updated_at: T }));
@@ -79,13 +79,13 @@ const T = '2026-11-12T10:00:00+08:00';
 }
 
 describe('MRE case tables', () => {
-  it('deleting a case removes its revisions (cascade)', /*@m11*/async () => {
+  it('deleting a case removes its revisions (cascade)', async () => {
     const db = await fresh('cascade');
     await db.exec(db.delete(s.rectificationCases).where(eq(s.rectificationCases.id, 'c1')));
     expect(await db.rows(db.select().from(s.rectificationCaseRevisions))).toEqual([]);
   });
 
-  it('a revision number is unique per case', /*@m11*/async () => {
+  it('a revision number is unique per case', async () => {
     const db = await fresh('unique');
     const again = {
       id: 'r2',
@@ -104,7 +104,7 @@ describe('MRE case tables', () => {
     await expect(db.exec(db.insert(s.rectificationCaseRevisions).values(again))).rejects.toThrow(/UNIQUE/);
   });
 
-  it('deleting the person sets the case entity_id to null and keeps the case', /*@m11*/async () => {
+  it('deleting the person sets the case entity_id to null and keeps the case', async () => {
     const db = await fresh('purge');
     await db.exec(db.delete(s.entities).where(eq(s.entities.id, 'e1')));
     expect(

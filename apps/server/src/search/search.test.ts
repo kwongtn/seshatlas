@@ -15,7 +15,7 @@ async function make(key: string, overrides: Record<string, unknown>) {
   return d;
 }
 
-/*@m11*/async function addInterpretation(
+async function addInterpretation(
   readingId: string,
   body: string,
   status: 'accepted' | 'pending' | 'rejected',

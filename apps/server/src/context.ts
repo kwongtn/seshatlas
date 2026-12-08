@@ -76,7 +76,7 @@ export interface ContextOverrides {
   dbFile?: string;
 }
 
-export /*@m11*/async function createContext(config: Config, o: ContextOverrides = {}): Promise<AppContext> {
+export async function createContext(config: Config, o: ContextOverrides = {}): Promise<AppContext> {
   const paths = dataPaths(config.dataDir);
   privateDir(paths.data);
   for (const dir of [paths.packs, paths.attachments, paths.thumbs, paths.cache, paths.tmp])

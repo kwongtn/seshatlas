@@ -29,7 +29,7 @@ async function asChild<T>(what: string, find: () => Promise<T>): Promise<T> {
   }
 }
 
-export /*@m11*/async function liveReadingOf(req: Req, readingId: string) {
+export async function liveReadingOf(req: Req, readingId: string) {
   // scope: by id; the owner is compared on the next line
   const r = await req.app.db.row(req.app.db.select().from(readings).where(eq(readings.id, readingId)));
   if (!r || r.user_id !== uid(req) || r.deleted_at !== null) throw notFound('Reading');
@@ -37,7 +37,7 @@ export /*@m11*/async function liveReadingOf(req: Req, readingId: string) {
 }
 
 /** An accepted interpretation of a live reading of the user; `deleted` to reach trashed ones (restore). */
-export /*@m11*/async function ownInterpretation(
+export async function ownInterpretation(
   req: Req,
   id: string,
   deleted: 'live' | 'trashed' = 'live',
@@ -49,14 +49,14 @@ export /*@m11*/async function ownInterpretation(
   return i;
 }
 
-export /*@m11*/async function ownPrediction(req: Req, id: string): Promise<PredictionRow> {
+export async function ownPrediction(req: Req, id: string): Promise<PredictionRow> {
   const p = await req.app.db.row(req.app.db.select().from(predictions).where(eq(predictions.id, id)));
   if (!p || p.deleted_at !== null) throw notFound('Prediction');
   await asChild('Prediction', async () => await ownInterpretation(req, p.interpretation_id));
   return p;
 }
 
-export /*@m11*/async function ownFollowUp(
+export async function ownFollowUp(
   req: Req,
   id: string,
   deleted: 'live' | 'trashed' = 'live',
@@ -71,7 +71,7 @@ export /*@m11*/async function ownFollowUp(
  * A prediction's status after its follow-ups change: the latest remaining follow-up's outcome, else
  * `open`. A withdrawn prediction stays withdrawn (the person's explicit choice).
  */
-export /*@m11*/async function syncPredictionStatus(
+export async function syncPredictionStatus(
   db: Exec,
   predictionId: string,
   at: string,
@@ -92,7 +92,7 @@ export /*@m11*/async function syncPredictionStatus(
   return { ...p, status, updated_at: at };
 }
 
-export /*@m11*/async function assertPredictionOfReading(
+export async function assertPredictionOfReading(
   req: Req,
   predictionId: string,
   readingId: string,

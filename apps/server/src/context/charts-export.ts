@@ -696,7 +696,7 @@ function serialise(
 }
 
 /** One transaction: the record and the audit entry. Neither holds the picture, a name, a place or birth data. */
-/*@m11*/async function record(
+async function record(
   req: Req,
   r: {
     id: string;

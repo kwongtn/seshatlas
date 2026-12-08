@@ -111,7 +111,7 @@ interface Plan {
   cases: CasePurgePlan;
 }
 
-/*@m11*/async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeScrub): Promise<Plan> {
+async function plan(req: Req, row: EntityRow, replace: PurgeReplacement, scrub: PurgeScrub): Promise<Plan> {
   const { app } = req;
   const db = app.db;
   const id = row.id;
@@ -402,7 +402,7 @@ interface Plan {
   out.changes.readings = touched.size;
   out.reindexReadings = new Set([...touched, ...reindex]);
 
-  const n = /*@m11*/async (t: typeof entityStories | typeof consentRecords) =>
+  const n = async (t: typeof entityStories | typeof consentRecords) =>
     (await db.row(db.select({ n: count() }).from(t).where(eq(t.entity_id, id))))?.n ?? 0;
   const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, id));
   // scope: owner_id is the entity ownEntity returned for the caller
@@ -434,7 +434,7 @@ interface Plan {
   return out;
 }
 
-export /*@m11*/async function previewPurge(req: Req, id: string, scrub: PurgeScrub): Promise<EntityPurgePreview> {
+export async function previewPurge(req: Req, id: string, scrub: PurgeScrub): Promise<EntityPurgePreview> {
   const row = await ownEntity(req, id);
   if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
   const p = await plan(req, row, 'placeholder', scrub);

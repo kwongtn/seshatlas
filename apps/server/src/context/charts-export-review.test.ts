@@ -73,7 +73,7 @@ const body = (chart: Kind, over: Record<string, unknown> = {}) => ({
 });
 const send = (id: string, chart: Kind, over: Record<string, unknown> = {}) =>
   c.post(`/api/entities/${id}/charts/export`, body(chart, over));
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 async function setProfile(
   file: 'none' | 'pseudonymize' | 'strip',

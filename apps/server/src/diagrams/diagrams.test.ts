@@ -70,9 +70,9 @@ const importZip = (
 const list = async (c = admin) => (await c.ok<DiagramPackList>(c.get('/api/chart-diagrams'))).items;
 const review = async (bytes: Uint8Array) =>
   (await admin.ok<DiagramImportReview>(validate(bytes))) as DiagramImportReview;
-const rows = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(packs));
-const audits = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
-const diagramAudits = /*@m11*/async () => (await audits()).filter((a) => a.action.startsWith('pack.'));
+const rows = async () => await s.ctx.db.rows(s.ctx.db.select().from(packs));
+const audits = async () => await s.ctx.db.rows(s.ctx.db.select().from(auditEvents));
+const diagramAudits = async () => (await audits()).filter((a) => a.action.startsWith('pack.'));
 const install = async (id: keyof typeof DIRS) => {
   const res = await importZip(zip(await source(id)));
   expect(res.status, await res.clone().text()).toBe(201);
@@ -466,7 +466,7 @@ describe('the import', () => {
 });
 
 describe('the gate of the import, on its own', () => {
-  it('asks again for the acknowledgement and reviews the pack again, whatever the reader said', /*@m11*/async () => {
+  it('asks again for the acknowledgement and reviews the pack again, whatever the reader said', async () => {
     const good = (await rows()).find((r) => r.pack_id === SECTORS)?.loaded as LoadedMethod;
     const bad = structuredClone(good);
     bad.data['./diagram.yaml'] = { ...(bad.data['./diagram.yaml'] as object), nodes: 'not a list' };
@@ -556,7 +556,7 @@ describe('the person chooses; installing adds nothing', () => {
   });
 
   it('a disabled, an invalid and an incompatible pack are each refused with their own reason; one already chosen stays', async () => {
-    const set = /*@m11*/async (pack: string, patch: Partial<typeof packs.$inferInsert>) => {
+    const set = async (pack: string, patch: Partial<typeof packs.$inferInsert>) => {
       await s.ctx.db.exec(s.ctx.db.update(packs).set(patch).where(eq(packs.pack_id, pack)));
       await reload();
     };
@@ -643,7 +643,7 @@ describe('the person chooses; installing adds nothing', () => {
     });
   });
 
-  it('installedDiagrams lists the enabled newest version of each id that parses clean', /*@m11*/async () => {
+  it('installedDiagrams lists the enabled newest version of each id that parses clean', async () => {
     const ids = installedDiagrams(s.ctx).map((d) => `${d.id}@${d.version}`);
     expect(ids).toEqual([`${SECTORS}@1.0.1`, `${CENTRES}@1.0.0`]);
     const d = installedDiagrams(s.ctx)[0];

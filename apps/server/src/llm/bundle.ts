@@ -97,7 +97,7 @@ function findCard(app: AppContext, deckRef: string | null, cardRef: string) {
   return deck && card ? { deck, card } : undefined;
 }
 
-/*@m11*/async function placementsOf(
+async function placementsOf(
   app: AppContext,
   userId: string,
   r: Reading,
@@ -143,7 +143,7 @@ function relatedFilterSql(r: Reading) {
 }
 
 /** Entities that may not leave the system at all (SPEC §9 consent gate), trashed ones included. */
-/*@m11*/async function blockedEntities(app: AppContext, userId: string): Promise<string[]> {
+async function blockedEntities(app: AppContext, userId: string): Promise<string[]> {
   return (await app.db.rows(app.db
     .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
     .from(entities)
@@ -165,7 +165,7 @@ interface Related {
   entityIds: string[];
 }
 
-/*@m11*/async function relatedReadings(
+async function relatedReadings(
   app: AppContext,
   userId: string,
   exclude: string | null,
@@ -253,7 +253,7 @@ interface Related {
   return { readings, entityIds: [...entityIds] };
 }
 
-/*@m11*/async function promptFor(
+async function promptFor(
   app: AppContext,
   userId: string,
   options: Options,
@@ -311,7 +311,7 @@ function describeFilter(f: Partial<ReadingFilter>): string {
   return parts.join(' · ') || 'all readings';
 }
 
-/*@m11*/async function attachmentNames(
+async function attachmentNames(
   app: AppContext,
   r: Reading,
   coarsen: boolean,
@@ -336,7 +336,7 @@ function describeFilter(f: Partial<ReadingFilter>): string {
   }));
 }
 
-/*@m11*/async function previousFor(
+async function previousFor(
   app: AppContext,
   r: Reading,
   wanted: string | undefined,
@@ -382,7 +382,7 @@ const strip = ({ deleted: _d, ...e }: RedactableEntity & { deleted: boolean }) =
  * a note or an accepted interpretation is not a link, so it must be replaced too. They carry no consent
  * fields: they are not part of the bundle and must neither gate it nor appear in its ExportRecord.
  */
-export /*@m11*/async function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
+export async function nameOnlyEntities(app: AppContext, userId: string, known: ReadonlySet<string>) {
   const ids = (await app.db.rows(app.db
     .select({ id: entities.id })
     .from(entities)

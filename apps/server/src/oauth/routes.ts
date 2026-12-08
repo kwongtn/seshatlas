@@ -62,7 +62,7 @@ function errorPage(message: string, status: number): Response {
   });
 }
 
-/*@m11*/async function endpoints(app: AppContext, c: Context): Promise<Endpoints | undefined> {
+async function endpoints(app: AppContext, c: Context): Promise<Endpoints | undefined> {
   const r = await oauthEndpoints(app, requestFacts(app, c).origin);
   return 'endpoints' in r ? r.endpoints : undefined;
 }
@@ -133,7 +133,7 @@ const equalHash = (a: string, b: string) => {
 };
 
 /** Client authentication per its registered method (RFC 6749 section 2.3). */
-/*@m11*/async function authenticateClient(app: AppContext, c: Context, form: URLSearchParams): Promise<ClientRow> {
+async function authenticateClient(app: AppContext, c: Context, form: URLSearchParams): Promise<ClientRow> {
   let id = form.get('client_id') ?? undefined;
   let secret = form.get('client_secret') ?? undefined;
   let basic = false;
@@ -252,7 +252,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
 
   // Metadata: no CORS headers (the hosted clients call from their servers; browser tools use their proxy).
   const metadata = (build: (e: Endpoints) => unknown) =>
-    getOnly(/*@m11*/async (c) => {
+    getOnly(async (c) => {
       const e = await endpoints(app, c);
       return e ? json(build(e), 200, { 'cache-control': 'public, max-age=300' }) : notFound();
     });
@@ -317,7 +317,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
 
   web.all(
     '/oauth/authorize',
-    getOnly(/*@m11*/async (c) => {
+    getOnly(async (c) => {
       const e = await endpoints(app, c);
       if (!e) return errorPage('This server does not accept remote connections yet.', 404);
       const limit = limited(app, c, 'token', 120, 60_000);

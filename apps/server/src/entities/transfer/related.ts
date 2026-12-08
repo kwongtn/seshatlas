@@ -24,7 +24,7 @@ const WHY: readonly TransferRelatedWhy[] = ['link', 'querent', 'reader', 'mentio
  * Live readings of the account where the entry is querent, reader or mentioned, split into those that travel and the
  * number of client sessions left behind (a session is a professional record, never part of a transfer, ADR-0117).
  */
-/*@m11*/async function travelling(app: AppContext, userId: string, root: EntityRow) {
+async function travelling(app: AppContext, userId: string, root: EntityRow) {
   const ids = await readingIdsOf(app.db, root.id);
   const rows = ids.length
     ? await app.db.rows(app.db
@@ -41,7 +41,7 @@ const WHY: readonly TransferRelatedWhy[] = ['link', 'querent', 'reader', 'mentio
   };
 }
 
-export /*@m11*/async function relatedOf(
+export async function relatedOf(
   app: AppContext,
   userId: string,
   root: EntityRow,
@@ -93,13 +93,13 @@ export /*@m11*/async function relatedOf(
 }
 
 /** The live photos of the travelling readings and of their live interpretations (a photo has no readings of its own). */
-export /*@m11*/async function travellingAttachments(
+export async function travellingAttachments(
   app: AppContext,
   userId: string,
   readingIds: readonly string[],
   interpretationIds: readonly string[],
 ) {
-  const own = /*@m11*/async (type: 'reading' | 'interpretation', ids: readonly string[]) =>
+  const own = async (type: 'reading' | 'interpretation', ids: readonly string[]) =>
     ids.length
       ? await app.db.rows(app.db
           .select()
@@ -118,7 +118,7 @@ export /*@m11*/async function travellingAttachments(
 }
 
 /** The live interpretations of the travelling readings. */
-export /*@m11*/async function travellingInterpretations(app: AppContext, readingIds: readonly string[]) {
+export async function travellingInterpretations(app: AppContext, readingIds: readonly string[]) {
   if (!readingIds.length) return [];
   return await app.db.rows(app.db
     .select()

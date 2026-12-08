@@ -41,7 +41,7 @@ const OFF = { enabled: false, school: null };
 
 const setSwitch = (enabled: boolean | null) =>
   c.ok<ChartSettingsView>(c.patch('/api/settings/charts', { gematria: { enabled } }));
-const storedOf = /*@m11*/async (id: string) =>
+const storedOf = async (id: string) =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)
@@ -52,7 +52,7 @@ const storedOf = /*@m11*/async (id: string) =>
         eq(contextSnapshots.provider_id, 'gematria'),
       ),
     ));
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
 
 beforeAll(async () => {
   s = await testServer();

@@ -52,10 +52,10 @@ type Impl = { [N in ToolName]: (ctx: Ctx, a: Args<N>) => Outcome | Promise<Outco
 /** A missing implementation is a compile error. */
 const IMPL: Impl = {
   get_policy: () => getPolicy(),
-  list_decks: /*@m11*/async (c) => await listDecks(c),
+  list_decks: async (c) => await listDecks(c),
   get_deck: getDeck,
   get_card: getCard,
-  list_spreads: /*@m11*/async (c) => await listSpreads(c),
+  list_spreads: async (c) => await listSpreads(c),
   get_spread: getSpread,
   search_readings: searchReadings,
   get_reading: getReading,
@@ -87,7 +87,7 @@ async function run(
   scopes: readonly McpScope[],
   fn: () => Outcome | Promise<Outcome>,
 ): Promise<{ text: string; isError: boolean }> {
-  const fail = /*@m11*/async (code: CallRecord['result'], message: string) => {
+  const fail = async (code: CallRecord['result'], message: string) => {
     await recordCall(ctx, { tool: name, result: code });
     return { text: JSON.stringify({ error: code, message }), isError: true };
   };
@@ -140,7 +140,7 @@ function challenge(
 ): ScopeChallengeHandler | undefined {
   if (!scopes.length) return undefined;
   const required = scopes as unknown as readonly [string, ...string[]];
-  return /*@m11*/async ({ authInfo }) => {
+  return async ({ authInfo }) => {
     const lacking = scopes.filter((s) => !authInfo?.scopes.includes(s));
     if (!lacking.length) return undefined;
     await recordCall(ctx, { tool: label, result: 'FORBIDDEN', extra: { missing: lacking } });
@@ -192,7 +192,7 @@ function promptToggles(a: z.output<typeof PROMPT_ARGS>): BundleToggles {
   return t;
 }
 
-export /*@m11*/async function buildMcpServer(app: AppContext, p: Principal): Promise<McpServer> {
+export async function buildMcpServer(app: AppContext, p: Principal): Promise<McpServer> {
   const ctx = await makeCtx(app, p);
   const server = new McpServer(
     { name: 'seshatlas', title: 'Seshatlas', version: SERVER_VERSION },

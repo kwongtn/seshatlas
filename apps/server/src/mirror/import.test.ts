@@ -90,7 +90,7 @@ describe('mirror import', () => {
       const name = (await readdir(folder)).find((f) => f.endsWith('.md')) as string;
       return join(folder, name);
     };
-    const snapshotsOf = /*@m11*/async (t: TestServer, id: string) =>
+    const snapshotsOf = async (t: TestServer, id: string) =>
       (await t.ctx.db.rows(t.ctx.db
         .select()
         .from(contextSnapshots)))
@@ -186,7 +186,7 @@ describe('mirror import', () => {
   });
 
   describe('carried entity charts (ADR-0026)', () => {
-    const chartsOf = /*@m11*/async (t: TestServer, id: string) =>
+    const chartsOf = async (t: TestServer, id: string) =>
       (await t.ctx.db.rows(t.ctx.db
         .select()
         .from(contextSnapshots)))

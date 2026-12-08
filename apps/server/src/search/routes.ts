@@ -35,7 +35,7 @@ function listQuery(q: Partial<ListQuery>): ListQuery {
   return { sort: 'occurred_desc', deleted: 'exclude', limit: 30, ...q };
 }
 
-/*@m11*/async function tagCounts(app: AppContext, userId: string, contains?: string) {
+async function tagCounts(app: AppContext, userId: string, contains?: string) {
   const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
   return await app.db.rows(app.db
     .select({
@@ -99,7 +99,7 @@ function cardHits(
   return out;
 }
 
-/*@m11*/async function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
+async function findCard(req: Req, cardParam: string, deckParam: string | undefined) {
   const { app } = req;
   const isRef = cardParam.includes('/');
   const matches = (c: DeckCard) =>
@@ -126,7 +126,7 @@ function cardHits(
 }
 
 export const searchHandlers = {
-  'GET /api/search': /*@m11*/async ({ query }, req) => {
+  'GET /api/search': async ({ query }, req) => {
     const { app } = req;
     const userId = uid(req);
     const chain = await localeChain(app, userId);
@@ -146,9 +146,9 @@ export const searchHandlers = {
     };
   },
 
-  'GET /api/tags': /*@m11*/async (_i, req) => await tagCounts(req.app, uid(req)),
+  'GET /api/tags': async (_i, req) => await tagCounts(req.app, uid(req)),
 
-  'GET /api/cards/:card': /*@m11*/async ({ params, query }, req) => {
+  'GET /api/cards/:card': async ({ params, query }, req) => {
     const { app } = req;
     const userId = uid(req);
     const chain = await localeChain(app, userId);
@@ -204,7 +204,7 @@ export const searchHandlers = {
     return out;
   },
 
-  'GET /api/calendar': /*@m11*/async ({ query }, req) => {
+  'GET /api/calendar': async ({ query }, req) => {
     const userId = uid(req);
     const kinds = query.kind;
     // occurred_at carries the offset of its own tz (enforced on write), so its date part is the local day.

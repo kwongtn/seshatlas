@@ -120,9 +120,9 @@ async function clientWithSession(name: string, summary: string, booking: string)
     }));
   return { e, r, reportId };
 }
-const reportsOf = /*@m11*/async (entityId: string) =>
+const reportsOf = async (entityId: string) =>
   await db().rows(db().select().from(reports).where(eq(reports.entity_id, entityId)));
-const sessionOf = /*@m11*/async (readingId: string) =>
+const sessionOf = async (readingId: string) =>
   (await db().row(db().select({ s: readings.session }).from(readings).where(eq(readings.id, readingId))))?.s;
 const purge = (e: EntityView, replace_with: string, scrub: typeof ALL) =>
   c.post(`/api/entities/${e.id}/purge`, { confirm: shortId(e.id), replace_with, scrub });

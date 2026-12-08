@@ -49,7 +49,7 @@ const vedic = () => {
 const INPUT = { occurred_at: WHEN.at, tz: WHEN.tz, birth: SUBJECT.birth, gender: null };
 const opts = (v?: Parameters<typeof source>[0]) => chartOptionsFor(f.s.ctx, 'vedic', source(v));
 const key = (v?: Parameters<typeof source>[0]) => inputHash(vedic(), INPUT, opts(v));
-const stored = /*@m11*/async () =>
+const stored = async () =>
   await f.s.ctx.db.rows(f.s.ctx.db
     .select()
     .from(contextSnapshots)

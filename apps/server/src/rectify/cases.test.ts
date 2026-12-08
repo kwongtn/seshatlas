@@ -117,12 +117,12 @@ const historyOf = (v: CaseView, key = 'weekday') =>
   (v.answers[key]?.history ?? []).map((a) =>
     a.value?.kind === 'weekday' ? a.value.weekday : null,
   );
-const revisionsOf = /*@m11*/async (id: string) =>
+const revisionsOf = async (id: string) =>
   await db().rows(db()
     .select()
     .from(rectificationCaseRevisions)
     .where(eq(rectificationCaseRevisions.case_id, id)));
-const rawCase = /*@m11*/async (id: string) => {
+const rawCase = async (id: string) => {
   const row = await caseRow(db(), id);
   if (!row) throw new Error('no such case');
   return row;
@@ -476,7 +476,7 @@ describe('summary and the upgrade revision', () => {
     best: [],
     conflicts: 0,
   };
-  const withSummary = /*@m11*/async (id: string) =>
+  const withSummary = async (id: string) =>
     await db().exec(db()
       .update(rectificationCases)
       .set({ summary: SUMMARY, input_hash: SUMMARY.input_hash })

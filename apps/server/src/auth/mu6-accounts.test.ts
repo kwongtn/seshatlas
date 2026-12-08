@@ -63,7 +63,7 @@ const problem = async (res: Response) => ({
   status: res.status,
   code: ((await res.json()) as { code: string }).code,
 });
-const accounts = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(users));
+const accounts = async () => await s.ctx.db.rows(s.ctx.db.select().from(users));
 
 describe('single use holds under a race (T2)', () => {
   it('five browsers present one invitation at the same instant: one account, one winner, one audit line', async () => {
@@ -257,12 +257,12 @@ describe('an invitation or a reset link is dead at its time and not a millisecon
 describe('a cookie planted before a sign-in is never adopted (T6)', () => {
   const PLANTED = 'planted-by-someone-else-0123456789abcdefghijklmnop';
   const plant = (c: TestClient) => c.cookies.set(SESSION_COOKIE, PLANTED);
-  const planted = /*@m11*/async () =>
+  const planted = async () =>
     await s.ctx.db.rows(s.ctx.db
       .select()
       .from(sessions)
       .where(eq(sessions.token_hash, sha256Hex(PLANTED))));
-  const fresh = /*@m11*/async (c: TestClient) => {
+  const fresh = async (c: TestClient) => {
     const now = c.cookies.get(SESSION_COOKIE);
     expect(now, 'a session cookie was issued').toBeTruthy();
     expect(now).not.toBe(PLANTED);
@@ -425,7 +425,7 @@ describe('the step-up passphrase cannot be skipped (T5)', () => {
   it('every way of changing a role without proving the passphrase is refused', async () => {
     const bea = await s.addUser({ name: 'Bea', passphrase: BEA });
     const url = `/api/people/${bea.userId}`;
-    const role = /*@m11*/async () => (await accounts()).find((u) => u.id === bea.userId)?.role;
+    const role = async () => (await accounts()).find((u) => u.id === bea.userId)?.role;
     expect(await problem(await s.client.patch(url, { role: 'admin' }))).toEqual({
       status: 403,
       code: 'STEP_UP_REQUIRED',

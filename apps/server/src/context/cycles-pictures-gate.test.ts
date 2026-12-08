@@ -226,8 +226,8 @@ async function configure(
   );
 }
 
-const records = /*@m11*/async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
-const audits = /*@m11*/async () =>
+const records = async () => await s.ctx.db.rows(s.ctx.db.select().from(exportRecords));
+const audits = async () =>
   await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'entity.chart_export')));
 
 type Over = Record<string, unknown>;
@@ -867,9 +867,9 @@ describe('PNG and outlined text', () => {
 });
 
 describe('the style of the cycles family', () => {
-  const userId = /*@m11*/async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
+  const userId = async () => (await s.ctx.db.rows(s.ctx.db.select().from(settings)))[0]?.user_id as string;
   /** Writes a choice the PUT would refuse (a style that was there and is gone now). */
-  /*@m11*/async function forceStyles(styles: Record<string, string>) {
+  async function forceStyles(styles: Record<string, string>) {
     const row = await s.ctx.db.row(s.ctx.db.select().from(settings).where(eq(settings.user_id, await userId())));
     await s.ctx.db.exec(s.ctx.db
       .update(settings)

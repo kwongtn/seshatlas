@@ -25,7 +25,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(() => s.close());
 
-const foreignExport = /*@m11*/async (id: string, entityIds: string[]) =>
+const foreignExport = async (id: string, entityIds: string[]) =>
   await s.ctx.db.exec(s.ctx.db
     .insert(exportRecords)
     .values({

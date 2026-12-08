@@ -19,7 +19,7 @@ import { answering, chosenGuides, currentGuides } from './registry.js';
 import { guideInput, guideSummary } from './views.js';
 
 /** Guide text follows the interface language (SPEC §6.10), never the card language. */
-const chainFor = /*@m11*/async (req: Req, locale?: string) =>
+const chainFor = async (req: Req, locale?: string) =>
   effectiveLocaleChain({ ui_locale: locale ?? (await settingsDoc(req.app, uid(req))).ui_locale });
 
 // The tag changes with the pack's checksum (a replaced pack changes it); `no-cache` makes the browser ask every time
@@ -33,7 +33,7 @@ function guideRow(req: Req, id: string, version: string) {
 }
 
 export const guideHandlers = {
-  'GET /api/guides': /*@m11*/async (_i, req) => {
+  'GET /api/guides': async (_i, req) => {
     const chain = await chainFor(req);
     const chosen = await chosenGuides(req.app, uid(req));
     const all = currentGuides(req.app);
@@ -51,7 +51,7 @@ export const guideHandlers = {
     return { items, active, scopes };
   },
 
-  'GET /api/guides/scopes/:scope': /*@m11*/async ({ params, query }, req) => {
+  'GET /api/guides/scopes/:scope': async ({ params, query }, req) => {
     const chain = await chainFor(req, query.locale);
     const list = await answering(req.app, uid(req), params.scope);
     const key = JSON.stringify([

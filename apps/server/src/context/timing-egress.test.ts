@@ -76,7 +76,7 @@ const REQUESTS = [
 describe('nothing is written, by any request', () => {
   it('the database is the same after every kind of request, not computable ones included: no snapshot, no export record, no audit event', async () => {
     const before = digest(s);
-    const counts = /*@m11*/async () => [
+    const counts = async () => [
       (await s.ctx.db.rows(s.ctx.db.select().from(contextSnapshots))).length,
       (await s.ctx.db.rows(s.ctx.db.select().from(exportRecords))).length,
       (await s.ctx.db.rows(s.ctx.db.select().from(auditEvents))).length,

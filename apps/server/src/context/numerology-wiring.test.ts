@@ -42,7 +42,7 @@ afterAll(async () => {
 });
 
 /** The stored snapshot rows of an entity for one system, straight from the table. */
-const stored = /*@m11*/async (srv: TestServer, id: string, provider: 'numerology' | 'gematria') =>
+const stored = async (srv: TestServer, id: string, provider: 'numerology' | 'gematria') =>
   await srv.ctx.db.rows(srv.ctx.db
     .select()
     .from(contextSnapshots)

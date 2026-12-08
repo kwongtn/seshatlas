@@ -211,7 +211,7 @@ function publisherOf(manifest: object): string | null {
  * spread or method pack, or one of its placements pins it as a deck override. Replacing such a pack would change
  * what those readings say. Answers a yes or no only: how many, and whose, is never told to the admin (P7).
  */
-/*@m11*/async function pinnedByReadings(app: AppContext, ref: string): Promise<boolean> {
+async function pinnedByReadings(app: AppContext, ref: string): Promise<boolean> {
   // scope: the replace guard asks about every account's readings on purpose; it returns a boolean, never a row
   const reading = await app.db.row(app.db
     .select({ id: readings.id })

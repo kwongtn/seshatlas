@@ -29,7 +29,7 @@ export class PackRegistry {
   constructor(private readonly db: Db) {}
 
   /** Reads the `packs` table into a new snapshot and swaps it in whole: readers never see half of one. */
-  /*@m11*/async load(): Promise<void> {
+  async load(): Promise<void> {
     const rows = await this.db.rows(this.db.select().from(packs).orderBy(asc(packs.pack_id)));
     rows.sort((a, b) =>
       a.pack_id === b.pack_id ? compare(a.version, b.version) : a.pack_id < b.pack_id ? -1 : 1,
@@ -38,7 +38,7 @@ export class PackRegistry {
   }
 
   /** The `packs` table changed: replace the snapshot. */
-  /*@m11*/async reload(): Promise<void> {
+  async reload(): Promise<void> {
     await this.load();
   }
 

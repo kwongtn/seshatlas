@@ -26,7 +26,7 @@ let c: TestClient;
 let g: TestClient & { readonly userId: string };
 let uid: string;
 
-const row = /*@m11*/async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
+const row = async (id: string) => await s.ctx.db.row(s.ctx.db.select().from(entities).where(eq(entities.id, id)));
 const merge = (into: string, prefer: 'mine' | 'theirs' = 'mine') => ({
   action: 'merge',
   into,

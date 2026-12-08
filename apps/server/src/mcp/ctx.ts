@@ -45,7 +45,7 @@ export interface Ctx {
   hidden: string[];
   chain: string[];
   /** Redacts free text for `profile` against every entity the user has (trashed ones too). */
-  /*@m11*/redactor(profile: RedactionProfile): Promise<Redactor>;
+  redactor(profile: RedactionProfile): Promise<Redactor>;
   /** A request the pack catalog handlers accept (they only need the app and the user). */
   req: Req;
 }
@@ -63,7 +63,7 @@ export function syntheticReq(app: AppContext, userId: string): Req {
   };
 }
 
-export /*@m11*/async function makeCtx(app: AppContext, p: Principal): Promise<Ctx> {
+export async function makeCtx(app: AppContext, p: Principal): Promise<Ctx> {
   const userId = p.userId;
   const settings = await settingsDoc(app, userId);
   const hidden = p.canSeeClients
@@ -74,7 +74,7 @@ export /*@m11*/async function makeCtx(app: AppContext, p: Principal): Promise<Ct
         .where(and(eq(entities.user_id, userId), eq(entities.is_client, true)))))
         .map((e) => e.id);
   let all: RedactableEntity[] | undefined;
-  const everyone = /*@m11*/async () => {
+  const everyone = async () => {
     if (!all) {
       const ids = (await app.db.rows(app.db
         .select({ id: entities.id })
@@ -113,7 +113,7 @@ export function readingHidden(
  * The profile for content about `entityIds`: the client's setting raised by each entity's consent, or
  * a refusal when an entity may not leave at all (SPEC §9 consent gate).
  */
-export /*@m11*/async function profileFor(
+export async function profileFor(
   ctx: Ctx,
   entityIds: readonly string[],
 ): Promise<{ ok: true; profile: RedactionProfile } | { ok: false }> {
@@ -123,7 +123,7 @@ export /*@m11*/async function profileFor(
 }
 
 /** A reading a client may read: visible, past the consent gate. Throws the tool error otherwise. */
-export /*@m11*/async function gateReading(ctx: Ctx, r: Reading): Promise<RedactionProfile> {
+export async function gateReading(ctx: Ctx, r: Reading): Promise<RedactionProfile> {
   if (readingHidden(ctx, r)) throw notFound('Reading');
   const g = await profileFor(ctx, entityRefs(r));
   if (!g.ok)
@@ -158,7 +158,7 @@ export function toolFromApp(e: unknown): ToolError {
 }
 
 /** Entities whose data may not leave at all (clients without consent), trashed ones included. */
-export /*@m11*/async function blockedByConsent(ctx: Ctx): Promise<string[]> {
+export async function blockedByConsent(ctx: Ctx): Promise<string[]> {
   return (await ctx.app.db.rows(ctx.app.db
     .select({ id: entities.id, is_client: entities.is_client, consent: entities.consent })
     .from(entities)

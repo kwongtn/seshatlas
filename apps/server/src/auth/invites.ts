@@ -30,7 +30,7 @@ export const resetTarget = (id: string): string | undefined => RESET_ID.exec(id)
 export const newResetId = (accountId: string): string => `reset.${accountId}.${newId()}`;
 
 /** Writes a link row and returns its token: the only time the token exists in readable form. */
-export /*@m11*/async function issueLink(
+export async function issueLink(
   db: Exec,
   o: {
     id: string;
@@ -56,7 +56,7 @@ export /*@m11*/async function issueLink(
 }
 
 /** The open link of this kind behind a token, else undefined: the one question every accept route asks. */
-export /*@m11*/async function openLink(
+export async function openLink(
   db: Exec,
   token: string,
   kind: LinkKind,
@@ -78,7 +78,7 @@ export /*@m11*/async function openLink(
 }
 
 /** Marks a link used; false when somebody got there first (single use holds under concurrent requests). */
-export /*@m11*/async function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs: number): Promise<boolean> {
+export async function claimLink(db: Exec, row: LinkRow, at: string, by: string, nowMs: number): Promise<boolean> {
   return (
     (await db.exec(db
       .update(invites)
@@ -95,7 +95,7 @@ export /*@m11*/async function claimLink(db: Exec, row: LinkRow, at: string, by: 
 }
 
 /** The invitations that can still be used (reset links are not counted). */
-export const openInvites = /*@m11*/async (db: Exec, nowMs: number): Promise<LinkRow[]> =>
+export const openInvites = async (db: Exec, nowMs: number): Promise<LinkRow[]> =>
   (await db.rows(db
     .select()
     .from(invites)
@@ -106,14 +106,14 @@ export const openInvites = /*@m11*/async (db: Exec, nowMs: number): Promise<Link
  * One more account would fit: active accounts plus open invitations plus the new one stay within `SESHATLAS_MAX_USERS`.
  * `except` is the invitation being accepted, which is already counted as that account. With the default of 1 nothing fits.
  */
-export /*@m11*/async function assertRoom(app: AppContext, db: Exec, except?: string): Promise<void> {
+export async function assertRoom(app: AppContext, db: Exec, except?: string): Promise<void> {
   const active =
     (await db.row(db.select({ n: count() }).from(users).where(eq(users.status, 'active'))))?.n ?? 0;
   const open = (await openInvites(db, app.clock())).filter((r) => r.id !== except).length;
   if (active + open + 1 > app.config.maxUsers) throw new AppError('MAX_USERS_REACHED');
 }
 
-export /*@m11*/async function assertInviteSlot(db: Exec, nowMs: number): Promise<void> {
+export async function assertInviteSlot(db: Exec, nowMs: number): Promise<void> {
   if ((await openInvites(db, nowMs)).length >= MAX_OPEN_INVITES)
     throw new AppError('MAX_USERS_REACHED', {
       detail: 'Ten invitations are already open. Withdraw one first.',

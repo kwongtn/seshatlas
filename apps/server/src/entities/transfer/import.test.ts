@@ -431,7 +431,7 @@ describe('moving between two accounts of one instance', () => {
     });
   });
 
-  it('P10: what an agent left pending is pending in the new account, and nothing became accepted', /*@m11*/async () => {
+  it('P10: what an agent left pending is pending in the new account, and nothing became accepted', async () => {
     const db = s.ctx.db;
     const mine = await db.rows(db.select().from(readings).where(eq(readings.user_id, b.userId)));
     for (const r of mine) {

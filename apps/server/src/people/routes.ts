@@ -34,7 +34,7 @@ function inviteStatus(r: typeof invites.$inferSelect, nowMs: number) {
   return r.expires_ms <= nowMs ? ('expired' as const) : ('open' as const);
 }
 
-/*@m11*/async function inviteView(req: Req, r: typeof invites.$inferSelect) {
+async function inviteView(req: Req, r: typeof invites.$inferSelect) {
   return {
     id: r.id,
     role: r.role,
@@ -45,7 +45,7 @@ function inviteStatus(r: typeof invites.$inferSelect, nowMs: number) {
 }
 
 export const peopleHandlers = {
-  'GET /api/people': /*@m11*/async (_i, req) => await peopleList(req, uid(req)),
+  'GET /api/people': async (_i, req) => await peopleList(req, uid(req)),
 
   'POST /api/people/invites': async ({ body }, req) => {
     const { app } = req;
@@ -84,7 +84,7 @@ export const peopleHandlers = {
     };
   },
 
-  'GET /api/people/invites': /*@m11*/async (_i, req) => ({
+  'GET /api/people/invites': async (_i, req) => ({
     items: await Promise.all((await req.app.db.rows(req.app.db
       .select()
       .from(invites)
@@ -95,7 +95,7 @@ export const peopleHandlers = {
       .map((r) => inviteView(req, r))),
   }),
 
-  'DELETE /api/people/invites/:id': /*@m11*/async ({ params }, req) => {
+  'DELETE /api/people/invites/:id': async ({ params }, req) => {
     const { app } = req;
     const adminId = uid(req);
     await app.db.tx(async (tx) => {
@@ -141,7 +141,7 @@ export const peopleHandlers = {
       await tx.exec(tx.update(users)
         .set({ role, status, quota_bytes: quota, updated_at: await reqNow(req) })
         .where(eq(users.id, u.id)));
-      const act = /*@m11*/async (action: string, details = {}) =>
+      const act = async (action: string, details = {}) =>
         await auditAdminAction(tx, app, { adminId, accountId: u.id, action, details });
       if (quota !== u.quota_bytes) await act('account.quota_changed', { from: u.quota_bytes, to: quota });
       if (role !== u.role) await act('account.role_changed', { from: u.role, to: role });
@@ -189,7 +189,7 @@ export const peopleHandlers = {
     return await sessionInfo(req);
   },
 
-  'POST /api/reset/dismiss': /*@m11*/async (_i, req) => {
+  'POST /api/reset/dismiss': async (_i, req) => {
     await dismissResetNotice(req.app, uid(req));
     return { dismissed: true as const };
   },

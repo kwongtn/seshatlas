@@ -35,7 +35,7 @@ const view = (r: ReportRow): ReportView => ({
 });
 
 /** The caller's report; the same 404 for a foreign and an unknown id. */
-/*@m11*/async function ownReport(app: AppContext, userId: string, id: string): Promise<ReportRow> {
+async function ownReport(app: AppContext, userId: string, id: string): Promise<ReportRow> {
   // scope: by id; the owner is compared on the next line
   const row = await app.db.row(app.db.select().from(reports).where(eq(reports.id, id)));
   if (!row || row.user_id !== userId || row.deleted_at !== null) throw notFound('Report');
@@ -47,7 +47,7 @@ const invalid = (code: string, detail: string, pointer: string) =>
 
 export const reportHandlers = {
   // M9: scoped by uid
-  'POST /api/readings/:id/reports': /*@m11*/async ({ params, body }, req) => {
+  'POST /api/readings/:id/reports': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
     const row = await ownReading(req, params.id, true);
@@ -184,7 +184,7 @@ export const reportHandlers = {
   },
 
   // M9: scoped by uid
-  'GET /api/readings/:id/reports': /*@m11*/async ({ params }, req) => {
+  'GET /api/readings/:id/reports': async ({ params }, req) => {
     await ownReading(req, params.id);
     const items = await req.app.db.rows(req.app.db
       .select()
@@ -201,10 +201,10 @@ export const reportHandlers = {
   },
 
   // M9: scoped by uid
-  'GET /api/reports/:id': /*@m11*/async ({ params }, req) => view(await ownReport(req.app, uid(req), params.id)),
+  'GET /api/reports/:id': async ({ params }, req) => view(await ownReport(req.app, uid(req), params.id)),
 
   // M9: scoped by uid
-  'DELETE /api/reports/:id': /*@m11*/async ({ params }, req) => {
+  'DELETE /api/reports/:id': async ({ params }, req) => {
     const userId = uid(req);
     const row = await ownReport(req.app, userId, params.id);
     await req.app.db.tx(async (tx) => {

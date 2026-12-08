@@ -12,7 +12,7 @@ export interface Revoked {
 }
 
 /** Deletes the sessions of `userId` and revokes its OAuth and personal tokens and its grants, in the caller's transaction. */
-export /*@m11*/async function revokeAccess(app: AppContext, db: Exec, userId: string): Promise<Revoked> {
+export async function revokeAccess(app: AppContext, db: Exec, userId: string): Promise<Revoked> {
   const now = app.clock();
   // The calendar link is a secret in a URL, so it ends with the rest; the person makes a new one in Settings (MU.6b).
   await db.exec(db.update(settings).set({ ics_feed_id: null }).where(eq(settings.user_id, userId)));

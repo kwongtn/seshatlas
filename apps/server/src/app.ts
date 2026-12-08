@@ -103,7 +103,7 @@ export function createApp(app: AppContext): Hono {
   });
 
   web.get('/healthz', (c) => c.json({ status: 'ok' }));
-  web.get('/readyz', /*@m11*/async (c) => {
+  web.get('/readyz', async (c) => {
     try {
       await app.db.ping();
       if (app.packs.ofKind('deck').length === 0) throw new Error('no decks installed');

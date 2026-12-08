@@ -50,7 +50,7 @@ type AnswersPatch = Readonly<Record<string, AnswerInput>>;
 const cases = rectificationCases;
 const revisions = rectificationCaseRevisions;
 
-export /*@m11*/async function caseRow(db: Exec, id: string): Promise<CaseRow | undefined> {
+export async function caseRow(db: Exec, id: string): Promise<CaseRow | undefined> {
   // scope: by-id helper; every caller compares user_id (ownCase, undoAnswer, patchCase)
   return await db.row(db.select().from(cases).where(eq(cases.id, id)));
 }
@@ -174,7 +174,7 @@ function rangeProblems(settings: CaseSettings): ProblemDetail[] {
 }
 
 /** `entity_id` must be a person (live or trashed) of this user. */
-/*@m11*/async function entityProblems(db: Exec, userId: string, id: string | null | undefined): Promise<ProblemDetail[]> {
+async function entityProblems(db: Exec, userId: string, id: string | null | undefined): Promise<ProblemDetail[]> {
   if (!id) return [];
   // scope: by id; the owner is compared on the next line
   const e = await db.row(db
@@ -252,7 +252,7 @@ function mergeAnswers(
  * `row` is the state to keep. At `max_revisions_per_case` the oldest `leave` revision goes first, then the oldest of any kind (never the new one).
  * D2 (restore, save version), A2 (adopt, with `previous_birth`) and `ensureUpgradeRevision` all come through here.
  */
-export /*@m11*/async function writeRevision(
+export async function writeRevision(
   app: AppContext,
   tx: Exec,
   row: CaseRow,
@@ -310,7 +310,7 @@ export /*@m11*/async function writeRevision(
  * does the rest of its write. A GET never calls this (contracts 6.1). A pack that is no longer installed leaves the record as it was, except a
  * retired built-in, which moves to the active pack (ADR-0114).
  */
-export /*@m11*/async function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): Promise<CaseRow> {
+export async function ensureUpgradeRevision(app: AppContext, tx: Exec, row: CaseRow): Promise<CaseRow> {
   const rec = row.packs.rectification;
   const hash = rec ? currentPackHash(app, rec.ref) : null;
   // A retired built-in moves to the person's active pack (the answers keep their question ids); null while none is usable.

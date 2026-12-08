@@ -23,7 +23,7 @@ type Payload = {
   pack: { hash: string };
 };
 
-const stored = /*@m11*/async () =>
+const stored = async () =>
   await s.ctx.db.rows(s.ctx.db
     .select()
     .from(contextSnapshots)

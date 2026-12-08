@@ -8,7 +8,7 @@ import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
 
 export const lookupHandlers = {
-  'GET /api/entity-names': /*@m11*/async ({ query }, req) => {
+  'GET /api/entity-names': async ({ query }, req) => {
     const ids = [...new Set(query.ids)];
     const rows = await req.app.db.rows(req.app.db
       .select({

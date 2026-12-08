@@ -95,7 +95,7 @@ describe('OPTION_INVALID: an id the pack in use lacks is a typed state with a fi
 });
 
 describe('CHART_DATA_INVALID: a hostile block file is refused at import, and a chart reads a file only while its block is on', () => {
-  const notImported = /*@m11*/async (id: string) =>
+  const notImported = async (id: string) =>
     expect(await f.s.ctx.db.rows(f.s.ctx.db.select().from(packs).where(eq(packs.pack_id, id)))).toHaveLength(0);
 
   it.each([
@@ -189,7 +189,7 @@ describe('not_in_pack: a pack of the seven files with a block on gives an unavai
     expect(res.status).toBe(201);
     seven = { ...source(ALL_ON), method_packs: { active: { vedic: PACK } } };
   });
-  afterAll(/*@m11*/async () => {
+  afterAll(async () => {
     await f.s.ctx.db.exec(f.s.ctx.db.delete(packs).where(eq(packs.pack_id, PACK)));
     await f.s.ctx.packs.reload();
   });

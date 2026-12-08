@@ -127,7 +127,7 @@ interface Held {
  * Who holds any id of a reading's subtree: this account, or another. Asks every account on purpose (an id is global), and the
  * answer decides only whether the subtree comes in under new ids; the report never says which it was.
  */
-/*@m11*/async function holders(db: Exec, userId: string, s: SubtreeIds): Promise<Held> {
+async function holders(db: Exec, userId: string, s: SubtreeIds): Promise<Held> {
   const users = new Set<string>();
   const parents = new Set<string>();
   // scope: asks whether the id is held by ANY account, which decides remapping; the answer is never shown
@@ -165,7 +165,7 @@ interface Held {
   return { mine: users.has(userId), other: [...users].some((u) => u !== userId) };
 }
 
-/*@m11*/async function heldIds(
+async function heldIds(
   db: Exec,
   table: typeof entityStories | typeof consentRecords,
   ids: readonly string[],
@@ -177,7 +177,7 @@ interface Held {
   return out;
 }
 
-/*@m11*/async function stateOf(db: Exec, row: EntityRow): Promise<MergeState> {
+async function stateOf(db: Exec, row: EntityRow): Promise<MergeState> {
   const stories = await db.rows(db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)));
   const links = await db.rows(db
     .select()
@@ -211,7 +211,7 @@ interface Held {
 
 const EMPTY_COUNTS = { stories_added: 0, aliases_added: 0, links_added: 0, links_dropped: 0 };
 
-export /*@m11*/async function plan(
+export async function plan(
   app: AppContext,
   userId: string,
   zip: TransferZip,

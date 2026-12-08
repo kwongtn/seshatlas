@@ -49,7 +49,7 @@ interface Paging {
  * client may not know exist (M4 independent review I1). `next` is set only when one more visible row exists (or
  * the scan bound was hit). It is sealed: the stored cursors hold real names and exact times.
  */
-export /*@m11*/async function pageVisible<R, V>(
+export async function pageVisible<R, V>(
   app: AppContext,
   o: { cursor: string | undefined; limit: number; maxPages: number },
   fetchPage: (

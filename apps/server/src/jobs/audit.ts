@@ -5,7 +5,7 @@ import type { AppContext } from '../context.js';
 import { auditEvents } from '../db/schema.js';
 import { userNow } from '../time.js';
 
-export /*@m11*/async function audit(
+export async function audit(
   app: AppContext,
   e: {
     userId: string | null;

@@ -37,7 +37,7 @@ export interface Outcome {
 const bytesOf = (s: string) => Buffer.byteLength(s, 'utf8');
 
 /** Writes the ExportRecord of a disclosure; returns its id. */
-export /*@m11*/async function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): Promise<string> {
+export async function recordDisclosure(ctx: Ctx, d: Disclosure, text: string): Promise<string> {
   const id = newId();
   await ctx.app.db.exec(ctx.app.db
     .insert(exportRecords)
@@ -73,7 +73,7 @@ export interface CallRecord {
   extra?: JsonObject;
 }
 
-export /*@m11*/async function recordCall(ctx: Ctx, c: CallRecord): Promise<void> {
+export async function recordCall(ctx: Ctx, c: CallRecord): Promise<void> {
   const ids = (c.target?.ids ?? []).slice(0, 50);
   await recordAudit(ctx.app, ctx.app.db, {
     userId: ctx.userId,

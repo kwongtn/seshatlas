@@ -38,8 +38,8 @@ import {
   spreadSummary,
 } from './views.js';
 
-const chain = /*@m11*/async (req: Req) => await localeChain(req.app, uid(req));
-const names = /*@m11*/async (req: Req) => await personalNames(req.app, uid(req));
+const chain = async (req: Req) => await localeChain(req.app, uid(req));
+const names = async (req: Req) => await personalNames(req.app, uid(req));
 
 function deck(req: Req, ref: string) {
   const row = req.app.packs.resolve('deck', ref);
@@ -48,16 +48,16 @@ function deck(req: Req, ref: string) {
 }
 
 export const packHandlers = {
-  'GET /api/decks': /*@m11*/async (_i, req) => {
+  'GET /api/decks': async (_i, req) => {
     const lc = await chain(req);
     const own = await names(req);
     return req.app.packs.ofKind('deck').map((r) => deckSummary(r, req.app.packs, lc, own));
   },
 
-  'GET /api/decks/:ref': /*@m11*/async ({ params }, req) =>
+  'GET /api/decks/:ref': async ({ params }, req) =>
     deckDetail(deck(req, params.ref), req.app.packs, await chain(req), await names(req)),
 
-  'GET /api/decks/:ref/meanings/:card_key': /*@m11*/async ({ params, query }, req) => {
+  'GET /api/decks/:ref/meanings/:card_key': async ({ params, query }, req) => {
     const d = deck(req, params.ref);
     if (!d.loaded.manifest.cards.some((c) => c.key === params.card_key)) throw notFound('Card');
     return await meaningFor(req.app, uid(req), d, {
@@ -93,7 +93,7 @@ export const packHandlers = {
     ),
 
   // Newest version of each method pack, with the person's active pack per adapter marked (ADR-0045).
-  'GET /api/methods': /*@m11*/async (_i, req) => {
+  'GET /api/methods': async (_i, req) => {
     const choices = methodChoices(req.app);
     const active = await activeMethodPacks(req.app, uid(req));
     const own = await names(req);
@@ -119,7 +119,7 @@ export const packHandlers = {
 
   // The tables change only with a pack install, so: strong ETag from the pack checksum, a short private cache. The
   // checksum covers method.yaml (id and version), so two packs never share a tag even with the same tables.
-  'GET /api/methods/:ref/data': /*@m11*/async ({ params }, req) => {
+  'GET /api/methods/:ref/data': async ({ params }, req) => {
     const row = req.app.packs.resolve('method', params.ref);
     if (!row) throw notFound('Method');
     // The person's own hexagram names are part of the answer, so they are part of the validator.
@@ -141,13 +141,13 @@ export const packHandlers = {
     );
   },
 
-  'GET /api/spreads': /*@m11*/async (_i, req) => {
+  'GET /api/spreads': async (_i, req) => {
     const lc = await chain(req);
     const own = await names(req);
     return req.app.packs.ofKind('spread').map((r) => spreadSummary(r, req.app.packs, lc, own));
   },
 
-  'GET /api/spreads/:ref': /*@m11*/async ({ params, query }, req) => {
+  'GET /api/spreads/:ref': async ({ params, query }, req) => {
     const row = req.app.packs.resolve('spread', params.ref);
     if (!row) throw notFound('Spread');
     try {
@@ -161,7 +161,7 @@ export const packHandlers = {
     }
   },
 
-  'GET /api/packs': /*@m11*/async (_i, req) => {
+  'GET /api/packs': async (_i, req) => {
     const lc = await chain(req);
     return req.app.packs.all().map((r) => installedPack(r, lc));
   },
@@ -188,12 +188,12 @@ export const packHandlers = {
     };
   },
 
-  'GET /api/prompts': /*@m11*/async (_i, req) => {
+  'GET /api/prompts': async (_i, req) => {
     const mine = await personalPack(req.app, uid(req));
     return promptCatalog([...req.app.packs.ofKind('prompts'), ...(mine ? [mine] : [])], await chain(req));
   },
 
-  'GET /api/overlays/personal/:deck_id': /*@m11*/async ({ params }, req) => {
+  'GET /api/overlays/personal/:deck_id': async ({ params }, req) => {
     deck(req, params.deck_id);
     const row = await personalOverlayRow(req.app, uid(req), params.deck_id);
     const out: PersonalOverlay = row
@@ -208,7 +208,7 @@ export const packHandlers = {
     return out;
   },
 
-  'PUT /api/overlays/personal/:deck_id': /*@m11*/async ({ params, body }, req) => {
+  'PUT /api/overlays/personal/:deck_id': async ({ params, body }, req) => {
     const { app } = req;
     deck(req, params.deck_id);
     const manifest = personalManifest(params.deck_id, body);

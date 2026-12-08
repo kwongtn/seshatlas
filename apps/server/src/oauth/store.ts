@@ -60,7 +60,7 @@ export interface TokenResponse {
 
 // ---- authorization requests (the consent screen) ----
 
-export /*@m11*/async function createRequest(
+export async function createRequest(
   app: AppContext,
   r: Omit<RequestRow, 'id' | 'created_ms' | 'expires_ms' | 'status' | 'user_id'>,
 ): Promise<string> {
@@ -93,7 +93,7 @@ export /*@m11*/async function createRequest(
  * on nobody else can read or decide it. A foreign request and an unknown id are the same answer (undefined), so a request id
  * proves nothing to another account. Any state of the request is returned (open, decided or expired).
  */
-export /*@m11*/async function claimRequest(app: AppContext, id: string, userId: string): Promise<RequestRow | undefined> {
+export async function claimRequest(app: AppContext, id: string, userId: string): Promise<RequestRow | undefined> {
   return await app.db.tx(async (tx) => {
     await tx.exec(tx.update(oauthRequests)
       .set({ user_id: userId })
@@ -106,7 +106,7 @@ export /*@m11*/async function claimRequest(app: AppContext, id: string, userId: 
 }
 
 /** The account that opened a request gives it up (the person switches account); only an open request, only by its holder. */
-export /*@m11*/async function releaseRequest(app: AppContext, id: string, userId: string): Promise<boolean> {
+export async function releaseRequest(app: AppContext, id: string, userId: string): Promise<boolean> {
   return (
     (await app.db.exec(app.db
       .update(oauthRequests)
@@ -127,7 +127,7 @@ export function liveRequest(app: AppContext, request: RequestRow): RequestRow | 
 }
 
 /** Decides an open request once, for the account that opened it (a double click or a replay finds it closed). */
-/*@m11*/async function decideRequest(
+async function decideRequest(
   db: Exec,
   id: string,
   userId: string,
@@ -165,7 +165,7 @@ export interface Approval {
  * settings, creates the grant and a 60 s code. Returns the code, or undefined when the request was
  * already decided or expired.
  */
-export /*@m11*/async function approveRequest(
+export async function approveRequest(
   app: AppContext,
   userId: string,
   request: RequestRow,
@@ -251,7 +251,7 @@ export /*@m11*/async function approveRequest(
   });
 }
 
-export /*@m11*/async function denyRequest(app: AppContext, userId: string, request: RequestRow): Promise<boolean> {
+export async function denyRequest(app: AppContext, userId: string, request: RequestRow): Promise<boolean> {
   return await app.db.tx(async (tx) => {
     if (!await decideRequest(tx, request.id, userId, 'denied', app.clock())) return false;
     await recordAudit(app, tx, {
@@ -267,7 +267,7 @@ export /*@m11*/async function denyRequest(app: AppContext, userId: string, reque
 
 // ---- token issue ----
 
-/*@m11*/async function issuePair(
+async function issuePair(
   app: AppContext,
   db: Exec,
   grant: GrantRow,
@@ -307,7 +307,7 @@ export /*@m11*/async function denyRequest(app: AppContext, userId: string, reque
   };
 }
 
-export /*@m11*/async function revokeGrant(app: AppContext, db: Exec, grantId: string): Promise<void> {
+export async function revokeGrant(app: AppContext, db: Exec, grantId: string): Promise<void> {
   const now = app.clock();
   // scope: by grant id taken from a presented code or refresh token
   await db.exec(db.update(oauthGrants)
@@ -320,7 +320,7 @@ export /*@m11*/async function revokeGrant(app: AppContext, db: Exec, grantId: st
 }
 
 /** Revokes a client and everything it holds; later calls with its tokens fail at once. */
-export /*@m11*/async function revokeClientTokens(app: AppContext, db: Exec, clientId: string): Promise<void> {
+export async function revokeClientTokens(app: AppContext, db: Exec, clientId: string): Promise<void> {
   const now = app.clock();
   // scope: by client id after own(clientById, userId) in the revoke and delete routes
   await db.exec(db.update(oauthGrants)
@@ -342,7 +342,7 @@ export interface CodeExchange {
   resource: string | undefined;
 }
 
-export /*@m11*/async function exchangeCode(app: AppContext, x: CodeExchange): Promise<TokenResponse> {
+export async function exchangeCode(app: AppContext, x: CodeExchange): Promise<TokenResponse> {
   if (x.client.status !== 'approved')
     throw new OAuthFailure('invalid_client', 'The client is not approved.');
   const now = app.clock();
@@ -420,7 +420,7 @@ export interface RefreshExchange {
   resource: string | undefined;
 }
 
-export /*@m11*/async function refreshTokens(app: AppContext, x: RefreshExchange): Promise<TokenResponse> {
+export async function refreshTokens(app: AppContext, x: RefreshExchange): Promise<TokenResponse> {
   if (x.client.status !== 'approved')
     throw new OAuthFailure('invalid_client', 'The client is not approved.');
   const now = app.clock();
@@ -440,7 +440,7 @@ export /*@m11*/async function refreshTokens(app: AppContext, x: RefreshExchange)
   // A disabled or removed account cannot mint new tokens from an old refresh token.
   if (!await accountActive(app, grant.user_id)) throw invalid();
   // OAuth 2.1 section 4.3.1 / RFC 9700 section 4.14: a rotated token came back, so one copy is stolen.
-  const reuse = /*@m11*/async () => {
+  const reuse = async () => {
     await app.db.tx(async (tx) => {
       await revokeGrant(app, tx, grantId);
       await recordAudit(app, tx, {
@@ -484,7 +484,7 @@ export /*@m11*/async function refreshTokens(app: AppContext, x: RefreshExchange)
 // ---- RFC 7009 revocation ----
 
 /** Revokes a token the client owns; unknown tokens and other clients' tokens are ignored (RFC 7009 section 2.2). */
-export /*@m11*/async function revokeToken(app: AppContext, client: ClientRow, token: string): Promise<void> {
+export async function revokeToken(app: AppContext, client: ClientRow, token: string): Promise<void> {
   await app.db.tx(async (tx) => {
     // scope: token lookup by hash (RFC 7009); the client is compared next
     const row = await tx.row(tx
@@ -528,7 +528,7 @@ export interface Principal {
 const LAST_USED_EVERY_MS = 60_000;
 
 /** The account exists and is active (a disabled account keeps its rows, and none of them works). */
-/*@m11*/async function accountActive(app: AppContext, userId: string): Promise<boolean> {
+async function accountActive(app: AppContext, userId: string): Promise<boolean> {
   return (
     (await app.db.row(app.db.select({ status: users.status }).from(users).where(eq(users.id, userId))))
       ?.status === 'active'
@@ -539,7 +539,7 @@ const LAST_USED_EVERY_MS = 60_000;
  * The principal behind a bearer token, or undefined. Checked on every call: token known, not revoked,
  * not expired, audience equals this server's resource, grant and client still live.
  */
-export /*@m11*/async function verifyBearer(
+export async function verifyBearer(
   app: AppContext,
   token: string,
   resource: string | null,
@@ -599,7 +599,7 @@ export interface LocalTokenInput {
 }
 
 /** A personal access token bound to its own approved client record; returned once, stored hashed. */
-export /*@m11*/async function createLocalToken(
+export async function createLocalToken(
   app: AppContext,
   userId: string,
   clientId: string,

@@ -41,7 +41,7 @@ const finding = (code: string, detail: string, pointer?: string): ProblemDetail 
 });
 
 /** The person the case is about: it must exist, be the caller's and not be in the trash. */
-/*@m11*/async function personOf(tx: Exec, userId: string, entityId: string | null) {
+async function personOf(tx: Exec, userId: string, entityId: string | null) {
   if (!entityId)
     throw new AppError('VALIDATION_FAILED', {
       errors: [finding('NO_ENTITY', 'This case is not linked to a person')],
@@ -81,7 +81,7 @@ async function refreshCharts(app: AppContext, id: string) {
 }
 
 /** The case after the write (the transaction is over, so this is the committed row). */
-/*@m11*/async function committed(app: AppContext, id: string) {
+async function committed(app: AppContext, id: string) {
   const row = await caseRow(app.db, id);
   if (!row) throw notFound('Case');
   return caseView(app, row);

@@ -47,7 +47,7 @@ function scrubAnswers(fix: Fix, answers: AnswersMap): AnswersMap {
   return Object.fromEntries(Object.entries(answers).map(([k, e]) => [k, entry(e)]));
 }
 
-export /*@m11*/async function planCasePurge(db: Exec, userId: string, entityId: string, fix: Fix): Promise<CasePurgePlan> {
+export async function planCasePurge(db: Exec, userId: string, entityId: string, fix: Fix): Promise<CasePurgePlan> {
   const rows = await db.rows(db
     .select()
     .from(rectificationCases)
@@ -91,7 +91,7 @@ export /*@m11*/async function planCasePurge(db: Exec, userId: string, entityId: 
 }
 
 /** Inside the purge transaction, before the entity row is deleted. */
-export /*@m11*/async function applyCasePurge(tx: Exec, plan: CasePurgePlan): Promise<void> {
+export async function applyCasePurge(tx: Exec, plan: CasePurgePlan): Promise<void> {
   // scope: by id; the plan selected these cases with user_id and entity_id
   for (const c of plan.cases)
     await tx.exec(tx.update(rectificationCases).set(c.set).where(eq(rectificationCases.id, c.id)));

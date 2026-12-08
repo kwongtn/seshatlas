@@ -65,7 +65,7 @@ async function upload(cl: TestClient, reading: string, n: number) {
   ).id;
 }
 /** A's rows under every id of A's, as plain data: what must be the same after anything B does. */
-const aRows = /*@m11*/async () => {
+const aRows = async () => {
   const db = s.ctx.db;
   return JSON.stringify([
     await db.rows(db.select().from(entities).where(eq(entities.id, A.entity))),

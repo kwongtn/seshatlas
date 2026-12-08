@@ -72,7 +72,7 @@ async function prepared<T>(fn: () => T | Promise<T>): Promise<T> {
 }
 
 /** The one gate (section 8): operator AND person. The finding code tells the web who switched it off. */
-/*@m11*/async function gate(app: AppContext, userId: string): Promise<void> {
+async function gate(app: AppContext, userId: string): Promise<void> {
   const c = await computeAvailable(app, userId);
   if (c.available) return;
   throw new AppError('COMPUTE_DISABLED', {
@@ -91,7 +91,7 @@ async function prepared<T>(fn: () => T | Promise<T>): Promise<T> {
  * The pack the case was made with (a case keeps it); a case with none, or one that recorded a retired built-in (ADR-0114: the question ids
  * are the same in the active pack), uses the active one. Never a silent swap for another pack otherwise.
  */
-/*@m11*/async function packOf(app: AppContext, userId: string, row: CaseRow): Promise<QuestionPack> {
+async function packOf(app: AppContext, userId: string, row: CaseRow): Promise<QuestionPack> {
   const recorded = row.packs.rectification;
   const ref =
     recorded && !isRetiredRef(recorded.ref) ? recorded.ref : (await activePackRef(app, userId))?.ref;
@@ -114,7 +114,7 @@ const busy = (code: string, detail: string, retryAfterS: number): AppError => {
  * the wall date, so a range on that text counts the day exactly while the zone is constant.
  * shortcut: a scan on `audit_events` by user and action (the table has no index for them); add one by the schema lock only if it grows.
  */
-/*@m11*/async function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): Promise<void> {
+async function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): Promise<void> {
   const { per_user: q } = app.config.compute;
   const running = jobs.running(userId);
   if (running >= q.concurrent)
@@ -190,7 +190,7 @@ function softPart(
 const countedSettings = (row: CaseRow, ids: readonly string[] | undefined): CaseRow['settings'] =>
   ids ? { ...row.settings, soft: { enabled: ids.length > 0, techniques: [...ids] } } : row.settings;
 
-/*@m11*/async function view(app: AppContext, rec: JobRecord): Promise<JobView> {
+async function view(app: AppContext, rec: JobRecord): Promise<JobView> {
   const tz = await userTz(app, rec.userId);
   return {
     id: rec.id,
@@ -210,7 +210,7 @@ const countedSettings = (row: CaseRow, ids: readonly string[] | undefined): Case
  * case has not changed since it started, the small summary cache. The cache is the person's recomputable convenience; an edit that
  * happened meanwhile leaves it unwritten, so it never describes answers the case no longer holds. Never throws.
  */
-/*@m11*/async function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: JobRecord): Promise<void> {
+async function settle(app: AppContext, started: CaseRow, stage: 'hard' | 'soft', rec: JobRecord): Promise<void> {
   try {
     const ms = Math.max(0, (rec.finishedMs ?? rec.startedMs) - rec.startedMs);
     await audit(app, {
@@ -364,7 +364,7 @@ export const deriveHandlers = {
     // The awaits above let a second request of this person past the first check: take the count again, with no await before `start`.
     await checkQuotas(app, userId, jobs);
     const { rec, finished } = jobs.start({ userId, caseId: row.id, input, estimate });
-    const settled = finished.then(/*@m11*/async (r) => await settle(app, row, body.stage, r));
+    const settled = finished.then(async (r) => await settle(app, row, body.stage, r));
     if (estimate.point_ms < ESTIMATE_THRESHOLDS.server_inline_ms) {
       // Small: answer now. A search that outruns its estimate is handed back as a job instead of holding the request.
       let timer: ReturnType<typeof setTimeout> | undefined;
