@@ -60,6 +60,52 @@ export interface Config {
    * Without it a contact cannot be written (409 FIELD_KEY_REQUIRED) and a stored one shows as locked. Never logged.
    */
   fieldKey: Buffer | null;
+  /** PostgreSQL instead of the SQLite file (`SESHATLAS_DATABASE_*`, M11); null = SQLite in the data dir, as before. */
+  database: DatabaseConfig | null;
+}
+
+/** One PostgreSQL login, in the form `pg` takes it. `host` is a host name, an IP address or a unix socket directory (`/...`). */
+export interface DatabaseLogin {
+  host: string;
+  port: number;
+  database: string;
+  user: string | undefined;
+  password: string | undefined;
+}
+
+/** The passwords never reach an error message, and the logger redacts them (`*.password` in log.ts). */
+export interface DatabaseConfig extends DatabaseLogin {
+  /** `verify-full`: TLS, certificate and host name checked; `off`: plain TCP (default only for loopback and sockets). */
+  ssl: 'verify-full' | 'off';
+  /** PEM bundle verify-full trusts (`SESHATLAS_DATABASE_CA_FILE`); null = the system's roots. */
+  caFile: string | null;
+  poolMax: number;
+  /** A separate migration role (`SESHATLAS_DATABASE_MIGRATE_URL`) on the same host, port and database; null = the login above migrates. */
+  migrate: { user: string | undefined; password: string | undefined } | null;
+}
+
+/** What a status screen and the boot log may show about storage: no user, no password. */
+export type StorageSummary =
+  | { backend: 'sqlite' }
+  | {
+      backend: 'postgres';
+      host: string;
+      port: number;
+      database: string;
+      tls: DatabaseConfig['ssl'];
+      poolMax: number;
+    };
+
+export function storageSummary({ database: d }: Pick<Config, 'database'>): StorageSummary {
+  if (!d) return { backend: 'sqlite' };
+  return {
+    backend: 'postgres',
+    host: d.host,
+    port: d.port,
+    database: d.database,
+    tls: d.ssl,
+    poolMax: d.poolMax,
+  };
 }
 
 export class ConfigError extends Error {
@@ -116,6 +162,65 @@ const count = (min: number, max: number) =>
     .transform(Number)
     .pipe(z.number().min(min, `must be at least ${min}`).max(max, `must be at most ${max}`));
 const Level = z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']);
+
+/** Each needs `SESHATLAS_DATABASE_URL`: alone it would be ignored while the app quietly stays on SQLite. */
+const DATABASE_SETTINGS = [
+  'SESHATLAS_DATABASE_PASSWORD',
+  'SESHATLAS_DATABASE_PASSWORD_FILE',
+  'SESHATLAS_DATABASE_SSL',
+  'SESHATLAS_DATABASE_CA_FILE',
+  'SESHATLAS_DATABASE_MIGRATE_URL',
+  'SESHATLAS_DATABASE_MIGRATE_URL_FILE',
+  'SESHATLAS_DATABASE_POOL_MAX',
+];
+const isLoopback = (host: string) =>
+  host === 'localhost' || host === '::1' || /^127(\.\d{1,3}){3}$/.test(host);
+
+/**
+ * A `postgres://` URL read into a login. Every refusal names the variable, never the value: `URL.parse` because
+ * `new URL()` throws with the whole input (password included) in `error.input`.
+ */
+function pgLogin(name: string, raw: string, problems: string[]): DatabaseLogin | undefined {
+  const bad = (why: string): undefined => {
+    problems.push(`${name}: ${why}`);
+    return undefined;
+  };
+  // libpq's socket form `postgres://user@/db?host=/run/postgresql` has an empty host, which URL refuses: parse it with a
+  // stand-in host, as pg-connection-string does; the stand-in is never used.
+  const parsed = URL.parse(raw);
+  const u = parsed ?? URL.parse(raw.replace('@/', '@socket/'));
+  if (!u)
+    return bad(
+      'not a valid URL (percent-encode special characters in the user and password, or use SESHATLAS_DATABASE_PASSWORD)',
+    );
+  if (u.protocol !== 'postgres:' && u.protocol !== 'postgresql:')
+    return bad('must start with postgres:// or postgresql://');
+  if (u.hash) return bad('must not hold a # (write it as %23 in a password)');
+  const params = [...u.searchParams.keys()];
+  if (params.some((k) => /^ssl/i.test(k)))
+    return bad('TLS is set with SESHATLAS_DATABASE_SSL, not in the URL (remove sslmode and ssl*)');
+  if (params.some((k) => k !== 'host'))
+    return bad('the only query parameter accepted is host (a unix socket directory)');
+  const socket = u.searchParams.get('host');
+  if (socket !== null && !socket.startsWith('/'))
+    return bad('the host query parameter must be a unix socket directory (an absolute path)');
+  const host = socket ?? (parsed ? u.hostname.replace(/^\[(.*)\]$/, '$1').toLowerCase() : '');
+  if (!host) return bad('needs a host (or a unix socket directory in ?host=)');
+  const port = u.port ? Number(u.port) : 5432;
+  if (port === 0) return bad('the port must be 1 to 65535');
+  if (!/^\/[^/]+$/.test(u.pathname)) return bad('needs a database name (postgres://host/name)');
+  try {
+    return {
+      host,
+      port,
+      database: decodeURIComponent(u.pathname.slice(1)),
+      user: decodeURIComponent(u.username) || undefined,
+      password: decodeURIComponent(u.password) || undefined,
+    };
+  } catch {
+    return bad('the user, password or database name is not valid percent-encoding');
+  }
+}
 
 export function loadConfig(env: Source = process.env): Config {
   const mode = (env.SESHATLAS_ENV ?? env.NODE_ENV ?? 'production') as string;
@@ -215,6 +320,72 @@ export function loadConfig(env: Source = process.env): Config {
 
   const mcp = parseMcpConfig(env, problems);
 
+  let database: DatabaseConfig | null = null;
+  const dbUrl = secret(env, 'SESHATLAS_DATABASE_URL');
+  if (dbUrl === undefined) {
+    for (const name of DATABASE_SETTINGS)
+      if (env[name]) problems.push(`${name}: needs SESHATLAS_DATABASE_URL`);
+  } else {
+    const main = pgLogin('SESHATLAS_DATABASE_URL', dbUrl, problems);
+    const password = secret(env, 'SESHATLAS_DATABASE_PASSWORD');
+    if (password !== undefined && main?.password !== undefined)
+      problems.push(
+        'SESHATLAS_DATABASE_PASSWORD: the URL holds a password too; give it in one place',
+      );
+    const migrateUrl = secret(env, 'SESHATLAS_DATABASE_MIGRATE_URL');
+    const migrate =
+      migrateUrl === undefined
+        ? undefined
+        : pgLogin('SESHATLAS_DATABASE_MIGRATE_URL', migrateUrl, problems);
+    // A different target would migrate some other database while the server opens this one.
+    if (
+      main &&
+      migrate &&
+      (migrate.host !== main.host ||
+        migrate.port !== main.port ||
+        migrate.database !== main.database)
+    )
+      problems.push(
+        'SESHATLAS_DATABASE_MIGRATE_URL: must name the same host, port and database as SESHATLAS_DATABASE_URL',
+      );
+    const local = main !== undefined && (main.host.startsWith('/') || isLoopback(main.host));
+    const ssl = check(
+      'SESHATLAS_DATABASE_SSL',
+      z.enum(['verify-full', 'off'], { error: 'must be verify-full or off' }),
+      env.SESHATLAS_DATABASE_SSL?.trim(),
+      local ? 'off' : 'verify-full',
+    );
+    const caFile = env.SESHATLAS_DATABASE_CA_FILE?.trim() || null;
+    if (caFile !== null && ssl === 'off')
+      problems.push(
+        'SESHATLAS_DATABASE_CA_FILE: is used only with SESHATLAS_DATABASE_SSL=verify-full',
+      );
+    else if (caFile !== null) {
+      try {
+        if (!readFileSync(caFile, 'utf8').includes('-----BEGIN CERTIFICATE-----'))
+          problems.push(`SESHATLAS_DATABASE_CA_FILE: ${caFile} holds no PEM certificate`);
+      } catch (e) {
+        const code = (e as NodeJS.ErrnoException).code ?? 'unreadable';
+        problems.push(`SESHATLAS_DATABASE_CA_FILE: cannot read ${caFile} (${code})`);
+      }
+    }
+    const poolMax = check(
+      'SESHATLAS_DATABASE_POOL_MAX',
+      count(1, 100),
+      env.SESHATLAS_DATABASE_POOL_MAX?.trim(),
+      4,
+    );
+    if (main)
+      database = {
+        ...main,
+        password: main.password ?? password,
+        ssl,
+        caFile,
+        poolMax,
+        migrate: migrate ? { user: migrate.user, password: migrate.password } : null,
+      };
+  }
+
   const d = DEFAULT_COMPUTE_OPERATOR;
   const compute: ComputeOperator = {
     enabled: check(COMPUTE_ENV.enabled, Flag, env[COMPUTE_ENV.enabled], d.enabled),
@@ -270,5 +441,6 @@ export function loadConfig(env: Source = process.env): Config {
     sourceUrl,
     compute,
     fieldKey,
+    database,
   };
 }
