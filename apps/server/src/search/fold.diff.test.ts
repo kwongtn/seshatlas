@@ -444,9 +444,10 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
   });
 });
 
-// The same queries on PostgreSQL 19: the folded corpus in a plain table, a token as `doc LIKE '%' || $1 || '%'
-// ESCAPE '\'`, AND-ed; the same rows as the fold in TypeScript, with and without the pg_trgm GIN index. Needs a
-// server: skipped unless SESHATLAS_TEST_DATABASE_URL is set; it creates its own database there and drops it.
+// The same queries on PostgreSQL 19 (builtin C.UTF-8 database): the folded corpus in a plain table, a token as
+// `doc LIKE '%' || $1 || '%' ESCAPE '\'` (or, in the ADR-0140 shape, `strpos(doc, $1) > 0` below 3 code points),
+// AND-ed; the same rows as the fold in TypeScript, with and without the pg_trgm GIN index. Needs a server: skipped
+// unless SESHATLAS_TEST_DATABASE_URL is set; it creates its own database there and drops it.
 const pgUrl = process.env.SESHATLAS_TEST_DATABASE_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL LIKE on the folded doc (SESHATLAS_TEST_DATABASE_URL)', () => {
@@ -477,37 +478,50 @@ describe.skipIf(!pgUrl)('PostgreSQL LIKE on the folded doc (SESHATLAS_TEST_DATAB
           'INSERT INTO search_readings (seq, doc) SELECT * FROM unnest($1::bigint[], $2::text[])',
           [folded.map((_, i) => i), folded],
         );
-        const pgMatch = async (q: string) => {
+        // `like`: every token as LIKE. `contract`: the ADR-0140 shape, a token of 1-2 code points as strpos (the
+        // trigram index cannot serve it, so no cached plan can pick a full index scan), 3+ as LIKE.
+        const pgMatch = async (q: string, shape: 'like' | 'contract') => {
           const toks = foldTokens(q);
           if (!toks.length) return new Set<number>();
-          const where = toks.map((_, k) => `doc LIKE '%' || $${k + 1} || '%' ESCAPE '\\'`);
+          const short = (t: string) => shape === 'contract' && [...t].length < 3;
+          const where = toks.map((t, k) =>
+            short(t)
+              ? `strpos(doc, $${k + 1}) > 0`
+              : `doc LIKE '%' || $${k + 1} || '%' ESCAPE '\\'`,
+          );
           const r = await c.query<{ seq: string }>(
             `SELECT seq FROM search_readings WHERE ${where.join(' AND ')}`,
-            toks.map(likePattern),
+            toks.map((t) => (short(t) ? t : likePattern(t))),
           );
           return new Set(r.rows.map((x) => Number(x.seq)));
         };
-        const differs = async () => {
+        const differs = async (shape: 'like' | 'contract') => {
           const bad: string[] = [];
           for (const q of queries()) {
-            const [a, b] = [await pgMatch(q), byFold(q)];
+            const [a, b] = [await pgMatch(q, shape), byFold(q)];
             if (a.size !== b.size || [...a].some((i) => !b.has(i))) bad.push(q);
           }
           return bad;
         };
-        expect(await differs()).toEqual([]);
+        expect(await differs('like')).toEqual([]);
+        expect(await differs('contract')).toEqual([]);
         await c.query(
           'CREATE INDEX search_readings_doc_trgm ON search_readings USING gin (doc gin_trgm_ops)',
         );
         await c.query('ANALYZE search_readings');
         await c.query('SET enable_seqscan = off');
-        const plan = await c.query<{ 'QUERY PLAN': string }>(
-          `EXPLAIN SELECT seq FROM search_readings WHERE doc LIKE '%' || 'tarot' || '%' ESCAPE '\\'`,
-        );
-        expect(plan.rows.map((r) => r['QUERY PLAN']).join('\n')).toContain(
+        const plan = async (where: string) => {
+          const r = await c.query<{ 'QUERY PLAN': string }>(
+            `EXPLAIN SELECT seq FROM search_readings WHERE ${where}`,
+          );
+          return r.rows.map((x) => x['QUERY PLAN']).join('\n');
+        };
+        expect(await plan(`doc LIKE '%' || 'tarot' || '%' ESCAPE '\\'`)).toContain(
           'search_readings_doc_trgm',
         );
-        expect(await differs()).toEqual([]);
+        expect(await plan(`strpos(doc, '塔罗') > 0`)).not.toContain('search_readings_doc_trgm');
+        expect(await differs('like')).toEqual([]);
+        expect(await differs('contract')).toEqual([]);
       } finally {
         await c.end();
       }
