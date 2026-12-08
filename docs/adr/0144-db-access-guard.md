@@ -76,6 +76,7 @@ cannot either. The conversion (one patch, m11-status decision 9) is accepted onl
   chains through. No file carries the marker yet.
 
 ## Cost
-4.8 to 14 s wall for the whole tree on this Mac (530 files), depending on load; the fixture test takes 2 to 3 s. With
-the async misuse guard also in `check`, the Program is built twice (about 5 s each); merging the two scripts is possible
-later.
+4.5 to 14 s wall for the whole tree on this Mac (537 files), depending on load; the fixture test takes about 2 s. It asks
+the checker only about the calls, awaits and returns its rules name, so it costs a fraction of the async misuse guard
+(18 to 23 s at a normal load, 59.5 s measured the same hour as this guard's 4.5 s). With both in `check` the Program
+is built twice; sharing one run is possible later.
