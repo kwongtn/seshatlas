@@ -460,6 +460,7 @@ const pgUrl = process.env.SESHATLAS_TEST_DATABASE_URL;
 
 describe.skipIf(!pgUrl)('PostgreSQL LIKE on the folded doc (SESHATLAS_TEST_DATABASE_URL)', () => {
   it('finds exactly the rows the fold finds, by sequential scan and by trigram index', async () => {
+    // db-access-ok: the ADR-0140 differential test drives its own scratch PostgreSQL database, not the app's Db
     const { default: pg } = await import('pg');
     const admin = new pg.Client({ connectionString: pgUrl });
     await admin.connect();
