@@ -9,7 +9,13 @@ import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
 import { auditEvents, invites, users } from '../db/schema.js';
-import { PASSPHRASE, type TestServer, testServer, threeCard } from '../test/harness.js';
+import {
+  PASSPHRASE,
+  type TestClient,
+  type TestServer,
+  testServer,
+  threeCard,
+} from '../test/harness.js';
 import { deleteAccount, enableAccount, resetAccount } from './cli.js';
 import { purgeAccount } from './purge.js';
 
@@ -24,6 +30,7 @@ const hold = vi.hoisted(() => ({
 vi.mock('./step-up.js', async (original) => {
   const real = await original<typeof import('./step-up.js')>();
   return {
+    ...real,
     stepUp: async (...a: Parameters<typeof real.stepUp>) => {
       await real.stepUp(...a);
       if (hold.n === 0) return;
@@ -228,4 +235,98 @@ it('H-H1-16: an operator enable of an account the web enabled after it was read 
   // Serial order: the web enable first, then the operator's is a no-op.
   expect(await account(tia.userId)).toMatchObject({ status: 'active' });
   expect((await auditOf(tia.userId)).filter((a) => a === 'account.enabled')).toHaveLength(1);
+});
+
+// R1 S1: dispatch read the caller's role and status before the argon2 step-up; a caller who lost them meanwhile gets dispatch's answer.
+const takeAway = {
+  demoted: async (id: string) =>
+    await s.client.ok(
+      s.client.patch(`/api/people/${id}`, { role: 'member', passphrase: PASSPHRASE }),
+    ),
+  disabled: async (id: string) =>
+    await s.client.ok(s.client.patch(`/api/people/${id}`, { status: 'disabled' })),
+  reset: async (id: string) => {
+    const link = await s.client.ok<{ token: string }>(
+      s.client.post(`/api/people/${id}/reset-link`, { passphrase: PASSPHRASE }),
+      201,
+    );
+    const owner = s.newClient();
+    await owner.get('/api/session');
+    await owner.ok(
+      owner.post('/api/reset/accept', { token: link.token, passphrase: 'the owner is back in' }),
+    );
+  },
+};
+const serial = {
+  demoted: [403, 'ADMIN_ONLY'],
+  disabled: [401, 'UNAUTHENTICATED'],
+  reset: [401, 'UNAUTHENTICATED'],
+};
+/** Bea, an administrator, sends `send` while her step-up is held; `what` happens to her; then her request goes on. */
+async function whileSteppingUp(
+  what: keyof typeof takeAway,
+  send: (bea: TestClient) => Promise<Response>,
+) {
+  const bea = await s.addUser({ name: 'Bea', role: 'admin' });
+  arm(1);
+  const sending = send(bea);
+  await hold.arrived; // past dispatch (an active administrator then) and the passphrase
+  expect(hold.n).toBe(0); // the hold fired
+  await takeAway[what](bea.userId);
+  hold.open();
+  const res = await sending;
+  expect([res.status, await code(res)]).toEqual(serial[what]);
+  return bea;
+}
+
+for (const what of ['demoted', 'disabled', 'reset'] as const)
+  it(`R1 S1: an administrator ${what} during their own step-up does not change a role`, async () => {
+    await boot();
+    const tia = await s.addUser({ name: 'Tia' });
+    await whileSteppingUp(what, (bea) =>
+      bea.patch(`/api/people/${tia.userId}`, { role: 'admin', passphrase: PASSPHRASE }),
+    );
+    expect(await account(tia.userId)).toMatchObject({ role: 'member' });
+    expect(await auditOf(tia.userId)).not.toContain('account.role_changed');
+  });
+
+it('R1 S1: an administrator demoted during their step-up issues no reset link and leaves the open one alone', async () => {
+  await boot();
+  const tia = await s.addUser({ name: 'Tia' });
+  await s.client.ok(
+    s.client.post(`/api/people/${tia.userId}/reset-link`, { passphrase: PASSPHRASE }),
+    201,
+  );
+  await whileSteppingUp('demoted', (bea) =>
+    bea.post(`/api/people/${tia.userId}/reset-link`, { passphrase: PASSPHRASE }),
+  );
+  const links = (await s.ctx.db.rows(s.ctx.db.select().from(invites))).filter((l) =>
+    l.id.includes(tia.userId),
+  );
+  expect(links).toHaveLength(1); // Ada's, still open
+  expect(links[0]?.revoked_at).toBeNull();
+  expect((await auditOf(tia.userId)).filter((a) => a === 'account.reset_issued')).toHaveLength(1);
+});
+
+it('R1 S1: an administrator disabled during their step-up creates no invitation', async () => {
+  await boot();
+  const bea = await whileSteppingUp('disabled', (b) =>
+    b.post('/api/people/invites', { role: 'admin', passphrase: PASSPHRASE }),
+  );
+  const made = await s.ctx.db.rows(
+    s.ctx.db.select().from(invites).where(eq(invites.created_by, bea.userId)),
+  );
+  expect(made).toEqual([]); // no dead link counted among the open invitations
+  expect(await auditOf(bea.userId)).not.toContain('invite.created');
+});
+
+it('R1 S1: an administrator demoted during their step-up removes no account', async () => {
+  await boot();
+  const tia = await s.addUser({ name: 'Tia', status: 'disabled' });
+  await whileSteppingUp('demoted', (bea) =>
+    bea.request('DELETE', `/api/people/${tia.userId}`, {
+      json: { passphrase: PASSPHRASE, confirm: 'tia' },
+    }),
+  );
+  expect(await account(tia.userId)).toMatchObject({ status: 'disabled' });
 });

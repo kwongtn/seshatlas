@@ -29,10 +29,12 @@ import {
   users,
 } from '../db/schema.js';
 import { safeJoin } from '../fs.js';
+import type { SessionRef } from '../http/request.js';
 import { inQueue, mirrorFolderOf } from '../mirror/export.js';
 import { checkpointWal, deleteReadingRows } from '../readings/purge.js';
 import { dropEntityIndex } from '../search/fts.js';
 import { writeAudit } from './audit.js';
+import { assertStillAdmin } from './step-up.js';
 
 /** What went, as counts: the one line an administrator's audit keeps. */
 export interface AccountPurged {
@@ -71,11 +73,12 @@ async function removeMirrorOf(app: AppContext, id: string, folder: string): Prom
 export async function purgeAccount(
   app: AppContext,
   userId: string,
-  o: { by?: string; requireDisabled?: boolean } = {},
+  o: { by?: string; requireDisabled?: boolean; caller?: SessionRef | null } = {},
 ): Promise<AccountPurged> {
   // The checks and the reads are the first statements of the transaction: another request can change the account, the
   // administrators or the photos at any await before it (c3 H-H1-01 to -04, -10).
   const { account, files, purged } = await app.db.tx(async (tx) => {
+    if (o.caller !== undefined) await assertStillAdmin(tx, o.caller); // the admin route: its caller after the step-up
     const account = await tx.row(tx.select().from(users).where(eq(users.id, userId)));
     if (!account) throw new AppError('NOT_FOUND', { detail: 'Account not found' });
     if (o.requireDisabled && account.status !== 'disabled')

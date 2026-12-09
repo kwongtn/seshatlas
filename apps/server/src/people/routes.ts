@@ -25,7 +25,7 @@ import { accountById, peopleList, personView } from './list.js';
 import { dismissResetNotice } from './notice.js';
 import { purgeAccount } from './purge.js';
 import { revokeAccess } from './revoke.js';
-import { stepUp } from './step-up.js';
+import { assertStillAdmin, stepUp } from './step-up.js';
 
 const notFound = () => new AppError('NOT_FOUND', { detail: 'Account not found' });
 
@@ -55,6 +55,7 @@ export const peopleHandlers = {
     await assertRoom(app, app.db); // with SESHATLAS_MAX_USERS=1 the feature is off, whatever else is wrong with the request
     if (body.role === 'admin') await stepUp(req, body.passphrase);
     const issued = await app.db.tx(async (tx) => {
+      await assertStillAdmin(tx, req.session);
       await assertRoom(app, tx);
       await assertInviteSlot(tx, app.clock());
       const i = await issueLink(tx, {
@@ -135,6 +136,7 @@ export const peopleHandlers = {
     const steppedUp = body.role !== undefined && body.role !== before.role;
     if (steppedUp) await stepUp(req, body.passphrase);
     await app.db.tx(async (tx) => {
+      await assertStillAdmin(tx, req.session);
       const u = await accountById(tx, params.id);
       if (!u) throw notFound();
       // The role may have changed since `before`: a change that is one only now was not stepped up (argon2 cannot run in here).
@@ -186,6 +188,7 @@ export const peopleHandlers = {
     // A reset link is a way into the account, so it asks for the passphrase like a role change: a stolen cookie is not enough (MU.6b).
     await stepUp(req, body.passphrase);
     const issued = await app.db.tx(async (tx) => {
+      await assertStillAdmin(tx, req.session);
       await resettable(tx); // again: the account may have been disabled or removed during the step-up
       const i = await issueReset(tx, req, adminId, target.id);
       await auditAdminAction(tx, app, {
@@ -225,7 +228,11 @@ export const peopleHandlers = {
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase);
     // re-checked inside the purge transaction: the account may have been enabled during the step-up
-    await purgeAccount(app, target.id, { by: uid(req), requireDisabled: true });
+    await purgeAccount(app, target.id, {
+      by: uid(req),
+      requireDisabled: true,
+      caller: req.session,
+    });
     return { id: target.id };
   },
 } satisfies Partial<Handlers>;
