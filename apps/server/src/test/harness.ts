@@ -192,7 +192,8 @@ export async function testServer(
     built = await createContext(config, {
       clock: () => now,
       argon: { memoryCost: 1024, timeCost: 1, parallelism: 1 },
-      log: o.log ?? createLogger('silent'),
+      // SESHATLAS_TEST_LOG_LEVEL=error shows the error behind a 500 INTERNAL (the app logs it, never a body)
+      log: o.log ?? createLogger(process.env.SESHATLAS_TEST_LOG_LEVEL ?? 'silent'),
       ...(scratch ? { db: scratch.db } : {}),
     });
     await installBuiltins(built);
