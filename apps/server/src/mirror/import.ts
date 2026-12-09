@@ -37,6 +37,7 @@ import {
   Tag,
   Timestamp,
   USERNAME_RULE,
+  wellFormed,
 } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
 import { and, count, eq } from 'drizzle-orm';
@@ -766,6 +767,20 @@ export async function insertReading(
   for (const v of r.revisions) await tx.exec(tx.insert(revisions).values(v));
 }
 
+type Author = ParsedReading['interpretations'][number]['author'];
+
+/**
+ * The author document as the database may keep it. The file is the person's (a mirror, an entity file) and is not otherwise
+ * bounded in its two free strings (provider and model are held to an id pattern); PostgreSQL's jsonb refuses U+0000 and an
+ * unpaired surrogate anywhere in the document, and one pending row of it fails the per-app cap and the connected-apps count of
+ * every account. An honest document comes back unchanged, key order included.
+ */
+const wellFormedAuthor = (a: Author): Author => ({
+  ...a,
+  name: wellFormed(a.name),
+  ...(a.type === 'llm' && a.client_id !== null ? { client_id: wellFormed(a.client_id) } : {}),
+});
+
 export async function insertInterpretations(
   tx: Exec,
   rows: readonly ParsedReading['interpretations'][number][],
@@ -774,6 +789,7 @@ export async function insertInterpretations(
     await tx.exec(
       tx.insert(interpretations).values({
         ...i,
+        author: wellFormedAuthor(i.author),
         author_type: i.author.type,
         provider: i.author.type === 'llm' ? i.author.provider : null,
       }),
