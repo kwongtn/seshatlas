@@ -363,6 +363,7 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
     [];
   const moved: { final: string; trash?: string }[] = [];
   const tmps: string[] = [];
+  let committed = false;
   try {
     for (const plan of plans) {
       const { manifest, kind } = plan.pack;
@@ -450,6 +451,7 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
       }
       return out;
     });
+    committed = true;
     await app.packs.reload();
     // P3: orientation keys are a cache of the pinned deck; a replaced deck re-derives them.
     for (const st of staged)
@@ -463,6 +465,8 @@ async function commit(app: AppContext, plans: Planned[], source: PackSource): Pr
     for (const m of moved) if (m.trash) await rm(m.trash, { recursive: true, force: true });
     return rows;
   } catch (error) {
+    // From the COMMIT on the rows name the new files: a later failure (reload, re-derive, reindex) must not remove them.
+    if (committed) throw error;
     for (const m of moved.reverse()) {
       await rm(m.final, { recursive: true, force: true }).catch(() => undefined);
       if (m.trash) await rename(m.trash, m.final).catch(() => undefined);
