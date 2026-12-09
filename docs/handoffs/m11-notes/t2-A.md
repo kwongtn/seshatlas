@@ -133,3 +133,64 @@ principal verified earlier.
 - Granted request re-opened (NOT FIXED, see Found, not fixed).
 Green for the group H-H2-03..06: `oauth/m11-claims.test.ts` 16 tests; `oauth/` + all of `mcp/`: 32 files, 700 tests passed.
 Anchors: none of `permission-requests`, `connected-app-own`, `connected-apps-list`, `oauth-request-holder` matches a changed line.
+
+## A F3 `Scheduler.start()` is not re-entrant and `stop()` during it is undone (LOW)
+
+R/W sequence before (`jobs/scheduler.ts` `start`): guard `handle !== null` (:63), `startedAt`, `await lastScheduledSlot` x3 (:65), `await settle()` (:66),
+`arm()` sets `handle` (:67). `handle` is set only at the end, so a second `start()` passes the guard, and a `stop()` in the window finds
+`handle === null` and clears nothing. Not reachable in production today (`main.ts` awaits `start()` before it registers the stop
+handler); the base `start()` was synchronous, so this is a contract regression and a trap for the next caller.
+Verdict: RACY (proved by the three red tests).
+Tests (`jobs/m11-claims.test.ts`, fake timers that count armed and live handles, real facade):
+- `two start() calls in one tick arm one timer chain, and stop() clears it`: `expected 2 to be 1`.
+- `stop() while start() is still reading leaves the scheduler stopped`: `expected 1 to be +0` (a stopped scheduler armed a timer).
+- `start(), stop(), start() before the first one resumes arms exactly once`: `expected 2 to be 1`.
+- `a start() that fails does not block the next one`: green before and after (it guards against a sticky `starting` flag, the hole of the
+  boolean the brief proposed; it cannot fail on the old code, which had no flag).
+Fix (`jobs/scheduler.ts`): a generation counter `epoch`, bumped by every `start()` that gets past the guard and by `stop()`; `start()` arms only
+when `mine === this.epoch` after its awaits. So the newest `start()` wins, a `stop()` cancels every `start()` still in flight, a failed
+`start()` leaves no state behind, and `start(); stop(); start()` arms once (the advisor's two holes of a boolean flag). The first caller of
+two concurrent `start()` resolves before the timer is armed (the second one arms); nothing in the server calls it twice.
+Green: `jobs/` 7 files, 36 tests passed (scheduler.test.ts, instance-jobs.test.ts included).
+
+## Found, not fixed
+- H-H2-03, the GRANTED half: `recordPermissionRequest` finds the row of the same `scopes_key` and sets it back to `pending` (count + 1) even when
+  the owner granted it after the refusal began. Not fixed on purpose: a token can be narrower than its client (a refresh with `scope` narrows it;
+  widening adds only the newly added scopes to live tokens), so "the client holds the scopes now" does not prove the refusal was stale, and skipping
+  the re-open would change what a genuinely refused call leaves behind. Telling the two apart needs the principal's check time or its token in the
+  call (`ctx.p` in `mcp/server.ts` `challenge()` and `run()`), i.e. a change in `mcp/**`, which T2-A may not edit (P10 pins it). Effect: a request the
+  owner just granted shows `pending` once more; the app already has the permission, so the dialog is stale but harmless. Proposed: carry the
+  principal's `verifiedAt` into `recordPermissionRequest` and skip when the row's `decided_ms` is newer.
+- `exchangeCode` issues from the client snapshot of `authenticateClient` (`x.client.status`, `x.client.scopes`), not a re-read inside the final tx (the
+  refresh grant was fixed that way in Tier 1, 151b98a). A revoke in the window yields a 200 and a dead token (`verifyBearer` refuses it) plus an
+  `oauth.token_issued` row; serial order says `invalid_client`. LOW, response and one audit row only; proposed fix: read the client with `tx` in the issue
+  transaction, `invalid_client` when it is not `approved`, `intersect(row.scopes, client.scopes)` from that row.
+- N1 (root-handle helpers inside tx bodies, `oauth/api.ts` PUT /api/mcp/enabled and the deny route): left as it is, as the brief says. They join the
+  transaction by async context and the strict suite is green. My new statements name `tx`; the helpers that take `req` or `app`
+  (`row`, `instanceDoc`, `soleAccount`, `serverNow`, `saveInstance`, `usableClient` through its new `db` parameter excepted) still join by context.
+- The connected-apps read-back after the commit (`appView(app, own(await clientById(app.db, params.id), userId))`) is a separate read: a delete between
+  the commit and the read-back answers 404 for a change that took effect (serial order [change, delete] gives 200). Left as it is on advice; the effect
+  is a response status in a one-in-a-million window, never a wrong row.
+
+## Not checked
+- PostgreSQL itself (no server was available to me). Every "live on PostgreSQL" statement is reasoning from contract 4.4; the tests use the facade only and
+  carry no `sqlite-only` marker, so they should run on the PostgreSQL test project as they are.
+- Real HTTP concurrency over two sockets (the in-process test client was used); the ordering of the same-tick tests rests on the microtask order of the
+  SQLite facade, which is why every window that is not a plain same-tick claim uses a hook that asserts it fired.
+- Not run: the whole suite, `corepack pnpm check`, e2e, the web app, Docker. Focused runs only (counts below), `--maxWorkers=2`.
+- `mirror/import.ts:852` (the fourth `saveInstance` caller, T2-E's area) only through the existing mirror import tests (`import`, `import-as`,
+  `per-user`: green); no new test there.
+
+## Files changed
+- `apps/server/src/settings/instance.ts`, `apps/server/src/settings/routes.ts`, `apps/server/src/settings/m11-claims.test.ts` (new)
+- `apps/server/src/oauth/api.ts`, `clients.ts`, `permissions.ts`, `routes.ts`, `store.ts`, `apps/server/src/oauth/m11-claims.test.ts` (extended)
+- `apps/server/src/jobs/scheduler.ts`, `apps/server/src/jobs/m11-claims.test.ts` (new)
+- `docs/handoffs/m11-notes/t2-A.md`
+No anchor of `scripts/mutation-user-scope.mjs` matches a changed line; `mcp/**` and `mirror/**` untouched; `mcp/architecture.test.ts` (P10) green.
+
+## Commits
+- 1e50621 fix(server): saveInstance writes only the keys it was given (A F1, H-H1-05)
+- e5fed50 fix(server): PUT /api/settings and PATCH /api/settings/charts read and write in one transaction (A F2, H-H1-06)
+- 89ce2e4 fix(server): connected-apps PATCH, revoke and DELETE read the app inside their transaction (H-H2-07..09)
+- 0c435d7 fix(server): oauth requests that meet a deleted or revoked app answer what serial order gives (H-H2-03..06)
+- the F3 commit (scheduler epoch) and this notes file

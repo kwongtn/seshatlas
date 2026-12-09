@@ -43,6 +43,8 @@ export class Scheduler {
   private readonly graceMs: number;
   private readonly timers: Timers;
   private handle: unknown = null;
+  /** Bumped by every `start()` and by `stop()`: a `start()` overtaken while it reads the database must not arm. */
+  private epoch = 0;
   private startedAt = 0;
   private running = false;
   /** The last slot each job has answered (epoch ms). */
@@ -61,13 +63,15 @@ export class Scheduler {
 
   async start(): Promise<void> {
     if (this.handle !== null) return;
+    const mine = ++this.epoch;
     this.startedAt = this.app.clock();
     for (const j of JOBS) this.done[j] = await lastScheduledSlot(this.app, j);
     await this.settle();
-    this.arm();
+    if (mine === this.epoch) this.arm();
   }
 
   stop(): void {
+    this.epoch++;
     if (this.handle !== null) this.timers.clear(this.handle);
     this.handle = null;
   }
