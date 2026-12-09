@@ -108,6 +108,20 @@ export function clientConfig(
   };
 }
 
+/**
+ * The lock's own connection (ADR-0148 decision 4). Nothing else talks on it, so a half-open socket (a failover, a NAT that
+ * dropped its mapping) would go unnoticed for the operating system's two hours: TCP keepalive starts after 30 s, and no
+ * query waits longer than 10 s, which bounds the heartbeat and the unlock at close.
+ */
+export function lockClientConfig(d: DatabaseConfig): pg.ClientConfig {
+  return {
+    ...clientConfig(d, 'runtime', 'seshatlas-lock'),
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 30_000,
+    query_timeout: 10_000,
+  };
+}
+
 export interface WaitOptions {
   windowMs?: number;
   stepMs?: number;
@@ -167,6 +181,27 @@ export interface LockClient {
 }
 
 /**
+ * What the lock session sets on itself, each settable by any login (checked on PostgreSQL 19): a database or a provider may
+ * end idle sessions (`idle_session_timeout`), and the server notices a dead peer by keepalive within 30 + 3 x 10 s.
+ * A setting this platform does not know is skipped.
+ */
+const SESSION_SETTINGS = [
+  'idle_session_timeout = 0',
+  'tcp_keepalives_idle = 30',
+  'tcp_keepalives_interval = 10',
+  'tcp_keepalives_count = 3',
+];
+
+/** `p`, or a rejection after `ms` with the text `pg` gives a query that timed out. */
+function within<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Query read timeout')), ms);
+    timer.unref();
+    p.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
+
+/**
  * The one-server lock (ADR-0143 `SERVER_LOCK_KEY`): a session advisory lock on a connection of its own, held until
  * `release()`. A pool would close the idle connection that holds it after ten seconds.
  *
@@ -179,6 +214,9 @@ export interface LockClient {
 export class ServerLock {
   private client: LockClient | undefined;
   private released = false;
+  private beat: NodeJS.Timeout | undefined;
+  private beating = false;
+  private reported = false;
 
   constructor(
     private readonly o: {
@@ -186,6 +224,9 @@ export class ServerLock {
       log: Logger;
       onLost: (why: string) => void;
       retryMs?: number;
+      /** How often the held connection is asked a question, and how long it has to answer (defaults 15 s and 10 s). */
+      heartbeatMs?: number;
+      heartbeatTimeoutMs?: number;
     },
   ) {}
 
@@ -201,23 +242,68 @@ export class ServerLock {
     let held = false;
     try {
       await c.connect();
+      for (const setting of SESSION_SETTINGS)
+        await c.query(`SET ${setting}`).catch(() => {
+          this.o.log.warn(
+            { setting: setting.split(' ')[0] },
+            'the lock session could not be given a setting',
+          );
+        });
       const { rows } = await c.query('SELECT pg_try_advisory_lock($1) AS ok', [SERVER_LOCK_KEY]);
       held = rows[0]?.ok === true;
     } finally {
-      if (held) this.client = c;
-      else await c.end().catch(() => {});
+      if (held) {
+        this.client = c;
+        this.startBeat(c);
+      } else await c.end().catch(() => {});
     }
     return held;
+  }
+
+  /** `onLost` at most once: the process is stopping. */
+  private report(why: string): void {
+    if (this.reported) return;
+    this.reported = true;
+    this.o.onLost(why);
   }
 
   private lost(c: LockClient): void {
     if (c !== this.client || this.released) return; // a discarded connection, or the end of a release
     this.client = undefined;
+    this.stopBeat();
     void this.retake();
   }
 
+  private startBeat(c: LockClient): void {
+    this.stopBeat();
+    this.beat = setInterval(() => void this.heartbeat(c), this.o.heartbeatMs ?? 15_000);
+    this.beat.unref(); // a pending beat never keeps the process alive
+  }
+
+  private stopBeat(): void {
+    clearInterval(this.beat);
+    this.beat = undefined;
+  }
+
+  /** A connection that answers nothing is as good as lost: end it and take the lock again, rather than find out in hours. */
+  private async heartbeat(c: LockClient): Promise<void> {
+    if (c !== this.client || this.beating) return;
+    this.beating = true;
+    try {
+      await within(c.query('SELECT 1'), this.o.heartbeatTimeoutMs ?? 10_000);
+    } catch {
+      if (c === this.client) {
+        this.o.log.warn('the one-server lock connection does not answer; ending it');
+        void c.end().catch(() => {});
+        this.lost(c);
+      }
+    } finally {
+      this.beating = false;
+    }
+  }
+
   private async retake(): Promise<void> {
-    const { log, onLost, retryMs = 1000 } = this.o;
+    const { log, retryMs = 1000 } = this.o;
     log.warn('the connection that holds the one-server lock was lost; taking the lock again');
     try {
       for (;;) {
@@ -233,20 +319,25 @@ export class ServerLock {
             log.warn('the one-server lock is held again');
             return;
           }
-          return onLost('another server holds the lock now');
+          return this.report('another server holds the lock now');
         } catch (e) {
           if (isTransient(e)) continue; // PostgreSQL is down or restarting: keep trying
-          return onLost(`the lock could not be taken again${codeOf(e) ? ` (${codeOf(e)})` : ''}`);
+          return this.report(
+            `the lock could not be taken again${codeOf(e) ? ` (${codeOf(e)})` : ''}`,
+          );
         }
       }
     } catch (e) {
+      // a retake that broke has not taken the lock: the server must not go on without it
       log.error({ err: e }, 'the one-server lock could not be handled');
+      this.report('the one-server lock could not be handled');
     }
   }
 
   /** Ends the session, which frees the lock. Idempotent. */
   async release(): Promise<void> {
     this.released = true;
+    this.stopBeat();
     const c = this.client;
     this.client = undefined;
     // unlocking first keeps the lock from outliving us behind a session pooler; ending the session frees it anyway
@@ -366,8 +457,7 @@ export async function openPostgres(
       try {
         if (o.server) {
           lock = new ServerLock({
-            make: () =>
-              new pg.Client({ ...clientConfig(d, 'runtime', 'seshatlas-lock'), keepAlive: true }),
+            make: () => new pg.Client(lockClientConfig(d)),
             log,
             onLost: o.onLockLost ?? ((why) => log.error({ why }, 'the one-server lock was lost')),
           });

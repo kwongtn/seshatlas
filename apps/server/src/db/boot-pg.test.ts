@@ -10,10 +10,12 @@ import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseConfig } from '../config.js';
 import { createLogger } from '../log.js';
+import { prefixFromEnv } from '../test/pg-scratch.js';
 import {
   clientConfig,
   isTransient,
   type LockClient,
+  lockClientConfig,
   openPostgres,
   ServerLock,
   waitForPg,
@@ -78,6 +80,16 @@ describe('which failures wait for PostgreSQL', () => {
 });
 
 describe('the connection settings', () => {
+  it('keep the lock connection alive on both ends and bound what a question may wait', () => {
+    expect(lockClientConfig(login())).toMatchObject({
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 30_000,
+      query_timeout: 10_000,
+      application_name: 'seshatlas-lock',
+      user: 'app',
+    });
+  });
+
   it('give the runtime login, or the migration login when the deployment has one', () => {
     const d = login({ migrate: { user: 'owner', password: 'owner-pass' } });
     expect(clientConfig(d)).toMatchObject({ user: 'app', password: 'p4ss-never-logged' });
@@ -169,7 +181,14 @@ describe('waiting for PostgreSQL at boot', () => {
   });
 });
 
-type Plan = { connect?: Error; held?: boolean };
+type Plan = {
+  connect?: Error;
+  held?: boolean;
+  /** The connect waits for this before it answers. */
+  gate?: Promise<void>;
+  /** What the heartbeat's question meets: an error, or no answer at all. */
+  beat?: 'fail' | 'hang';
+};
 
 /** A connection that only records what it was asked; `plan` says whether it connects and whether the lock is free. */
 class FakeClient extends EventEmitter implements LockClient {
@@ -179,10 +198,14 @@ class FakeClient extends EventEmitter implements LockClient {
     super();
   }
   async connect() {
+    await this.plan.gate;
     if (this.plan.connect) throw this.plan.connect;
   }
   async query(text: string) {
     this.queries.push(text);
+    if (text === 'SELECT 1' && this.plan.beat === 'hang') return new Promise<never>(() => {});
+    if (text === 'SELECT 1' && this.plan.beat === 'fail')
+      throw failure(undefined, 'Query read timeout');
     return { rows: [{ ok: this.plan.held ?? true }] };
   }
   async end() {
@@ -191,7 +214,7 @@ class FakeClient extends EventEmitter implements LockClient {
   }
 }
 
-function lockWith(plans: Plan[]) {
+function lockWith(plans: Plan[], more: { heartbeatMs?: number; heartbeatTimeoutMs?: number } = {}) {
   const made: FakeClient[] = [];
   const lost = vi.fn<(why: string) => void>();
   const { log, lines } = capture();
@@ -204,6 +227,7 @@ function lockWith(plans: Plan[]) {
     log,
     onLost: lost,
     retryMs: 5,
+    ...more,
   });
   return { lock, made, lost, lines };
 }
@@ -286,6 +310,98 @@ describe('the one-server lock', () => {
     expect(lost).not.toHaveBeenCalled();
   });
 
+  it('sets what keeps the session up before it asks for the lock', async () => {
+    const { lock, made } = lockWith([{}]);
+    await lock.acquire();
+    expect(made[0]?.queries).toEqual([
+      'SET idle_session_timeout = 0',
+      'SET tcp_keepalives_idle = 30',
+      'SET tcp_keepalives_interval = 10',
+      'SET tcp_keepalives_count = 3',
+      expect.stringContaining('pg_try_advisory_lock'),
+    ]);
+    await lock.release();
+  });
+
+  it('asks the held connection a question, and takes the lock again when the question fails', async () => {
+    const { lock, made, lost, lines } = lockWith([{ beat: 'fail' }, {}], { heartbeatMs: 5 });
+    await lock.acquire();
+    await vi.waitFor(() => expect(made).toHaveLength(2));
+    await vi.waitFor(() =>
+      expect(lines.map((l) => l.msg)).toContain('the one-server lock is held again'),
+    );
+    expect(lines.map((l) => l.msg)).toContain(
+      'the one-server lock connection does not answer; ending it',
+    );
+    expect(made[0]?.ended).toBe(true);
+    expect(lost).not.toHaveBeenCalled();
+    await lock.release();
+  });
+
+  it('does the same when the question is never answered', async () => {
+    const { lock, made, lost } = lockWith([{ beat: 'hang' }, {}], {
+      heartbeatMs: 5,
+      heartbeatTimeoutMs: 20,
+    });
+    await lock.acquire();
+    await vi.waitFor(() => expect(made).toHaveLength(2));
+    expect(made[0]?.ended).toBe(true);
+    expect(lost).not.toHaveBeenCalled();
+    await lock.release();
+  });
+
+  it('stops asking at release(), and never starts for a connection that was refused the lock', async () => {
+    const { lock, made } = lockWith([{ held: true }], { heartbeatMs: 5 });
+    await lock.acquire();
+    await vi.waitFor(() => expect(made[0]?.queries).toContain('SELECT 1'));
+    await lock.release();
+    const asked = made[0]?.queries.length;
+    await settle();
+    expect(made[0]?.queries).toHaveLength(asked as number);
+    const refused = lockWith([{ held: false }], { heartbeatMs: 5 });
+    await refused.lock.acquire();
+    await settle();
+    expect(refused.made[0]?.queries).not.toContain('SELECT 1');
+  });
+
+  it('gives the lock back when release() lands while the retake is connecting', async () => {
+    let open: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const { lock, made, lost } = lockWith([{}, { gate }]);
+    await lock.acquire();
+    drop(made[0] as FakeClient);
+    await vi.waitFor(() => expect(made).toHaveLength(2)); // the retake is connecting, the client is not the lock's yet
+    await lock.release();
+    open(); // the connection comes up, and the lock is granted to a server that has closed
+    await vi.waitFor(() => expect(made[1]?.ended).toBe(true));
+    expect(made[1]?.queries.some((q) => /pg_advisory_unlock/.test(q))).toBe(true);
+    expect(lost).not.toHaveBeenCalled();
+  });
+
+  it('tells the process to stop, once, when the retake itself breaks', async () => {
+    const made: FakeClient[] = [];
+    const lost = vi.fn<(why: string) => void>();
+    const { log } = capture();
+    const lock = new ServerLock({
+      make: () => {
+        const c = new FakeClient({});
+        made.push(c);
+        return c;
+      },
+      log,
+      onLost: lost,
+      retryMs: 'soon' as unknown as number, // a timer that refuses its delay: something no test of ours can otherwise break
+    });
+    await lock.acquire();
+    drop(made[0] as FakeClient);
+    await vi.waitFor(() => expect(lost).toHaveBeenCalledTimes(1));
+    expect(lost.mock.calls[0]?.[0]).toMatch(/could not be handled/);
+    await settle();
+    expect(lost).toHaveBeenCalledTimes(1);
+  });
+
   it('stops a retry that release() meets half way', async () => {
     const { lock, made, lost } = lockWith([{}, {}]);
     await lock.acquire();
@@ -316,6 +432,9 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     return u.toString();
   };
 
+  // `<prefix><pid>_<time36>_...`: the name a killed run leaves behind is one the sweep of test/pg-scratch.ts collects
+  const named = (tag: string) =>
+    `${prefixFromEnv()}${process.pid}_${Date.now().toString(36)}_${tag}`;
   let admin: pg.Client;
   let seq = 0;
   const databases: string[] = [];
@@ -333,19 +452,28 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     }
   }
   async function database(from = 'template0'): Promise<DatabaseConfig> {
-    const name = `seshatlas_boot_${process.pid}_${Date.now().toString(36)}_${seq++}`;
+    const name = named(`boot${seq++}`);
     await admin.query(`CREATE DATABASE "${name}" TEMPLATE ${from}`);
     databases.push(name);
     return { ...base, database: name };
   }
   const migrated = () => database(template);
-  /** Whether nobody holds `key` in `d`: a session of its own tries the lock and ends. */
-  async function isFree(d: DatabaseConfig, key = SERVER_LOCK_KEY) {
-    return (await ask(d.database, 'SELECT pg_try_advisory_lock($1) AS ok', [key]))[0]?.ok === true;
-  }
+  /**
+   * The backends that hold the one-server lock in `d`, read from pg_locks: looking never takes it (a try-lock could steal it
+   * between two attempts of a start that is still going).
+   */
+  const holders = async (d: DatabaseConfig): Promise<number[]> =>
+    (
+      await ask(
+        d.database,
+        `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND objsubid = 1 AND granted
+           AND database = (SELECT oid FROM pg_database WHERE datname = $1) AND classid = $2 AND objid = $3`,
+        [d.database, Number(SERVER_LOCK_KEY >> 32n), Number(SERVER_LOCK_KEY & 0xffffffffn)],
+      )
+    ).map((r) => Number(r.pid));
   /** A login that may read and write every table but create none; `journal` says whether it may read the journal. */
   async function role(d: DatabaseConfig, journal: boolean): Promise<DatabaseConfig> {
-    const name = `seshatlas_boot_${process.pid}_${seq++}_${journal ? 'j' : 'n'}`;
+    const name = named(`role${seq++}${journal ? 'j' : 'n'}`);
     const password = 'test-only-role-password';
     roles.push(name);
     await admin.query(`CREATE ROLE "${name}" LOGIN PASSWORD '${password}'`);
@@ -368,7 +496,7 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
   beforeAll(async () => {
     admin = new pg.Client({ connectionString: url });
     await admin.connect();
-    template = `seshatlas_boot_${process.pid}_${Date.now().toString(36)}_tpl`;
+    template = named('btpl');
     await admin.query(`CREATE DATABASE "${template}" TEMPLATE template0`);
     databases.push(template);
     await migratePg({ connectionString: urlOf(template) });
@@ -394,9 +522,9 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     await db.ping();
     expect(readMarker(dir)).toBe('postgres');
     expect((await ask(d.database, `SELECT to_regclass('public.users') AS t`))[0]?.t).toBe('users');
-    expect(await isFree(d)).toBe(false);
+    expect(await holders(d)).toHaveLength(1);
     await db.close();
-    expect(await isFree(d)).toBe(true);
+    expect(await holders(d)).toEqual([]);
     expect(JSON.stringify(lines)).not.toContain(d.password as string);
   });
 
@@ -408,6 +536,21 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(lines.some((l) => l.applied !== undefined)).toBe(false);
     expect(readMarker(dir)).toBe('postgres');
   });
+
+  it('keeps the lock on a database that ends idle sessions after 2 s (idle_session_timeout)', async () => {
+    const d = await migrated();
+    await admin.query(`ALTER DATABASE "${d.database}" SET idle_session_timeout = '2s'`);
+    const lostFor = vi.fn();
+    const { log, lines } = capture();
+    const db = await openPostgres(d, paths(), log, { server: true, onLockLost: lostFor });
+    const [before] = await holders(d);
+    await new Promise((r) => setTimeout(r, 5000)); // the database would have ended a session that said nothing after 2 s
+    expect(await holders(d)).toEqual([before]); // the same session, never taken again
+    expect(lostFor).not.toHaveBeenCalled();
+    expect(lines.some((l) => /lost/.test(String(l.msg)))).toBe(false);
+    await db.close();
+    expect(await holders(d)).toEqual([]);
+  }, 30_000);
 
   it('guard (e): starts on a database a newer build migrated, and runs nothing', async () => {
     const d = await migrated();
@@ -443,13 +586,13 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
       timeout: 10_000,
       interval: 50,
     });
-    expect(await isFree(d)).toBe(true); // the lock of the failed start was given back
+    expect(await holders(d)).toEqual([]); // the lock of the failed start was given back
     await holder.end();
     const db = await opened;
     await db.ping();
-    expect(await isFree(d)).toBe(false);
+    expect(await holders(d)).toHaveLength(1);
     await db.close();
-    expect(await isFree(d)).toBe(true);
+    expect(await holders(d)).toEqual([]);
   }, 40_000);
 
   it('refuses a second server on the same database, lets seshatctl in, and frees the lock at close', async () => {
@@ -479,7 +622,7 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     );
     expect(rows[0]).toEqual({ journal: null, users: null });
     expect(readMarker(dir)).toBeUndefined();
-    expect(await isFree(d)).toBe(true); // the refusal gave the lock back
+    expect(await holders(d)).toEqual([]); // the refusal gave the lock back
   });
 
   it('guard (a): a migrated database without an account counts as empty, one with an account does not', async () => {
