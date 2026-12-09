@@ -1,7 +1,9 @@
 // Entity transfer import (ET.2, ADR-0117 sections 4.2 to 4.7): the plan. `plan` reads the account and the zip, applies the
 // person's decisions (or the defaults), and answers what an import would do. It writes NOTHING: no row, no file, no
-// counter, no audit line. The commit runs it again on the same bytes and then writes exactly what it decided.
+// counter, no audit line. The commit runs it again on the same bytes and then writes exactly what it decided, after
+// `planHolds` has checked, on the commit's own transaction, that what the plan read of the account is still so.
 // Nothing here puts a name, a text or a placeholder name in an issue, a log or an error: ids and counts only.
+import { isDeepStrictEqual } from 'node:util';
 import {
   type ClientStored,
   type EntityBirth,
@@ -111,6 +113,10 @@ export interface PlanWork {
   attachmentBytes: number;
   /** SHA-256 of the uploaded zip: the audit line keeps it, and a second import of the same file is recognised by it. */
   zipSha256: string;
+  /** Every merge target as the plan first read it, by id: the row and the working state each merge result was computed from. */
+  baselines: Map<string, { row: EntityRow; state: MergeState }>;
+  /** The folded pseudonyms of this account (trashed entries too) that the plan knew. */
+  pseudonymKeys: ReadonlySet<string>;
 }
 
 export interface Plan {
@@ -221,6 +227,40 @@ async function stateOf(db: Exec, row: EntityRow): Promise<MergeState> {
 }
 
 const EMPTY_COUNTS = { stories_added: 0, aliases_added: 0, links_added: 0, links_dropped: 0 };
+
+/**
+ * Whether this account is still as the plan read it, for what the commit writes from the plan: every merge target (its row and its
+ * working state, which the patch, the alias list, the story edits and the link positions were computed from) is exactly as it was
+ * (a target trashed or removed meanwhile is a difference too), and no name or alias to be written is the pseudonym of an entry
+ * that appeared since. `tx` is the commit's transaction and this runs before its first write: a plan that no longer holds is
+ * refused, never written back over a newer value.
+ */
+export async function planHolds(tx: Exec, userId: string, work: PlanWork): Promise<boolean> {
+  for (const [id, base] of work.baselines) {
+    // by id: the row the plan read among this account's entries is compared whole, its user_id included
+    const row = await entityRow(tx, id);
+    if (
+      !row ||
+      !isDeepStrictEqual(row, base.row) ||
+      !isDeepStrictEqual(await stateOf(tx, row), base.state)
+    )
+      return false;
+  }
+  const appeared = new Set<string>();
+  for (const r of await tx.rows(
+    tx.select({ key: entities.pseudonym_key }).from(entities).where(eq(entities.user_id, userId)),
+  ))
+    if (!work.pseudonymKeys.has(r.key)) appeared.add(r.key);
+  if (appeared.size === 0) return true;
+  const written = work.entities.flatMap((p) =>
+    p.create
+      ? [p.name, ...p.create.aliases]
+      : p.merge
+        ? [p.merge.result.next.name, ...p.merge.result.next.aliases]
+        : [],
+  );
+  return !written.some((n) => appeared.has(foldName(n)));
+}
 
 export async function plan(
   app: AppContext,
@@ -390,6 +430,7 @@ export async function plan(
 
   // ---- one pass over the entries: creates and merges ----
   const states = new Map<string, MergeState>();
+  const baselines = new Map<string, { row: EntityRow; state: MergeState }>();
   const storyHeld = await heldIds(
     db,
     entityStories,
@@ -412,7 +453,11 @@ export async function plan(
 
     if (d.action === 'merge' && d.target) {
       const target = d.target;
-      const state = states.get(target.id) ?? (await stateOf(db, target));
+      let state = states.get(target.id);
+      if (!state) {
+        state = await stateOf(db, target);
+        baselines.set(target.id, { row: target, state });
+      }
       const mapped = mapLinks(e, target.id);
       const result = mergeInto(state, {
         incoming: e,
@@ -663,6 +708,8 @@ export async function plan(
       attachmentRows,
       attachmentBytes,
       zipSha256,
+      baselines,
+      pseudonymKeys,
     },
   };
 }

@@ -1,8 +1,10 @@
 // Entity transfer import (ET.2, ADR-0117 section 4.6): the commit. It runs the plan again on the same bytes (the account may
 // have changed since the dry run), refuses a plan with a blocking issue, computes the derived context, copies the photo
 // files, and then writes everything in ONE transaction in the mirror import's order: entries, then their links, then the
-// readings and the rows under them. A file this import copied is removed again when the transaction fails. The audit line
-// holds counts only.
+// readings and the rows under them. The transaction starts by checking that what the plan read of the account is still so
+// (`planHolds`, and the quota): the plan, the charts and the file copies awaited, so another request could have changed a merge
+// target meanwhile, and a plan that no longer holds is refused (decision 15), never written back over the newer value. A file
+// this import copied is removed again when the transaction fails. The audit line holds counts only.
 import { createHash } from 'node:crypto';
 import {
   AppError,
@@ -13,6 +15,7 @@ import {
 import { and, eq } from 'drizzle-orm';
 import {
   assertDiskRoom,
+  assertQuota,
   attachmentPath,
   removeUnreferencedFiles,
   withFileLock,
@@ -48,7 +51,7 @@ import {
   reindexEntity,
   reindexReadingsOf,
 } from '../store.js';
-import { type ParsedOptions, type Plan, type PlannedEntity, plan } from './plan.js';
+import { type ParsedOptions, type Plan, type PlannedEntity, plan, planHolds } from './plan.js';
 import { readTransferZip } from './zip-read.js';
 
 const CHANGED = 'Something in this account changed while the import ran. Check again.';
@@ -304,17 +307,19 @@ export async function commitPlan(
       }
       // Nothing awaits from here to the end of the transaction.
       await app.db.tx(async (tx) => {
-        // The plan was made before the awaits above: a target trashed or removed meanwhile is refused, not written to.
-        for (const p of work.entities)
-          if (p.merge) {
-            const t = await tx.row(
-              tx
-                .select({ deleted_at: entities.deleted_at })
-                .from(entities)
-                .where(and(eq(entities.id, p.merge.target.id), eq(entities.user_id, userId))),
-            );
-            if (!t || t.deleted_at !== null)
-              throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED });
+        // The plan was made before the awaits above: a merge target changed, trashed or removed meanwhile, a name that has become
+        // a pseudonym, or a quota filled by another upload is refused, not written over.
+        if (!(await planHolds(tx, userId, work)))
+          throw new AppError('TRANSFER_BLOCKED', { detail: CHANGED });
+        if (work.attachmentBytes > 0)
+          try {
+            await assertQuota(app, userId, work.attachmentBytes, tx);
+          } catch (e) {
+            // an AppError after the statements ran, not a failed statement: the transaction is intact. The answer of a blocked plan.
+            if ((e as { code?: string }).code !== 'QUOTA_EXCEEDED') throw e;
+            throw new AppError('TRANSFER_BLOCKED', {
+              errors: [{ code: 'QUOTA_EXCEEDED', detail: 'See the dry run.', pointer: '/issues' }],
+            });
           }
         await writeEntities(app, tx, userId, work.entities, now, charts);
         for (const r of work.readings)
