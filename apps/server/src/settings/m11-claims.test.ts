@@ -3,7 +3,7 @@
 // expects what any serial order of them gives: both changes survive.
 import type { InstanceSettings } from '@seshatlas/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { type TestServer, testServer } from '../test/harness.js';
+import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { instanceDoc, saveInstance } from './instance.js';
 
 let s: TestServer;
@@ -52,5 +52,50 @@ describe('saveInstance writes only the keys it was given (A F1, H-H1-05)', () =>
       mcp_available: true,
       backup_time: '01:15',
     });
+  });
+});
+
+describe('PUT /api/settings and PATCH /api/settings/charts do not erase each other (A F2, H-H1-06)', () => {
+  /** The document as the web reads it, without the read-only fields and without `charts` (a partial document, N12). */
+  async function partial(c: TestClient) {
+    const {
+      ics_feed_url: _f,
+      providers: _p,
+      updated_at: _u,
+      charts: _c,
+      ...rest
+    } = await c.ok<Record<string, unknown>>(c.get('/api/settings'));
+    return rest;
+  }
+
+  it.each([
+    ['the PUT first', true],
+    ['the PATCH first', false],
+  ])(
+    'a rename and a chart option started in one tick both survive (%s)',
+    async (_order, putFirst) => {
+      const c = s.client;
+      const put = c.put('/api/settings', { ...(await partial(c)), name: 'Renamed' });
+      const patch = c.patch('/api/settings/charts', { bazi: { jie_boundary: 'day' } });
+      const res = await Promise.all(putFirst ? [put, patch] : [patch, put]);
+      expect(res.map((r) => r.status)).toEqual([200, 200]);
+      const after = await c.ok<{ name: string }>(c.get('/api/settings'));
+      const charts = await c.ok<{ explicit: string[] }>(c.get('/api/settings/charts'));
+      expect(after.name).toBe('Renamed');
+      expect(charts.explicit).toContain('bazi.jie_boundary');
+    },
+  );
+
+  it('two chart patches of different groups in one tick both survive', async () => {
+    const c = s.client;
+    const res = await Promise.all([
+      c.patch('/api/settings/charts', { bazi: { jie_boundary: 'day' } }),
+      c.patch('/api/settings/charts', { western: { house_system: 'koch' } }),
+    ]);
+    expect(res.map((r) => r.status)).toEqual([200, 200]);
+    const charts = await c.ok<{ explicit: string[] }>(c.get('/api/settings/charts'));
+    expect(charts.explicit).toEqual(
+      expect.arrayContaining(['bazi.jie_boundary', 'western.house_system']),
+    );
   });
 });

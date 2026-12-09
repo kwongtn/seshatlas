@@ -215,47 +215,57 @@ export const settingsHandlers = {
   },
 
   'PUT /api/settings': async ({ body: sent }, req) => {
-    const r = await row(req);
-    // `backup_*` are the instance's (MU.1): the stored copy may be stale, so compare with the instance's values. A field the
-    // body leaves out keeps the instance value; a changed one is an admin's to change.
-    const inst = await instanceDoc(req.app);
-    const stored = {
-      ...(r.data as SettingsDoc),
-      ...Object.fromEntries(BACKUP_FIELDS.map((k) => [k, inst[k]])),
-    } as SettingsDoc;
-    const body = keepAbsentGroups(req.rawBody, sent, stored);
-    const changed = BACKUP_FIELDS.filter((k) => body[k] !== inst[k]);
-    if (changed.length && req.session?.role !== 'admin') throw new AppError('ADMIN_ONLY');
-    checkActiveMethodPacks(req, r.data.method_packs?.active ?? {}, body.method_packs?.active ?? {});
-    checkActiveGuidePacks(req, r.data.guide_packs?.active ?? {}, body.guide_packs?.active ?? {});
-    checkChartStyles(req, r.data.chart_styles ?? {}, body.chart_styles ?? {});
-    checkChartDiagrams(req, r.data.chart_diagrams?.kinds ?? [], body.chart_diagrams?.kinds ?? []);
-    // A school, preset or body that the pack in use does not declare; only what this save changes is checked.
-    const problems = chartChoiceProblems(
-      req.app,
-      changedChoices(
-        r.data.charts,
-        body.charts,
-        r.data.method_packs?.active,
+    // One transaction from the read to the write: the document is built from what is stored (a group the client left out
+    // is filled from it), so a copy read before another save committed would erase that save. Everything between is
+    // synchronous or a database statement.
+    const { r, body, updated_at } = await req.app.db.tx(async (tx) => {
+      const r = await row(req);
+      // `backup_*` are the instance's (MU.1): the stored copy may be stale, so compare with the instance's values. A field
+      // the body leaves out keeps the instance value; a changed one is an admin's to change.
+      const inst = await instanceDoc(req.app);
+      const stored = {
+        ...(r.data as SettingsDoc),
+        ...Object.fromEntries(BACKUP_FIELDS.map((k) => [k, inst[k]])),
+      } as SettingsDoc;
+      const body = keepAbsentGroups(req.rawBody, sent, stored);
+      const changed = BACKUP_FIELDS.filter((k) => body[k] !== inst[k]);
+      if (changed.length && req.session?.role !== 'admin') throw new AppError('ADMIN_ONLY');
+      checkActiveMethodPacks(
+        req,
+        r.data.method_packs?.active ?? {},
+        body.method_packs?.active ?? {},
+      );
+      checkActiveGuidePacks(req, r.data.guide_packs?.active ?? {}, body.guide_packs?.active ?? {});
+      checkChartStyles(req, r.data.chart_styles ?? {}, body.chart_styles ?? {});
+      checkChartDiagrams(req, r.data.chart_diagrams?.kinds ?? [], body.chart_diagrams?.kinds ?? []);
+      // A school, preset or body that the pack in use does not declare; only what this save changes is checked.
+      const problems = chartChoiceProblems(
+        req.app,
+        changedChoices(
+          r.data.charts,
+          body.charts,
+          r.data.method_packs?.active,
+          body.method_packs?.active,
+        ),
         body.method_packs?.active,
-      ),
-      body.method_packs?.active,
-      '/body/charts',
-    );
-    if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
-    const updated_at = await serverNow(req.app, body.tz);
-    await req.app.db.exec(
-      req.app.db
-        .update(settings)
-        .set({ data: body, updated_at })
-        .where(eq(settings.user_id, uid(req))),
-    );
-    // A one-person instance keeps one zone: the sole account's zone is also what the nightly slot and server stamps use.
-    const patch = {
-      ...Object.fromEntries(changed.map((k) => [k, body[k]])),
-      ...(body.tz !== r.data.tz && (await soleAccount(req.app)) ? { default_tz: body.tz } : {}),
-    };
-    if (Object.keys(patch).length) await saveInstance(req.app, patch);
+        '/body/charts',
+      );
+      if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
+      const updated_at = await serverNow(req.app, body.tz);
+      await tx.exec(
+        tx
+          .update(settings)
+          .set({ data: body, updated_at })
+          .where(eq(settings.user_id, uid(req))),
+      );
+      // A one-person instance keeps one zone: the sole account's zone is also what the nightly slot and server stamps use.
+      const patch = {
+        ...Object.fromEntries(changed.map((k) => [k, body[k]])),
+        ...(body.tz !== r.data.tz && (await soleAccount(req.app)) ? { default_tz: body.tz } : {}),
+      };
+      if (Object.keys(patch).length) await saveInstance(req.app, patch);
+      return { r, body, updated_at };
+    });
     return await settingsView(
       req.app,
       { ...r, data: body, updated_at },
@@ -272,18 +282,23 @@ export const settingsHandlers = {
   // use does not declare is a 422 with a fixed sentence. A changed option changes the providers' cache keys, so the
   // stored charts are recomputed the next time they are read; nothing is deleted here.
   'PATCH /api/settings/charts': async ({ body }, req) => {
-    const r = await row(req);
-    const active = r.data.method_packs?.active;
-    const problems = chartChoiceProblems(req.app, body, active, '/body');
-    if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
-    const charts = mergeCharts(r.data.charts, body);
-    const updated_at = await serverNow(req.app, r.data.tz);
-    await req.app.db.exec(
-      req.app.db
-        .update(settings)
-        .set({ data: { ...r.data, charts }, updated_at })
-        .where(eq(settings.user_id, uid(req))),
-    );
+    // One transaction from the read to the write: `{ ...r.data, charts }` is the whole document, so a copy read before
+    // another save committed would erase that save.
+    const { charts, active } = await req.app.db.tx(async (tx) => {
+      const r = await row(req);
+      const active = r.data.method_packs?.active;
+      const problems = chartChoiceProblems(req.app, body, active, '/body');
+      if (problems.length) throw new AppError('VALIDATION_FAILED', { errors: problems });
+      const charts = mergeCharts(r.data.charts, body);
+      const updated_at = await serverNow(req.app, r.data.tz);
+      await tx.exec(
+        tx
+          .update(settings)
+          .set({ data: { ...r.data, charts }, updated_at })
+          .where(eq(settings.user_id, uid(req))),
+      );
+      return { charts, active };
+    });
     return chartsView(req.app, charts, active);
   },
 

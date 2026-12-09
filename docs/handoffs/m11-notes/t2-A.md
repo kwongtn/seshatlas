@@ -26,3 +26,28 @@ was already dropped) and the stamp are written. The statement is atomic per colu
 same key are last-write-wins, which is what serial order gives. The read-back `instanceDoc` after the write is left as it is (a response body
 may show a save that committed meanwhile; the equivalence rule covers statuses, codes, audit rows and state).
 Green: `settings/` + `mcp/toggle.test.ts` + `mirror/{import,import-as,per-user}.test.ts`: 10 files, 75 tests passed.
+
+## A F2 / H-H1-06 PUT /api/settings and PATCH /api/settings/charts overwrite each other (LOW to MEDIUM)
+
+R/W sequence before (`settings/routes.ts`): PUT: R `row(req)` (:218), R `instanceDoc` (:221), sync validators (:226-245: `keepAbsentGroups`,
+`checkActiveMethodPacks`, `checkActiveGuidePacks`, `checkChartStyles`, `checkChartDiagrams`, `chartChoiceProblems`, `changedChoices`),
+R `serverNow` (:246, database only when `body.tz` is absent), W `update(settings) SET data = body` (:247), R `soleAccount` (:256),
+W `saveInstance` (:258). PATCH: R `row(req)` (:275), sync `chartChoiceProblems` and `mergeCharts`, R `serverNow` (:280), W `update(settings)
+SET data = { ...r.data, charts }` (:281). Both write the WHOLE `settings.data` from a copy read earlier; the PUT also fills the groups the
+client left out (N12) from that copy.
+Verdict: RACY, and the PATCH against another PATCH too (each writes `{ ...r.data, charts }`; not named by the reviewer).
+Tests (`settings/m11-claims.test.ts`, three, all red on the unfixed code):
+- `a rename and a chart option started in one tick both survive (the PUT first)` and `(the PATCH first)`: `expected [] to include
+  'bazi.jie_boundary'` (statuses 200 and 200, the name kept, the chart choice gone), in both start orders.
+- `two chart patches of different groups in one tick both survive`: `expected [ 'western.house_system' ] to deeply equal
+  ArrayContaining{ 'bazi.jie_boundary', 'western.house_system' }`.
+Fix (`settings/routes.ts`): each handler runs from `row(req)` through the final write in ONE `req.app.db.tx` (the PUT through `saveInstance`
+too); the new write names `tx`, the helpers that take `req`/`app` (`row`, `instanceDoc`, `soleAccount`, `serverNow`, `saveInstance`) join the
+transaction by async context (contract 4.1 rule 3). The validators are synchronous and the other awaits are statements, so no `TX_YIELDED`
+under the strict suite. A thrown `AppError` (ADMIN_ONLY, VALIDATION_FAILED, 404) rolls back and comes out unchanged, so every HTTP answer is
+the one serial order gives. The responses (`settingsView`, `chartsView`) are built after the commit from what the tx returned. A PUT that
+explicitly sends `charts` over a PATCH stays last-write-wins (as before the conversion).
+Green: `settings/` + `jobs/` + `auth/auth`, `annotations`, `review-n`, `context/{chart-options,chart-language,chart-style,kp-switch}`:
+19 files, 180 tests passed.
+Other writers of `settings.data` read: `auth/routes.ts:134` (setup) reads `prior` and writes inside one `tx`: not racy. `setFeed`
+(`settings/routes.ts:49`) and `people/revoke.ts:18` write other columns (`ics_feed_id`, `updated_at`) and do not conflict.
