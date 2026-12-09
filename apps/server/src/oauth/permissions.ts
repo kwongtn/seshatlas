@@ -184,6 +184,8 @@ export async function recordScopeUse(
   clientId: string,
   scopes: readonly string[],
 ): Promise<void> {
+  const names = sorted(scopes);
+  if (names.length === 0) return;
   const now = app.clock();
   // One transaction: the app may have been deleted since the call that is counted began, and the counter's foreign key
   // would answer the finished call with an error.
@@ -193,7 +195,7 @@ export async function recordScopeUse(
       tx.select({ id: oauthClients.id }).from(oauthClients).where(eq(oauthClients.id, clientId)),
     );
     if (!alive) return;
-    for (const scope of sorted(scopes))
+    for (const scope of names)
       await tx.exec(
         tx
           .insert(clientScopeUsage)

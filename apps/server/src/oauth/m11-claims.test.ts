@@ -13,7 +13,9 @@ import {
   permissionRequests,
 } from '../db/schema.js';
 import { type TestServer, testServer } from '../test/harness.js';
+import { oauthState } from './issuer.js';
 import { recordPermissionRequest, recordScopeUse, setClientScopes } from './permissions.js';
+import { SlidingWindow } from './ratelimit.js';
 import {
   authorize,
   connect,
@@ -25,7 +27,6 @@ import {
   REDIRECT,
   refresh,
   register,
-  resetOAuth,
 } from './testing.js';
 
 let srv: TestServer;
@@ -254,8 +255,13 @@ describe('connected apps: the app is read inside the transaction that changes it
   });
 });
 
+/** The registration limit is per address and per hour, and this file registers more apps than that on one server. */
+const resetRegisterLimit = () => {
+  oauthState(srv.ctx).register = new SlidingWindow();
+};
+
 describe('an app deleted while a request of its own is under way (H-H2-05, H-H2-06)', () => {
-  beforeEach(() => resetOAuth(srv)); // the registration limit is per address and per hour
+  beforeEach(resetRegisterLimit);
   it('authorize: the error page, not a 500 from the foreign key, and no request row', async () => {
     const reg = (await (await register(srv.app)).json()) as { client_id: string };
     const { challenge } = pkce();
@@ -302,7 +308,7 @@ describe('an app deleted while a request of its own is under way (H-H2-05, H-H2-
 });
 
 describe('what the MCP side records for an app that is gone or revoked (H-H2-03, H-H2-04)', () => {
-  beforeEach(() => resetOAuth(srv));
+  beforeEach(resetRegisterLimit);
   it('recordScopeUse: an app deleted after its call ran is not a foreign-key error', async () => {
     const g = await connect(srv, srv.client, { name: 'UsedThenDeleted' });
     await recordScopeUse(srv.ctx, g.client_id, ['packs:read', 'readings:read']);

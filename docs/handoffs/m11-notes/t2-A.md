@@ -102,7 +102,9 @@ Test: `code exchange: invalid_grant and no false oauth.code_reuse alarm` (hook `
 the claim; `hook.fired` asserted). Red: `expected 1 to be +0`. Guard test (green before and after): `a real replay still revokes the grant
 and writes the alarm once`.
 Fix: in the existing reuse tx, first re-read the code row; gone means nobody replayed anything: return without revoking or auditing, then
-`throw bad()` as always. A code that exists and is used goes the old way (RFC 9700 reuse detection exactly as it was). Not changed (the
+`throw bad()` as always. A code that exists and is used goes the old way (RFC 9700 reuse detection exactly as it was). One reading changes and is worth a
+reviewer's eye: a REAL replay that races the sweep of its (expired, spent) code row now raises no alarm and revokes nothing; that is serial order
+[sweep, replay], which the old synchronous code gave too (a swept code row is simply unknown), so it is not a regression. Not changed (the
 reviewer found it benign): the client snapshot (`x.client.scopes`, status) of the final issue tx is still the one read by `authenticateClient`;
 a revoked app gets a token row that `verifyBearer` refuses at once, a narrowed or widened scope set is capped by the live client scopes on
 every call. That is a divergence from serial order in the response only (200 instead of invalid_client); closing it means re-reading the
@@ -131,7 +133,11 @@ principal verified earlier.
   order [call and record, revoke] updated the asked-for list too). Test: `recordPermissionRequest: an app revoked after its call was
   refused queues nothing`, red: `expected [ { ...pending row... } ] to deeply equal []`. Guard test: `a live app still gets its pending request`.
 - Granted request re-opened (NOT FIXED, see Found, not fixed).
-Green for the group H-H2-03..06: `oauth/m11-claims.test.ts` 16 tests; `oauth/` + all of `mcp/`: 32 files, 700 tests passed.
+`recordScopeUse` returns at once for an empty scope list (the old code ran no statement then either; the new tx would have cost one).
+Test helper note: the new describes reset the in-memory register limiter (`oauthState(srv.ctx).register = new SlidingWindow()`; the file registers more
+than the 10 apps per hour one address may) instead of `resetOAuth`, which calls `sqliteClient` and would make the file SQLite-only.
+Green for the group H-H2-03..06: `oauth/m11-claims.test.ts` 16 tests; `oauth/` + all of `mcp/`: 32 files, 700 tests passed (before the
+empty-scope early return; after it: `oauth/m11-claims` 16, and `mcp/{permissions,records,sdk-client,architecture,p10}` + `oauth-risk-provenance`: 6 files, 102 tests).
 Anchors: none of `permission-requests`, `connected-app-own`, `connected-apps-list`, `oauth-request-holder` matches a changed line.
 
 ## A F3 `Scheduler.start()` is not re-entrant and `stop()` during it is undone (LOW)
@@ -193,4 +199,5 @@ No anchor of `scripts/mutation-user-scope.mjs` matches a changed line; `mcp/**` 
 - e5fed50 fix(server): PUT /api/settings and PATCH /api/settings/charts read and write in one transaction (A F2, H-H1-06)
 - 89ce2e4 fix(server): connected-apps PATCH, revoke and DELETE read the app inside their transaction (H-H2-07..09)
 - 0c435d7 fix(server): oauth requests that meet a deleted or revoked app answer what serial order gives (H-H2-03..06)
-- the F3 commit (scheduler epoch) and this notes file
+- 0c7ec13 fix(server): Scheduler.start() and stop() no longer race each other (A F3)
+- the follow-up commit (last in `git log` for this branch): the `oauth/m11-claims.test.ts` limiter reset made portable, `recordScopeUse` early return, these notes
