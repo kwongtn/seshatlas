@@ -728,14 +728,20 @@ describe('checkpoint while another handle reads', () => {
     body: (h: {
       wal: string;
       server: Db;
-      /** A read-only transaction on the other handle that has read and stays open until the test ends or `end()`. */
+      /**
+       * A read on the other handle that has read and stays open until the test ends or `end()`. By hand (`BEGIN`), so that nothing of
+       * the facade runs when it ends: the facade's reader-side checkpoint would hide whether the server's retries work.
+       */
       reading: () => Promise<{ end: () => Promise<void> }>;
+      /** The same, as a facade `readOnly` transaction (what a mirror render or a subject export is) that ends in a throw if `fails`. */
+      readingTx: (fails?: boolean) => Promise<{ end: () => Promise<void> }>;
     }) => Promise<void>,
   ) {
     const dir = mkdtempSync(join(tmpdir(), 'seshatlas-facade-'));
     const file = join(dir, 'db.sqlite');
     const server = await openSqliteDb(file, { checkpointRetryMs: retryMs });
     const other = await openSqliteDb(file);
+    const raw = sqliteClient(other);
     const doors: (() => void)[] = [];
     const ending: Promise<unknown>[] = [];
     try {
@@ -743,6 +749,15 @@ describe('checkpoint while another handle reads', () => {
         wal: `${file}-wal`,
         server,
         reading: async () => {
+          raw.exec('BEGIN'); // the other process's read, held open by hand until the test ends it
+          raw.prepare('SELECT count(*) FROM users').get(); // the snapshot starts at the first read
+          return {
+            end: async () => {
+              raw.exec('COMMIT');
+            },
+          };
+        },
+        readingTx: async (fails = false) => {
           const held = door();
           const inside = door();
           doors.push(held.open);
@@ -751,6 +766,7 @@ describe('checkpoint while another handle reads', () => {
               await ids(tx); // the snapshot starts at the first read
               inside.open();
               await held.shut;
+              if (fails) throw new Error('the render failed');
             },
             { readOnly: true },
           );
@@ -759,7 +775,7 @@ describe('checkpoint while another handle reads', () => {
           return {
             end: async () => {
               held.open();
-              await finished;
+              await finished.catch(() => undefined);
             },
           };
         },
@@ -767,6 +783,7 @@ describe('checkpoint while another handle reads', () => {
     } finally {
       for (const open of doors) open();
       await Promise.allSettled(ending);
+      if (raw.inTransaction) raw.exec('COMMIT'); // the read ends even when an assertion failed
       await server.close();
       await other.close();
       rmSync(dir, { recursive: true, force: true });
@@ -810,6 +827,56 @@ describe('checkpoint while another handle reads', () => {
       expect(await server.checkpoint()).toBe(false); // the schedule is over: a new purge starts a new chain
       await nap(400);
       expect(checkpointCalls(pragma)).toBe(2 + 3 + 1 + 3);
+    });
+  });
+
+  // The pair the server's retries cannot cover: `seshatctl users delete` purges while the server renders. The CLI closes its database
+  // (and so its timer) right after the purge, and nobody is left to empty the log when the server's read ends: the reader does it.
+  it('the reader empties the log when its read ends, whoever purged and whether or not the purger is still there', async () => {
+    await twoHandles([], async ({ wal, server, readingTx }) => {
+      await server.checkpoint(); // a clean log
+      await add(server, SECRET);
+      const render = await readingTx(); // the snapshot has the row
+      await server.exec(server.delete(users).where(eq(users.id, SECRET))); // the purge commits after it
+      expect(await server.checkpoint()).toBe(false); // held back; this handle has no retries, as if it were closing
+      expect(readFileSync(wal).includes(SECRET)).toBe(true);
+      await render.end();
+      const end = Date.now() + 8000;
+      while (statSync(wal).size > 0 && Date.now() < end) await nap(20);
+      expect(statSync(wal).size).toBe(0);
+      expect(readFileSync(wal).includes(SECRET)).toBe(false);
+    });
+  });
+
+  it('also when its read fails', async () => {
+    await twoHandles([], async ({ wal, server, readingTx }) => {
+      await server.checkpoint();
+      await add(server, SECRET);
+      const render = await readingTx(true);
+      await server.exec(server.delete(users).where(eq(users.id, SECRET)));
+      expect(await server.checkpoint()).toBe(false);
+      await render.end();
+      const end = Date.now() + 8000;
+      while (statSync(wal).size > 0 && Date.now() < end) await nap(20);
+      expect(readFileSync(wal).includes(SECRET)).toBe(false);
+    });
+  });
+
+  it('a read-only transaction inside a transaction is a savepoint and asks for no checkpoint', async () => {
+    await twoHandles([], async ({ server }) => {
+      const pragma = vi.spyOn(sqliteClient(server), 'pragma');
+      const asked = vi.spyOn(server, 'checkpoint');
+      await server.tx(async (tx) => {
+        await tx.tx(async () => undefined, { readOnly: true });
+        await server.tx(async () => undefined, { readOnly: true }); // on the root handle, but inside a body: the same savepoint
+      });
+      await nap(50); // one asked for at the end of either would have run by now
+      expect(asked).not.toHaveBeenCalled();
+      expect(checkpointCalls(pragma)).toBe(0);
+      await server.tx(async () => undefined, { readOnly: true }); // at top level it does: one, after the transaction
+      await nap(50);
+      expect(asked).toHaveBeenCalledTimes(1);
+      expect(checkpointCalls(pragma)).toBe(1);
     });
   });
 

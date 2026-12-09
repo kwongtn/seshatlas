@@ -220,6 +220,22 @@ class Root<S> extends Handle<S> {
   async ping(): Promise<void> {
     await this.rawRow(sql`SELECT 1`);
   }
+  /**
+   * A read-only transaction that ends may be the reader that held a purge's checkpoint back, in this process or in another one that
+   * has since closed (the CLI does, right after it purges): so the log is emptied here, in the background, once the read is over.
+   * A transaction inside another one is a savepoint and ends nothing.
+   */
+  override async tx<T>(fn: (tx: Exec) => Promise<T>, opts?: TxOptions): Promise<T> {
+    const sweep =
+      opts?.readOnly === true &&
+      !!this.engine.driver.checkpointRetryMs &&
+      !this.engine.scope.peek(undefined);
+    try {
+      return await super.tx(fn, opts);
+    } finally {
+      if (sweep) void this.checkpoint().catch(() => undefined);
+    }
+  }
   async checkpoint(): Promise<boolean> {
     const done = await this.attempt();
     if (!done) this.mend(0);
