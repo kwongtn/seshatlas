@@ -142,8 +142,10 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
   `db.sqlite` and no marker is refused" would refuse that legitimate start, so there is none.
 - `Scheduler.stop()` does not wait for a tick that is running, so a backup in flight when `db.close()` runs fails with `DB_CLOSED`
   (as before on SQLite).
-- The MCP endpoint and the OAuth endpoints catch their own errors and answer 500 during an outage, not 503 (not changed here; the
-  follow-up of T3-N2b).
+- The MCP endpoint and the OAuth endpoints answer a busy or unreachable database with 503 and `Retry-After` in their own wire forms
+  (a JSON-RPC internal error with HTTP 503 on `/mcp`; the OAuth error `temporarily_unavailable` on authorize, token, register and revoke;
+  T3-N2b, `da3a4222`). Two limits remain: a tool that fails after the `/mcp` stream has started stays a tool error, and the OAuth
+  metadata answers 503 during an outage unless `SESHATLAS_MCP_ENABLED` is set (the switch is a database row).
 - A database name with a literal `@` in it is refused by `config.ts`: a password with an unencoded `/` makes `URL` read part of it as
   the port and the database name, and the opening line and the messages then printed it.
 

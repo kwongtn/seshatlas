@@ -68,17 +68,21 @@ The files carry no `sqlite-only` marker (they run in the `server-pg` project too
   its PostgreSQL target with `migratePg`/`openPgDb`, not with `openDb(config, ...)`: guard (a) refuses an empty target next to the very
   `db.sqlite` it is about to copy, and guard (f) refuses a target without tables in a folder that already has the marker. The `serverRunning`
   read of `inspect` (a `pg_locks` query, never a try-lock) is the way to ask "is a server running on this database" without disturbing it.
-- **`packages/cli/src/data.ts:20` and `users.ts:28`** refuse with "no database in <dir>" when `db.sqlite` is missing. On a PostgreSQL
-  deployment the data folder has none: the check must become "the configuration names PostgreSQL, or `db.sqlite` exists". Not changed (not this task's path).
-- **Commands that must not run beside a server** (reported, not decided). The code already says it for two groups: `seshatctl import mirror`, both
-  modes (`lib.ts`: "Stop the server before an import"), and `seshatctl users disable|enable|reset|delete` (`users.ts`: "Stop the server first, or
-  restart it afterwards": the charts and the login throttle live in the server's memory; `delete` and `import` write many tables in several
-  transactions). Read-only, fine beside a server: `pack validate` (no database), `export mirror`, `users export`, `users list`. `backup` reads, but on
-  PostgreSQL the facade refuses `VACUUM INTO` (`db/exec.ts`: the dump is the backup) and nothing calls `pg_dump` yet. Every command opens through
+- **`packages/cli/src/data.ts` and `users.ts`** used to refuse with "no database in <dir>" when `db.sqlite` is missing, which a PostgreSQL
+  deployment's data folder never has. Done (T3-N2b, `6c9749a0`): the folder must exist and hold `db.sqlite` or the `.storage-backend` marker, and
+  the two commands share one opener.
+- **Commands that must not run beside a server.** The code said it for two groups: `seshatctl import mirror`, both modes (`lib.ts`: "Stop the
+  server before an import"), and `seshatctl users disable|enable|reset|delete` (`users.ts`: "Stop the server first, or restart it afterwards":
+  the charts and the login throttle live in the server's memory; `delete` and `import` write many tables in several transactions). Decided in
+  [m11-cli-matrix.md](m11-cli-matrix.md) (T3-N2b, the per-command table for both backends): that is right for `delete` and `import`, and too
+  broad for `disable`, `enable` and `reset`, because since ADR-0149 the last-administrator rule and the first-account claim are exact between the
+  server and seshatctl (the `admins` and `setup` locks); what is left for `delete` and `import` is the server's memory and its files. Read-only,
+  fine beside a server: `pack validate` (no database), `export mirror`, `users export`, `users list`. `backup` reads, but on PostgreSQL the
+  facade refuses `VACUUM INTO` (`db/exec.ts`: the dump is the backup) and nothing calls `pg_dump` yet. Every command opens through
   `openDataDir`, which runs `installBuiltins` and `bootAccounts` (idempotent writes, as the server's start does), so two opens at once are the
-  claims question of ADR-0147, not a lock question. The per-command table (what each seshatctl command needs on PostgreSQL, and which may run
-  beside a server) is [m11-cli-matrix.md](m11-cli-matrix.md) (T3-N2b). One more guard, from the review: a newer seshatctl that finds a migration
-  pending while a server holds the lock refuses ("stop the server first"), so "export and list are fine" now holds without the build caveat.
+  claims question of ADR-0147, not a lock question. One more guard, from the review: a newer seshatctl that finds a migration pending while a
+  server holds the lock refuses ("stop the server first"). "Beside a server" holds only for a server of the same build: SQLite has no
+  counterpart of that refusal, and nothing guards a different build's built-in packs.
 - **The scheduler.** `Scheduler.start()` used to stop the server on PostgreSQL (`json_extract` in `jobs/run.ts`); M11.2 ported that statement
   (`7f0f62b`) and the process tests now start the real scheduler on both backends (`8001b3d` deleted the preload stub).
 - **The compose file** (`deploy/docker-compose.postgres.yml`): `restart: unless-stopped` restarts a refusal (exit 78) too, with the message in
