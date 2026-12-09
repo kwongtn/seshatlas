@@ -7,12 +7,15 @@
 # in deploy/.env. Like secrets/session_secret, the file must be readable by uid 1000 inside the seshatlas container once the app reads it
 # (on Linux, if your user is not uid 1000: `sudo chown 1000 secrets/database_password`); the postgres container reads it as root.
 #
-# READ, NOT USABLE YET. The server reads SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE (ADR-0148): at start it waits up to
-# 60 s for PostgreSQL, takes the one-server lock, migrates, and refuses (exit 78, with the reason in `docker compose logs seshatlas`) to
-# start on an empty database beside a db.sqlite that holds data, a second server, or a data folder that last used PostgreSQL once the URL
-# is removed. While PostgreSQL is down every request answers 503 with Retry-After and the server recovers by itself. The SQL of the
-# application is still being ported (M11.2): until that lands the server does not finish its start on PostgreSQL, and `seshatctl db
-# migrate` does not exist yet. Do not move a diary to it yet.
+# RUNS, BUT NOT FOR A REAL DIARY YET. The server reads SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE (ADR-0148): at start it
+# waits up to 60 s for PostgreSQL, takes the one-server lock, migrates, and refuses (exit 78, with the reason in `docker compose logs
+# seshatlas`) to start on an empty database beside a db.sqlite that holds data, on a second server, on a data folder that last used
+# PostgreSQL once the URL is removed, and on a database that was dropped and made again under such a folder. While PostgreSQL is down every
+# request answers 503 with Retry-After and the server recovers by itself (it takes its lock again). Everything works on it EXCEPT:
+# full-text search (the search box, and the text filter of the reading list, the people list, history bundles and the MCP search tools)
+# is not ported and answers 500 (M11.2); `seshatctl db migrate` does not exist yet (M11.3), so an existing SQLite diary cannot be moved;
+# the nightly backup (when it is switched on) answers backup.failed and `seshatctl backup` refuses (the dump that replaces them is
+# M11.3; the nightly mirror export runs). Do not move a diary to it yet.
 #
 # What it gives: one PostgreSQL 19 on an internal network (no published port, no route out), its data in the postgres-data volume,
 # the password in a secret file, and the app started only once PostgreSQL answers. The app connects as the bootstrap role `seshatlas`,
