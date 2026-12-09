@@ -9,6 +9,7 @@ import { sha256Hex } from '../auth/crypto.js';
 import { coarsenIp } from '../auth/device.js';
 import type { AppContext } from '../context.js';
 import { readLimited } from '../http/body.js';
+import { STORAGE_UNAVAILABLE_DETAIL, storageOutage } from '../http/dispatch.js';
 import { requestFacts } from '../http/request.js';
 import { applySecurityHeaders } from '../http/security.js';
 import { mcpState } from '../settings/mcp.js';
@@ -224,18 +225,21 @@ export function mountOAuth(web: Hono, app: AppContext): void {
   const wrap =
     (fn: (c: Context) => Promise<Response> | Response) =>
     async (c: Context): Promise<Response> => {
-      // Off means off for every method and path below, before anything else is looked at (ADR-0029).
-      if (!(await mcpState(app)).enabled) {
-        const off = mcpOffResponse();
-        applySecurityHeaders(off.headers, requestFacts(app, c).secure);
-        return off;
-      }
       let res: Response;
       try {
-        res = await fn(c);
+        // Off means off for every method and path below, before anything else is looked at (ADR-0029).
+        res = (await mcpState(app)).enabled ? await fn(c) : mcpOffResponse();
       } catch (e) {
-        app.log.error({ err: e, path: new URL(c.req.url).pathname }, 'oauth endpoint failed');
-        res = oauthError('server_error', 'Something went wrong on the server.', 500);
+        const outage = storageOutage(app, c, e);
+        if (outage)
+          // RFC 6749 section 5.2; also when the switch itself could not be read. Nothing here says what was or was not written.
+          res = oauthError('temporarily_unavailable', STORAGE_UNAVAILABLE_DETAIL, 503, {
+            'retry-after': String(outage.retryAfterS),
+          });
+        else {
+          app.log.error({ err: e, path: new URL(c.req.url).pathname }, 'oauth endpoint failed');
+          res = oauthError('server_error', 'Something went wrong on the server.', 500);
+        }
       }
       applySecurityHeaders(res.headers, requestFacts(app, c).secure);
       return res;

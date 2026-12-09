@@ -6,12 +6,15 @@ import {
   createMcpHandler,
   OAuthError,
   OAuthErrorCode,
+  ProtocolErrorCode,
   requireBearerAuth,
 } from '@modelcontextprotocol/server';
 import { AppError } from '@seshatlas/core';
 import type { Context, Hono } from 'hono';
 import type { AppContext } from '../context.js';
+import { isRetryable } from '../db/exec.js';
 import { readLimited } from '../http/body.js';
+import { STORAGE_UNAVAILABLE_DETAIL, storageOutage } from '../http/dispatch.js';
 import { requestFacts } from '../http/request.js';
 import { applySecurityHeaders } from '../http/security.js';
 import { endpointsFor, mcpOffResponse, oauthEndpoints, oauthState } from '../oauth/issuer.js';
@@ -40,14 +43,29 @@ function isIpLiteral(host: string): boolean {
   }
 }
 
-function rpcError(status: number, message: string, headers: Record<string, string> = {}): Response {
-  return new Response(
-    JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message }, id: null }),
-    {
-      status,
-      headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
-    },
-  );
+function rpcError(
+  status: number,
+  message: string,
+  headers: Record<string, string> = {},
+  code = -32000,
+): Response {
+  return new Response(JSON.stringify({ jsonrpc: '2.0', error: { code, message }, id: null }), {
+    status,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers },
+  });
+}
+
+/**
+ * A database outage met where the SDK would answer with a 500 of its own: its bearer gate (an error from the verifier) and its
+ * factory (an error from building the server). The SDK swallows the error, so the request keeps it here (retryable ones
+ * only, so every other error keeps its answer) and `serve` throws it again, where one place answers it.
+ */
+interface Kept {
+  error?: unknown;
+}
+function keep(kept: Kept | undefined, e: unknown): never {
+  if (kept && isRetryable(e)) kept.error = e;
+  throw e;
 }
 
 const HOST_HEADER = /^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::(\d{1,5}))?$/i;
@@ -80,7 +98,11 @@ export function mountMcp(web: Hono, app: AppContext): void {
     async (ctx) => {
       const p = ctx.authInfo?.extra?.principal as Principal | undefined;
       if (!p) throw new Error('unauthenticated request reached the MCP factory');
-      return await buildMcpServer(app, p);
+      try {
+        return await buildMcpServer(app, p);
+      } catch (e) {
+        return keep(ctx.authInfo?.extra?.kept as Kept | undefined, e);
+      }
     },
     {
       legacy: 'stateless',
@@ -96,8 +118,19 @@ export function mountMcp(web: Hono, app: AppContext): void {
     try {
       res = await serve(c, facts.origin);
     } catch (e) {
-      app.log.error({ err: e }, 'mcp request failed');
-      res = rpcError(500, 'Something went wrong on the server.');
+      const outage = storageOutage(app, c, e);
+      if (outage)
+        // the request did not complete, and nothing here says what was or was not written (ADR-0148)
+        res = rpcError(
+          503,
+          STORAGE_UNAVAILABLE_DETAIL,
+          { 'retry-after': String(outage.retryAfterS) },
+          ProtocolErrorCode.InternalError,
+        );
+      else {
+        app.log.error({ err: e }, 'mcp request failed');
+        res = rpcError(500, 'Something went wrong on the server.');
+      }
     }
     applySecurityHeaders(res.headers, facts.secure);
     return res;
@@ -115,6 +148,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
 
     const eps = await oauthEndpoints(app, ownOrigin);
     const resource = 'endpoints' in eps ? eps.endpoints.resource : endpointsFor(ownOrigin).resource;
+    const kept: Kept = {};
     const gate = requireBearerAuth({
       verifier: {
         verifyAccessToken: async (token) => {
@@ -122,7 +156,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
             app,
             token,
             'endpoints' in eps ? eps.endpoints.resource : null,
-          );
+          ).catch((e: unknown) => keep(kept, e));
           if (!p)
             throw new OAuthError(
               OAuthErrorCode.InvalidToken,
@@ -134,7 +168,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
             scopes: p.scopes,
             expiresAt: Math.floor(p.expiresAt / 1000),
             resource: new URL(resource),
-            extra: { principal: p },
+            extra: { principal: p, kept },
           };
         },
       },
@@ -142,7 +176,10 @@ export function mountMcp(web: Hono, app: AppContext): void {
       ...('endpoints' in eps ? { resourceMetadataUrl: eps.endpoints.metadataUrl } : {}),
     });
     const auth = await gate(c.req.raw);
-    if (auth instanceof Response) return auth;
+    if (auth instanceof Response) {
+      if (kept.error !== undefined) throw kept.error; // the gate's own answer for it would be a 500
+      return auth;
+    }
     const p = auth.extra?.principal as Principal;
     // The account level of the switch, now that the token says whose it is: an account that has not switched MCP on meets
     // what an off server gives (a plain 404), whatever its tokens still say (ADR-0029, MU.4).
@@ -197,6 +234,10 @@ export function mountMcp(web: Hono, app: AppContext): void {
     }
 
     const out = await handler.fetch(request, { authInfo: auth });
+    if (kept.error !== undefined) {
+      await out.body?.cancel().catch(() => {}); // the SDK's 500 for a server that could not be built
+      throw kept.error;
+    }
     const res = new Response(out.body, out);
     res.headers.set('cache-control', 'no-store');
     return res;

@@ -64,21 +64,22 @@ export const loggedPath = (path: string): string =>
 /** Seconds a client should wait: contention clears at once, an outage takes a while. */
 const RETRY_AFTER_S = { busy: 1, unavailable: 5 } as const;
 
+/** The sentence of every outage answer, in every wire form: it asks for a retry and never says that nothing was written (ADR-0148). */
+export const STORAGE_UNAVAILABLE_DETAIL =
+  'The database is busy or cannot be reached. Try again in a moment.';
+
+export type StorageOutage = AppError & { retryAfterS: number };
+
 /**
  * A database that is busy or cannot be reached: 503 with Retry-After, in one wire form for every route. The code is
  * SERVICE_UNAVAILABLE (any route may return it) and the finding says which part, so a client can tell a storage outage
  * from a server that is still starting. A transaction is atomic, so the request wrote all or nothing; only a connection lost
  * at the instant of COMMIT leaves the outcome unknown (ADR-0148).
  */
-export function storageUnavailable(kind: keyof typeof RETRY_AFTER_S): AppError {
+export function storageUnavailable(kind: keyof typeof RETRY_AFTER_S): StorageOutage {
   const e = new AppError('SERVICE_UNAVAILABLE', {
-    errors: [
-      {
-        code: 'STORAGE_UNAVAILABLE',
-        detail: 'The database is busy or cannot be reached. Try again in a moment.',
-      },
-    ],
-  }) as AppError & { retryAfterS?: number };
+    errors: [{ code: 'STORAGE_UNAVAILABLE', detail: STORAGE_UNAVAILABLE_DETAIL }],
+  }) as StorageOutage;
   e.retryAfterS = RETRY_AFTER_S[kind];
   return e;
 }
@@ -96,8 +97,25 @@ function warnStorage(app: AppContext, c: Context, stored: DbError): void {
 }
 
 /**
+ * `error` as the outage answer it is, after the throttled warning, or undefined for any other error: the one predicate
+ * (`isRetryable`: a `DbError` of kind busy or unavailable) and the one answer. `toProblem` turns it into problem+json; the two
+ * endpoints with a wire form of their own (`/mcp`: JSON-RPC, `/oauth/*`: an OAuth error) put `STORAGE_UNAVAILABLE_DETAIL` and
+ * `retryAfterS` into theirs. The log keeps the `DbError` (kind, code, table: no query, no value), never a body.
+ */
+export function storageOutage(
+  app: AppContext,
+  c: Context,
+  error: unknown,
+): StorageOutage | undefined {
+  const stored = dbErrorOf(error);
+  if (!stored || !isRetryable(stored)) return undefined;
+  warnStorage(app, c, stored);
+  return storageUnavailable(stored.kind === 'busy' ? 'busy' : 'unavailable');
+}
+
+/**
  * The one error boundary of the server. An AppError is its own answer. A database that is busy or unreachable is a 503
- * (storageUnavailable); a facade misuse (`DbError` of kind misuse) is a bug and a constraint violation that no handler
+ * (storageOutage); a facade misuse (`DbError` of kind misuse) is a bug and a constraint violation that no handler
  * caught is one too: both are INTERNAL with no detail, and the log keeps the error (never the body).
  */
 export function toProblem(app: AppContext, c: Context, error: unknown): Response {
@@ -107,11 +125,8 @@ export function toProblem(app: AppContext, c: Context, error: unknown): Response
     if (retry !== undefined) extra['retry-after'] = String(retry);
     return problemResponse(error, extra);
   }
-  const stored = dbErrorOf(error);
-  if (stored && isRetryable(stored)) {
-    warnStorage(app, c, stored);
-    return toProblem(app, c, storageUnavailable(stored.kind === 'busy' ? 'busy' : 'unavailable'));
-  }
+  const outage = storageOutage(app, c, error);
+  if (outage) return toProblem(app, c, outage);
   app.log.error(
     { err: error, method: c.req.method, path: loggedPath(new URL(c.req.url).pathname) },
     'unhandled',
