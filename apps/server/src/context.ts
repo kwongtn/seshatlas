@@ -74,6 +74,8 @@ export interface ContextOverrides {
   learnLimit?: BucketPolicy;
   /** Use `:memory:` instead of the data dir database (tests). */
   dbFile?: string;
+  /** An already opened database (tests on PostgreSQL pass theirs); it replaces `dbFile` and the data dir database. */
+  db?: Db;
 }
 
 export async function createContext(config: Config, o: ContextOverrides = {}): Promise<AppContext> {
@@ -81,7 +83,7 @@ export async function createContext(config: Config, o: ContextOverrides = {}): P
   privateDir(paths.data);
   for (const dir of [paths.packs, paths.attachments, paths.thumbs, paths.cache, paths.tmp])
     privateDir(dir);
-  const db = await openDb(o.dbFile ?? paths.db);
+  const db = o.db ?? (await openDb(o.dbFile ?? paths.db));
   const log = o.log ?? createLogger(config.logLevel);
   const packs = new PackRegistry(db);
   await packs.load();
