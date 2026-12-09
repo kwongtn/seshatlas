@@ -651,21 +651,23 @@ export async function patchReading(
  * was replaced). Derived caches only: no Revision (P3). Returns the number of placements changed.
  */
 export async function rederivePlacements(app: AppContext, deckRef: string): Promise<number> {
-  // scope: global derived-cache refresh after a deck replace: every user's placements, by design
-  const rows = await app.db.rawRows<{
-    id: string;
-    reading_id: string;
-    card_ref: string;
-    rotation_deg: number;
-    orientation_key: string;
-    canonical: string | null;
-  }>(
-    sql`SELECT p.id, p.reading_id, p.card_ref, p.rotation_deg, p.orientation_key, p.canonical
-        FROM placements p JOIN readings r ON r.id = p.reading_id
-        WHERE coalesce(p.deck_override, r.deck_ref) = ${deckRef}`,
-  );
   const touched = new Set<string>();
   await app.db.tx(async (tx) => {
+    // The rows are read here, in the transaction that writes what is derived from them (H-H4b-11): a patch of a reading that
+    // landed after an earlier read would otherwise get the keys of its old cards.
+    // scope: global derived-cache refresh after a deck replace: every user's placements, by design
+    const rows = await tx.rawRows<{
+      id: string;
+      reading_id: string;
+      card_ref: string;
+      rotation_deg: number;
+      orientation_key: string;
+      canonical: string | null;
+    }>(
+      sql`SELECT p.id, p.reading_id, p.card_ref, p.rotation_deg, p.orientation_key, p.canonical
+          FROM placements p JOIN readings r ON r.id = p.reading_id
+          WHERE coalesce(p.deck_override, r.deck_ref) = ${deckRef}`,
+    );
     for (const p of rows) {
       const d = derivePlacement(app, deckRef, p.card_ref, p.rotation_deg);
       if (!d || (d.orientation_key === p.orientation_key && d.canonical === p.canonical)) continue;

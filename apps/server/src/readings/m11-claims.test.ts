@@ -13,9 +13,10 @@ import { and, eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { attachmentPath } from '../attachments/files.js';
-import { attachments, auditEvents, readings, tombstones } from '../db/schema.js';
+import { attachments, auditEvents, placements, readings, tombstones } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import * as time from '../time.js';
+import { rederivePlacements } from './store.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -253,5 +254,41 @@ describe('reading purge (H-H4b-01, C-7)', () => {
     expect(await answer(res)).toBe('404 NOT_FOUND');
     expect(await readingOf(id)).toBeUndefined();
     expect(await tombstonesOf(id)).toBe(1);
+  });
+});
+
+describe('rederivePlacements (H-H4b-11, C-8)', () => {
+  it('derives from the placements as they are when its transaction reads them, not from an earlier read', async () => {
+    const made = await c.ok<ReadingDetail>(
+      c.post('/api/readings', threeCard({ question: 'rederive claims' })),
+      201,
+    );
+    const id = made.reading.id;
+    const first = made.reading.placements[0];
+    expect(first?.orientation_key).toBe('upright');
+    // The pack that was just replaced derives differently: the stored key of the first card is out of date, so a re-derive writes it.
+    await db().exec(
+      db()
+        .update(placements)
+        .set({ orientation_key: 'stale' })
+        .where(eq(placements.id, first?.id ?? '')),
+    );
+    const turned = made.reading.placements.map(({ orientation_key: _o, ...p }) =>
+      p.id === first?.id ? { ...p, rotation_deg: 180 } : p,
+    );
+    // A patch turns that card over just before the re-derive's transaction: the key it writes must be the one of the new rotation.
+    await before(
+      async () => {
+        await c.ok(c.patch(`/api/readings/${id}`, { expected_revision: 1, placements: turned }));
+      },
+      () => rederivePlacements(s.ctx, 'rws-1909@1.0.0'),
+    );
+    const now = await db().row(
+      db()
+        .select({ rotation: placements.rotation_deg, key: placements.orientation_key })
+        .from(placements)
+        .where(eq(placements.id, first?.id ?? '')),
+    );
+    expect(now).toEqual({ rotation: 180, key: 'reversed' });
   });
 });
