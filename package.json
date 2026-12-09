@@ -32,6 +32,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run --testTimeout=20000 --maxWorkers=60%",
+    "test:pg": "vitest run --config apps/server/vitest.pg.config.ts",
     "check": "node scripts/extract-schemas.mjs --check && node scripts/db-generate.mjs --check && node scripts/check-no-randomness.mjs && node scripts/check-user-scope.mjs && node scripts/check-sql-portability.mjs && biome check . && \"$npm_execpath\" i18n:zh-tw --check && \"$npm_execpath\" -r --if-present typecheck && node scripts/check-async-misuse.mjs && node scripts/check-db-access.mjs && vitest run --testTimeout=20000 --maxWorkers=60%",
     "dev": "\"$npm_execpath\" -r --parallel --if-present dev",
     "build": "\"$npm_execpath\" -r --if-present build",

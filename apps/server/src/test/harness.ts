@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CSRF_HEADER, newId, type SessionInfo } from '@seshatlas/core';
 import type { Hono } from 'hono';
+import { inject } from 'vitest';
 import { createApp } from '../app.js';
 import { bootAccounts, freeUsername, hasPassphrase, slugUsername } from '../auth/accounts.js';
 import { sha256Hex } from '../auth/crypto.js';
@@ -13,11 +14,13 @@ import { cookieNames, SESSION_ABSOLUTE_MS } from '../auth/session.js';
 import { prepareSetup } from '../auth/setup.js';
 import { type Config, loadConfig } from '../config.js';
 import { type AppContext, createContext } from '../context.js';
+import { backend } from '../db/backend.js';
 import { sessions, settings, users } from '../db/schema.js';
 import { createLogger, type Logger } from '../log.js';
 import { installBuiltins } from '../packs/builtin.js';
 import { defaultSettings } from '../settings/store.js';
 import { serverNow } from '../time.js';
+import { openScratch, type Scratch } from './pg-scratch.js';
 
 export const PASSPHRASE = 'correct horse battery staple';
 export const ORIGIN = 'http://localhost';
@@ -150,30 +153,57 @@ export interface AddUserOptions {
   tz?: string;
 }
 
+/**
+ * A real server on a scratch database: a temp file database on SQLite, or, in the `server-pg` project
+ * (`corepack pnpm test:pg`, where db/backend.ts loaded the PostgreSQL tables), a copy of the run's migrated template
+ * database that `close()` drops.
+ */
 export async function testServer(
   env: Record<string, string> = {},
   o: { log?: Logger } = {},
 ): Promise<TestServer> {
+  const run = backend === 'pg' ? inject('pgRun') : undefined;
+  if (backend === 'pg' && !run)
+    throw new Error(
+      'this process loaded the PostgreSQL tables but the server-pg global setup did not run: use `corepack pnpm test:pg`',
+    );
   const dir = await mkdtemp(join(tmpdir(), 'seshatlas-test-'));
   let now = T0;
-  const config: Config = loadConfig({
-    SESHATLAS_ENV: 'test',
-    SESHATLAS_DATA_DIR: dir,
-    SESHATLAS_LOG_LEVEL: 'silent',
-    SESHATLAS_DEFAULT_TZ: 'Asia/Kuala_Lumpur',
-    // MCP is off by default (ADR-0029); most suites exercise it, so the harness is the operator who turns it
-    // on. A test of the switch itself passes `SESHATLAS_MCP_ENABLED: ''` (unset) or a value.
-    SESHATLAS_MCP_ENABLED: 'true',
-    ...env,
-  });
-  const ctx = await createContext(config, {
-    clock: () => now,
-    argon: { memoryCost: 1024, timeCost: 1, parallelism: 1 },
-    log: o.log ?? createLogger('silent'),
-  });
-  await installBuiltins(ctx);
-  await bootAccounts(ctx);
-  await prepareSetup(ctx);
+  let scratch: Scratch | undefined;
+  let built: AppContext | undefined;
+  const release = async () => {
+    await built?.db.close();
+    await scratch?.drop();
+    await rm(dir, { recursive: true, force: true });
+  };
+  try {
+    if (run) scratch = await openScratch(run);
+    const config: Config = loadConfig({
+      SESHATLAS_ENV: 'test',
+      SESHATLAS_DATA_DIR: dir,
+      SESHATLAS_LOG_LEVEL: 'silent',
+      SESHATLAS_DEFAULT_TZ: 'Asia/Kuala_Lumpur',
+      // MCP is off by default (ADR-0029); most suites exercise it, so the harness is the operator who turns it
+      // on. A test of the switch itself passes `SESHATLAS_MCP_ENABLED: ''` (unset) or a value.
+      SESHATLAS_MCP_ENABLED: 'true',
+      ...(scratch ? { SESHATLAS_DATABASE_URL: scratch.url } : {}),
+      ...env,
+    });
+    built = await createContext(config, {
+      clock: () => now,
+      argon: { memoryCost: 1024, timeCost: 1, parallelism: 1 },
+      log: o.log ?? createLogger('silent'),
+      ...(scratch ? { db: scratch.db } : {}),
+    });
+    await installBuiltins(built);
+    await bootAccounts(built);
+    await prepareSetup(built);
+  } catch (e) {
+    // a half-built server on PostgreSQL would leave its database (10 MB) on the shared container
+    await release().catch(() => {});
+    throw e;
+  }
+  const ctx: AppContext = built;
   const app = createApp(ctx);
   let added = 0;
   let sessionCount = 0;
@@ -246,10 +276,7 @@ export async function testServer(
       return client;
     },
     addSession: async (userId) => await insertSession(userId, ++sessionCount + 1000),
-    close: async () => {
-      await ctx.db.close();
-      await rm(dir, { recursive: true, force: true });
-    },
+    close: release,
   };
 }
 
