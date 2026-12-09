@@ -370,6 +370,12 @@ export interface Inspection {
   empty: boolean;
   /** The code has migrations the journal lacks, or the login may not read the journal (then `migratePg` says why). */
   pending: boolean;
+  /**
+   * A session holds the one-server lock: a server is running on this database (our own session when `server` is set).
+   * Read from `pg_locks`, which takes nothing: a try-lock would hold the lock for an instant, and a server that starts in
+   * that instant would be refused.
+   */
+  serverRunning: boolean;
 }
 
 const MISSING = new Set(['42P01', '3F000']); // the table or the schema does not exist
@@ -403,12 +409,19 @@ export async function inspect(login: pg.ClientConfig): Promise<Inspection> {
       client,
       'SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at DESC LIMIT 1',
     );
+    const held = await client.query(
+      `SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objsubid = 1 AND granted
+         AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+         AND classid = $1 AND objid = $2 LIMIT 1`,
+      [Number(SERVER_LOCK_KEY >> 32n), Number(SERVER_LOCK_KEY & 0xffffffffn)],
+    );
     return {
       empty: users === 'absent' || (users !== 'denied' && users.length === 0),
       pending:
         typeof last === 'string' ||
         last.length === 0 ||
         Number(last[0]?.created_at) < newestMigration(),
+      serverRunning: held.rows.length > 0,
     };
   } finally {
     await client.end().catch(() => {});
@@ -488,6 +501,11 @@ export async function openPostgres(
         const seen = await inspect(migrator);
         assertNoUnmigratedSqlite(paths.db, seen.empty); // before anything is written to the database
         if (seen.pending) {
+          // seshatctl would migrate the schema under a running server of an older build: that one is stopped first
+          if (!o.server && seen.serverRunning)
+            throw new StorageGuardError(
+              'A migration is pending on this PostgreSQL database, and a Seshatlas server is running on it (it holds the one-server lock): stop the server first, then run seshatctl again, or start the server of this build, which migrates it.',
+            );
           await waitForMigrations(migrator, where, log, windowMs);
           if ((await inspect(migrator)).pending) {
             const { applied } = await migratePg(migrator); // someone else may have finished while we waited

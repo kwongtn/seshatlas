@@ -723,6 +723,35 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     }
   }, 30_000);
 
+  it('refuses seshatctl a migration while a server holds the lock, looks without taking it, and migrates when none runs', async () => {
+    const d = await database();
+    const { log } = capture();
+    const server = await openPostgres(d, paths(), log, { server: true }); // migrates, then holds the lock
+    // what a server of an older build leaves: the journal lacks the newest migration of the code that seshatctl brings
+    await ask(
+      d.database,
+      `DELETE FROM drizzle.__drizzle_migrations
+         WHERE created_at = (SELECT max(created_at) FROM drizzle.__drizzle_migrations)`,
+    );
+    const rows = async () =>
+      (await ask(d.database, 'SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations'))[0]?.n;
+    const before = await rows();
+    const [holder] = await holders(d);
+    const refused = await openPostgres(d, paths(), log).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageGuardError);
+    expect(refused.message).toMatch(/stop the server first/);
+    expect(await rows()).toBe(before); // nothing was migrated
+    expect(await holders(d)).toEqual([holder]); // the server's lock, never touched: looking took nothing
+    await server.close();
+
+    const empty = await database(); // no server on it: seshatctl may migrate
+    const cli = await openPostgres(empty, paths(), log);
+    await cli.close();
+    expect((await ask(empty.database, `SELECT to_regclass('public.users') AS t`))[0]?.t).toBe(
+      'users',
+    );
+  });
+
   it('guard (e): starts on a database a newer build migrated, and runs nothing', async () => {
     const d = await migrated();
     // a journal row later than every migration this build has: what a newer build leaves behind
