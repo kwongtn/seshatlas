@@ -13,6 +13,7 @@ import {
 } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
+import type { Exec } from '../db/exec.js';
 import { entities } from '../db/schema.js';
 import { exportAllowed, redactableEntities } from '../entities/store.js';
 import type { Req } from '../http/request.js';
@@ -160,6 +161,15 @@ export function toolFromApp(e: unknown): ToolError {
       );
   }
   throw e;
+}
+
+/**
+ * Runs `body` in one database transaction: statements only inside, no I/O (contract 4.1). The tool files may not open a transaction
+ * themselves (P10 counts their writes by text, mcp/architecture.test.ts), so the one tool that must read and write without another
+ * call in between (add_interpretation: the cap, then its single write) goes through here.
+ */
+export async function atomically<T>(ctx: Ctx, body: (tx: Exec) => Promise<T>): Promise<T> {
+  return await ctx.app.db.tx(body);
 }
 
 /** Entities whose data may not leave at all (clients without consent), trashed ones included. */

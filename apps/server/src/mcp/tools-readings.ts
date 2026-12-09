@@ -37,7 +37,15 @@ import {
 } from '../readings/views.js';
 import { matchingRowids, tokenize } from '../search/fts.js';
 import { userNow } from '../time.js';
-import { type Ctx, gateReading, notFound, profileFor, readingHidden, ToolError } from './ctx.js';
+import {
+  atomically,
+  type Ctx,
+  gateReading,
+  notFound,
+  profileFor,
+  readingHidden,
+  ToolError,
+} from './ctx.js';
 import { openedCursor, pageVisible, sealCursor } from './cursor.js';
 import type { Outcome } from './disclose.js';
 import type { Args } from './impl.js';
@@ -473,26 +481,6 @@ export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>)
   // Same gate as every read: a reading the client may not see, or that names someone who has not
   // consented to LLM export, is not something it can answer.
   await gateReading(ctx, reading);
-  const waiting =
-    (
-      await app.db.row(
-        app.db
-          .select({ n: count() })
-          .from(interpretations)
-          .where(
-            and(
-              eq(interpretations.status, 'pending'),
-              isNull(interpretations.deleted_at),
-              sql`json_extract(${interpretations.author}, '$.client_id') = ${ctx.p.clientId}`,
-            ),
-          ),
-      )
-    )?.n ?? 0;
-  if (waiting >= MAX_PENDING_PER_CLIENT)
-    throw new ToolError(
-      'UNAVAILABLE',
-      'Too many of your interpretations are waiting for review. Ask the person to review them in Seshatlas.',
-    );
   const t = extractTrailer(a.body_markdown);
   let structured = t.structured;
   let trailerError = t.trailer_error;
@@ -522,36 +510,59 @@ export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>)
   const now = await userNow(app, ctx.userId);
   const invented = inventedCards(app, reading, structured);
   const id = newId();
-  await app.db.exec(
-    app.db.insert(interpretations).values({
-      id,
-      reading_id: reading.id,
-      reading_revision: exportRow?.reading_revision ?? reading.revision,
-      author: {
-        type: 'llm',
-        name: cleanName(a.author.name ?? a.author.model, a.author.model),
+  // The cap and the one write share a transaction: calls of one app that arrive together cannot all see the same count (H-H3-01).
+  await atomically(ctx, async (tx) => {
+    const waiting =
+      (
+        await tx.row(
+          tx
+            .select({ n: count() })
+            .from(interpretations)
+            .where(
+              and(
+                eq(interpretations.status, 'pending'),
+                isNull(interpretations.deleted_at),
+                sql`json_extract(${interpretations.author}, '$.client_id') = ${ctx.p.clientId}`,
+              ),
+            ),
+        )
+      )?.n ?? 0;
+    if (waiting >= MAX_PENDING_PER_CLIENT)
+      throw new ToolError(
+        'UNAVAILABLE',
+        'Too many of your interpretations are waiting for review. Ask the person to review them in Seshatlas.',
+      );
+    await tx.exec(
+      tx.insert(interpretations).values({
+        id,
+        reading_id: reading.id,
+        reading_revision: exportRow?.reading_revision ?? reading.revision,
+        author: {
+          type: 'llm',
+          name: cleanName(a.author.name ?? a.author.model, a.author.model),
+          provider: a.author.provider,
+          model: a.author.model,
+          client_id: ctx.p.clientId,
+        },
+        author_type: 'llm',
         provider: a.author.provider,
-        model: a.author.model,
-        client_id: ctx.p.clientId,
-      },
-      author_type: 'llm',
-      provider: a.author.provider,
-      channel: 'mcp',
-      status: initialInterpretationStatus('mcp'),
-      status_changed_at: null,
-      body_markdown: t.body,
-      structured,
-      trailer_error: trailerError,
-      prompt_ref: exportRow?.prompt_ref ?? null,
-      export_record_id: exportRow?.id ?? null,
-      language: a.language ?? detectLanguage(t.body),
-      rating: null,
-      invented_cards: invented,
-      created_at: now,
-      updated_at: now,
-      deleted_at: null,
-    }),
-  );
+        channel: 'mcp',
+        status: initialInterpretationStatus('mcp'),
+        status_changed_at: null,
+        body_markdown: t.body,
+        structured,
+        trailer_error: trailerError,
+        prompt_ref: exportRow?.prompt_ref ?? null,
+        export_record_id: exportRow?.id ?? null,
+        language: a.language ?? detectLanguage(t.body),
+        rating: null,
+        invented_cards: invented,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+      }),
+    );
+  });
   return {
     text: json({
       id,
