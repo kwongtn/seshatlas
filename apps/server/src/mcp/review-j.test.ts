@@ -226,8 +226,8 @@ describe('permission requests', () => {
   it('a hostile tool, resource or prompt name leaves no request, no audit text and no giant log line', async () => {
     const t = await app(['context:read']);
     const before = {
-      rows: count(srv, 'permission_requests'),
-      audits: count(srv, 'audit_events'),
+      rows: await count(srv, 'permission_requests'),
+      audits: await count(srv, 'audit_events'),
     };
     logLines.length = 0;
     const huge = `${'x'.repeat(200_000)}‮<script>alert(1)</script>`;
@@ -253,14 +253,16 @@ describe('permission requests', () => {
     }
     await rpc(srv.app, t.token, 'prompts/get', { name: huge, arguments: {} });
     // A URI that fits a real resource template is a real refusal; the stored name is ours, never the caller's text.
-    const tools_ = sql<{ tool: string }>(
-      srv,
-      'select tool from permission_requests where client_id = ?',
-      t.id,
+    const tools_ = (
+      await sql<{ tool: string }>(
+        srv,
+        'select tool from permission_requests where client_id = ?',
+        t.id,
+      )
     ).map((r) => r.tool);
     expect(tools_.every((x) => /^(resource:[a-z_]+|[a-z_]+)$/.test(x) && x.length < 40)).toBe(true);
-    expect(count(srv, 'permission_requests') - before.rows).toBeLessThanOrEqual(2);
-    const audits = sql<{ details: string; target_id: string | null }>(
+    expect((await count(srv, 'permission_requests')) - before.rows).toBeLessThanOrEqual(2);
+    const audits = await sql<{ details: string; target_id: string | null }>(
       srv,
       'select details, target_id from audit_events where actor = ? order by rowid desc',
       `mcp:${t.id}`,
@@ -269,7 +271,7 @@ describe('permission requests', () => {
       expect(a.details.length).toBeLessThan(2000);
       expect(a.details).not.toContain('xxxxxxxx');
     }
-    expect(count(srv, 'audit_events')).toBeLessThanOrEqual(before.audits + 10);
+    expect(await count(srv, 'audit_events')).toBeLessThanOrEqual(before.audits + 10);
     for (const l of logLines) expect(l.length, l.slice(0, 200)).toBeLessThan(5000);
   });
 
@@ -635,7 +637,7 @@ describe("J3: an app cannot call itself a blank or reorder the owner's sentence"
       ['<script>alert(1)</script>', '<script>alert(1)</script>'], // text, not markup: the web shows it as text
     ];
     for (const [raw, want] of cases) {
-      resetOAuth(srv); // ten registrations an hour per address
+      await resetOAuth(srv); // ten registrations an hour per address
       const res = await register(srv.app, { client_name: raw });
       const body = (await res.json()) as { client_name: string };
       expect(body.client_name, JSON.stringify(raw)).toBe(want);

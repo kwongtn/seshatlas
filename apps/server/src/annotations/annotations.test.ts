@@ -194,14 +194,14 @@ describe('personal annotations', () => {
   });
 
   it('keeps the audit trail free of wording and notes', async () => {
-    const rows = rowsOf<{ action: string; details: string }>(
+    const rows = await rowsOf<{ action: string; details: string }>(
       s,
       `SELECT action, details FROM audit_events WHERE action LIKE 'annotation.%'`,
     );
     expect(rows.length).toBeGreaterThan(0);
     const all = JSON.stringify(rows);
     for (const secret of [NOTE, REVIEW_NOTE, FOOL]) expect(all).not.toContain(secret);
-    expect(auditRows(s, 'user').length).toBeGreaterThan(0);
+    expect((await auditRows(s, 'user')).length).toBeGreaterThan(0);
   });
 
   it('filters the list and keeps one live row per target', async () => {
@@ -280,7 +280,7 @@ describe('mirror', () => {
       note: 'x',
     });
     await c.ok(c.delete(`/api/annotations/${gone.id}`));
-    const rows = rowsOf(s, 'SELECT * FROM user_annotations ORDER BY id');
+    const rows = await rowsOf(s, 'SELECT * FROM user_annotations ORDER BY id');
     expect(rows.length).toBeGreaterThanOrEqual(5);
 
     const dir = join(s.dir, 'mirror');
@@ -292,7 +292,7 @@ describe('mirror', () => {
     const b = await testServer();
     try {
       await importMirror(b.ctx, dir);
-      expect(rowsOf(b, 'SELECT * FROM user_annotations ORDER BY id')).toEqual(
+      expect(await rowsOf(b, 'SELECT * FROM user_annotations ORDER BY id')).toEqual(
         rows.map((r) => ({ ...r })),
       );
       await b.client.setup();

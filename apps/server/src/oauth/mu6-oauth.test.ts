@@ -38,8 +38,8 @@ beforeEach(() => resetOAuth(srv));
 beforeAll(() => pinClock());
 afterAll(() => vi.useRealTimers());
 
-const count = (sql: string, ...args: unknown[]) =>
-  (rowsOf<{ n: number }>(srv, sql, ...args)[0] as { n: number }).n;
+const count = async (sql: string, ...args: unknown[]) =>
+  ((await rowsOf<{ n: number }>(srv, sql, ...args))[0] as { n: number }).n;
 const APPROVE: Approve = { decision: 'approve', scopes: ['packs:read'] };
 const newClient = async (name = 'Test Connector') =>
   ((await (await register(srv.app, { client_name: name })).json()) as { client_id: string })
@@ -62,8 +62,8 @@ describe('two accounts decide on one pending app at the same moment (T8)', () =>
       const [ra, rb] = [await ask(cid), await ask(cid)];
       await a.ok(a.get(`/api/oauth/requests/${ra}`));
       await b.ok(b.get(`/api/oauth/requests/${rb}`));
-      const grants = count('SELECT count(*) AS n FROM oauth_grants');
-      const codes = count('SELECT count(*) AS n FROM oauth_codes');
+      const grants = await count('SELECT count(*) AS n FROM oauth_grants');
+      const codes = await count('SELECT count(*) AS n FROM oauth_codes');
       // each side asks for something different, so a mixed-up winner would show in the row
       const [x, y] = await Promise.all([
         decide(a, ra, { ...APPROVE, scopes: ['packs:read'] }),
@@ -73,25 +73,27 @@ describe('two accounts decide on one pending app at the same moment (T8)', () =>
       const [winnerId, loserId, loserReq] =
         x.status === 200 ? [await userOf(a), b.userId, rb] : [b.userId, await userOf(a), ra];
       expect(
-        rowsOf<{ user_id: string; scopes: string }>(
-          srv,
-          'SELECT user_id, scopes FROM oauth_clients WHERE id = ?',
-          cid,
+        (
+          await rowsOf<{ user_id: string; scopes: string }>(
+            srv,
+            'SELECT user_id, scopes FROM oauth_clients WHERE id = ?',
+            cid,
+          )
         )[0],
       ).toMatchObject({
         user_id: winnerId,
       });
-      expect(count('SELECT count(*) AS n FROM oauth_grants')).toBe(grants + 1);
-      expect(count('SELECT count(*) AS n FROM oauth_codes')).toBe(codes + 1);
+      expect(await count('SELECT count(*) AS n FROM oauth_grants')).toBe(grants + 1);
+      expect(await count('SELECT count(*) AS n FROM oauth_codes')).toBe(codes + 1);
       expect(
-        count(
+        await count(
           'SELECT count(*) AS n FROM oauth_grants WHERE client_id = ? AND user_id = ?',
           cid,
           loserId,
         ),
       ).toBe(0);
       expect(
-        count(
+        await count(
           "SELECT count(*) AS n FROM audit_events WHERE user_id = ? AND target_id = ? AND action LIKE 'oauth.%'",
           loserId,
           cid,
@@ -99,10 +101,12 @@ describe('two accounts decide on one pending app at the same moment (T8)', () =>
       ).toBe(0);
       // the loser's request was not consumed by the refused approval: it is still open (and still only that account's)
       expect(
-        rowsOf<{ status: string; user_id: string }>(
-          srv,
-          'SELECT status, user_id FROM oauth_requests WHERE id = ?',
-          loserReq,
+        (
+          await rowsOf<{ status: string; user_id: string }>(
+            srv,
+            'SELECT status, user_id FROM oauth_requests WHERE id = ?',
+            loserReq,
+          )
         )[0],
       ).toEqual({ status: 'open', user_id: loserId });
     }
@@ -114,12 +118,12 @@ describe('two accounts decide on one pending app at the same moment (T8)', () =>
     await a.ok(a.get(`/api/oauth/requests/${ra}`));
     await b.ok(b.get(`/api/oauth/requests/${rb}`));
     await b.ok(decide(b, rb, { decision: 'deny' }));
-    expect(rowsOf(srv, 'SELECT status FROM oauth_clients WHERE id = ?', cid)).toEqual([
+    expect(await rowsOf(srv, 'SELECT status FROM oauth_clients WHERE id = ?', cid)).toEqual([
       { status: 'pending' },
     ]);
     await a.ok(decide(a, ra, APPROVE));
     expect(
-      rowsOf(srv, 'SELECT status, user_id FROM oauth_clients WHERE id = ?', cid)[0],
+      (await rowsOf(srv, 'SELECT status, user_id FROM oauth_clients WHERE id = ?', cid))[0],
     ).toMatchObject({ status: 'approved' });
   });
 });
@@ -137,8 +141,13 @@ describe('a request held by one account', () => {
     expect((await decide(b, rid, APPROVE)).status).not.toBe(200);
     // the refused release did not let go of it
     expect(
-      rowsOf<{ user_id: string }>(srv, 'SELECT user_id FROM oauth_requests WHERE id = ?', rid)[0]
-        ?.user_id,
+      (
+        await rowsOf<{ user_id: string }>(
+          srv,
+          'SELECT user_id FROM oauth_requests WHERE id = ?',
+          rid,
+        )
+      )[0]?.user_id,
     ).toBe(await userOf(a));
     expect((await decide(a, rid, APPROVE)).status).toBe(200);
   });

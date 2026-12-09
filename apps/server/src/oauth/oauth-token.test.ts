@@ -39,10 +39,10 @@ const tokens = async (res: Response) => {
 };
 const valid = async (access: string) =>
   (await verifyBearer(srv.ctx, access, RESOURCE)) !== undefined;
-const count = (sql: string, ...args: unknown[]) =>
-  (dbAll<{ n: number }>(srv, sql, ...args)[0] as { n: number }).n;
-const actions = () =>
-  dbAll<{ action: string }>(srv, 'SELECT action FROM audit_events').map((r) => r.action);
+const count = async (sql: string, ...args: unknown[]) =>
+  ((await dbAll<{ n: number }>(srv, sql, ...args))[0] as { n: number }).n;
+const actions = async () =>
+  (await dbAll<{ action: string }>(srv, 'SELECT action FROM audit_events')).map((r) => r.action);
 
 describe('authorization code: PKCE', () => {
   it('a wrong code_verifier fails with invalid_grant and burns the code', async () => {
@@ -51,7 +51,7 @@ describe('authorization code: PKCE', () => {
     const other = pkce().verifier;
     await expectOAuthError(exchange(srv.app, g, { code_verifier: other }), 400, 'invalid_grant');
     await expectOAuthError(exchange(srv.app, g), 400, 'invalid_grant'); // the right one is too late now
-    expect(count('SELECT count(*) AS n FROM oauth_tokens')).toBe(0);
+    expect(await count('SELECT count(*) AS n FROM oauth_tokens')).toBe(0);
   });
 
   it('the code_challenge sent as the verifier does not work (no plain fallback)', async () => {
@@ -75,7 +75,7 @@ describe('authorization code: PKCE', () => {
     // Attack: skipping or weakening the verifier (RFC 7636 section 4.1 grammar).
     const g = await grantCode(srv, owner());
     await expectOAuthError(exchange(srv.app, g, { code_verifier }), 400, 'invalid_grant');
-    expect(count('SELECT count(*) AS n FROM oauth_tokens')).toBe(0);
+    expect(await count('SELECT count(*) AS n FROM oauth_tokens')).toBe(0);
   });
 });
 
@@ -92,7 +92,7 @@ describe('authorization code: single use, lifetime, binding', () => {
       400,
       'invalid_grant',
     );
-    expect(actions()).toContain('oauth.code_reuse');
+    expect(await actions()).toContain('oauth.code_reuse');
   });
 
   it('a code lives 60 seconds', async () => {
@@ -104,7 +104,7 @@ describe('authorization code: single use, lifetime, binding', () => {
     srv.advance(2_000);
     await expectOAuthError(exchange(srv.app, late), 400, 'invalid_grant');
     expect(
-      count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', late.client_id),
+      await count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', late.client_id),
     ).toBe(0);
   });
 
@@ -117,9 +117,9 @@ describe('authorization code: single use, lifetime, binding', () => {
       400,
       'invalid_grant',
     );
-    expect(count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', b.client_id)).toBe(
-      2,
-    ); // only its own pair
+    expect(
+      await count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', b.client_id),
+    ).toBe(2); // only its own pair
   });
 
   it.each([
@@ -156,7 +156,7 @@ describe('authorization code: single use, lifetime, binding', () => {
     // Attack: asking for a token for another audience when redeeming the code.
     const g = await grantCode(srv, owner());
     await expectOAuthError(exchange(srv.app, g, { resource }), 400, 'invalid_target');
-    expect(count('SELECT count(*) AS n FROM oauth_tokens')).toBe(0);
+    expect(await count('SELECT count(*) AS n FROM oauth_tokens')).toBe(0);
   });
 
   it('accepts the canonical resource, with a trailing slash, or none', async () => {
@@ -178,7 +178,9 @@ describe('authorization code: single use, lifetime, binding', () => {
         'invalid_client',
       );
     await expectOAuthError(refresh(srv.app, pending, 'slr_forged'), 401, 'invalid_client');
-    expect(count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', pending)).toBe(0);
+    expect(await count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', pending)).toBe(
+      0,
+    );
     // The real code still works for its own client.
     await tokens(await exchange(srv.app, real));
   });
@@ -219,7 +221,7 @@ describe('refresh tokens', () => {
     expect(await verifyBearer(srv.ctx, t1.access_token, RESOURCE)).toBeUndefined();
     expect(await verifyBearer(srv.ctx, g.access_token, RESOURCE)).toBeUndefined();
     await expectOAuthError(refresh(srv.app, g.client_id, t1.refresh_token), 400, 'invalid_grant');
-    expect(actions()).toContain('oauth.refresh_reuse');
+    expect(await actions()).toContain('oauth.refresh_reuse');
   });
 
   it('a refresh token of another client is refused', async () => {
@@ -302,11 +304,13 @@ describe('audience binding', () => {
   it('verifyBearer rejects tokens issued for another resource, or for none', async () => {
     // Attack: a token minted for another server (or without an audience) replayed against /mcp.
     const g = await connect(srv, owner());
-    const base = dbAll<{ grant_id: string; user_id: string }>(
-      srv,
-      'SELECT grant_id, user_id FROM oauth_tokens WHERE client_id = ? AND kind = ?',
-      g.client_id,
-      'access',
+    const base = (
+      await dbAll<{ grant_id: string; user_id: string }>(
+        srv,
+        'SELECT grant_id, user_id FROM oauth_tokens WHERE client_id = ? AND kind = ?',
+        g.client_id,
+        'access',
+      )
     )[0];
     expect(base).toBeDefined();
     const now = srv.ctx.clock();
@@ -414,7 +418,7 @@ describe('revoking a client, deleting a client', () => {
     await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 401, 'invalid_client');
     await expectOAuthError(exchange(srv.app, g), 401, 'invalid_client');
     for (const t of ['oauth_tokens', 'oauth_grants', 'oauth_codes', 'oauth_requests'])
-      expect(count(`SELECT count(*) AS n FROM ${t}`), t).toBe(0);
+      expect(await count(`SELECT count(*) AS n FROM ${t}`), t).toBe(0);
   });
 
   it('a personal access token client cannot use the OAuth endpoints', async () => {
@@ -433,9 +437,9 @@ describe('revoking a client, deleting a client', () => {
       401,
       'invalid_client',
     );
-    expect(count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', local.app.id)).toBe(
-      1,
-    );
+    expect(
+      await count('SELECT count(*) AS n FROM oauth_tokens WHERE client_id = ?', local.app.id),
+    ).toBe(1);
   });
 });
 
@@ -528,7 +532,7 @@ describe('token endpoint throttle', () => {
 it('the audit trail records registration, approval and issue without secrets', async () => {
   // Attack: tokens, codes or verifiers copied into the audit log (readable in the UI and exports).
   const g = await connect(srv, owner());
-  const rows = dbAll<{ action: string; actor: string; details: string }>(
+  const rows = await dbAll<{ action: string; actor: string; details: string }>(
     srv,
     'SELECT action, actor, details FROM audit_events',
   );

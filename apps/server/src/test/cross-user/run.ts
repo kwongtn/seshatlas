@@ -175,7 +175,7 @@ export async function runRecipe(w: World, key: RouteKey, recipe: Recipe): Promis
   }
 
   // 4. the attacker with the other account's ids
-  const before: Digest = digest(srv);
+  const before: Digest = await digest(srv);
   const attacks = attacksOf(recipe, ctxOf(B, A));
   let i = 0;
   for (const a of attacks) {
@@ -186,7 +186,7 @@ export async function runRecipe(w: World, key: RouteKey, recipe: Recipe): Promis
       if (recipe.digest !== 'off') {
         const d = diff(
           before,
-          digest(srv),
+          await digest(srv),
           recipe.digest === 'foreign-only' ? B.userId : undefined,
         );
         const mutated =

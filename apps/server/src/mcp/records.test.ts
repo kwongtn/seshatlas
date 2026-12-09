@@ -50,13 +50,17 @@ interface Done {
   status: number;
   /** Export rows this call added. */
   added: ExportRow[];
-  addedAudit: ReturnType<typeof auditRows>;
+  addedAudit: Awaited<ReturnType<typeof auditRows>>;
 }
 async function run(token: string, name: string, args: Record<string, unknown> = {}): Promise<Done> {
-  const e = exportRows(srv).length;
-  const a = auditRows(srv).length;
+  const e = (await exportRows(srv)).length;
+  const a = (await auditRows(srv)).length;
   const r = await callTool(srv.app, token, name, args);
-  return { ...r, added: exportRows(srv).slice(e), addedAudit: auditRows(srv).slice(a) };
+  return {
+    ...r,
+    added: (await exportRows(srv)).slice(e),
+    addedAudit: (await auditRows(srv)).slice(a),
+  };
 }
 const ids = (row: ExportRow) => (JSON.parse(row.entity_ids) as string[]).sort();
 
@@ -116,7 +120,7 @@ describe('ExportRecord per content-bearing call', () => {
   });
 
   it('prompts/get and the reading resource are bundles and are recorded as such', async () => {
-    const before = exportRows(srv).length;
+    const before = (await exportRows(srv)).length;
     const p = await rpc(srv.app, c.token, 'prompts/get', {
       name: 'tpl.standard-tarot',
       arguments: { reading_id: w.rAlex },
@@ -126,13 +130,11 @@ describe('ExportRecord per content-bearing call', () => {
       uri: `seshatlas://readings/${w.rAlex}`,
     });
     expect(res.message?.error).toBeUndefined();
-    const added = exportRows(srv).slice(before);
+    const added = (await exportRows(srv)).slice(before);
     expect(added).toHaveLength(2);
     for (const row of added)
       expect(row).toMatchObject({ reading_id: w.rAlex, destination: dest(), variant: 'full' });
-    const audited = auditRows(srv)
-      .slice(-2)
-      .map((a) => JSON.parse(a.details).tool);
+    const audited = (await auditRows(srv)).slice(-2).map((a) => JSON.parse(a.details).tool);
     expect(audited).toEqual(['prompt:tpl.standard-tarot', 'resource:reading']);
   });
 
@@ -218,15 +220,15 @@ describe('ExportRecord per content-bearing call', () => {
     expect(add.isError).toBe(false);
     expect(add.added).toEqual([]);
     for (const uri of ['seshatlas://decks/rws-1909', 'seshatlas://spreads/three-card']) {
-      const before = exportRows(srv).length;
+      const before = (await exportRows(srv)).length;
       const res = await rpc(srv.app, c.token, 'resources/read', { uri });
       expect(res.message?.error, uri).toBeUndefined();
-      expect(exportRows(srv).length, uri).toBe(before);
+      expect((await exportRows(srv)).length, uri).toBe(before);
     }
   });
 
   it('the person sees the records on the reading: GET /api/readings/:id/exports', async () => {
-    const mine = exportRows(srv).filter(
+    const mine = (await exportRows(srv)).filter(
       (r) => r.destination === dest() && r.reading_id === w.rAlex,
     );
     expect(mine.length).toBeGreaterThanOrEqual(11);
@@ -327,14 +329,14 @@ describe('failed calls: no ExportRecord, one AuditEvent', () => {
 
   it('FORBIDDEN: a call without the scope is refused (403) and is audited as FORBIDDEN', async () => {
     const t = await tokenFor(srv, { scopes: scopesExcept('stats:read') });
-    const e = exportRows(srv).length;
-    const a = auditRows(srv).length;
+    const e = (await exportRows(srv)).length;
+    const a = (await auditRows(srv)).length;
     const r = await callTool(srv.app, t.token, 'get_statistics', {});
     expect(r.status).toBe(403);
     expect(r.text).toBe('');
-    expect(exportRows(srv).length).toBe(e);
+    expect((await exportRows(srv)).length).toBe(e);
     // Every call is audited (ADR-0022), also the refused one: the person sees an app probing for a scope.
-    const rows = auditRows(srv).slice(a);
+    const rows = (await auditRows(srv)).slice(a);
     expect(rows.map((x) => JSON.parse(x.details))).toEqual([
       { tool: 'get_statistics', result: 'FORBIDDEN', missing: ['stats:read'] },
     ]);
@@ -342,21 +344,21 @@ describe('failed calls: no ExportRecord, one AuditEvent', () => {
 
   it('a call the SDK rejects for its arguments reaches no data (no export)', async () => {
     const t = await tokenFor(srv);
-    const e = exportRows(srv).length;
+    const e = (await exportRows(srv)).length;
     const r = await callTool(srv.app, t.token, 'get_reading', {
       reading_id: w.rAlex,
       include: ['nope'],
     });
     expect(r.isError).toBe(true);
-    expect(exportRows(srv).length).toBe(e);
+    expect((await exportRows(srv)).length).toBe(e);
     expect(r.text).not.toContain(QUESTION);
   });
 });
 
 describe('the record holds no content', () => {
-  it('audit details and export rows hold ids, names of tools, codes, hashes and sizes only', () => {
-    const audits = auditRows(srv);
-    const exports = exportRows(srv);
+  it('audit details and export rows hold ids, names of tools, codes, hashes and sizes only', async () => {
+    const audits = await auditRows(srv);
+    const exports = await exportRows(srv);
     expect(audits.length).toBeGreaterThan(30);
     expect(exports.length).toBeGreaterThan(15);
     const allowed = new Set([
@@ -404,8 +406,8 @@ describe('the record holds no content', () => {
       ).toBe(true);
   });
 
-  it('every export record of an app names its destination', () => {
-    for (const row of exportRows(srv).filter((r) => r.destination.startsWith('mcp:')))
+  it('every export record of an app names its destination', async () => {
+    for (const row of (await exportRows(srv)).filter((r) => r.destination.startsWith('mcp:')))
       expect(row.destination).toMatch(/^mcp:mcp_[A-Za-z0-9_-]{22}$/);
   });
 });
@@ -427,7 +429,7 @@ describe('GET /api/audit-events', () => {
       expect(i.action).toBe('mcp.tool_call');
       expect(typeof i.details.tool).toBe('string');
     }
-    const one = auditRows(srv)[0] as { actor: string };
+    const one = (await auditRows(srv))[0] as { actor: string };
     const exact = await owner().ok<{ items: { actor: string }[] }>(
       owner().get(`/api/audit-events?actor=${encodeURIComponent(one.actor)}&limit=200`),
     );
@@ -482,7 +484,7 @@ describe('GET /api/audit-events', () => {
     expect(cursor).toBeNull();
     expect(pages).toBeGreaterThan(5);
     expect(new Set(seen.map((s) => s.id)).size).toBe(seen.length);
-    expect(seen.length).toBe(auditRows(srv).length);
+    expect(seen.length).toBe((await auditRows(srv)).length);
     const stamps = seen.map((s) => s.created_at);
     expect([...stamps].sort().reverse()).toEqual(stamps);
     // Validation: limit is bounded, a forged cursor is a plain 4xx.

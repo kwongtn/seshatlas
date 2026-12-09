@@ -74,13 +74,13 @@ afterAll(async () => {
 
 describe('authentication', () => {
   it('answers 401 with a Bearer challenge that points at the protected-resource metadata', async () => {
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const r = await tools(null, 'get_policy');
     expectChallenge(r);
     expect(r.headers.get('www-authenticate')).toBe(
       `Bearer error="invalid_token", error_description="Missing Authorization header", resource_metadata="${METADATA}"`,
     );
-    expect(footprint(srv)).toEqual(before);
+    expect(await footprint(srv)).toEqual(before);
     // The URL in the challenge is live and names this endpoint as the resource.
     const meta = await srv.app.request('/.well-known/oauth-protected-resource/mcp', {
       headers: { host: 'localhost' },
@@ -189,8 +189,10 @@ describe('authentication', () => {
 
     await owner.ok(owner.delete(`/api/connected-apps/${deleted.id}`));
     expectChallenge(await tools(deleted.token, 'get_policy'));
-    expect(sql(srv, 'SELECT 1 FROM oauth_tokens WHERE client_id = ?', deleted.id)).toEqual([]);
-    expect(sql(srv, 'SELECT status FROM oauth_clients WHERE id = ?', revoked.id)).toEqual([
+    expect(await sql(srv, 'SELECT 1 FROM oauth_tokens WHERE client_id = ?', deleted.id)).toEqual(
+      [],
+    );
+    expect(await sql(srv, 'SELECT status FROM oauth_clients WHERE id = ?', revoked.id)).toEqual([
       { status: 'revoked' },
     ]);
   });
@@ -216,9 +218,9 @@ describe('expiry', () => {
       expect((await call(local.token)).status).toBe(200);
       tick(s, 3 * 86_400_000); // day 91
       expectChallenge(await call(local.token));
-      expect(sql(s, 'SELECT revoked_ms FROM oauth_tokens WHERE client_id = ?', local.id)).toEqual([
-        { revoked_ms: null },
-      ]); // expiry, not revocation
+      expect(
+        await sql(s, 'SELECT revoked_ms FROM oauth_tokens WHERE client_id = ?', local.id),
+      ).toEqual([{ revoked_ms: null }]); // expiry, not revocation
     } finally {
       vi.setSystemTime(wall);
       await s.close();
@@ -270,7 +272,7 @@ describe('scopes, per tool', () => {
     it(`${spec.name}: ${need.length ? `refused without ${need.join(' + ')}` : 'needs no scope'}, runs with exactly its scopes`, async () => {
       for (const drop of drops) {
         const t = await tokenWith(owner, without(...(drop as string[])));
-        const before = footprint(srv);
+        const before = await footprint(srv);
         const r = await tools(t.token, spec.name, args(spec.name));
         // The SDK's scope challenge answers before the tool body exists: HTTP 403, RFC 6750 insufficient_scope.
         expect(r.status, `${spec.name} without ${drop}`).toBe(403);
@@ -280,7 +282,7 @@ describe('scopes, per tool', () => {
         expect(h).toContain(`resource_metadata="${METADATA}"`);
         expect(JSON.parse(r.raw).error).toBe('insufficient_scope');
         // Nothing ran: no export record, no interpretation. The refusal itself is audited, once.
-        const after = footprint(srv);
+        const after = await footprint(srv);
         expect({ ...after, audits: 0 }, `${spec.name} without ${drop}`).toEqual({
           ...before,
           audits: 0,
@@ -291,18 +293,19 @@ describe('scopes, per tool', () => {
       const c = await tokenWith(owner, need.length ? need : ['packs:read'], {
         redaction_profile: 'none',
       });
-      const before = footprint(srv);
+      const before = await footprint(srv);
       const ok = await callTool(srv.app, c.token, spec.name, args(spec.name));
       expect(ok.status).toBe(200);
       expect(ok.isError, ok.text.slice(0, 200)).toBe(false);
-      expect(footprint(srv).audits).toBe(before.audits + 1);
-      if (spec.writes) expect(footprint(srv).interpretations).toBe(before.interpretations + 1);
+      expect((await footprint(srv)).audits).toBe(before.audits + 1);
+      if (spec.writes)
+        expect((await footprint(srv)).interpretations).toBe(before.interpretations + 1);
     });
   }
 
   it('applies the same gate to a batch, so a forbidden call cannot ride along an allowed one', async () => {
     const t = await tokenWith(owner, ['packs:read']);
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const call = (id: number, name: string, a: Record<string, unknown>) => ({
       jsonrpc: '2.0',
       id,
@@ -324,7 +327,7 @@ describe('scopes, per tool', () => {
     expect(res.status).toBe(403);
     expect(res.headers.get('www-authenticate')).toContain('scope="interpretations:write"');
     // Nothing of the batch ran (the allowed call did not ride along); the refusal is audited once.
-    expect(footprint(srv)).toEqual({ ...before, audits: before.audits + 1 });
+    expect(await footprint(srv)).toEqual({ ...before, audits: before.audits + 1 });
     // The 2026-07-28 era does not take batches at all.
     const m = await srv.app.request('/mcp', {
       method: 'POST',
@@ -341,12 +344,12 @@ describe('scopes, per tool', () => {
       ]),
     });
     expect(m.status).toBe(400);
-    expect(footprint(srv)).toEqual({ ...before, audits: before.audits + 1 }); // only the 403 above
+    expect(await footprint(srv)).toEqual({ ...before, audits: before.audits + 1 }); // only the 403 above
   });
 
   it('cannot be dodged with the 2026-07-28 headers: a tool name that disagrees with the body is refused', async () => {
     const t = await tokenWith(owner, ['packs:read']);
-    const before = footprint(srv);
+    const before = await footprint(srv);
     // Mcp-Name claims the allowed tool; the body asks for the forbidden one.
     const r = await modern(
       srv,
@@ -367,19 +370,19 @@ describe('scopes, per tool', () => {
     );
     expect(honest.status).toBe(403);
     // Only the honest refusal is audited; the mismatch never reached the scope gate.
-    expect(footprint(srv)).toEqual({ ...before, audits: before.audits + 1 });
+    expect(await footprint(srv)).toEqual({ ...before, audits: before.audits + 1 });
     // A tool name that is not a string, or that is spelled differently, matches no tool.
     for (const name of [['get_reading'], 'Get_Reading', 'get_reading ']) {
       const x = await rpc(srv.app, t.token, 'tools/call', { name, arguments: { reading_id: r1 } });
       expect(x.status).toBe(200);
       expect(x.message?.error?.code, JSON.stringify(name)).toBe(-32602);
     }
-    expect(footprint(srv)).toEqual({ ...before, audits: before.audits + 1 }); // nothing more than the 403
+    expect(await footprint(srv)).toEqual({ ...before, audits: before.audits + 1 }); // nothing more than the 403
   });
 
   it('applies to resources and prompts too', async () => {
     const t = await tokenWith(owner, ['context:read']); // none of packs, readings, entities
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const cases: [string, string][] = [
       ['seshatlas://decks/rws-1909', 'packs:read'],
       ['seshatlas://spreads/three-card', 'packs:read'],
@@ -401,7 +404,7 @@ describe('scopes, per tool', () => {
     expect(got.message?.result).toBeUndefined();
     expect(got.message?.error).toBeDefined();
     // Four refused resource reads, each audited; the prompt does not exist for this client at all.
-    expect(footprint(srv)).toEqual({ ...before, audits: before.audits + cases.length });
+    expect(await footprint(srv)).toEqual({ ...before, audits: before.audits + cases.length });
     // Listing templates reveals no content and needs no scope.
     expect((await rpc(srv.app, t.token, 'resources/templates/list')).status).toBe(200);
   });
@@ -551,7 +554,7 @@ describe('Host, Origin, method and size', () => {
   });
 
   it('refuses a foreign or null Origin and accepts only its own', async () => {
-    const before = footprint(srv);
+    const before = await footprint(srv);
     for (const origin of [
       'https://evil.example',
       'null',
@@ -571,7 +574,7 @@ describe('Host, Origin, method and size', () => {
       expect(bad.status, JSON.stringify(origin)).toBe(403);
       expect(bad.message?.error?.message).toBe('Invalid Origin header.');
     }
-    expect(footprint(srv)).toEqual(before);
+    expect(await footprint(srv)).toEqual(before);
     // Before the token is looked at, like Host.
     expect(
       (await rpc(srv.app, null, 'tools/list', {}, { headers: { origin: 'https://evil.example' } }))
@@ -673,7 +676,7 @@ describe('Host, Origin, method and size', () => {
   });
 
   it('answers 413 for a body over 1 MiB, declared or not, and accepts one just under', async () => {
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const post = (pad: number, extra: Record<string, string> = {}) =>
       srv.app.request('/mcp', {
         method: 'POST',
@@ -701,12 +704,12 @@ describe('Host, Origin, method and size', () => {
     expect(((await declared.json()) as { error: { message: string } }).error.message).toBe(
       'The request is too large.',
     );
-    expect(footprint(srv)).toEqual(before); // neither body was read as a tool call
+    expect(await footprint(srv)).toEqual(before); // neither body was read as a tool call
     // The tool's own limit is 100 000 characters: just under 1 MiB is read, then refused by validation.
     const under = await post(1024 * 1024 - 4000);
     expect(under.status).toBe(200);
     expect(await under.text()).toContain('Input validation error');
-    expect(footprint(srv)).toEqual(before);
+    expect(await footprint(srv)).toEqual(before);
   });
 
   it('answers a modern subscriptions/listen with an error instead of holding a stream open', async () => {
@@ -740,14 +743,14 @@ describe('rate limit', () => {
     await patchApp(t.id, { rate_limit_per_min: 3 });
     for (let i = 0; i < 3; i++)
       expect((await tools(t.token, 'get_policy')).status, `call ${i + 1}`).toBe(200);
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const limited = await tools(t.token, 'add_interpretation', proposal());
     expect(limited.status).toBe(429);
     expect(limited.message?.error?.code).toBe(-32000);
     const retry = Number(limited.headers.get('retry-after'));
     expect(Number.isInteger(retry) && retry >= 1 && retry <= 60).toBe(true);
     expect(corsHeaders(limited)).toEqual([]);
-    expect(footprint(srv)).toEqual(before); // the proposal was never written
+    expect(await footprint(srv)).toEqual(before); // the proposal was never written
     // Other connections have their own budget.
     expect((await tools(other.token, 'get_policy')).status).toBe(200);
     tick(srv, 61_000);
@@ -839,8 +842,8 @@ describe('an MCP token on the cookie-authenticated API', () => {
     };
     const pendingId = (JSON.parse(pending.content[0]?.text ?? '{}') as { id: string }).id;
     expect(pendingId).toBeTruthy();
-    const before = footprint(srv);
-    const tokensBefore = sql(srv, 'SELECT count(*) AS n FROM oauth_clients');
+    const before = await footprint(srv);
+    const tokensBefore = await sql(srv, 'SELECT count(*) AS n FROM oauth_clients');
     for (const token of [all.token, oauth.access_token]) {
       for (const [method, path, body] of [
         ['GET', '/api/pending', undefined],
@@ -859,11 +862,11 @@ describe('an MCP token on the cookie-authenticated API', () => {
       }
     }
     // Nothing changed: the proposal is still pending and no client appeared or lost a scope.
-    expect(sql(srv, 'SELECT status FROM interpretations WHERE id = ?', pendingId)).toEqual([
+    expect(await sql(srv, 'SELECT status FROM interpretations WHERE id = ?', pendingId)).toEqual([
       { status: 'pending' },
     ]);
-    expect(sql(srv, 'SELECT count(*) AS n FROM oauth_clients')).toEqual(tokensBefore);
-    expect(footprint(srv)).toEqual(before);
+    expect(await sql(srv, 'SELECT count(*) AS n FROM oauth_clients')).toEqual(tokensBefore);
+    expect(await footprint(srv)).toEqual(before);
     expect((await tools(all.token, 'list_decks')).status).toBe(200); // not revoked by the attempt above
   });
 });

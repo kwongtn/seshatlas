@@ -1,4 +1,3 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
 // Builders of entity-transfer zips for tests (ET.2): hand-built, in the layout of docs/handoffs/et-contracts.md section 2,
 // with the mirror's renderers. A test says what the zip holds (including what a hostile file would hold) and gets bytes.
 import { createHash } from 'node:crypto';
@@ -314,11 +313,10 @@ export function transferZip(z: FxZip): Uint8Array {
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TransferImportOptions, TransferImportReport } from '@seshatlas/core';
-import { is } from 'drizzle-orm';
-import { SQLiteTable } from 'drizzle-orm/sqlite-core';
+import { is, Table } from 'drizzle-orm';
 import * as schema from '../../db/schema.js';
-import { sqliteClient } from '../../db/sqlite.js';
 import type { TestClient, TestServer } from '../../test/harness.js';
+import { rowsOf } from '../../test/raw.js';
 
 export function importForm(
   bytes: Uint8Array,
@@ -361,14 +359,20 @@ export async function exportZip(
   return new Uint8Array(await res.arrayBuffer());
 }
 
-/** Every row of every table (the sessions of the test client move with every request, so they are left out), and both search indexes. */
+/**
+ * Every row of every table (the sessions of the test client move with every request, so they are left out), and on SQLite
+ * both search indexes (PostgreSQL has none until M11.2).
+ */
 export async function dump(s: TestServer): Promise<Record<string, unknown[]>> {
   const out: Record<string, unknown[]> = {};
   for (const [name, t] of Object.entries(schema))
-    if (is(t, SQLiteTable) && name !== 'sessions')
-      out[name] = (await s.ctx.db.rows(s.ctx.db.select().from(t))) as unknown[];
-  for (const fts of ['entities_fts', 'readings_fts'])
-    out[fts] = sqliteClient(s.ctx.db).prepare(`SELECT rowid, * FROM ${fts}`).all();
+    if (is(t, Table) && name !== 'sessions')
+      out[name] = (await s.ctx.db.rows(
+        s.ctx.db.select().from(t as typeof schema.users),
+      )) as unknown[];
+  if (s.ctx.db.kind === 'sqlite')
+    for (const fts of ['entities_fts', 'readings_fts'])
+      out[fts] = await rowsOf(s.ctx.db, `SELECT rowid, * FROM ${fts}`);
   return out;
 }
 

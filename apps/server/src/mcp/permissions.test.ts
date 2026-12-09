@@ -152,10 +152,12 @@ describe('a refusal leaves a permission request', () => {
     });
     expect(mine.find((p) => p.scopes.length === 2)?.risk).toBe('high');
     // The refusal is audited with what was missing, never with content.
-    const audit = sql<{ details: string }>(
-      srv,
-      "SELECT details FROM audit_events WHERE actor = ? AND action = 'mcp.tool_call' ORDER BY rowid",
-      `mcp:${t.id}`,
+    const audit = (
+      await sql<{ details: string }>(
+        srv,
+        "SELECT details FROM audit_events WHERE actor = ? AND action = 'mcp.tool_call' ORDER BY rowid",
+        `mcp:${t.id}`,
+      )
     ).map((a) => JSON.parse(a.details));
     expect(audit[0]).toEqual({
       tool: 'get_reading',
@@ -172,9 +174,9 @@ describe('a refusal leaves a permission request', () => {
 
   it('is not made by a call that was allowed', async () => {
     const t = await app(['packs:read']);
-    const n = count(srv, 'permission_requests', 'client_id = ?', t.id);
+    const n = await count(srv, 'permission_requests', 'client_id = ?', t.id);
     expect((await tools(t.token, 'list_decks')).status).toBe(200);
-    expect(count(srv, 'permission_requests', 'client_id = ?', t.id)).toBe(n);
+    expect(await count(srv, 'permission_requests', 'client_id = ?', t.id)).toBe(n);
   });
 });
 
@@ -242,17 +244,21 @@ describe('granting', () => {
     expect(res.app.scopes).toEqual(['packs:read', 'readings:read']);
     expect((await tools(t.token, 'get_reading', { reading_id: r1 })).status).toBe(200);
     // The token row follows the grant (write-through), and never holds what the client record lacks.
-    const row = sql<{ scopes: string }>(
-      srv,
-      "SELECT scopes FROM oauth_tokens WHERE client_id = ? AND kind = 'pat'",
-      t.id,
+    const row = (
+      await sql<{ scopes: string }>(
+        srv,
+        "SELECT scopes FROM oauth_tokens WHERE client_id = ? AND kind = 'pat'",
+        t.id,
+      )
     )[0];
     expect(JSON.parse(row?.scopes ?? '[]')).toEqual(['packs:read', 'readings:read']);
     expect((await pending()).some((p) => p.id === req?.id)).toBe(false);
     // The owner's decision is on the audit trail with what was added.
-    const ev = sql<{ details: string }>(
-      srv,
-      "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC LIMIT 1",
+    const ev = (
+      await sql<{ details: string }>(
+        srv,
+        "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC LIMIT 1",
+      )
     )[0];
     expect(JSON.parse(ev?.details ?? '{}')).toMatchObject({
       request_id: req?.id,
@@ -302,9 +308,11 @@ describe('granting', () => {
     ).toEqual(['packs:read']);
     await owner.ok(await grant(req?.id ?? '', { scopes: ['readings:read', 'stats:read'] }));
     expect((await tools(t.token, 'get_statistics')).status).toBe(200);
-    const ev = sql<{ details: string }>(
-      srv,
-      "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC LIMIT 1",
+    const ev = (
+      await sql<{ details: string }>(
+        srv,
+        "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC LIMIT 1",
+      )
     )[0];
     expect(JSON.parse(ev?.details ?? '{}')).toMatchObject({
       scopes_beyond_request: ['stats:read'],
@@ -340,9 +348,11 @@ describe('granting', () => {
     await owner.ok(await grant(req?.id ?? '', { scopes: ['interpretations:write'] }));
     const made = await callTool(srv.app, t.token, 'add_interpretation', args);
     expect(made.status).toBe(200);
-    const row = sql<{ id: string; status: string }>(
-      srv,
-      "SELECT id, status FROM interpretations WHERE channel = 'mcp' ORDER BY rowid DESC LIMIT 1",
+    const row = (
+      await sql<{ id: string; status: string }>(
+        srv,
+        "SELECT id, status FROM interpretations WHERE channel = 'mcp' ORDER BY rowid DESC LIMIT 1",
+      )
     )[0];
     expect(row?.status).toBe('pending');
     // The app cannot move its own item, whatever it holds, and no tool exists that could.
@@ -358,8 +368,13 @@ describe('granting', () => {
     }
     expect(TOOLS.some((x) => /accept|reject|draw|shuffle|pick|random/i.test(x.name))).toBe(false);
     expect(
-      sql<{ status: string }>(srv, 'SELECT status FROM interpretations WHERE id = ?', row?.id)[0]
-        ?.status,
+      (
+        await sql<{ status: string }>(
+          srv,
+          'SELECT status FROM interpretations WHERE id = ?',
+          row?.id,
+        )
+      )[0]?.status,
     ).toBe('pending');
   });
 
@@ -379,9 +394,11 @@ describe('granting', () => {
       requested_by_app: false,
     });
     expect((await tools(t.token, 'get_statistics')).status).toBe(200);
-    const ev = sql<{ details: string }>(
-      srv,
-      "SELECT details FROM audit_events WHERE action = 'mcp.client_updated' ORDER BY rowid DESC LIMIT 1",
+    const ev = (
+      await sql<{ details: string }>(
+        srv,
+        "SELECT details FROM audit_events WHERE action = 'mcp.client_updated' ORDER BY rowid DESC LIMIT 1",
+      )
     )[0];
     expect(JSON.parse(ev?.details ?? '{}')).toMatchObject({
       fields: ['scopes'],
@@ -448,7 +465,7 @@ describe('a hostile app cannot flood the owner', () => {
       (x) => x.scopes.length && !x.scopes.every((s) => s === 'packs:read'),
     ).map((x) => x.name);
     for (let i = 0; i < 300; i++) await tools(t.token, names[i % names.length] as string, {});
-    const rows = sql<{ scopes_key: string; count: number }>(
+    const rows = await sql<{ scopes_key: string; count: number }>(
       srv,
       'SELECT scopes_key, count FROM permission_requests WHERE client_id = ?',
       t.id,
@@ -472,7 +489,7 @@ describe('a hostile app cannot flood the owner', () => {
       last = await app(['packs:read']);
       for (const n of names) expect((await tools(last.token, n, {})).status).toBe(403);
     }
-    const waiting = count(srv, 'permission_requests', "status = 'pending'");
+    const waiting = await count(srv, 'permission_requests', "status = 'pending'");
     expect(waiting).toBeLessThanOrEqual(100);
     expect(waiting).toBeGreaterThan(90); // the cap was reached: 22 apps x 6 sets
     expect(
@@ -492,16 +509,18 @@ describe('a hostile app cannot flood the owner', () => {
     expect((await pending()).some((p) => p.client.id === t.id)).toBe(true);
     tick(srv, 7 * 86_400_000 + 1000);
     expect((await pending()).some((p) => p.client.id === t.id)).toBe(false);
-    expect(count(srv, 'permission_requests', 'client_id = ?', t.id)).toBe(0);
+    expect(await count(srv, 'permission_requests', 'client_id = ?', t.id)).toBe(0);
   });
 
   it('holds no text a client chose: only scope names, tool names of this server and counters', async () => {
     const t = await app(['packs:read']);
     await tools(t.token, 'get_reading', { reading_id: 'x'.repeat(5000) });
-    const row = sql<Record<string, unknown>>(
-      srv,
-      'SELECT * FROM permission_requests WHERE client_id = ?',
-      t.id,
+    const row = (
+      await sql<Record<string, unknown>>(
+        srv,
+        'SELECT * FROM permission_requests WHERE client_id = ?',
+        t.id,
+      )
     )[0];
     expect(Object.keys(row ?? {}).sort()).toEqual([
       'client_id',

@@ -75,7 +75,7 @@ const REQUESTS = [
 
 describe('nothing is written, by any request', () => {
   it('the database is the same after every kind of request, not computable ones included: no snapshot, no export record, no audit event', async () => {
-    const before = digest(s);
+    const before = await digest(s);
     const counts = async () => [
       (await s.ctx.db.rows(s.ctx.db.select().from(contextSnapshots))).length,
       (await s.ctx.db.rows(s.ctx.db.select().from(exportRecords))).length,
@@ -83,7 +83,7 @@ describe('nothing is written, by any request', () => {
     ];
     const n = await counts();
     for (const q of REQUESTS) expect((await c.get(timingPath(entityId, q))).status).toBe(200);
-    expect(diff(before, digest(s))).toEqual({ lost: [], added: [] });
+    expect(diff(before, await digest(s))).toEqual({ lost: [], added: [] });
     expect(await counts()).toEqual(n);
     // and so no row of any table names the view, the target or the place
     const raw = sqliteClient(s.ctx.db);
@@ -204,9 +204,9 @@ describe('it is not an export', () => {
 describe('while it is off, a typed request still computes nothing and leaves nothing', () => {
   it('the same digest before and after, and not one provider call', async () => {
     await setTiming(c, { enabled: null });
-    const before = digest(s);
+    const before = await digest(s);
     for (const q of REQUESTS) expect((await c.get(timingPath(entityId, q))).status).toBe(404);
-    expect(diff(before, digest(s))).toEqual({ lost: [], added: [] });
+    expect(diff(before, await digest(s))).toEqual({ lost: [], added: [] });
     await switchOn(c);
   });
 });

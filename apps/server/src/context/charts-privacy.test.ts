@@ -331,7 +331,7 @@ describe('MCP tools', () => {
 
   it('get_entity_chart returns ziwei, bazi and western for a profile that keeps birth data, with periods', async () => {
     const alex = await entity('Gus Tool');
-    const before = exportRows(s).length;
+    const before = (await exportRows(s)).length;
     const r = await tool('none', 'get_entity_chart', {
       entity_id: alex.id,
       as_of: '2027-02-03',
@@ -361,7 +361,7 @@ describe('MCP tools', () => {
     const bazi = out.charts.find((x) => x.provider_id === 'bazi');
     expect(bazi?.text).toContain('庚辰');
     // an export record names the person (SPEC §10.5)
-    const rows = exportRows(s);
+    const rows = await exportRows(s);
     expect(rows.length).toBe(before + 1);
     expect(JSON.parse(rows.at(-1)?.entity_ids ?? '[]')).toEqual([alex.id]);
     // natal only by default

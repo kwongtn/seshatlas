@@ -38,7 +38,8 @@ async function world(env: Record<string, string> = { SESHATLAS_MCP_ENABLED: '' }
   await srv.client.setup();
   const a = srv.client;
   const b = await srv.addUser({ name: 'Bea' });
-  const aId = rowsOf<{ id: string }>(srv, "SELECT id FROM users WHERE role = 'admin'")[0]?.id ?? '';
+  const aId =
+    (await rowsOf<{ id: string }>(srv, "SELECT id FROM users WHERE role = 'admin'"))[0]?.id ?? '';
   const scopes = ['packs:read'];
   const ta = await localToken(a, { scopes });
   const tb = await localToken(b, { scopes });
@@ -178,7 +179,7 @@ describe('the two-level switch', () => {
     await w.b.ok(personal(w.b, true));
     await w.b.ok(personal(w.b, true));
     await w.b.ok(personal(w.b, false));
-    const events = rowsOf<{ action: string; user_id: string; details: string }>(
+    const events = await rowsOf<{ action: string; user_id: string; details: string }>(
       w.srv,
       "SELECT action, user_id, details FROM audit_events WHERE action IN ('mcp.enabled','mcp.disabled') ORDER BY rowid",
     );
@@ -214,7 +215,9 @@ describe("the operator's variable decides both levels", () => {
         expect(((await res.json()) as { code: string }).code).toBe('MCP_LOCKED_BY_OPERATOR');
       }
     }
-    expect(rowsOf(w.srv, 'SELECT mcp_enabled FROM settings WHERE mcp_enabled = 1')).toEqual([]);
+    expect(await rowsOf(w.srv, 'SELECT mcp_enabled FROM settings WHERE mcp_enabled = 1')).toEqual(
+      [],
+    );
   });
 
   it('false: MCP is off for every account even if each switched it on', async () => {
@@ -245,7 +248,7 @@ describe('a bearer token and its account', () => {
     setStatus(w, w.b.userId, 'disabled');
     // the row is untouched ...
     expect(
-      rowsOf(
+      await rowsOf(
         w.srv,
         'SELECT 1 FROM oauth_tokens WHERE user_id = ? AND revoked_ms IS NULL',
         w.b.userId,

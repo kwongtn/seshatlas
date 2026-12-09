@@ -115,11 +115,11 @@ async function attackLikeUnknown(
   const unknown = await isolated(x, () => send(x.B.client, key, attack(ctxOf(x, true))));
   if (unknown.status < 400 || unknown.status >= 500)
     c.fail('vacuous', label, `an unknown id is not refused: ${unknown.status}`);
-  const before = digest(x.srv);
+  const before = await digest(x.srv);
   const a = attack(ctxOf(x));
   const got = await isolated(x, async () => {
     const r = await send(x.B.client, key, a);
-    const d = diff(before, digest(x.srv));
+    const d = diff(before, await digest(x.srv));
     if (d.lost.length || d.added.length)
       c.fail(
         'mutated',

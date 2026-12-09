@@ -183,7 +183,7 @@ describe('tools/list', () => {
   });
 
   it('rejects an unknown argument on every tool before the body runs', async () => {
-    const before = footprint(srv);
+    const before = await footprint(srv);
     for (const spec of TOOLS) {
       const r = await call(spec.name, { ...SAMPLE()[spec.name], bogus: 1 });
       // The SDK's validation error: a normal result with isError, not a protocol error.
@@ -191,7 +191,7 @@ describe('tools/list', () => {
       expect(r.isError, spec.name).toBe(true);
       expect(r.text, spec.name).toMatch(/Input validation error.*Unrecognized key.*bogus/);
     }
-    expect(footprint(srv)).toEqual(before);
+    expect(await footprint(srv)).toEqual(before);
   });
 
   it('rejects get_card with both or neither of card_ref and canonical', async () => {
@@ -205,12 +205,12 @@ describe('tools/list', () => {
 
 describe('policy and instructions', () => {
   it('get_policy returns POLICY_TEXT in both eras, without recording an export', async () => {
-    const before = count(srv, 'export_records');
+    const before = await count(srv, 'export_records');
     const legacy = await call('get_policy');
     expect(legacy.isError).toBe(false);
     expect(legacy.text).toBe(POLICY_TEXT);
     expect((await modernTool(srv, tok, 'get_policy')).text).toBe(POLICY_TEXT);
-    expect(count(srv, 'export_records')).toBe(before);
+    expect(await count(srv, 'export_records')).toBe(before);
   });
 
   it('initialize carries SERVER_INSTRUCTIONS (2025-06-18 handshake)', async () => {
@@ -258,7 +258,7 @@ describe('reading round trip', () => {
     expect(bundle.isError).toBe(false);
     expect(bundle.text).toContain('## Draw');
     const hash = bundleHash(bundle.text);
-    const exportRow = sql<{
+    const exportRow = await sql<{
       id: string;
       variant: string;
       prompt_ref: string;
@@ -274,7 +274,7 @@ describe('reading round trip', () => {
     expect(exp.variant).toBe('full');
     expect(JSON.parse(exp.prompt_ref).bundle_hash).toBe(hash);
 
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const stored = okJson<{ id: string; status: string; message: string }>(
       await call('add_interpretation', {
         reading_id: r1,
@@ -288,20 +288,22 @@ describe('reading round trip', () => {
     );
     expect(stored.status).toBe('pending');
     expect(stored.message).toContain('you cannot accept it');
-    expect(count(srv, 'interpretations')).toBe(before.interpretations + 1);
+    expect(await count(srv, 'interpretations')).toBe(before.interpretations + 1);
 
-    const row = sql<{
-      status: string;
-      channel: string;
-      author_type: string;
-      author: string;
-      export_record_id: string;
-      prompt_ref: string;
-      reading_revision: number;
-      body_markdown: string;
-      structured: string;
-      status_changed_at: string | null;
-    }>(srv, 'SELECT * FROM interpretations WHERE id = ?', stored.id)[0];
+    const row = (
+      await sql<{
+        status: string;
+        channel: string;
+        author_type: string;
+        author: string;
+        export_record_id: string;
+        prompt_ref: string;
+        reading_revision: number;
+        body_markdown: string;
+        structured: string;
+        status_changed_at: string | null;
+      }>(srv, 'SELECT * FROM interpretations WHERE id = ?', stored.id)
+    )[0];
     expect(row).toMatchObject({
       status: 'pending',
       channel: 'mcp',
@@ -327,7 +329,7 @@ describe('reading round trip', () => {
     );
     expect(after.interpretations).toEqual([]);
     expect(after.predictions).toEqual([]);
-    expect(count(srv, 'predictions')).toBe(1); // only r4's accepted one
+    expect(await count(srv, 'predictions')).toBe(1); // only r4's accepted one
     const found = okJson<Page & { items: { accepted_interpretations: number }[] }>(
       await call('search_readings', { tags: ['work'] }),
     );
@@ -344,16 +346,18 @@ describe('reading round trip', () => {
         bundle_hash: `sha256:${'0'.repeat(64)}`,
       }),
     );
-    const row = sql<{ export_record_id: string | null; prompt_ref: string | null; status: string }>(
-      srv,
-      'SELECT export_record_id, prompt_ref, status FROM interpretations WHERE id = ?',
-      r.id,
+    const row = (
+      await sql<{ export_record_id: string | null; prompt_ref: string | null; status: string }>(
+        srv,
+        'SELECT export_record_id, prompt_ref, status FROM interpretations WHERE id = ?',
+        r.id,
+      )
     )[0];
     expect(row).toEqual({ export_record_id: null, prompt_ref: null, status: 'pending' });
   });
 
   it('answers NOT_FOUND for an unknown reading and writes nothing', async () => {
-    const before = footprint(srv);
+    const before = await footprint(srv);
     const missing = '01a1915b-e080-7257-b9b2-4b8f561d0000';
     for (const [tool, args] of [
       ['get_reading', { reading_id: missing }],
@@ -363,7 +367,7 @@ describe('reading round trip', () => {
       const r = await call(tool, args);
       expect(failure(r), tool).toEqual({ error: 'NOT_FOUND', message: 'Reading not found.' });
     }
-    const after = footprint(srv);
+    const after = await footprint(srv);
     expect(after.exports).toBe(before.exports);
     expect(after.interpretations).toBe(before.interpretations);
   });
@@ -374,7 +378,7 @@ describe('reading round trip', () => {
   });
 
   it('records a minimal export for get_reading and audits every call under the client', async () => {
-    const minimal = sql<{ bundle_hash: string; bytes: number; prompt_ref: string | null }>(
+    const minimal = await sql<{ bundle_hash: string; bytes: number; prompt_ref: string | null }>(
       srv,
       "SELECT bundle_hash, bytes, prompt_ref FROM export_records WHERE reading_id = ? AND variant = 'minimal' AND destination = ?",
       r1,
@@ -384,7 +388,7 @@ describe('reading round trip', () => {
     expect(minimal[0]?.bundle_hash).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(minimal[0]?.bytes).toBeGreaterThan(0);
     expect(minimal[0]?.prompt_ref).toBeNull();
-    const audits = sql<{ actor: string; details: string }>(
+    const audits = await sql<{ actor: string; details: string }>(
       srv,
       "SELECT actor, details FROM audit_events WHERE action = 'mcp.tool_call' ORDER BY rowid",
     );
@@ -580,7 +584,7 @@ describe('open predictions, statistics and astro', () => {
         author: AUTHOR,
       }),
     );
-    const predictionsBefore = count(srv, 'predictions');
+    const predictionsBefore = await count(srv, 'predictions');
     const open = okJson<{
       items: { prediction: { text: string; status: string }; reading: { id: string } }[];
     }>(await call('list_open_predictions', { until: '2027-06-01T00:00:00Z' }));
@@ -590,8 +594,8 @@ describe('open predictions, statistics and astro', () => {
     expect(
       (await call('list_open_predictions', { until: '2027-06-01T00:00:00Z' })).text,
     ).not.toContain('PENDING-ONE');
-    expect(count(srv, 'predictions')).toBe(predictionsBefore); // the pending trailer made none
-    expect(sql(srv, 'SELECT status FROM interpretations WHERE id = ?', pending.id)).toEqual([
+    expect(await count(srv, 'predictions')).toBe(predictionsBefore); // the pending trailer made none
+    expect(await sql(srv, 'SELECT status FROM interpretations WHERE id = ?', pending.id)).toEqual([
       { status: 'pending' },
     ]);
     // Before the check-in is due nothing is listed.
@@ -672,11 +676,13 @@ describe('resources', () => {
     expect(JSON.parse(spread.contents[0]?.text ?? '{}').positions).toHaveLength(3);
     // A resource read is an export like a tool call.
     expect(
-      sql(
-        srv,
-        "SELECT 1 FROM export_records WHERE reading_id = ? AND destination = ? AND variant = 'full'",
-        r1,
-        `mcp:${clientId}`,
+      (
+        await sql(
+          srv,
+          "SELECT 1 FROM export_records WHERE reading_id = ? AND destination = ? AND variant = 'full'",
+          r1,
+          `mcp:${clientId}`,
+        )
       ).length,
     ).toBeGreaterThan(0);
   });
@@ -717,7 +723,7 @@ describe('prompts', () => {
   });
 
   it('prompts/get with a reading_id returns the bundle and records the export', async () => {
-    const before = count(srv, 'export_records', 'destination = ?', `mcp:${clientId}`);
+    const before = await count(srv, 'export_records', 'destination = ?', `mcp:${clientId}`);
     const r = await rpc(srv.app, tok, 'prompts/get', {
       name: 'tpl.concise-tarot',
       arguments: { reading_id: r1, variant: 'minimal' },
@@ -729,10 +735,14 @@ describe('prompts', () => {
     expect(msgs).toHaveLength(1);
     expect(msgs[0]?.role).toBe('user');
     expect(msgs[0]?.content.text).toContain('## Draw');
-    expect(count(srv, 'export_records', 'destination = ?', `mcp:${clientId}`)).toBe(before + 1);
-    const last = sql<{ prompt_ref: string; variant: string }>(
-      srv,
-      'SELECT * FROM export_records ORDER BY rowid DESC LIMIT 1',
+    expect(await count(srv, 'export_records', 'destination = ?', `mcp:${clientId}`)).toBe(
+      before + 1,
+    );
+    const last = (
+      await sql<{ prompt_ref: string; variant: string }>(
+        srv,
+        'SELECT * FROM export_records ORDER BY rowid DESC LIMIT 1',
+      )
     )[0];
     expect(last?.variant).toBe('minimal');
     expect(JSON.parse(last?.prompt_ref ?? '{}').template_id).toBe('tpl.concise-tarot');

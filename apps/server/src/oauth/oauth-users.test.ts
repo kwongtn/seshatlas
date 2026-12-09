@@ -23,7 +23,8 @@ beforeAll(async () => {
   await srv.client.setup();
   a = srv.client;
   b = await srv.addUser({ name: 'Bea' });
-  aId = dbAll<{ id: string }>(srv, "SELECT id FROM users WHERE role = 'admin'")[0]?.id as string;
+  aId = (await dbAll<{ id: string }>(srv, "SELECT id FROM users WHERE role = 'admin'"))[0]
+    ?.id as string;
 }, 60_000);
 afterAll(() => srv.close());
 beforeEach(() => resetOAuth(srv));
@@ -36,16 +37,18 @@ const ask = async (clientId: string) =>
   requestId(
     await authorize(srv.app, { client_id: clientId, state: 'st', challenge: pkce().challenge }),
   );
-const row = (id: string) =>
-  dbAll<Record<string, unknown>>(srv, 'SELECT * FROM oauth_clients WHERE id = ?', id)[0];
-const request = (id: string) =>
-  dbAll<{ user_id: string | null; status: string }>(
-    srv,
-    'SELECT user_id, status FROM oauth_requests WHERE id = ?',
-    id,
+const row = async (id: string) =>
+  (await dbAll<Record<string, unknown>>(srv, 'SELECT * FROM oauth_clients WHERE id = ?', id))[0];
+const request = async (id: string) =>
+  (
+    await dbAll<{ user_id: string | null; status: string }>(
+      srv,
+      'SELECT user_id, status FROM oauth_requests WHERE id = ?',
+      id,
+    )
   )[0];
-const count = (table: string) =>
-  (dbAll<{ n: number }>(srv, `SELECT count(*) AS n FROM ${table}`)[0] as { n: number }).n;
+const count = async (table: string) =>
+  ((await dbAll<{ n: number }>(srv, `SELECT count(*) AS n FROM ${table}`))[0] as { n: number }).n;
 const problem = async (res: Response) => {
   const j = (await res.json()) as { code: string; detail?: string };
   return { status: res.status, code: j.code, detail: j.detail };
@@ -61,9 +64,9 @@ const DENY = { decision: 'deny' } as const;
 describe('a consent request belongs to the account that opened it', () => {
   it('is claimed by the first account to open it; every other account gets the answer of an unknown id', async () => {
     const rid = await ask(await newClient());
-    expect(request(rid)).toMatchObject({ user_id: null, status: 'open' });
+    expect(await request(rid)).toMatchObject({ user_id: null, status: 'open' });
     expect((await a.get(`/api/oauth/requests/${rid}`)).status).toBe(200);
-    expect(request(rid)?.user_id).toBe(aId);
+    expect((await request(rid))?.user_id).toBe(aId);
     // B: the same 404 as for an id nobody holds, for the page and for the decision
     expect(await problem(await b.get(`/api/oauth/requests/${rid}`))).toEqual(
       await problem(await b.get(`/api/oauth/requests/${UNKNOWN}`)),
@@ -74,7 +77,7 @@ describe('a consent request belongs to the account that opened it', () => {
       expect(foreign.code).toBe('OAUTH_REQUEST_CLOSED');
     }
     // nothing was consumed: the holder still decides
-    expect(request(rid)).toMatchObject({ user_id: aId, status: 'open' });
+    expect(await request(rid)).toMatchObject({ user_id: aId, status: 'open' });
     expect((await decide(a, rid, APPROVE)).status).toBe(200);
   });
 
@@ -86,7 +89,7 @@ describe('a consent request belongs to the account that opened it', () => {
     ]);
     expect([x.status, y.status].sort()).toEqual([200, 404]);
     const winner = x.status === 200 ? aId : b.userId;
-    expect(request(rid)?.user_id).toBe(winner);
+    expect((await request(rid))?.user_id).toBe(winner);
     // the loser cannot read it again and cannot decide it; the winner still can
     const [win, lose] = x.status === 200 ? [a, b] : [b, a];
     expect((await lose.get(`/api/oauth/requests/${rid}`)).status).toBe(404);
@@ -101,9 +104,9 @@ describe('a consent request belongs to the account that opened it', () => {
     expect(await problem(await b.post(`/api/oauth/requests/${rid}/release`))).toEqual(
       await problem(await b.post(`/api/oauth/requests/${UNKNOWN}/release`)),
     );
-    expect(request(rid)?.user_id).toBe(aId);
+    expect((await request(rid))?.user_id).toBe(aId);
     await a.ok(a.post(`/api/oauth/requests/${rid}/release`));
-    expect(request(rid)?.user_id).toBeNull();
+    expect((await request(rid))?.user_id).toBeNull();
     expect((await b.get(`/api/oauth/requests/${rid}`)).status).toBe(200);
     expect((await a.get(`/api/oauth/requests/${rid}`)).status).toBe(404);
     expect((await decide(b, rid, APPROVE)).status).toBe(200);
@@ -115,11 +118,11 @@ describe('a consent request belongs to the account that opened it', () => {
 describe('an app belongs to the account that first approves it', () => {
   it('binds the pending app to its first approver, with the scopes and redaction that account chose', async () => {
     const cid = await newClient();
-    expect(row(cid)).toMatchObject({ status: 'pending', user_id: null });
+    expect(await row(cid)).toMatchObject({ status: 'pending', user_id: null });
     expect(
       (await decide(a, await ask(cid), { ...APPROVE, redaction_profile: 'strip' })).status,
     ).toBe(200);
-    expect(row(cid)).toMatchObject({
+    expect(await row(cid)).toMatchObject({
       status: 'approved',
       user_id: aId,
       redaction_profile: 'strip',
@@ -130,8 +133,8 @@ describe('an app belongs to the account that first approves it', () => {
   it('refuses another account that authorises it: APP_FOREIGN_USER, and nothing of the app changes', async () => {
     const cid = await newClient();
     await a.ok(decide(a, await ask(cid), { ...APPROVE, redaction_profile: 'strip' }));
-    const before = JSON.stringify(row(cid));
-    const [grants, codes] = [count('oauth_grants'), count('oauth_codes')];
+    const before = JSON.stringify(await row(cid));
+    const [grants, codes] = [await count('oauth_grants'), await count('oauth_codes')];
     const seen = await a.ok<unknown>(a.get(`/api/connected-apps/${cid}`));
 
     const rid = await ask(cid);
@@ -148,9 +151,9 @@ describe('an app belongs to the account that first approves it', () => {
       expect(res.status).toBe(409);
       expect(((await res.json()) as { code: string }).code).toBe('APP_FOREIGN_USER');
     }
-    expect(JSON.stringify(row(cid))).toBe(before);
-    expect([count('oauth_grants'), count('oauth_codes')]).toEqual([grants, codes]);
-    expect(request(rid)?.status).toBe('open'); // refused, not consumed
+    expect(JSON.stringify(await row(cid))).toBe(before);
+    expect([await count('oauth_grants'), await count('oauth_codes')]).toEqual([grants, codes]);
+    expect((await request(rid))?.status).toBe('open'); // refused, not consumed
     expect(await a.ok(a.get(`/api/connected-apps/${cid}`))).toEqual(seen);
   });
 
@@ -165,11 +168,11 @@ describe('an app belongs to the account that first approves it', () => {
     ]);
     expect([x.status, y.status].sort()).toEqual([200, 409]);
     const winner = x.status === 200 ? aId : b.userId;
-    expect(row(cid)).toMatchObject({ user_id: winner, status: 'approved' });
-    expect(row(cid)?.scopes).toBe(
+    expect(await row(cid)).toMatchObject({ user_id: winner, status: 'approved' });
+    expect((await row(cid))?.scopes).toBe(
       x.status === 200 ? '["packs:read"]' : '["entities:read_sensitive"]',
     );
-    expect(count('oauth_grants')).toBe(1);
+    expect(await count('oauth_grants')).toBe(1);
   });
 
   it("the same account authorising again keeps today's behaviour: new scopes and settings, the same owner", async () => {
@@ -183,13 +186,13 @@ describe('an app belongs to the account that first approves it', () => {
         can_see_clients: true,
       }),
     );
-    expect(row(cid)).toMatchObject({
+    expect(await row(cid)).toMatchObject({
       user_id: aId,
       redaction_profile: 'none',
       can_see_clients: 1,
       scopes: '["packs:read","stats:read"]',
     });
-    expect(count('oauth_grants')).toBe(2);
+    expect(await count('oauth_grants')).toBe(2);
   });
 
   it("an app that is not approved yet is nobody's on the list, change, revoke and delete routes, even the holder of its request", async () => {
@@ -212,7 +215,11 @@ describe('an app belongs to the account that first approves it', () => {
         expect(real.status).toBe(404);
       }
     }
-    expect(row(cid)).toMatchObject({ status: 'pending', user_id: null, name: 'Test Connector' });
+    expect(await row(cid)).toMatchObject({
+      status: 'pending',
+      user_id: null,
+      name: 'Test Connector',
+    });
   });
 });
 

@@ -380,7 +380,7 @@ describe.each(CASES)('$name', (k) => {
 
   it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {
     await configure(k);
-    const before = exportRows(f.s).length;
+    const before = (await exportRows(f.s)).length;
     const r = await tool(k.profile, { entity_id: f.entityId, as_of: AS_OF });
     if (!k.chart) {
       expect(r.isError).toBe(true);
@@ -388,7 +388,7 @@ describe.each(CASES)('$name', (k) => {
       for (const m of [...ANY_BLOCK, ...FREE, ...PLACED])
         expect(hit(r.rpc.raw, m), String(m)).toBe(false);
       expect(r.rpc.raw).not.toContain(FOOTER);
-      expect(exportRows(f.s)).toHaveLength(before);
+      expect(await exportRows(f.s)).toHaveLength(before);
       return;
     }
     expect(r.isError).toBe(false);
@@ -397,7 +397,7 @@ describe.each(CASES)('$name', (k) => {
     check(h?.text ?? '', 'mcp');
     // The raw reply carries nothing the gates left out (its line breaks are escaped: read them as the Markdown does).
     for (const m of expected(k).absent) expect(hit(plain(r.rpc.raw), m), String(m)).toBe(false);
-    const rows = exportRows(f.s);
+    const rows = await exportRows(f.s);
     expect(rows).toHaveLength(before + 1);
     expect(JSON.parse(rows.at(-1)?.entity_ids ?? '[]')).toEqual([f.entityId]);
   });

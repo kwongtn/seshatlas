@@ -223,7 +223,7 @@ describe('removing account A (an administrator, the second step after disabling)
     expect(blocks().length).toBeGreaterThan(0);
 
     await C.ok(C.patch(`/api/people/${A.userId}`, { status: 'disabled' }));
-    before = digest(srv);
+    before = await digest(srv);
     const bBefore = rowsOf(before, bOf(B));
     const cBefore = rowsOf(before, cOf());
     expect(bBefore.size).toBeGreaterThan(30);
@@ -234,7 +234,7 @@ describe('removing account A (an administrator, the second step after disabling)
       }),
     );
 
-    const after = digest(srv);
+    const after = await digest(srv);
     // B is byte for byte what it was
     expect(rowsOf(after, bOf(B))).toEqual(bBefore);
     expect(rowsOf(after, cOf())).toEqual(cBefore);
@@ -301,14 +301,14 @@ describe('DELETE /api/me', () => {
 
   it('a wrong passphrase or a wrong typed username changes nothing', async () => {
     const { srv } = w;
-    const was = digest(srv);
+    const was = await digest(srv);
     const wrongPass = await attempt({ passphrase: 'not the passphrase at all', confirm: 'bea' });
     expect(wrongPass.status).toBe(401);
     expect(((await wrongPass.json()) as { code: string }).code).toBe('AUTH_FAILED');
     const wrongName = await attempt({ passphrase: B_PASSPHRASE, confirm: 'ada' });
     expect(wrongName.status).toBe(422);
     expect(((await wrongName.json()) as { code: string }).code).toBe('PURGE_CONFIRMATION_MISMATCH');
-    expect(digest(srv)).toEqual(was);
+    expect(await digest(srv)).toEqual(was);
     // still logged in
     expect((await w.B.client.ok<SessionInfo>(w.B.client.get('/api/session'))).state).toBe(
       'logged_in',
@@ -319,7 +319,7 @@ describe('DELETE /api/me', () => {
     const { srv, B } = w;
     bSession.client = srv.newClient();
     bSession.client.cookies.set(cookieNames(false).session, await srv.addSession(B.userId));
-    const cBefore = rowsOf(digest(srv), cOf());
+    const cBefore = rowsOf(await digest(srv), cOf());
     const sharedSha = (
       raw().prepare('SELECT sha256 FROM attachments WHERE id = ?').get(sharedPhotoId()) as {
         sha256: string;
@@ -329,7 +329,7 @@ describe('DELETE /api/me', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('clear-site-data')).toContain('cache');
     expect(await res.json()).toEqual({ id: B.userId });
-    expect(rowsOf(digest(srv), cOf())).toEqual(cBefore);
+    expect(rowsOf(await digest(srv), cOf())).toEqual(cBefore);
     await expectGone(B);
     await expectFilesMatchRows();
     // nobody holds the shared photo any more: its file is gone with the last row
@@ -346,13 +346,13 @@ describe('DELETE /api/me', () => {
   }, 120_000);
 
   it('the last active administrator cannot delete themself', async () => {
-    const was = digest(w.srv);
+    const was = await digest(w.srv);
     const res = await C.request('DELETE', '/api/me', {
       json: { passphrase: PASSPHRASE, confirm: 'cy' },
     });
     expect(res.status).toBe(409);
     expect(((await res.json()) as { code: string }).code).toBe('LAST_ADMIN');
-    expect(digest(w.srv)).toEqual(was);
+    expect(await digest(w.srv)).toEqual(was);
   });
 });
 

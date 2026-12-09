@@ -132,7 +132,7 @@ describe('add_interpretation queues a pending item', () => {
     expect(r.reply?.message).toMatch(/pending/i);
     expect(r.reply?.message).toMatch(/person must accept/i);
     expect(r.reply?.message).toMatch(/no predictions or check-ins/i);
-    const row = interpretationRow(srv, id);
+    const row = await interpretationRow(srv, id);
     expect(row).toMatchObject({
       channel: 'mcp',
       status: 'pending',
@@ -154,7 +154,7 @@ describe('add_interpretation queues a pending item', () => {
   });
 
   it('creates no prediction and no check-in', async () => {
-    expect(countOf(srv, 'predictions')).toBe(0);
+    expect(await countOf(srv, 'predictions')).toBe(0);
     const loops = await owner.ok<{ items: unknown[] }>(
       owner.get('/api/open-loops?until=2028-01-01T00:00:00Z'),
     );
@@ -164,7 +164,9 @@ describe('add_interpretation queues a pending item', () => {
   });
 
   it('flags invented cards at queue time, stores them, and the queue shows them', async () => {
-    expect(JSON.parse(interpretationRow(srv, id).invented_cards as string)).toEqual(['The Tower']);
+    expect(JSON.parse((await interpretationRow(srv, id)).invented_cards as string)).toEqual([
+      'The Tower',
+    ]);
     const r = await addPending(srv, writer.token, R, pendingBody);
     expect(r.reply?.invented_cards).toEqual(['The Tower']);
     expect(r.text).toMatch(/not in the draw/);
@@ -187,14 +189,14 @@ describe('add_interpretation queues a pending item', () => {
     const mine = await addPending(srv, writer.token, R, 'With a bundle hash.', {
       bundle_hash: hash,
     });
-    expect(interpretationRow(srv, mine.id)).toMatchObject({
+    expect(await interpretationRow(srv, mine.id)).toMatchObject({
       export_record_id: exp.id,
       reading_revision: exp.reading_revision,
     });
     // Attack: another client names the first client's bundle to borrow its provenance.
     const other = await tokenFor(srv, { scopes: ['interpretations:write'] });
     const theirs = await addPending(srv, other.token, R, 'Borrowed hash.', { bundle_hash: hash });
-    expect(interpretationRow(srv, theirs.id).export_record_id).toBeNull();
+    expect((await interpretationRow(srv, theirs.id)).export_record_id).toBeNull();
     for (const x of [mine.id, theirs.id])
       await owner.ok(owner.post(`/api/interpretations/${x}/reject`, {}));
   });
@@ -260,41 +262,41 @@ describe('the trailer is parsed like a paste-back', () => {
     const body = 'Honest reading.\n\n```json\n{"seshatlas_trailer": 1, "summary": \n```\n';
     const r = await addPending(srv, writer.token, R, body);
     expect(r.reply?.trailer_error).toMatch(/could not be parsed/);
-    expect(field(r.id).body_markdown).toBe(body);
-    expect(field(r.id).structured).toBeNull();
-    expect(field(r.id).trailer_error).toMatch(/could not be parsed/);
+    expect((await field(r.id)).body_markdown).toBe(body);
+    expect((await field(r.id)).structured).toBeNull();
+    expect((await field(r.id)).trailer_error).toMatch(/could not be parsed/);
   });
 
   it('keeps the text and flags a trailer that does not match the schema', async () => {
     const r = await addPending(srv, writer.token, R, withTrailer('Text.', { predictions: 'soon' }));
     expect(r.reply?.trailer_error).toMatch(/does not match the schema/);
-    expect(field(r.id).structured).toBeNull();
-    expect(field(r.id).body_markdown).toContain('"predictions"'); // nothing is lost
+    expect((await field(r.id)).structured).toBeNull();
+    expect((await field(r.id)).body_markdown).toContain('"predictions"'); // nothing is lost
   });
 
   it('stores a valid explicit structured argument, and flags an invalid one', async () => {
     const ok = await addPending(srv, writer.token, R, 'Plain text.', {
       structured: { seshatlas_trailer: 1, summary: 'from the argument' },
     });
-    expect(JSON.parse(field(ok.id).structured as string)).toMatchObject({
+    expect(JSON.parse((await field(ok.id)).structured as string)).toMatchObject({
       summary: 'from the argument',
     });
-    expect(field(ok.id).trailer_error).toBeNull();
+    expect((await field(ok.id)).trailer_error).toBeNull();
     const bad = await addPending(srv, writer.token, R, 'Plain text.', {
       structured: { seshatlas_trailer: 2, predictions: [{ nothing: true }] },
     });
     expect(bad.reply?.trailer_error).toMatch(/did not validate/);
-    expect(field(bad.id).structured).toBeNull();
+    expect((await field(bad.id)).structured).toBeNull();
   });
 
   it('stores a text without a trailer as such', async () => {
     const r = await addPending(srv, writer.token, R, 'No trailer here.');
     expect(r.reply?.trailer_error).toBeUndefined();
-    expect(field(r.id)).toMatchObject({ structured: null, trailer_error: null });
+    expect(await field(r.id)).toMatchObject({ structured: null, trailer_error: null });
   });
 
   it('refuses a body above 100000 characters and any extra field, writing nothing', async () => {
-    const before = countOf(srv, 'interpretations');
+    const before = await countOf(srv, 'interpretations');
     const long = await addPending(srv, writer.token, R, 'x'.repeat(100_001));
     expect(long.isError).toBe(true);
     expect(long.text).toMatch(/validation|too_big|at most 100000/i);
@@ -309,14 +311,14 @@ describe('the trailer is parsed like a paste-back', () => {
       expect(r.isError, JSON.stringify(extra)).toBe(true);
     }
     expect(await addPending(srv, writer.token, R, '')).toMatchObject({ isError: true });
-    expect(countOf(srv, 'interpretations')).toBe(before);
+    expect(await countOf(srv, 'interpretations')).toBe(before);
     const edge = await addPending(srv, writer.token, R, 'y'.repeat(100_000));
     expect(edge.isError).toBe(false);
     await owner.ok(owner.post(`/api/interpretations/${edge.id}/reject`, {}));
   });
 
   it('refuses unknown, trashed and malformed readings, writing nothing', async () => {
-    const before = countOf(srv, 'interpretations');
+    const before = await countOf(srv, 'interpretations');
     const gone = await reading({ question: 'about to be trashed' });
     await owner.ok(owner.delete(`/api/readings/${gone}`));
     for (const id of [gone, '0192f3b2-7c4e-7a10-8f3d-1e2a3b4c5d6e']) {
@@ -324,7 +326,7 @@ describe('the trailer is parsed like a paste-back', () => {
       expect(JSON.parse(r.text)).toMatchObject({ error: 'NOT_FOUND' });
     }
     expect((await addPending(srv, writer.token, 'not-an-id', 'text')).isError).toBe(true);
-    expect(countOf(srv, 'interpretations')).toBe(before);
+    expect(await countOf(srv, 'interpretations')).toBe(before);
   });
 });
 
@@ -337,10 +339,10 @@ describe('a reading that names a client entity', () => {
       is_client: true,
     });
     const rc = await reading({ question: 'About a client', mentions: [clara.id] });
-    const before = countOf(srv, 'interpretations');
+    const before = await countOf(srv, 'interpretations');
     const r = await addPending(srv, writer.token, rc, 'text');
     expect(JSON.parse(r.text)).toMatchObject({ error: 'NOT_FOUND' });
-    expect(countOf(srv, 'interpretations')).toBe(before);
+    expect(await countOf(srv, 'interpretations')).toBe(before);
   });
 });
 
@@ -353,7 +355,7 @@ describe('rejecting', () => {
       owner.post(`/api/interpretations/${id}/reject`, {}),
     );
     expect(res).toMatchObject({ id, status: 'rejected' });
-    expect(interpretationRow(srv, id)).toMatchObject({
+    expect(await interpretationRow(srv, id)).toMatchObject({
       status: 'rejected',
       status_changed_at: res.status_changed_at,
     });
@@ -364,7 +366,7 @@ describe('rejecting', () => {
     }
     for (const text of await appSurfaces(writer.token)) expect(text).not.toContain(MARK);
     expect(ftsInterpretations(R)).toBe('');
-    expect(countOf(srv, 'predictions')).toBe(0);
+    expect(await countOf(srv, 'predictions')).toBe(0);
     const q = await owner.ok<{ items: { id: string }[] }>(owner.get('/api/pending'));
     expect(q.items.map((i) => i.id)).not.toContain(id);
   });
@@ -375,8 +377,8 @@ describe('rejecting', () => {
       expect(res.status, verb).toBe(409);
       expect(((await res.json()) as { code: string }).code).toBe('INTERPRETATION_NOT_PENDING');
     }
-    expect(interpretationRow(srv, id).status).toBe('rejected');
-    expect(countOf(srv, 'predictions')).toBe(0);
+    expect((await interpretationRow(srv, id)).status).toBe('rejected');
+    expect(await countOf(srv, 'predictions')).toBe(0);
   });
 
   it('is invisible in the mirror-independent places too: entity page, ICS feed, card page', async () => {
@@ -409,8 +411,8 @@ describe("the person's other routes only touch accepted items", () => {
         const res = await owner.request(method, path, json === undefined ? {} : { json });
         expect(res.status, `${method} ${path}`).toBe(404);
       }
-    expect(interpretationRow(srv, pending)).toMatchObject({ status: 'pending' });
-    expect(countOf(srv, 'predictions WHERE reading_id = ?', target)).toBe(0);
+    expect(await interpretationRow(srv, pending)).toMatchObject({ status: 'pending' });
+    expect(await countOf(srv, 'predictions WHERE reading_id = ?', target)).toBe(0);
   });
 });
 
@@ -419,7 +421,7 @@ describe('accepting', () => {
     const accepted = await reading({ question: 'Accept path: lighthouse again' });
     const twin = await reading({ question: 'Accept path: lighthouse again' });
     const id = (await addPending(srv, writer.token, accepted, pendingBody)).id;
-    expect(countOf(srv, 'predictions')).toBe(0);
+    expect(await countOf(srv, 'predictions')).toBe(0);
     const res = await owner.ok<{
       interpretation: { id: string; body_markdown: string };
       predictions: {
@@ -444,8 +446,8 @@ describe('accepting', () => {
     expect(res.predictions).toHaveLength(2);
     expect(shape(res.predictions)).toEqual(shape(viaPaste.predictions as never));
     expect(reference.predictions).toHaveLength(2);
-    expect(interpretationRow(srv, id)).toMatchObject({ status: 'accepted' });
-    expect(interpretationRow(srv, id).status_changed_at).not.toBeNull();
+    expect(await interpretationRow(srv, id)).toMatchObject({ status: 'accepted' });
+    expect((await interpretationRow(srv, id)).status_changed_at).not.toBeNull();
     // The check-in is an open loop, and the ICS feed has events now.
     const loops = await owner.ok<{ items: { prediction: { id: string } }[] }>(
       owner.get('/api/open-loops?until=2028-01-01T00:00:00Z'),
@@ -483,7 +485,7 @@ describe('accepting', () => {
     const again = await owner.post(`/api/interpretations/${id}/accept`, {});
     expect(again.status).toBe(409);
     expect(((await again.json()) as { code: string }).code).toBe('INTERPRETATION_NOT_PENDING');
-    expect(countOf(srv, 'predictions WHERE interpretation_id = ?', id)).toBe(2);
+    expect(await countOf(srv, 'predictions WHERE interpretation_id = ?', id)).toBe(2);
   });
 
   it('with an edited body: the edited text is stored, the original trailer stands unless the edit has its own', async () => {
@@ -508,7 +510,7 @@ describe('accepting', () => {
     );
     expect(accepted.interpretation.body_markdown).toBe('Edited wording hazelmarten.');
     expect(accepted.predictions.map((p) => p.text)).toEqual(['original prediction']);
-    expect(interpretationRow(srv, a).body_markdown).toBe('Edited wording hazelmarten.');
+    expect((await interpretationRow(srv, a)).body_markdown).toBe('Edited wording hazelmarten.');
     expect(ftsHits('hazelmarten')).toBe(1);
     expect(ftsHits('opalfoxglove')).toBe(0);
 
@@ -529,7 +531,7 @@ describe('accepting', () => {
       }),
     );
     expect(own.predictions.map((p) => p.text)).toEqual(['final prediction']);
-    expect(interpretationRow(srv, b).body_markdown).toBe('Final wording.');
+    expect((await interpretationRow(srv, b)).body_markdown).toBe('Final wording.');
   });
 });
 
@@ -565,7 +567,7 @@ describe('an app cannot move its own item', () => {
         /not found|unknown|invalid/i,
       );
     }
-    expect(interpretationRow(srv, id).status).toBe('pending');
+    expect((await interpretationRow(srv, id)).status).toBe('pending');
   });
 
   it('is refused at the accept, reject and queue routes with a bearer token (401)', async () => {
@@ -592,8 +594,8 @@ describe('an app cannot move its own item', () => {
       noCsrf: true,
     });
     expect(res.status).toBe(401);
-    expect(interpretationRow(srv, id).status).toBe('pending');
-    expect(countOf(srv, 'predictions')).toBeGreaterThanOrEqual(0);
+    expect((await interpretationRow(srv, id)).status).toBe('pending');
+    expect(await countOf(srv, 'predictions')).toBeGreaterThanOrEqual(0);
   });
 
   it('is refused for a cookie request without the CSRF header or from another site (403 CSRF_FAILED)', async () => {
@@ -614,7 +616,7 @@ describe('an app cannot move its own item', () => {
           'CSRF_FAILED',
         );
       }
-    expect(interpretationRow(srv, id).status).toBe('pending');
+    expect((await interpretationRow(srv, id)).status).toBe('pending');
   });
 
   it('does not let one app touch the queue of another, and a pending item has no id an app can read', async () => {
@@ -642,7 +644,7 @@ describe('the per-client cap', () => {
     expect(JSON.parse(over.text)).toMatchObject({ error: 'UNAVAILABLE' });
     expect(JSON.parse(over.text).message).toMatch(/waiting for review/);
     expect(
-      countOf(
+      await countOf(
         srv,
         "interpretations WHERE status = 'pending' AND json_extract(author, '$.client_id') = ?",
         capped.id,

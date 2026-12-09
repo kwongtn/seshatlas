@@ -292,7 +292,7 @@ describe.each(CASES)('$name', (k) => {
 
   it('MCP get_entity_chart returns the chart exactly when the gate allows it, and records what left', async () => {
     await configure(k);
-    const before = exportRows(s).length;
+    const before = (await exportRows(s)).length;
     const r = await tool(k.profile, { entity_id: entityId, as_of: AS_OF });
     if (!k.leaves) {
       expect(r.isError).toBe(true);
@@ -300,7 +300,7 @@ describe.each(CASES)('$name', (k) => {
       expect(r.rpc.raw).not.toContain(marker);
       expect(r.rpc.raw).not.toContain(dreamMarker);
       expect(r.rpc.raw).not.toContain(FOOTER);
-      expect(exportRows(s)).toHaveLength(before);
+      expect(await exportRows(s)).toHaveLength(before);
       return;
     }
     expect(r.isError).toBe(false);
@@ -312,7 +312,7 @@ describe.each(CASES)('$name', (k) => {
     expect(m?.text).toContain(marker);
     expect(m?.text).toContain(dreamMarker);
     expect(m?.text?.endsWith(FOOTER)).toBe(true);
-    const rows = exportRows(s);
+    const rows = await exportRows(s);
     expect(rows).toHaveLength(before + 1);
     expect(JSON.parse(rows.at(-1)?.entity_ids ?? '[]')).toEqual([entityId]);
   });

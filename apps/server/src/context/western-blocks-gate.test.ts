@@ -196,7 +196,7 @@ describe.each(CASES)('$name', (k: Case) => {
 
   it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {
     await configure(f.c, k);
-    const before = exportRows(f.s).length;
+    const before = (await exportRows(f.s)).length;
     const { token } = await localToken(f.c, {
       scopes: ALL_SCOPES,
       redaction_profile: k.profile as Profile,
@@ -209,7 +209,7 @@ describe.each(CASES)('$name', (k: Case) => {
       expect(r.isError).toBe(true);
       expect(parse<{ error: string }>(r.text).error).toBe('UNAVAILABLE');
       expect(r.rpc.raw).not.toContain('Lot of Fortune');
-      expect(exportRows(f.s)).toHaveLength(before);
+      expect(await exportRows(f.s)).toHaveLength(before);
       return;
     }
     expect(r.isError).toBe(false);
@@ -220,7 +220,7 @@ describe.each(CASES)('$name', (k: Case) => {
     expect(w?.status).toBe('ok');
     check(w?.text ?? '', 'mcp');
     expect(r.text.includes(LOT_ROW), 'mcp reply: lot row').toBe(k.place);
-    expect(exportRows(f.s)).toHaveLength(before + 1);
+    expect(await exportRows(f.s)).toHaveLength(before + 1);
   });
 });
 

@@ -268,19 +268,23 @@ describe('stored values', () => {
     const ok = await redeem(g, { client_secret: secret });
     const t = (await ok.json()) as { access_token: string; refresh_token: string };
 
-    const row = dbAll<{ secret_hash: string }>(
-      srv,
-      'SELECT secret_hash FROM oauth_clients WHERE id = ?',
-      c.client_id,
+    const row = (
+      await dbAll<{ secret_hash: string }>(
+        srv,
+        'SELECT secret_hash FROM oauth_clients WHERE id = ?',
+        c.client_id,
+      )
     )[0];
     expect(row?.secret_hash).toBe(sha256Hex(secret));
     expect(
-      dbAll<{ code_hash: string }>(srv, 'SELECT code_hash FROM oauth_codes')[0]?.code_hash,
+      (await dbAll<{ code_hash: string }>(srv, 'SELECT code_hash FROM oauth_codes'))[0]?.code_hash,
     ).toBe(sha256Hex(g.code));
     expect(
-      dbAll<{ token_hash: string; kind: string }>(
-        srv,
-        'SELECT token_hash, kind FROM oauth_tokens ORDER BY kind',
+      (
+        await dbAll<{ token_hash: string; kind: string }>(
+          srv,
+          'SELECT token_hash, kind FROM oauth_tokens ORDER BY kind',
+        )
       )
         .map((r) => r.token_hash)
         .sort(),
@@ -292,10 +296,10 @@ describe('stored values', () => {
       ['refresh token', t.refresh_token],
       ['code verifier', g.verifier],
     ] as const)
-      expect(tablesHolding(srv, plain), what).toEqual([]);
+      expect(await tablesHolding(srv, plain), what).toEqual([]);
     // The prefixes carry no secret part either.
     for (const plain of [secret, g.code, t.access_token, t.refresh_token])
-      expect(tablesHolding(srv, plain.slice(4, 24)), plain.slice(0, 4)).toEqual([]);
+      expect(await tablesHolding(srv, plain.slice(4, 24)), plain.slice(0, 4)).toEqual([]);
   });
 });
 

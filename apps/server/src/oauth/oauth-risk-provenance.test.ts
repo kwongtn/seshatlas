@@ -82,15 +82,15 @@ describe('loopback any port, the whole chain', () => {
     expect(u.searchParams.get('code')).toMatch(/^slc_/);
     // The request and the code are bound to the address that was used.
     expect(
-      dbAll<{ redirect_uri: string }>(srv, 'SELECT redirect_uri FROM oauth_requests')[0],
+      (await dbAll<{ redirect_uri: string }>(srv, 'SELECT redirect_uri FROM oauth_requests'))[0],
     ).toEqual({
       redirect_uri: USED,
     });
-    expect(dbAll<{ redirect_uri: string }>(srv, 'SELECT redirect_uri FROM oauth_codes')[0]).toEqual(
-      {
-        redirect_uri: USED,
-      },
-    );
+    expect(
+      (await dbAll<{ redirect_uri: string }>(srv, 'SELECT redirect_uri FROM oauth_codes'))[0],
+    ).toEqual({
+      redirect_uri: USED,
+    });
   });
 
   it('the token endpoint wants the very same redirect_uri, character for character', async () => {
@@ -139,7 +139,7 @@ describe('loopback any port, the whole chain', () => {
       'https://evil.example/callback',
     ])
       expect((await ask(client_id, uri)).status, uri).toBe(400);
-    expect(dbAll(srv, 'SELECT id FROM oauth_requests')).toEqual([]);
+    expect(await dbAll(srv, 'SELECT id FROM oauth_requests')).toEqual([]);
   });
 });
 
@@ -199,10 +199,10 @@ describe('powerful permissions are never pre-ticked (the consent screen)', () =>
     const t = (await res.json()) as { scope: string; refresh_token: string };
     expect(t.scope).toBe('readings:read');
     // The grant, the client record and the audit trail say the same.
-    expect(dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_clients')[0]?.scopes).toBe(
-      '["readings:read"]',
-    );
-    const audit = dbAll<{ details: string }>(
+    expect(
+      (await dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_clients'))[0]?.scopes,
+    ).toBe('["readings:read"]');
+    const audit = await dbAll<{ details: string }>(
       srv,
       "SELECT details FROM audit_events WHERE action = 'oauth.client_approved'",
     );
@@ -242,11 +242,11 @@ describe('powerful permissions are never pre-ticked (the consent screen)', () =>
     expect((await send({ scopes: [] })).status).toBe(422);
     expect((await send({})).status).toBe(422);
     expect((await send({ scopes: ['readings:read', 'unlimited'] })).status).toBe(422);
-    expect(dbAll(srv, 'SELECT code_hash FROM oauth_codes')).toEqual([]);
+    expect(await dbAll(srv, 'SELECT code_hash FROM oauth_codes')).toEqual([]);
     expect((await send({ scopes: ['readings:read'] })).status).toBe(200);
-    expect(dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_codes')[0]?.scopes).toBe(
-      '["readings:read"]',
-    );
+    expect(
+      (await dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_codes'))[0]?.scopes,
+    ).toBe('["readings:read"]');
   });
 });
 
@@ -257,28 +257,30 @@ describe('where the app came from, and when', () => {
     await clientOf({}, FROM);
     await clientOf({}, { 'x-forwarded-for': '2001:0db8:abcd:0012::1' });
     expect(
-      dbAll<{ registered_from: string | null }>(
-        srv,
-        'SELECT registered_from FROM oauth_clients ORDER BY created_ms, rowid',
+      (
+        await dbAll<{ registered_from: string | null }>(
+          srv,
+          'SELECT registered_from FROM oauth_clients ORDER BY created_ms, rowid',
+        )
       ).map((r) => r.registered_from),
     ).toEqual(['203.0.113.0/24', '2001:db8:abcd::/48']);
     // The full address is in no table (the audit log and the rate limiter's memory included).
-    expect(tablesHolding(srv, '203.0.113.77')).toEqual([]);
-    expect(tablesHolding(srv, '0012::1')).toEqual([]);
+    expect(await tablesHolding(srv, '203.0.113.77')).toEqual([]);
+    expect(await tablesHolding(srv, '0012::1')).toEqual([]);
   });
 
   it('does not echo it to the app, and does not put it in the audit log', async () => {
     const res = await register(srv.app, {}, FROM);
     expect(await res.text()).not.toContain('203.0.113');
-    expect(dbAll(srv, "SELECT details FROM audit_events WHERE details LIKE '%203.0.113%'")).toEqual(
-      [],
-    );
+    expect(
+      await dbAll(srv, "SELECT details FROM audit_events WHERE details LIKE '%203.0.113%'"),
+    ).toEqual([]);
   });
 
   it('is empty ("unknown") when the caller cannot be placed', async () => {
     // Not an address at all (and no proxy header the server would believe): nothing is made up.
     await clientOf({}, { 'x-forwarded-for': 'not-an-address' });
-    expect(dbAll(srv, 'SELECT registered_from FROM oauth_clients')).toEqual([
+    expect(await dbAll(srv, 'SELECT registered_from FROM oauth_clients')).toEqual([
       { registered_from: null },
     ]);
   });
@@ -351,8 +353,8 @@ describe('the permission dialog does not hand out powerful permissions by defaul
   const waiting = async () =>
     (await owner().ok<{ items: PermissionRequestView[] }>(owner().get('/api/permission-requests')))
       .items;
-  const clientScopes = () =>
-    dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_clients')[0]?.scopes;
+  const clientScopes = async () =>
+    (await dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_clients'))[0]?.scopes;
 
   it('an answer that names nothing gives the ordinary permissions and leaves the powerful ones out', async () => {
     const g = await grantCode(srv, owner(), {
@@ -371,14 +373,14 @@ describe('the permission dialog does not hand out powerful permissions by defaul
     expect(both.scopes).toEqual(['context:read', 'entities:read_sensitive']);
     expect(both.risk).toBe('high');
     await owner().ok(owner().post(`/api/permission-requests/${both.id}/grant`, {}));
-    expect(clientScopes()).toBe('["packs:read","context:read"]');
+    expect(await clientScopes()).toBe('["packs:read","context:read"]');
     // The call is still refused, now only for the powerful one, and asks the owner again.
     expect((await chart()).status).toBe(403);
     const only = (await waiting())[0] as PermissionRequestView;
     expect(only.scopes).toEqual(['entities:read_sensitive']);
     // Nothing ordinary left to give: an empty answer is refused rather than read as "everything".
     expect((await owner().post(`/api/permission-requests/${only.id}/grant`, {})).status).toBe(422);
-    expect(clientScopes()).toBe('["packs:read","context:read"]');
+    expect(await clientScopes()).toBe('["packs:read","context:read"]');
     // Naming the powerful permission gives exactly that.
     const done = await owner().ok<{ app: { scopes: string[] } }>(
       owner().post(`/api/permission-requests/${only.id}/grant`, {

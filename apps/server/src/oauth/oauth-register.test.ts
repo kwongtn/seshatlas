@@ -27,13 +27,14 @@ afterAll(async () => {
   await srv.close();
   await proxied.close();
 });
-beforeEach(() => {
-  resetOAuth(srv);
-  resetOAuth(proxied);
+beforeEach(async () => {
+  await resetOAuth(srv);
+  await resetOAuth(proxied);
 });
 
-const count = (s: TestServer = srv) =>
-  (dbAll<{ n: number }>(s, 'SELECT count(*) AS n FROM oauth_clients')[0] as { n: number }).n;
+const count = async (s: TestServer = srv) =>
+  ((await dbAll<{ n: number }>(s, 'SELECT count(*) AS n FROM oauth_clients'))[0] as { n: number })
+    .n;
 const post = (body: string, type = 'application/json') =>
   srv.app.request('/oauth/register', { method: 'POST', headers: { 'content-type': type }, body });
 
@@ -97,7 +98,7 @@ describe('redirect URIs at registration', () => {
       400,
       'invalid_redirect_uri',
     );
-    expect(count()).toBe(0);
+    expect(await count()).toBe(0);
   });
 
   it('one bad URI among good ones refuses the whole registration', async () => {
@@ -107,7 +108,7 @@ describe('redirect URIs at registration', () => {
       400,
       'invalid_redirect_uri',
     );
-    expect(count()).toBe(0);
+    expect(await count()).toBe(0);
   });
 
   it.each([
@@ -145,7 +146,7 @@ describe('registration metadata', () => {
         400,
         'invalid_client_metadata',
       );
-    expect(count()).toBe(0);
+    expect(await count()).toBe(0);
   });
 
   it('refuses invalid JSON and bodies that are not an object', async () => {
@@ -234,13 +235,13 @@ describe('registration metadata', () => {
     );
     // An unapproved registration has no owner: it is not in the owner's apps (MU.4), only its row says what it holds.
     expect(
-      dbAll(
+      await dbAll(
         srv,
         'SELECT status, scopes, client_uri, kind FROM oauth_clients WHERE id = ?',
         body.client_id,
       ),
     ).toEqual([{ status: 'pending', scopes: '[]', client_uri: null, kind: 'oauth' }]);
-    const row = JSON.stringify(dbAll(srv, 'SELECT * FROM oauth_clients'));
+    const row = JSON.stringify(await dbAll(srv, 'SELECT * FROM oauth_clients'));
     expect(row).not.toContain('evil.example');
     expect(row).not.toContain('eyJhbGci');
   });
@@ -249,17 +250,19 @@ describe('registration metadata', () => {
     const ok = (await (
       await register(srv.app, { client_uri: 'https://app.example/about' })
     ).json()) as { client_id: string };
-    const uri = (id: string) =>
-      dbAll<{ client_uri: string | null }>(
-        srv,
-        'SELECT client_uri FROM oauth_clients WHERE id = ?',
-        id,
+    const uri = async (id: string) =>
+      (
+        await dbAll<{ client_uri: string | null }>(
+          srv,
+          'SELECT client_uri FROM oauth_clients WHERE id = ?',
+          id,
+        )
       )[0]?.client_uri;
-    expect(uri(ok.client_id)).toBe('https://app.example/about');
+    expect(await uri(ok.client_id)).toBe('https://app.example/about');
     const http = (await (
       await register(srv.app, { client_uri: 'http://app.example/' })
     ).json()) as { client_id: string };
-    expect(uri(http.client_id)).toBeNull();
+    expect(await uri(http.client_id)).toBeNull();
   });
 
   it.each([
@@ -289,8 +292,9 @@ describe('registration metadata', () => {
     expect(client_name).toBe(clean);
     expect([...client_name].length).toBeLessThanOrEqual(80);
     expect(
-      dbAll<{ name: string }>(srv, 'SELECT name FROM oauth_clients WHERE id = ?', client_id)[0]
-        ?.name,
+      (
+        await dbAll<{ name: string }>(srv, 'SELECT name FROM oauth_clients WHERE id = ?', client_id)
+      )[0]?.name,
     ).toBe(clean);
   });
 
@@ -313,7 +317,7 @@ describe('registration abuse limits', () => {
     const wait = Number(res.headers.get('retry-after'));
     expect(wait).toBeGreaterThanOrEqual(1);
     expect(wait).toBeLessThanOrEqual(3600);
-    expect(count()).toBe(10);
+    expect(await count()).toBe(10);
     // Bad requests count too: the limiter runs before the body is read.
     await expectOAuthError(post('{'), 429, 'temporarily_unavailable');
     srv.advance(3_600_001);
@@ -358,16 +362,16 @@ describe('registration abuse limits', () => {
       }
       srv.advance(3_600_001); // the per-hour limit is not what we test here
     }
-    expect(count()).toBe(20);
+    expect(await count()).toBe(20);
     const full = await expectOAuthError(register(srv.app), 429, 'temporarily_unavailable');
     expect(full.error_description).toMatch(/waiting for approval/);
-    expect(count()).toBe(20);
+    expect(await count()).toBe(20);
     const res = await register(srv.app);
     expect(res.headers.get('retry-after')).toBe('3600');
     // Approving one app takes it out of the pending count.
     await grantCode(srv, srv.client, { client_id: ids[0] as string });
     expect((await register(srv.app)).status).toBe(201);
-    expect(count()).toBe(21);
+    expect(await count()).toBe(21);
   });
 
   it('deletes registrations nobody approved after 24 h, with their authorization requests', async () => {
@@ -418,9 +422,9 @@ describe('registration abuse limits', () => {
       owner.get('/api/connected-apps'),
     );
     expect(list.map((a) => [a.name, a.status])).toEqual([['Approved', 'approved']]);
-    expect(count()).toBe(1);
+    expect(await count()).toBe(1);
     expect(
-      dbAll(srv, 'SELECT id FROM oauth_requests WHERE client_id = ?', pending.client_id),
+      await dbAll(srv, 'SELECT id FROM oauth_requests WHERE client_id = ?', pending.client_id),
     ).toEqual([]);
     expect((await owner.get(`/api/oauth/requests/${open}`)).status).toBe(404);
     // An approved app never expires.

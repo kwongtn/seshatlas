@@ -1,9 +1,8 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
-// Raw-database helpers of the cross-user matrix: a digest of every table, and a rolled-back transaction around an attack. Test support
-// (the portability guard allows raw handles in `testing.ts` files, like mcp/testing.ts); nothing here ships.
+// Raw-database helpers of the cross-user matrix: a digest of every table, and a rolled-back transaction around an attack. Test support;
+// it runs on both backends (raw SQL through the facade); nothing here ships.
 
-import { sqliteClient } from '../../db/sqlite.js';
 import type { TestServer } from '../harness.js';
+import { rowsOf } from '../raw.js';
 
 // ---- database digest and the savepoint ----
 
@@ -15,19 +14,22 @@ const PROJECT: Record<string, string> = {
 
 export type Digest = Map<string, Set<string>>;
 
-export function digest(srv: TestServer): Digest {
-  const raw = sqliteClient(srv.ctx.db);
+export async function digest(srv: TestServer): Promise<Digest> {
+  const db = srv.ctx.db;
   const tables = (
-    raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as {
-      name: string;
-    }[]
+    await rowsOf<{ name: string }>(
+      db,
+      db.kind === 'sqlite'
+        ? "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+        : "SELECT table_name AS name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name",
+    )
   )
     .map((t) => t.name)
     .filter((n) => !SKIP_TABLE.test(n));
   const out: Digest = new Map();
   for (const t of tables) {
     const cols = PROJECT[t] ?? '*';
-    const rows = raw.prepare(`SELECT ${cols} FROM "${t}"`).all();
+    const rows = await rowsOf(db, `SELECT ${cols} FROM "${t}"`);
     out.set(t, new Set(rows.map((r) => JSON.stringify(r))));
   }
   return out;

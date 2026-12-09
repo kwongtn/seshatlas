@@ -32,8 +32,8 @@ beforeEach(() => resetOAuth(srv));
 const owner = () => srv.client;
 const clientIdOf = async (body: Record<string, unknown> = {}) =>
   ((await (await register(srv.app, body)).json()) as { client_id: string }).client_id;
-const count = (table: string) =>
-  (dbAll<{ n: number }>(srv, `SELECT count(*) AS n FROM ${table}`)[0] as { n: number }).n;
+const count = async (table: string) =>
+  ((await dbAll<{ n: number }>(srv, `SELECT count(*) AS n FROM ${table}`))[0] as { n: number }).n;
 
 /** An authorize request; `over` replaces parameters (`undefined` removes one), `extra` appends repeated ones. */
 function ask(
@@ -104,7 +104,7 @@ describe('authorize: the redirect URI is checked before anything can redirect', 
       'javascript',
       'localhost',
     ]);
-    expect(count('oauth_requests')).toBe(0);
+    expect(await count('oauth_requests')).toBe(0);
   });
 
   it('does not redirect for a bad callback even when other parameters are wrong too', async () => {
@@ -154,7 +154,7 @@ describe('authorize: the redirect URI is checked before anything can redirect', 
       owner().post('/api/connected-apps/local-tokens', {}),
     );
     await expectErrorPage(ask(local.app.id, { redirect_uri: REDIRECT }), 400);
-    expect(count('oauth_requests')).toBe(1); // only the one that approved the app before it was revoked
+    expect(await count('oauth_requests')).toBe(1); // only the one that approved the app before it was revoked
   });
 
   it('refuses a repeated parameter with a 400 page', async () => {
@@ -174,7 +174,7 @@ describe('authorize: the redirect URI is checked before anything can redirect', 
     ];
     for (const r of repeats)
       await expectErrorPage(ask(id, { scope: 'packs:read' }, [r]), 400, ['evil.example']);
-    expect(count('oauth_requests')).toBe(0);
+    expect(await count('oauth_requests')).toBe(0);
   });
 });
 
@@ -198,7 +198,7 @@ describe('authorize: protocol errors go back to the registered callback', () => 
     // Attack: a token for another audience (confused deputy), or no audience at all.
     const id = await clientIdOf();
     expectBack(await ask(id, { resource }), 'invalid_target');
-    expect(count('oauth_requests')).toBe(0);
+    expect(await count('oauth_requests')).toBe(0);
   });
 
   it('accepts the resource with a trailing slash or another case in scheme and host', async () => {
@@ -223,7 +223,7 @@ describe('authorize: protocol errors go back to the registered callback', () => 
     // Attack: PKCE downgrade (plain, none, a weak challenge) so a stolen code can be redeemed.
     const id = await clientIdOf();
     expectBack(await ask(id, over), 'invalid_request', over.state ?? 'st-1');
-    expect(count('oauth_requests')).toBe(0);
+    expect(await count('oauth_requests')).toBe(0);
   });
 
   it.each(['token', 'code token', 'CODE', 'id_token', ''])(
@@ -248,7 +248,7 @@ describe('authorize: protocol errors go back to the registered callback', () => 
     // Attack: asking for a scope this server cannot grant or that does not exist (a future write scope).
     const id = await clientIdOf();
     expectBack(await ask(id, { scope }), 'invalid_scope');
-    expect(count('oauth_requests')).toBe(0);
+    expect(await count('oauth_requests')).toBe(0);
   });
 
   it('returns the state byte for byte, also without one', async () => {
@@ -263,7 +263,7 @@ describe('authorize: protocol errors go back to the registered callback', () => 
     const id = await clientIdOf();
     const res = await ask(id, { scope: 'readings:read packs:read' });
     expect(res.status).toBe(302);
-    const [row] = dbAll<Record<string, unknown>>(srv, 'SELECT * FROM oauth_requests');
+    const [row] = await dbAll<Record<string, unknown>>(srv, 'SELECT * FROM oauth_requests');
     expect(row).toMatchObject({
       client_id: id,
       redirect_uri: REDIRECT,
@@ -338,10 +338,12 @@ describe('consent view', () => {
     // Attack (I12): an app that sends no scope receiving every scope, sensitive and write ones included.
     const id = await clientIdOf();
     const rid = requestId(await ask(id));
-    const row = dbAll<{ scopes: string; scope_defaulted: number }>(
-      srv,
-      'SELECT scopes, scope_defaulted FROM oauth_requests WHERE id = ?',
-      rid,
+    const row = (
+      await dbAll<{ scopes: string; scope_defaulted: number }>(
+        srv,
+        'SELECT scopes, scope_defaulted FROM oauth_requests WHERE id = ?',
+        rid,
+      )
     )[0];
     // Pinned literally: the owner's decision (ADR-0030). packs:read is out because its meanings carry overlay notes.
     expect(JSON.parse(row?.scopes ?? '[]')).toEqual(['context:read']);
@@ -350,8 +352,13 @@ describe('consent view', () => {
     const rid2 = requestId(await ask(id, { scope: '' }));
     expect(
       JSON.parse(
-        dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_requests WHERE id = ?', rid2)[0]
-          ?.scopes ?? '[]',
+        (
+          await dbAll<{ scopes: string }>(
+            srv,
+            'SELECT scopes FROM oauth_requests WHERE id = ?',
+            rid2,
+          )
+        )[0]?.scopes ?? '[]',
       ),
     ).toEqual([...DEFAULT_OAUTH_SCOPES]);
   });
@@ -446,8 +453,9 @@ describe('consent view', () => {
       (await anon.post(`/api/oauth/requests/${rid}/decision`, { decision: 'deny' }, bearer)).status,
     ).toBe(401);
     expect(
-      dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_requests WHERE id = ?', rid)[0]
-        ?.status,
+      (
+        await dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_requests WHERE id = ?', rid)
+      )[0]?.status,
     ).toBe('open');
   });
 
@@ -483,10 +491,10 @@ describe('decision', () => {
       headers: { 'sec-fetch-site': 'cross-site' },
     });
     expect(site.status).toBe(403);
-    expect(count('oauth_codes')).toBe(0);
-    expect(dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients')[0]?.status).toBe(
-      'pending',
-    );
+    expect(await count('oauth_codes')).toBe(0);
+    expect(
+      (await dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients'))[0]?.status,
+    ).toBe('pending');
   });
 
   it('approves, makes the client approved, and returns code, state and issuer', async () => {
@@ -529,19 +537,19 @@ describe('decision', () => {
       const res = await send(scopes);
       expect(res.status, JSON.stringify(scopes)).toBe(422);
     }
-    expect(count('oauth_codes')).toBe(0);
+    expect(await count('oauth_codes')).toBe(0);
     // Still open: a scope the app did not ask for is accepted when the owner ticks it.
     const ok = await owner().ok<{ redirect_to: string }>(send(['packs:read', 'stats:read']));
     expect(new URL(ok.redirect_to).searchParams.get('code')).toMatch(/^slc_/);
     expect(
       JSON.parse(
-        dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_codes')[0]?.scopes ?? '[]',
+        (await dbAll<{ scopes: string }>(srv, 'SELECT scopes FROM oauth_codes'))[0]?.scopes ?? '[]',
       ),
     ).toEqual(['packs:read', 'stats:read']);
     const app = await owner().ok<{ scopes: string[] }>(owner().get(`/api/connected-apps/${id}`));
     expect(app.scopes).toEqual(['packs:read', 'stats:read']);
     // The audit event says what the owner added on top of the request.
-    const audit = dbAll<{ details: string }>(
+    const audit = await dbAll<{ details: string }>(
       srv,
       "SELECT details FROM audit_events WHERE action = 'oauth.client_approved'",
     );
@@ -592,7 +600,7 @@ describe('decision', () => {
       expect((await problem(again)).code).toBe('OAUTH_REQUEST_CLOSED');
     }
     expect((await owner().get(`/api/oauth/requests/${rid}`)).status).toBe(409);
-    expect(count('oauth_codes')).toBe(1);
+    expect(await count('oauth_codes')).toBe(1);
   });
 
   it('two simultaneous decisions produce one code', async () => {
@@ -605,7 +613,7 @@ describe('decision', () => {
       decide(owner(), rid),
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409]);
-    expect(count('oauth_codes')).toBe(1);
+    expect(await count('oauth_codes')).toBe(1);
   });
 
   it('expires after 10 minutes', async () => {
@@ -620,7 +628,7 @@ describe('decision', () => {
     expect(res.status).toBe(409);
     expect((await problem(res)).code).toBe('OAUTH_REQUEST_CLOSED');
     expect((await owner().get(`/api/oauth/requests/${late}`)).status).toBe(409);
-    expect(count('oauth_codes')).toBe(1);
+    expect(await count('oauth_codes')).toBe(1);
   });
 
   it('deny redirects with access_denied, the state and the issuer, and issues nothing', async () => {
@@ -635,11 +643,11 @@ describe('decision', () => {
     expect(u.searchParams.get('state')).toBe('deny-state');
     expect(u.searchParams.get('iss')).toBe(ORIGIN);
     expect(u.searchParams.has('code')).toBe(false);
-    expect(count('oauth_codes')).toBe(0);
-    expect(count('oauth_grants')).toBe(0);
-    expect(dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients')[0]?.status).toBe(
-      'pending',
-    );
+    expect(await count('oauth_codes')).toBe(0);
+    expect(await count('oauth_grants')).toBe(0);
+    expect(
+      (await dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients'))[0]?.status,
+    ).toBe('pending');
     expect((await decide(owner(), rid)).status).toBe(409);
   });
 
@@ -653,10 +661,10 @@ describe('decision', () => {
     expect((await owner().get(`/api/oauth/requests/${rid}`)).status).toBe(409);
     const res = await decide(owner(), rid);
     expect(res.status).toBe(409);
-    expect(count('oauth_codes')).toBe(1); // the one of the first approval
-    expect(dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients')[0]?.status).toBe(
-      'revoked',
-    );
+    expect(await count('oauth_codes')).toBe(1); // the one of the first approval
+    expect(
+      (await dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients'))[0]?.status,
+    ).toBe('revoked');
   });
 
   it('refuses unexpected fields and unknown decisions', async () => {
@@ -679,6 +687,6 @@ describe('decision', () => {
         (await owner().post(`/api/oauth/requests/${rid}/decision`, body)).status,
         JSON.stringify(body),
       ).toBe(422);
-    expect(count('oauth_codes')).toBe(0);
+    expect(await count('oauth_codes')).toBe(0);
   });
 });

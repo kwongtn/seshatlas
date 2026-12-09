@@ -349,7 +349,7 @@ describe('the privacy gate covers houses and angles', () => {
       const { token } = await localToken(c, { scopes: ALL_SCOPES, redaction_profile: profile });
       return callTool(s.app, token, 'get_entity_chart', { entity_id: e.id, as_of: '2026-06-15' });
     };
-    const before = exportRows(s).length;
+    const before = (await exportRows(s)).length;
     const open = await call('none');
     expect(open.isError).toBe(false);
     const w = parse<{ charts: { provider_id: string; text?: string }[] }>(open.text).charts.find(
@@ -357,7 +357,7 @@ describe('the privacy gate covers houses and angles', () => {
     );
     expect(w?.text).toMatch(/\| House \|/);
     expect(w?.text).toContain('Ascendant');
-    expect(exportRows(s).length).toBe(before + 1);
+    expect((await exportRows(s)).length).toBe(before + 1);
     for (const profile of ['pseudonymize', 'strip'] as const) {
       const r = await call(profile);
       expect(r.isError, profile).toBe(true);

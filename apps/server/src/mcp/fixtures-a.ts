@@ -1,8 +1,7 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
 // Helpers for tools.test.ts, access.test.ts and architecture.test.ts (the other MCP test files have their own).
 import { vi } from 'vitest';
-import { sqliteClient } from '../db/sqlite.js';
 import { T0, type TestClient, type TestServer, threeCard } from '../test/harness.js';
+import { rowsOf } from '../test/raw.js';
 import { type callTool, HEADERS, localToken, parseReply, type rpc } from './testing.js';
 
 export type Reply = Awaited<ReturnType<typeof rpc>>;
@@ -103,21 +102,19 @@ export function okJson<T = Record<string, unknown>>(t: Tool): T {
   return JSON.parse(t.text) as T;
 }
 
+/** The rows of a raw SELECT (`?` placeholders; write it so that it runs on both backends). */
 export const sql = <T = Record<string, unknown>>(srv: TestServer, q: string, ...args: unknown[]) =>
-  sqliteClient(srv.ctx.db)
-    .prepare(q)
-    .all(...args) as T[];
-export const count = (srv: TestServer, table: string, where = '1=1', ...args: unknown[]) =>
-  (
-    sqliteClient(srv.ctx.db)
-      .prepare(`SELECT count(*) AS n FROM ${table} WHERE ${where}`)
-      .get(...args) as { n: number }
-  ).n;
+  rowsOf<T>(srv.ctx.db, q, ...args);
+export const count = async (srv: TestServer, table: string, where = '1=1', ...args: unknown[]) =>
+  Number(
+    (await sql<{ n: number }>(srv, `SELECT count(*) AS n FROM ${table} WHERE ${where}`, ...args))[0]
+      ?.n,
+  );
 /** Rows a tool body leaves behind: content records, the interpretation table and tool-call audit events. */
-export const footprint = (srv: TestServer) => ({
-  exports: count(srv, 'export_records'),
-  interpretations: count(srv, 'interpretations'),
-  audits: count(srv, 'audit_events', "action = 'mcp.tool_call'"),
+export const footprint = async (srv: TestServer) => ({
+  exports: await count(srv, 'export_records'),
+  interpretations: await count(srv, 'interpretations'),
+  audits: await count(srv, 'audit_events', "action = 'mcp.tool_call'"),
 });
 
 export async function newReading(

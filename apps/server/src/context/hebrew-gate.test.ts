@@ -433,7 +433,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
 
     it('MCP get_entity_chart returns what the gates allow, and records what left', async () => {
       await configure(k);
-      const before = exportRows(s).length;
+      const before = (await exportRows(s)).length;
       const r = await tool(k.profile, { entity_id: entityId, as_of: AS_OF });
       if (!k.chart) {
         expect(r.isError).toBe(true);
@@ -441,7 +441,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
         expect(r.rpc.raw).not.toContain(marks.midnight.date);
         expect(r.rpc.raw).not.toContain(marks.sunset.date);
         expect(r.rpc.raw).not.toContain(FOOTER);
-        expect(exportRows(s)).toHaveLength(before);
+        expect(await exportRows(s)).toHaveLength(before);
         return;
       }
       expect(r.isError).toBe(false);
@@ -454,7 +454,7 @@ describe.each(['midnight', 'sunset'] as const)('day_begins: %s', (day) => {
       expect(h?.text?.endsWith(FOOTER)).toBe(true);
       // The raw reply carries no date the gate left out (the JSON escapes nothing of these plain lines).
       for (const m of expected(day, k).absent) expect(r.rpc.raw).not.toContain(m);
-      const rows = exportRows(s);
+      const rows = await exportRows(s);
       expect(rows).toHaveLength(before + 1);
       expect(JSON.parse(rows.at(-1)?.entity_ids ?? '[]')).toEqual([entityId]);
     });

@@ -385,14 +385,14 @@ describe.each(CASES)('the chart, profile: $name', (k) => {
 
   it('MCP get_entity_chart returns what the gate allows, and records what left; the entity reads never carry the spelling', async () => {
     await configure(k);
-    const before = exportRows(s).length;
+    const before = (await exportRows(s)).length;
     const r = await tool(k.profile, 'get_entity_chart', { entity_id: entityId, as_of: AS_OF });
     if (!k.chart) {
       expect(r.isError).toBe(true);
       expect(parse<{ error: string }>(r.text).error).toBe('UNAVAILABLE');
       for (const m of [...PRESENT, ...SECRET]) expect(r.rpc.raw).not.toContain(m);
       expect(r.rpc.raw).not.toContain(FOOTER);
-      expect(exportRows(s)).toHaveLength(before);
+      expect(await exportRows(s)).toHaveLength(before);
     } else {
       expect(r.isError).toBe(false);
       const out = parse<{ charts: { provider_id: string; status?: string; text?: string }[] }>(
@@ -404,7 +404,7 @@ describe.each(CASES)('the chart, profile: $name', (k) => {
       expect(f?.text?.endsWith(FOOTER)).toBe(true);
       expect(r.text).not.toMatch(FIELD);
       for (const m of SECRET) expect(r.rpc.raw, m).not.toContain(m);
-      const rows = exportRows(s);
+      const rows = await exportRows(s);
       expect(rows).toHaveLength(before + 1);
       expect(JSON.parse(rows.at(-1)?.entity_ids ?? '[]')).toEqual([entityId]);
     }

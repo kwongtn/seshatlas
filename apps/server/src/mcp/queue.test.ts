@@ -98,7 +98,7 @@ describe('the queue item', () => {
       horizon: { kind: 'absolute', from: '2026-11-05', to: '2026-11-20' },
     });
     // Nothing exists yet: the preview is not a record.
-    expect(countOf(srv, 'predictions')).toBe(0);
+    expect(await countOf(srv, 'predictions')).toBe(0);
   });
 
   it('warns about a trailer that did not parse (text kept) and about a text with no trailer', async () => {
@@ -250,7 +250,7 @@ describe('accepting with an edit, and rejecting', () => {
     expect(res.predictions.map((p) => [p.text, p.check_in_at])).toEqual(
       shown.predictions.map((p) => [p.text, p.check_in_at]),
     );
-    const row = interpretationRow(srv, id);
+    const row = await interpretationRow(srv, id);
     expect(row).toMatchObject({
       status: 'accepted',
       body_markdown: 'My own wording, after editing.',
@@ -278,7 +278,7 @@ describe('accepting with an edit, and rejecting', () => {
       (await owner.post(`/api/interpretations/${again.id}/accept`, { status: 'accepted', x: 1 }))
         .status,
     ).toBe(422);
-    expect(interpretationRow(srv, again.id).status).toBe('pending');
+    expect((await interpretationRow(srv, again.id)).status).toBe('pending');
     await owner.ok(owner.post(`/api/interpretations/${again.id}/reject`, {}));
   });
 
@@ -297,14 +297,14 @@ describe('accepting with an edit, and rejecting', () => {
       owner.post(`/api/interpretations/${id}/reject`, {}),
     );
     expect(res.status).toBe('rejected');
-    const row = interpretationRow(srv, id);
+    const row = await interpretationRow(srv, id);
     expect(row).toMatchObject({
       status: 'rejected',
       status_changed_at: res.status_changed_at,
       body_markdown: 'Not for me.',
     });
     expect(row.status_changed_at).toMatch(/^2026-10-31T/);
-    expect(countOf(srv, 'predictions WHERE reading_id = ?', r)).toBe(0);
+    expect(await countOf(srv, 'predictions WHERE reading_id = ?', r)).toBe(0);
     expect((await queue('?limit=100')).items.map((i) => i.id)).not.toContain(id);
     const audit = await owner.ok<{
       items: { target_id: string; details: Record<string, unknown> }[];
@@ -326,7 +326,7 @@ describe('a trashed reading', () => {
     expect(await badge()).toBe(before - 1);
     expect((await owner.post(`/api/interpretations/${id}/accept`, {})).status).toBe(404);
     expect((await owner.post(`/api/interpretations/${id}/reject`, {})).status).toBe(404);
-    expect(interpretationRow(srv, id).status).toBe('pending');
+    expect((await interpretationRow(srv, id)).status).toBe('pending');
     // The app cannot add to it either.
     const add = await addPending(srv, appA.token, r, 'Into the trash.');
     expect(add.isError).toBe(true);
@@ -380,14 +380,14 @@ describe('mirror round trip', () => {
         'SELECT id, status, channel, author, status_changed_at, reading_revision, body_markdown FROM interpretations WHERE reading_id = ? ORDER BY id',
         r,
       );
-    const before = rows(srv);
+    const before = await rows(srv);
 
     const exported = await owner.ok<{ path: string }>(owner.post('/api/mirror/export', {}));
     const t = await testServer();
     try {
       await importMirror(t.ctx, join(srv.dir, exported.path));
       await t.client.setup();
-      const after = rows(t);
+      const after = await rows(t);
       expect(after).toEqual(before); // status, channel, author.client_id, time of decision, revision, text
       expect(Object.fromEntries(after.map((x) => [x.id, x.status]))).toEqual({
         [pending]: 'pending',

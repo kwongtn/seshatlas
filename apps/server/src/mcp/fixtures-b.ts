@@ -1,11 +1,10 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
 // Fixtures for the privacy, P10, record and queue tests: a journal full of canary names, an email and a
 // phone number, and small helpers to read what a connected app receives.
 import { type EntityView, newId, type ReadingDetail } from '@seshatlas/core';
 import { interpretations } from '../db/schema.js';
-import { sqliteClient } from '../db/sqlite.js';
 import type { TestClient, TestServer } from '../test/harness.js';
 import { threeCard } from '../test/harness.js';
+import { rowsOf } from '../test/raw.js';
 import { ALL_SCOPES, callTool, localToken, newEntity, pasteBack, withTrailer } from './testing.js';
 
 export const EMAIL = 'alexandra.quill@example.org';
@@ -273,13 +272,11 @@ export interface InterpretationRow {
   export_record_id: string | null;
   invented_cards: string | null;
 }
-export const interpretationRow = (srv: TestServer, id: string) =>
-  sqliteClient(srv.ctx.db)
-    .prepare('SELECT * FROM interpretations WHERE id = ?')
-    .get(id) as InterpretationRow;
-export const countOf = (srv: TestServer, sql: string, ...args: unknown[]) =>
+export const interpretationRow = async (srv: TestServer, id: string) =>
   (
-    sqliteClient(srv.ctx.db)
-      .prepare(`SELECT count(*) AS n FROM ${sql}`)
-      .get(...args) as { n: number }
-  ).n;
+    await rowsOf<InterpretationRow>(srv.ctx.db, 'SELECT * FROM interpretations WHERE id = ?', id)
+  )[0] as InterpretationRow;
+export const countOf = async (srv: TestServer, from: string, ...args: unknown[]) =>
+  Number(
+    (await rowsOf<{ n: number }>(srv.ctx.db, `SELECT count(*) AS n FROM ${from}`, ...args))[0]?.n,
+  );

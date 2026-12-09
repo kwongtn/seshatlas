@@ -395,10 +395,10 @@ async function runRecipe(
   const subst = substitutions();
   let i = 0;
   for (const rq of requests(ctxOf(w.B, w.A))) {
-    const before = digest(w.srv);
+    const before = await digest(w.srv);
     const g = await rolledBack(w.srv, true, async () => {
       const got = await send(attackerToken, rq.method, rq.params);
-      const after = digest(w.srv);
+      const after = await digest(w.srv);
       const changed = changedOutside(before, after);
       if (changed.length)
         fail('mutated', 'attack', `a row changed or appeared: ${changed.slice(0, 3).join(' | ')}`);
@@ -594,7 +594,7 @@ describe('what a filter reveals', () => {
 
 describe('what B writes', () => {
   it("leaves A's rows and every other table as they were, and records only B's own calls", async () => {
-    const before = digest(w.srv);
+    const before = await digest(w.srv);
     const interpBefore = rows(before, 'interpretations');
     // every attack of every recipe, for both kinds of token
     let calls = 0;
@@ -612,7 +612,7 @@ describe('what B writes', () => {
       }
     }
     expect(calls).toBeGreaterThan(40);
-    const after = digest(w.srv);
+    const after = await digest(w.srv);
     // 1. nothing outside the tables a call writes by being made
     expect(changedOutside(before, after), 'a table outside the call records changed').toEqual([]);
     // 2. P10: not one interpretation was written, nothing of A's was touched
@@ -643,13 +643,13 @@ describe('what B writes', () => {
   });
 
   it("writes B's own pending interpretation when B names B's own reading (the write path is alive)", async () => {
-    const before = rows(digest(w.srv), 'interpretations').length;
+    const before = rows(await digest(w.srv), 'interpretations').length;
     const g = await rolledBack(w.srv, true, async () => {
       const got = await send(strong.B, 'tools/call', {
         name: 'add_interpretation',
         arguments: { reading_id: w.B.ids.reading, body_markdown: REPORT_TEXT, author: AUTHOR },
       });
-      const now = rows(digest(w.srv), 'interpretations').length;
+      const now = rows(await digest(w.srv), 'interpretations').length;
       return { got, added: now - before };
     });
     expect(g.got.refused, JSON.stringify(g.got.refused)).toBeNull();

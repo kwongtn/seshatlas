@@ -41,7 +41,7 @@ describe('a destructive request with the RIGHT confirmation, outside any savepoi
   ])(
     'B cannot purge the %s of A: the same 404 as an unknown id, and nothing changes',
     async (_k, path, body) => {
-      const before = digest(w.srv);
+      const before = await digest(w.srv);
       const mine = await w.B.client.post(path(w.A), body(w.A));
       const unknown = await w.B.client.post(
         path(w.A).replace(/[0-9a-f-]{36}/, '018f0000-0000-7000-8000-00000000dead'),
@@ -50,7 +50,7 @@ describe('a destructive request with the RIGHT confirmation, outside any savepoi
       expect(mine.status).toBe(404);
       expect(unknown.status).toBe(404);
       expect(await code(mine)).toBe(await code(unknown));
-      const d = diff(before, digest(w.srv));
+      const d = diff(before, await digest(w.srv));
       expect([...d.lost, ...d.added]).toEqual([]);
       // the owner is not refused the object: its own wrong confirmation reaches the confirmation check (so the id above is real)
       const owner = await w.A.client.post(path(w.A), { ...body(w.A), confirm: 'nope' });
@@ -65,7 +65,7 @@ describe("ids of the other account inside a request that names only B's own obje
       w.A.client.get(`/api/readings/${w.A.ids.reading}`),
     );
     const aPlacement = a.placements[0]?.id as string;
-    const before = digest(w.srv);
+    const before = await digest(w.srv);
     const res = await w.B.client.post(
       '/api/readings',
       threeCard({
@@ -84,7 +84,10 @@ describe("ids of the other account inside a request that names only B's own obje
     // to learn that it exists is not a practical oracle (security review MU6-?).
     expect(res.status).toBe(422);
     expect(await code(res)).toBe('REFERENCE_INVALID');
-    expect([...diff(before, digest(w.srv)).lost, ...diff(before, digest(w.srv)).added]).toEqual([]);
+    expect([
+      ...diff(before, await digest(w.srv)).lost,
+      ...diff(before, await digest(w.srv)).added,
+    ]).toEqual([]);
   });
 
   it("PATCH with a placement id of A on B's reading answers what an unknown placement id answers", async () => {

@@ -121,7 +121,7 @@ describe('K: redirect URIs that try to pass for a registered loopback address', 
     const client_id = await regAt(s, REGISTERED);
     const res = await ask(s, client_id, uri);
     await expectErrorPage(res, 400, ['evil', '7000', '127.0.0.1']);
-    expect(dbAll(s, 'SELECT id FROM oauth_requests')).toEqual([]);
+    expect(await dbAll(s, 'SELECT id FROM oauth_requests')).toEqual([]);
   });
 
   it('only the port moves, and the port is any valid one', async () => {
@@ -155,7 +155,7 @@ describe('K: redirect URIs that try to pass for a registered loopback address', 
       'http://127.0.0.1:7000/cb;x=1',
     ]);
     for (const uri of HOSTILE) {
-      resetOAuth(s); // ten registrations an hour is the limiter's business, not this test's
+      await resetOAuth(s); // ten registrations an hour is the limiter's business, not this test's
       const res = await register(s.app, { redirect_uris: [uri] });
       if (valid.has(uri)) expect(res.status, uri).toBe(201);
       else expect(res.status, uri).toBe(400);
@@ -242,7 +242,9 @@ describe('K: redirect URIs that try to pass for a registered loopback address', 
     const one = await regAt(s, REGISTERED);
     const res = await authorize(s.app, { client_id: one, challenge: pkce().challenge });
     expect(res.status).toBe(302);
-    const row = dbAll<{ redirect_uri: string }>(s, 'SELECT redirect_uri FROM oauth_requests')[0];
+    const row = (
+      await dbAll<{ redirect_uri: string }>(s, 'SELECT redirect_uri FROM oauth_requests')
+    )[0];
     expect(row?.redirect_uri).toBe(REGISTERED);
     const two = (
       (await (
@@ -386,9 +388,9 @@ describe('K: what a consent answer can grant', () => {
       ).status,
     ).toBe(422);
     // nothing was consumed by any of that: the request is still open and a clean answer works once
-    expect(codes()).toEqual([]);
+    expect(await codes()).toEqual([]);
     expect((await send(rid, { scopes: ['readings:read'] })).status).toBe(200);
-    expect(codes().map((c) => c.scopes)).toEqual(['["readings:read"]']);
+    expect((await codes()).map((c) => c.scopes)).toEqual(['["readings:read"]']);
     expect((await send(rid, { scopes: ['readings:read'] })).status).toBe(409);
   });
 
@@ -396,9 +398,10 @@ describe('K: what a consent answer can grant', () => {
     const { id, rid } = await open('context:read');
     const res = await send(rid, { scopes: ['context:read', 'context:read', 'context:read'] });
     expect(res.status).toBe(200);
-    expect(codes().map((c) => c.scopes)).toEqual(['["context:read"]']);
+    expect((await codes()).map((c) => c.scopes)).toEqual(['["context:read"]']);
     expect(
-      dbAll<{ scopes: string }>(s, 'SELECT scopes FROM oauth_clients WHERE id = ?', id)[0]?.scopes,
+      (await dbAll<{ scopes: string }>(s, 'SELECT scopes FROM oauth_clients WHERE id = ?', id))[0]
+        ?.scopes,
     ).toBe('["context:read"]');
   });
 
@@ -406,9 +409,11 @@ describe('K: what a consent answer can grant', () => {
     const { rid } = await open('context:read');
     const res = await send(rid, { scopes: ['context:read', 'interpretations:write'] });
     expect(res.status).toBe(200);
-    const ev = dbAll<{ details: string }>(
-      s,
-      "SELECT details FROM audit_events WHERE action = 'oauth.client_approved' ORDER BY rowid DESC",
+    const ev = (
+      await dbAll<{ details: string }>(
+        s,
+        "SELECT details FROM audit_events WHERE action = 'oauth.client_approved' ORDER BY rowid DESC",
+      )
     )[0];
     const d = JSON.parse(ev?.details ?? '{}');
     expect(d.added_by_owner).toEqual(['interpretations:write']);
@@ -441,16 +446,16 @@ describe('K: what a consent answer can grant', () => {
     const code = new URL(out.redirect_to).searchParams.get('code') as string;
     const tok = await exchange(s.app, { client_id: id, code, verifier });
     expect(((await tok.json()) as { scope: string }).scope).toBe('readings:read');
-    const events = dbAll<{ details: string | null }>(s, 'SELECT details FROM audit_events');
+    const events = await dbAll<{ details: string | null }>(s, 'SELECT details FROM audit_events');
     const left = events
       .map((e) => (e.details ? JSON.parse(e.details) : {}))
       .findLast((d) => d.left_out_by_owner);
     expect(left.left_out_by_owner).toEqual(['entities:read_sensitive', 'interpretations:write']);
-    const everything = JSON.stringify(dbAll(s, 'SELECT * FROM audit_events'));
+    const everything = JSON.stringify(await dbAll(s, 'SELECT * FROM audit_events'));
     for (const secret of [SECRET_STATE, code, verifier, challenge, REDIRECT])
       expect(everything, secret).not.toContain(secret);
     // the plain code is in no table at all (only its hash)
-    expect(tablesHolding(s, code)).toEqual([]);
+    expect(await tablesHolding(s, code)).toEqual([]);
   });
 
   it('a request that the owner revoked the app under, or that expired, cannot be approved', async () => {
@@ -461,7 +466,7 @@ describe('K: what a consent answer can grant', () => {
     const fresh = await open('context:read');
     s.advance(11 * 60_000);
     expect((await send(fresh.rid, { scopes: ['context:read'] })).status).toBe(409);
-    expect(codes()).toHaveLength(1); // only the one approval above
+    expect(await codes()).toHaveLength(1); // only the one approval above
   });
 
   it('refuses the decision without the CSRF token or from a foreign origin', async () => {
@@ -482,7 +487,7 @@ describe('K: what a consent answer can grant', () => {
         })
       ).status,
     ).toBe(403);
-    expect(codes()).toEqual([]);
+    expect(await codes()).toEqual([]);
   });
 });
 
@@ -516,7 +521,7 @@ describe('K: the scope parameter of an authorization request', () => {
       expect(to.origin + to.pathname).toBe(REDIRECT);
       expect(to.searchParams.get('error'), JSON.stringify(scope)).toBe('invalid_scope');
     }
-    expect(dbAll(s, 'SELECT id FROM oauth_requests')).toEqual([]);
+    expect(await dbAll(s, 'SELECT id FROM oauth_requests')).toEqual([]);
     // spaces, repeated or padded, are the separator and nothing more
     const ok = await authorize(s.app, {
       client_id,
@@ -525,9 +530,9 @@ describe('K: the scope parameter of an authorization request', () => {
       scope: '  readings:read   readings:read context:read ',
     });
     expect(ok.status).toBe(302);
-    expect(dbAll<{ scopes: string }>(s, 'SELECT scopes FROM oauth_requests')[0]?.scopes).toBe(
-      '["readings:read","context:read"]',
-    );
+    expect(
+      (await dbAll<{ scopes: string }>(s, 'SELECT scopes FROM oauth_requests'))[0]?.scopes,
+    ).toBe('["readings:read","context:read"]');
   });
 });
 
@@ -539,10 +544,10 @@ describe('K: provenance is a coarse hint, taken only from an address the server 
       'x-real-ip': '203.0.113.78',
       forwarded: 'for=203.0.113.79',
     });
-    expect(dbAll(s, 'SELECT registered_from FROM oauth_clients')).toEqual([
+    expect(await dbAll(s, 'SELECT registered_from FROM oauth_clients')).toEqual([
       { registered_from: null },
     ]);
-    expect(tablesHolding(s, '203.0.113')).toEqual([]);
+    expect(await tablesHolding(s, '203.0.113')).toEqual([]);
   });
 
   it("behind one trusted proxy only the last entry counts; earlier ones are the client's own", async () => {
@@ -551,13 +556,15 @@ describe('K: provenance is a coarse hint, taken only from an address the server 
     await regAt(s, REDIRECT, { 'x-forwarded-for': '203.0.113.77, <script>alert(1)</script>' });
     await regAt(s, REDIRECT, { 'x-forwarded-for': `203.0.113.77,${' '.repeat(20)}` });
     expect(
-      dbAll<{ registered_from: string | null }>(
-        s,
-        'SELECT registered_from FROM oauth_clients ORDER BY rowid',
+      (
+        await dbAll<{ registered_from: string | null }>(
+          s,
+          'SELECT registered_from FROM oauth_clients ORDER BY rowid',
+        )
       ).map((r) => r.registered_from),
     ).toEqual(['203.0.113.0/24', null, null]); // an empty last entry is no address: the peer's, which a test has not
-    expect(tablesHolding(s, '203.0.113.77')).toEqual([]);
-    expect(tablesHolding(s, '<script>')).toEqual([]);
+    expect(await tablesHolding(s, '203.0.113.77')).toEqual([]);
+    expect(await tablesHolding(s, '<script>')).toEqual([]);
   });
 
   it('is never a full address, whatever shape the address has', () => {
@@ -684,9 +691,9 @@ describe('K: answering a permission request', () => {
   }
   const grant = (id: string, body?: unknown, sent: { noCsrf?: boolean } = {}) =>
     s.client.post(`/api/permission-requests/${id}/grant`, body, sent);
-  const held = (id: string) =>
+  const held = async (id: string) =>
     JSON.parse(
-      dbAll<{ scopes: string }>(s, 'SELECT scopes FROM oauth_clients WHERE id = ?', id)[0]
+      (await dbAll<{ scopes: string }>(s, 'SELECT scopes FROM oauth_clients WHERE id = ?', id))[0]
         ?.scopes ?? '[]',
     );
 
@@ -703,20 +710,24 @@ describe('K: answering a permission request', () => {
       { extra: 1 },
     ])
       expect((await grant(a.id, bad)).status, JSON.stringify(bad)).toBe(422);
-    expect(held(a.t.id)).toEqual(['packs:read']);
+    expect(await held(a.t.id)).toEqual(['packs:read']);
     // no list: the ordinary part of what it needed
     expect((await grant(a.id, {})).status).toBe(200);
-    expect(held(a.t.id).sort()).toEqual(['context:read', 'packs:read']);
+    expect((await held(a.t.id)).sort()).toEqual(['context:read', 'packs:read']);
     // a request that is only powerful, with no list: nothing is given, and it says why
     const b = await refused(['packs:read', 'context:read'], 'get_entity_chart');
     expect(b.scopes).toEqual(['entities:read_sensitive']);
     const none = await grant(b.id, {});
     expect(none.status).toBe(422);
     expect(JSON.stringify(await none.json())).toContain('HIGH_RISK_MUST_BE_NAMED');
-    expect(held(b.t.id).sort()).toEqual(['context:read', 'packs:read']);
+    expect((await held(b.t.id)).sort()).toEqual(['context:read', 'packs:read']);
     // named, it is given and the others stay
     expect((await grant(b.id, { scopes: ['entities:read_sensitive'] })).status).toBe(200);
-    expect(held(b.t.id).sort()).toEqual(['context:read', 'entities:read_sensitive', 'packs:read']);
+    expect((await held(b.t.id)).sort()).toEqual([
+      'context:read',
+      'entities:read_sensitive',
+      'packs:read',
+    ]);
   });
 
   it('one request answers for its own app only, once, and not after it ended', async () => {
@@ -724,19 +735,19 @@ describe('K: answering a permission request', () => {
     const b = await refused();
     // another app's request id never changes this app
     expect((await grant(a.id, { scopes: ['readings:read'] })).status).toBe(200);
-    expect(held(a.t.id).sort()).toEqual(['packs:read', 'readings:read']);
-    expect(held(b.t.id)).toEqual(['packs:read']);
+    expect((await held(a.t.id)).sort()).toEqual(['packs:read', 'readings:read']);
+    expect(await held(b.t.id)).toEqual(['packs:read']);
     // a replay of the same answer, a double click
     expect((await grant(a.id, { scopes: ['readings:read'] })).status).toBe(409);
     expect((await grant(a.id, { scopes: ['interpretations:write'] })).status).toBe(409);
-    expect(held(a.t.id).sort()).toEqual(['packs:read', 'readings:read']);
+    expect((await held(a.t.id)).sort()).toEqual(['packs:read', 'readings:read']);
     // an unknown id, and an id of a request that expired after 7 days
     expect(
       (await grant('01a1915b-e080-7257-b9b2-4b8f561d0001', { scopes: ['readings:read'] })).status,
     ).toBe(404);
     tick(s, 7 * 86_400_000 + 1000);
     expect((await grant(b.id, { scopes: ['readings:read'] })).status).toBe(404);
-    expect(held(b.t.id)).toEqual(['packs:read']);
+    expect(await held(b.t.id)).toEqual(['packs:read']);
   });
 
   it('a request of an app the owner revoked or deleted cannot be answered, denied requests can be changed', async () => {
@@ -782,15 +793,17 @@ describe('K: answering a permission request', () => {
       body: JSON.stringify({ scopes: ['readings:read'] }),
     });
     expect(bearer.status).toBe(401);
-    expect(held(a.t.id)).toEqual(['packs:read']);
+    expect(await held(a.t.id)).toEqual(['packs:read']);
   });
 
   it('the audit event has scope names and the request id, nothing a client chose', async () => {
     const a = await refused();
     await s.client.ok(grant(a.id, { scopes: ['readings:read', 'stats:read'] }));
-    const ev = dbAll<{ details: string }>(
-      s,
-      "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC",
+    const ev = (
+      await dbAll<{ details: string }>(
+        s,
+        "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC",
+      )
     )[0];
     expect(JSON.parse(ev?.details ?? '{}')).toEqual({
       request_id: a.id,
@@ -806,11 +819,11 @@ describe('K9: an app that keeps asking does not grow the table without end', () 
     const s = await server();
     const client_id = await regAt(s, REDIRECT);
     for (let i = 0; i < 40; i++) await ask(s, client_id, REDIRECT);
-    expect(dbAll(s, 'SELECT id FROM oauth_requests')).toHaveLength(40);
+    expect(await dbAll(s, 'SELECT id FROM oauth_requests')).toHaveLength(40);
     s.advance(10 * 60_000 + 60 * 60_000 + 1000); // ended, and an hour past
     const rid = requestId(await ask(s, client_id, REDIRECT));
-    expect(dbAll<{ id: string }>(s, 'SELECT id FROM oauth_requests').map((r) => r.id)).toEqual([
-      rid,
-    ]);
+    expect(
+      (await dbAll<{ id: string }>(s, 'SELECT id FROM oauth_requests')).map((r) => r.id),
+    ).toEqual([rid]);
   });
 });

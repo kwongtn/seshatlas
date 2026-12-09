@@ -156,10 +156,12 @@ class Provider implements OAuthClientProvider {
     const view = await owner.ok<{ client_status: string; first_time: boolean }>(
       owner.get(`/api/oauth/requests/${id}`),
     );
-    const row = dbAll<{ status: string }>(
-      srv,
-      'SELECT status FROM oauth_clients WHERE id = ?',
-      this.info?.client_id,
+    const row = (
+      await dbAll<{ status: string }>(
+        srv,
+        'SELECT status FROM oauth_clients WHERE id = ?',
+        this.info?.client_id,
+      )
     )[0];
     this.approvals.push({
       client_status: view.client_status,
@@ -239,8 +241,13 @@ describe('official client SDK against the app', () => {
     ]);
     const clientId = p.info?.client_id as string;
     expect(
-      dbAll<{ status: string }>(srv, 'SELECT status FROM oauth_clients WHERE id = ?', clientId)[0]
-        ?.status,
+      (
+        await dbAll<{ status: string }>(
+          srv,
+          'SELECT status FROM oauth_clients WHERE id = ?',
+          clientId,
+        )
+      )[0]?.status,
     ).toBe('approved');
 
     // PKCE S256 on the authorize URL, and the state came back.
@@ -292,7 +299,7 @@ describe('official client SDK against the app', () => {
     expect(p.stored?.refresh_token).not.toBe(before?.refresh_token);
     expect(p.authorizeUrls).toHaveLength(1); // no second consent: the SDK refreshed silently
 
-    const refresh = tokenRows().filter((r) => r.kind === 'refresh');
+    const refresh = (await tokenRows()).filter((r) => r.kind === 'refresh');
     expect(refresh).toHaveLength(2);
     expect(refresh[0]?.used_ms).not.toBeNull(); // the old one is spent
     expect(refresh[1]?.used_ms).toBeNull();
@@ -348,7 +355,7 @@ describe('official client SDK against the app', () => {
       { status: 400, error: 'invalid_redirect_uri' },
     ]);
     expect(p.authorizeUrls).toHaveLength(0);
-    expect(dbAll(srv, 'SELECT id FROM oauth_clients')).toHaveLength(0);
+    expect(await dbAll(srv, 'SELECT id FROM oauth_clients')).toHaveLength(0);
     expect(p.stored).toBeUndefined();
   });
 
@@ -360,7 +367,7 @@ describe('official client SDK against the app', () => {
 
     expect((p.authorizeUrls[0] as URL).searchParams.get('resource')).toBe(RESOURCE);
     expect(calls(p, '/oauth/token')[0]?.body?.resource).toBe(RESOURCE);
-    const rows = tokenRows();
+    const rows = await tokenRows();
     expect(rows.map((r) => r.kind)).toEqual(['access', 'refresh']);
     expect(rows.every((r) => r.resource === RESOURCE)).toBe(true);
   });

@@ -1,11 +1,11 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
 // Helpers for tests that walk the OAuth flow the way a connector does: register, authorize in a
 // browser (the owner's session decides), exchange the code. Not imported by the server.
 import { createHash, randomBytes } from 'node:crypto';
+import { sql } from 'drizzle-orm';
 import type { Hono } from 'hono';
 import { expect } from 'vitest';
-import { sqliteClient } from '../db/sqlite.js';
 import type { TestClient, TestServer } from '../test/harness.js';
+import { rowsOf } from '../test/raw.js';
 import { oauthState } from './issuer.js';
 import { SlidingWindow } from './ratelimit.js';
 
@@ -224,37 +224,38 @@ export function redirectParams(res: Response): URL {
 }
 
 /** Forget every OAuth client (requests, grants, codes and tokens go with them) and the limiter counters. */
-export function resetOAuth(srv: TestServer): void {
-  sqliteClient(srv.ctx.db).prepare('DELETE FROM oauth_clients').run();
+export async function resetOAuth(srv: TestServer): Promise<void> {
+  await srv.ctx.db.rawExec(sql`DELETE FROM oauth_clients`);
   const s = oauthState(srv.ctx);
   s.register = new SlidingWindow();
   s.token = new SlidingWindow();
   s.mcp = new SlidingWindow();
 }
 
-export function dbAll<T = Record<string, unknown>>(
+/** The rows of a raw SELECT (`?` placeholders; write it so that it runs on both backends). */
+export const dbAll = <T = Record<string, unknown>>(
   srv: TestServer,
-  sql: string,
+  text: string,
   ...args: unknown[]
-): T[] {
-  return sqliteClient(srv.ctx.db)
-    .prepare(sql)
-    .all(...args) as T[];
-}
+): Promise<T[]> => rowsOf<T>(srv.ctx.db, text, ...args);
 
 /** Names of the tables with a column value that contains `needle`. */
-export function tablesHolding(srv: TestServer, needle: string): string[] {
-  const names = dbAll<{ name: string }>(
+export async function tablesHolding(srv: TestServer, needle: string): Promise<string[]> {
+  const names = await dbAll<{ name: string }>(
     srv,
-    `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
+    srv.ctx.db.kind === 'sqlite'
+      ? `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`
+      : `SELECT table_name AS name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`,
   );
-  return names
-    .filter(({ name }) =>
-      dbAll(srv, `SELECT * FROM "${name}"`).some((r) =>
+  const held: string[] = [];
+  for (const { name } of names)
+    if (
+      (await dbAll(srv, `SELECT * FROM "${name}"`)).some((r) =>
         Object.values(r).some((v) => String(v).includes(needle)),
-      ),
+      )
     )
-    .map((t) => t.name);
+      held.push(name);
+  return held;
 }
 
 export interface CodeGrant {

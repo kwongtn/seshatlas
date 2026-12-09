@@ -1,10 +1,9 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
 // Helpers for MCP tests: call /mcp the way a client does and parse JSON or SSE replies.
 import { createHash } from 'node:crypto';
 import { type EntityView, GRANTABLE_SCOPES, type ReadingDetail } from '@seshatlas/core';
 import type { Hono } from 'hono';
-import { sqliteClient } from '../db/sqlite.js';
 import { type TestClient, type TestServer, threeCard } from '../test/harness.js';
+import { rowsOf as rawRowsOf } from '../test/raw.js';
 
 export const HEADERS = {
   'content-type': 'application/json',
@@ -115,15 +114,12 @@ export function bundleHashOf(text: string): string {
   return m[1];
 }
 
-export function rowsOf<T = Record<string, unknown>>(
+/** The rows of a raw SELECT (`?` placeholders; write it so that it runs on both backends). */
+export const rowsOf = <T = Record<string, unknown>>(
   srv: TestServer,
-  sql: string,
+  text: string,
   ...args: unknown[]
-): T[] {
-  return sqliteClient(srv.ctx.db)
-    .prepare(sql)
-    .all(...args) as T[];
-}
+): Promise<T[]> => rawRowsOf<T>(srv.ctx.db, text, ...args);
 
 export interface ExportRow {
   id: string;
@@ -138,7 +134,7 @@ export interface ExportRow {
   prompt_ref: string | null;
 }
 export const exportRows = (srv: TestServer) =>
-  rowsOf<ExportRow>(srv, 'SELECT * FROM export_records ORDER BY rowid');
+  rowsOf<ExportRow>(srv, 'SELECT * FROM export_records ORDER BY id'); // ids are UUIDv7: creation order
 
 export interface AuditRow {
   id: string;
@@ -149,11 +145,7 @@ export interface AuditRow {
   details: string;
 }
 export const auditRows = (srv: TestServer, actor = 'mcp:') =>
-  rowsOf<AuditRow>(
-    srv,
-    'SELECT * FROM audit_events WHERE actor LIKE ? ORDER BY rowid',
-    `${actor}%`,
-  );
+  rowsOf<AuditRow>(srv, 'SELECT * FROM audit_events WHERE actor LIKE ? ORDER BY id', `${actor}%`);
 
 /** One request in the 2026-07-28 shape: no handshake, the protocol version rides in `_meta` and headers. */
 export async function modernRpc(
