@@ -217,8 +217,15 @@ async function liveEntityNames(db: Exec, ids: readonly string[]): Promise<string
   });
 }
 
-/** Rewrites the reading's FTS row. P10: only accepted, non-deleted interpretation bodies. */
+/**
+ * Rewrites the reading's FTS row. P10: only accepted, non-deleted interpretation bodies. One transaction (a savepoint
+ * under a caller's): the DELETE and the INSERT of two reindexes of one reading must not interleave (one rowid).
+ */
 export async function reindexReading(app: AppContext, db: Exec, readingId: string): Promise<void> {
+  await db.tx(async (tx) => reindexReadingRow(app, tx, readingId));
+}
+
+async function reindexReadingRow(app: AppContext, db: Exec, readingId: string): Promise<void> {
   const row = await readingRow(db, readingId);
   if (!row) return;
   await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`);
