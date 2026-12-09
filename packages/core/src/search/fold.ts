@@ -5,10 +5,11 @@
 // engine of the same Unicode version (Node 24 ships Unicode 17). A character an older engine does not know yet may
 // fold differently there; a reindex after an engine upgrade makes stored docs agree again.
 
+import { wellFormed } from './well-formed.js';
+
 /** At most this many query tokens count; the rest of the query is ignored (as FTS5 search did, ADR-0008). */
 export const MAX_SEARCH_TOKENS = 16;
 
-const LONE_SURROGATE = /\p{Cs}/gu;
 // Dropped after NFKD: default-ignorable characters (zero-width space and joiners, soft hyphen, BOM, variation selectors,
 // bidi controls), control characters other than whitespace (NUL among them, which PostgreSQL text rejects), and the
 // accents: nonspacing marks of the Inherited script (the combining diacritics of Latin, Greek and Cyrillic, the Arabic
@@ -52,8 +53,7 @@ const LETTERS = new RegExp(`[${Object.keys(LETTER).join('')}]`, 'g');
  * Idempotent.
  */
 export function foldForSearch(text: string): string {
-  return text
-    .replace(LONE_SURROGATE, '\uFFFD')
+  return wellFormed(text)
     .normalize('NFKD')
     .replace(DROP, '')
     .toUpperCase()
