@@ -116,11 +116,7 @@ const busy = (code: string, detail: string, retryAfterS: number): AppError => {
  * the wall date, so a range on that text counts the day exactly while the zone is constant.
  * shortcut: a scan on `audit_events` by user and action (the table has no index for them); add one by the schema lock only if it grows.
  */
-async function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): Promise<void> {
-  const { per_user: q } = app.config.compute;
-  const running = jobs.running(userId);
-  if (running >= q.concurrent)
-    throw busy('PER_USER_CONCURRENT', 'You already have a search running', RETRY_S);
+async function usedToday(app: AppContext, userId: string): Promise<{ now: string; used: number }> {
   const now = await userNow(app, userId);
   const today = now.slice(0, 10);
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
@@ -140,6 +136,20 @@ async function checkQuotas(app: AppContext, userId: string, jobs: RectifyJobs): 
           ),
       )
     )?.n ?? 0;
+  return { now, used };
+}
+
+/** Synchronous, so a caller that calls `jobs.start` right after it lets no other request in between (M11: no await here). */
+function checkQuotas(
+  app: AppContext,
+  userId: string,
+  jobs: RectifyJobs,
+  { now, used }: { now: string; used: number },
+): void {
+  const { per_user: q } = app.config.compute;
+  const running = jobs.running(userId);
+  if (running >= q.concurrent)
+    throw busy('PER_USER_CONCURRENT', 'You already have a search running', RETRY_S);
   if (used + running >= q.jobs_per_day) {
     const [h = 0, m = 0, s = 0] = now.slice(11, 19).split(':').map(Number);
     throw busy(
@@ -347,7 +357,7 @@ export const deriveHandlers = {
     const pack = await packOf(app, userId, row);
     const soft = softPart(pack, row, body);
     const jobs = jobsOf(app);
-    await checkQuotas(app, userId, jobs);
+    checkQuotas(app, userId, jobs, await usedToday(app, userId));
     const estimate = await prepared(() =>
       serverEstimate({
         settings: countedSettings(row, soft.technique_ids),
@@ -375,7 +385,7 @@ export const deriveHandlers = {
       }),
     );
     // The awaits above let a second request of this person past the first check: take the count again, with no await before `start`.
-    await checkQuotas(app, userId, jobs);
+    checkQuotas(app, userId, jobs, await usedToday(app, userId));
     const { rec, finished } = jobs.start({ userId, caseId: row.id, input, estimate });
     const settled = finished.then(async (r) => await settle(app, row, body.stage, r));
     if (estimate.point_ms < ESTIMATE_THRESHOLDS.server_inline_ms) {

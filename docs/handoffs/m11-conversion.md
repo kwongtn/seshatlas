@@ -88,7 +88,32 @@ never from completion; a sequential `for...of` for writes and for anything whose
   `$client` collided with the facade's `BEGIN IMMEDIATE` ("cannot start a transaction within a transaction", 105 of 419
   tests failed with 500). It is now a `db.tx` whose body throws a sentinel, as contract section 11 asks: `app.request`
   runs in that async context, so the app's own transactions nest as savepoints under it, as they nested under the raw
-  savepoint before.
+  savepoint before. Known difference from production: a root statement of the handler joins that transaction, so a
+  failure the handler swallows dooms it (`TX_ABORTED` on its later statements). No route of the matrix does that today
+  (419 of 419 green after the merge of the doom rule); if one ever does, the 500 is this helper, not the route.
+- `mirror/mu6-usernames.test.ts`: the fake database handed to `freeUsername` gained `row: async () => undefined`.
+- **Main's facade tests** (`db/sqlite.test.ts`, `db/pg.test.ts`) clear `SESHATLAS_TX_STRICT` and `SESHATLAS_TX_FAIL_MS`
+  at module load: they set their hooks per test, and seven of them (bodies that await timers on purpose, the slow-report
+  tests) failed with `TX_YIELDED` under the project-wide `env` that contract section 11 asks for. Main to confirm.
+
+## 5a. Races the conversion opened, found by the suite and fixed
+
+- **`rectify/derive.ts`, `POST /api/rectify/cases/:id/derive`** (caught by `rectify/z1-review.test.ts` "holds when two
+  requests arrive together": `[200, 200]` instead of `[200, 429]`). The second quota check, meant to run "with no await
+  before `start`", read `jobs.running(userId)` and then awaited `userNow` and the audit count, so two requests both saw
+  no job running and both started one. Fix: the database half is `usedToday()` (async); `checkQuotas()` is synchronous
+  and reads the running count, so `checkQuotas(..., await usedToday(...))` is followed by `jobs.start` in one
+  synchronous stretch. Same answers and the same order of checks; green after the fix.
+
+## 5b. Test results on SQLite (strict mode, `SESHATLAS_TX_FAIL_MS=10000`)
+
+- Whole server project, once, `--maxWorkers=4`, after the merge of main 223d191: 5162 passed, 3 failed, 28 skipped
+  (286 files). The three: the derive race (5a, fixed), the `mu6-usernames` fake (5, fixed), and `rectify/derive.test.ts`
+  "answers a small search inline" (`expected inline, got job`: the search outran the inline threshold on a machine at
+  load average 20 to 100; green alone and green in the rerun). Rerun of the three files after the fixes: 34 of 34.
+- `packages/cli`: 26 of 26. `db/` (the facade's own tests): 118 passed, 24 skipped (PostgreSQL, no server).
+- A first full run at the default worker count, at load average 101, timed out in `beforeAll` hooks of a dozen files
+  (60 s each); it was stopped and is not counted. The counted run shows no `TX_HELD_TOO_LONG`, `TX_YIELDED` or `TX_ABORTED`.
 
 ## 6. P10: the MCP one-write architecture test (`mcp/architecture.test.ts`), option (a)
 
@@ -131,6 +156,8 @@ re-anchored to the formatted text with the same meaning (`interpretation-accept`
 `eq(readings.user_id, userId)` from the pending-queue lookup). `corepack pnpm mutation:user-scope` (all 16): baseline
 green with 419 tests, **16 of 16 caught**, exit 0; `interpretation-accept` is caught by 4 tests including
 `POST /api/interpretations/:id/accept`. Log: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/mutation.log`.
+That run predates the merge of main 223d191 (the doom rule); after it, `corepack pnpm mutation:user-scope
+interpretation-accept` again: baseline green with 419 tests, caught by 4 tests, exit 0 (`mutation2.log`).
 
 ## 9. Where an await now sits between statements that ran in one synchronous stretch
 
