@@ -71,16 +71,16 @@ function refusal(where: string, e: unknown): StorageUnavailableError {
 }
 
 const isOurs = (e: unknown): boolean =>
-  e instanceof StorageGuardError ||
-  e instanceof StorageUnavailableError ||
-  e instanceof MigrationError ||
-  e instanceof DbError;
+  e instanceof StorageGuardError || e instanceof StorageUnavailableError || e instanceof DbError;
 
 /**
- * What a failed boot throws: our own errors as they are, a driver error (it has a code, or is a lost connection) as a
- * refusal that names the code only, and anything else (a missing migrations folder, a bug) as it is: it holds no value.
+ * What a failed boot throws: our own errors as they are, a failed migration as an unavailable storage with its message,
+ * a driver error (it has a code, or is a lost connection) as a refusal that names the code only, and anything else (a
+ * missing migrations folder, a bug) as it is: it holds no value.
  */
 function safe(where: string, e: unknown): unknown {
+  // its message is the migration, the code and a fixed hint: safe to print as it is
+  if (e instanceof MigrationError) return new StorageUnavailableError(e.message);
   const driver = codeOf(e) !== undefined || isTransient(e);
   return isOurs(e) || !driver ? e : refusal(where, e);
 }
@@ -341,8 +341,8 @@ async function waitForMigrations(
 
 /**
  * The PostgreSQL database `d` names, ready to use: reachable, locked to this server (when `o.server`), checked, migrated.
- * Every failure is a StorageGuardError (refused, exit 78), a StorageUnavailableError (exit 1), a MigrationError or a
- * DbError, each safe to print. The lock is released when anything after it fails.
+ * Every failure is a StorageGuardError (refused, exit 78), a StorageUnavailableError (exit 1) or a DbError, each safe to
+ * print. The lock is released when anything after it fails.
  */
 export async function openPostgres(
   d: DatabaseConfig,

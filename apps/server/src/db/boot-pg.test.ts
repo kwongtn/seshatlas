@@ -17,7 +17,7 @@ import {
   ServerLock,
   waitForPg,
 } from './boot-pg.js';
-import { MigrationError, migratePg } from './migrate-pg.js';
+import { migratePg } from './migrate-pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
 import {
   MARKER_FILE,
@@ -460,7 +460,8 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     const app = await role(d, false);
     const { log } = capture();
     const refused = await openPostgres(app, paths(), log).catch((e) => e);
-    expect(refused).toBeInstanceOf(MigrationError);
+    expect(refused).toBeInstanceOf(StorageUnavailableError);
+    expect(refused.message).toMatch(/migration (?:\S+ )?failed \(42501\)/);
     expect(refused.message).toContain('SESHATLAS_DATABASE_MIGRATE_URL');
     // with a migration login the runtime role needs no access to the journal
     const withOwner = await openPostgres(
