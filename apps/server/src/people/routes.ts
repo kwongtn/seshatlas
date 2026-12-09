@@ -14,6 +14,7 @@ import {
 } from '../auth/invites.js';
 import { acceptReset, issueReset } from '../auth/reset.js';
 import { sessionInfo } from '../auth/routes.js';
+import type { Exec } from '../db/exec.js';
 import { invites, users } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
@@ -172,15 +173,20 @@ export const peopleHandlers = {
   'POST /api/people/:id/reset-link': async ({ params, body }, req) => {
     const { app } = req;
     const adminId = uid(req);
-    const target = await accountById(app.db, params.id);
-    if (!target) throw notFound();
-    if (target.id === adminId || target.status !== 'active')
-      throw new AppError('VALIDATION_FAILED', {
-        detail: 'A reset link is for another account that is active.',
-      });
+    const resettable = async (db: Exec) => {
+      const t = await accountById(db, params.id);
+      if (!t) throw notFound();
+      if (t.id === adminId || t.status !== 'active')
+        throw new AppError('VALIDATION_FAILED', {
+          detail: 'A reset link is for another account that is active.',
+        });
+      return t;
+    };
+    const target = await resettable(app.db);
     // A reset link is a way into the account, so it asks for the passphrase like a role change: a stolen cookie is not enough (MU.6b).
     await stepUp(req, body.passphrase);
     const issued = await app.db.tx(async (tx) => {
+      await resettable(tx); // again: the account may have been disabled or removed during the step-up
       const i = await issueReset(tx, req, adminId, target.id);
       await auditAdminAction(tx, app, {
         adminId,

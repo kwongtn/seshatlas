@@ -8,7 +8,7 @@ import type { ReadingDetail } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { auditEvents, users } from '../db/schema.js';
+import { auditEvents, invites, users } from '../db/schema.js';
 import { PASSPHRASE, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { deleteAccount } from './cli.js';
 import { purgeAccount } from './purge.js';
@@ -169,4 +169,22 @@ it('H-H1-15: a role change that becomes one only after the first read still asks
   expect(await account(tia.userId)).toMatchObject({ role: 'admin', status: 'active' });
   expect((await auditOf(tia.userId)).filter((a) => a === 'account.role_changed')).toHaveLength(1);
   expect(await auditOf(tia.userId)).not.toContain('account.disabled');
+});
+
+it('H-H1-11: no reset link is issued for an account disabled while the admin steps up', async () => {
+  await boot();
+  const tia = await s.addUser({ name: 'Tia' });
+  arm(1);
+  const asking = s.client.post(`/api/people/${tia.userId}/reset-link`, { passphrase: PASSPHRASE });
+  await hold.arrived; // past the 'active' precondition and the passphrase
+  expect(hold.n).toBe(0); // the hold fired
+  await s.client.ok(s.client.patch(`/api/people/${tia.userId}`, { status: 'disabled' }));
+  hold.open();
+  const res = await asking;
+  // Serial order: the disable first, then the request is refused before anything is written.
+  expect(res.status).toBe(422);
+  expect(await code(res)).toBe('VALIDATION_FAILED');
+  const links = await s.ctx.db.rows(s.ctx.db.select().from(invites));
+  expect(links.filter((l) => l.id.includes(tia.userId))).toEqual([]);
+  expect(await auditOf(tia.userId)).not.toContain('account.reset_issued');
 });
