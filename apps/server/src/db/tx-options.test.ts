@@ -592,24 +592,28 @@ describe.skipIf(!url)('lock on PostgreSQL 19', () => {
     expect(await quota(a, 'dl-ctr')).toBe(20);
   });
 
-  it('a lock taken in a nested transaction stays until the outermost ends when it is released, and goes with a savepoint that is rolled back', async () => {
+  it('a lock on a nested transaction is refused (IN_TX) and takes nothing: the order of TX_LOCKS holds for the outermost call only', async () => {
     const { setup, admins } = TX_LOCK_KEYS;
-    await a.tx(async (tx) => {
-      await tx.tx(async () => undefined, { lock: 'admins' });
-      expect(await lockState(s, admins)).toEqual({ granted: 1, waiting: 0 });
-      await rejection(
-        tx.tx(
-          async () => {
-            throw new Error('inner');
-          },
-          { lock: 'setup' },
-        ),
-      );
-      // PostgreSQL gives back the locks a rolled-back savepoint took: take a lock on the outermost transaction
-      expect(await lockState(s, setup)).toEqual({ granted: 0, waiting: 0 });
-      expect(await lockState(s, admins)).toEqual({ granted: 1, waiting: 0 });
-    });
-    expect(await lockState(s, admins)).toEqual({ granted: 0, waiting: 0 });
+    let ran = false;
+    await a.tx(
+      async (tx) => {
+        const refused = await rejection(
+          tx.tx(
+            async () => {
+              ran = true;
+            },
+            { lock: 'admins' },
+          ),
+        );
+        expect(refused).toMatchObject({ kind: 'misuse', code: 'IN_TX', backend: 'pg' });
+        expect(await lockState(s, admins)).toEqual({ granted: 0, waiting: 0 });
+        expect(await lockState(s, setup)).toEqual({ granted: 1, waiting: 0 }); // the outer one's own
+        await tx.tx(async () => undefined); // not a failed statement: the outer transaction goes on
+      },
+      { lock: 'setup' },
+    );
+    expect(ran).toBe(false);
+    expect(await lockState(s, setup)).toEqual({ granted: 0, waiting: 0 });
   });
 });
 

@@ -52,10 +52,12 @@ export interface TxOptions {
    */
   readOnly?: boolean | undefined;
   /**
-   * Named locks taken right after BEGIN (a savepoint: right after it), before `fn`, in the one global order of
-   * `TX_LOCKS`, and released by the end of the transaction. PostgreSQL: `pg_advisory_xact_lock`, so a check inside the
-   * transaction sees every commit that finished before the lock was granted. SQLite: nothing (the write lock of the file
-   * is held from BEGIN IMMEDIATE). Refused with `TX_LOCK_READONLY` on a read-only transaction.
+   * Named locks taken right after BEGIN and before `fn`, in the one global order of `TX_LOCKS`, and released by the end
+   * of the transaction. PostgreSQL: `pg_advisory_xact_lock`, so a check inside the transaction sees every commit that
+   * finished before the lock was granted. SQLite: nothing (the write lock of the file is held from BEGIN IMMEDIATE).
+   * Refused with `TX_LOCK_READONLY` on a read-only transaction, and with `IN_TX` on a nested one: only the outermost
+   * transaction takes locks (a lock taken later, under locks or row locks already held, would escape the global order,
+   * and one taken in a savepoint goes back with it).
    */
   lock?: TxLock | readonly TxLock[] | undefined;
 }

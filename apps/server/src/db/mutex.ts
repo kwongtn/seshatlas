@@ -292,7 +292,8 @@ export class TxScope<S> {
   /**
    * What a transaction really is: read-only when asked, or when the one around it is (a savepoint cannot be downgraded,
    * and `readOnly: false` inside a read-only one is refused); a lock needs a write transaction, because a snapshot taken
-   * before the lock was granted cannot see what the previous holder committed (ADR-0149).
+   * before the lock was granted cannot see what the previous holder committed, and the outermost one, because the order of
+   * `TX_LOCKS` is only a global order for the locks one call takes first (ADR-0149).
    */
   private options(
     parent: Frame<S> | undefined,
@@ -311,6 +312,12 @@ export class TxScope<S> {
         this.ops.kind,
         'TX_LOCK_READONLY',
         'A lock cannot be taken on a read-only transaction: its snapshot is older than the lock.',
+      );
+    if (locks.length && parent)
+      throw misuse(
+        this.ops.kind,
+        'IN_TX',
+        'A lock is taken by the outermost transaction: name it there, not in a transaction nested inside another one.',
       );
     return { readOnly, locks };
   }

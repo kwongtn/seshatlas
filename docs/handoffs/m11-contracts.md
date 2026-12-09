@@ -196,12 +196,12 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   inherits it; `readOnly: false` inside is refused; `true` inside a write transaction is ignored. In-process writers still queue
   behind it (one gate, one connection). Use it for a body that provably never writes (the mirror render, the subject export, the
   purge preview).
-- **`lock`**: named locks taken right after `BEGIN` (`SAVEPOINT` when nested), before the body, in the order of `TX_LOCKS`, once each,
-  released by the end of the transaction. PostgreSQL: `pg_advisory_xact_lock`; write transactions are `READ COMMITTED` explicitly, so
+- **`lock`**: named locks taken right after `BEGIN`, before the body, in the order of `TX_LOCKS`, once each,
+  released by the end of the transaction. Only the outermost transaction takes them: a nested `tx` with `lock` is `misuse` `IN_TX`. PostgreSQL: `pg_advisory_xact_lock`; write transactions are `READ COMMITTED` explicitly, so
   the check that is the first statement after the lock sees every commit before the grant. SQLite: nothing (`BEGIN IMMEDIATE` is the
   file's lock). Use it on the outermost transaction of a flow whose check and write must not interleave with another PROCESS
   (`SETUP_LOCKED`, `ADMINS_LOCKED` in `auth/accounts.ts`); a flow that does not take it has no guarantee across processes. A lock on a
-  read-only transaction is `misuse` `TX_LOCK_READONLY`. A lock taken in a savepoint goes with it if it is rolled back to.
+  read-only transaction is `misuse` `TX_LOCK_READONLY`.
 - Waiting for a lock holds the process's gate and one connection; there is no `lock_timeout`. A test spy on `db.tx` must forward `opts`.
 
 ## 5. Errors (`DbError`)

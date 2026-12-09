@@ -150,27 +150,24 @@ describe('TxScope: the lock option (ADR-0149)', () => {
     expect(log).toEqual(['begin', 'lock:admins', 'commit', 'begin', 'commit', 'begin', 'commit']);
   });
 
-  it('a nested transaction takes its lock at that point, after its savepoint', async () => {
+  it('a lock on a nested transaction is refused (IN_TX) before anything is sent: only the outermost one takes locks', async () => {
     const { log, scope } = recorder();
+    let refused: unknown;
     await scope.tx(undefined, async (outer) => {
-      log.push('outer');
-      await scope.tx(
-        outer,
-        async () => {
-          log.push('inner');
-        },
-        { lock: 'setup' },
+      refused = await rejected(
+        scope.tx(
+          outer,
+          async () => {
+            log.push('inner');
+          },
+          { lock: 'setup' },
+        ),
       );
+      // refusing is not a failed statement, and no name asks for nothing: the outer transaction goes on
+      await scope.tx(outer, async () => undefined, { lock: [] });
     });
-    expect(log).toEqual([
-      'begin',
-      'outer',
-      'savepoint:1',
-      'lock:setup',
-      'inner',
-      'release:1',
-      'commit',
-    ]);
+    expect(refused).toMatchObject({ kind: 'misuse', code: 'IN_TX' });
+    expect(log).toEqual(['begin', 'savepoint:1', 'release:1', 'commit']);
   });
 
   it('a lock that fails rolls the transaction back, never runs the body, and frees the gate', async () => {
@@ -250,8 +247,8 @@ describe('TxScope: the readOnly option (ADR-0149)', () => {
       await scope.tx(
         outer,
         async (inner) => {
-          // still a write transaction: a lock is allowed inside it
-          await scope.tx(inner, async () => undefined, { lock: 'admins' });
+          // still a write transaction: opening a write one inside it is not refused, as it is inside a read-only one
+          await scope.tx(inner, async () => undefined, { readOnly: false });
         },
         { readOnly: true },
       );
@@ -260,7 +257,6 @@ describe('TxScope: the readOnly option (ADR-0149)', () => {
       'begin',
       'savepoint:1',
       'savepoint:2',
-      'lock:admins',
       'release:2',
       'release:1',
       'commit',

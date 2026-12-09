@@ -32,10 +32,10 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
    - **In-process writers still queue behind it**: one gate and one connection per database, so every other request of this server
      waits for a read-only transaction exactly as it waited for the old one. What changes is the OTHER process.
 3. **`lock`: named locks that make a check-then-write exact across processes.**
-   - PostgreSQL: right after `BEGIN` (after the `SAVEPOINT` for a nested `tx`) and before `fn`, `SELECT pg_advisory_xact_lock($1)` for
+   - PostgreSQL: right after `BEGIN` and before `fn`, `SELECT pg_advisory_xact_lock($1)` for
      each name, in the order of `TX_LOCKS` whatever order the caller wrote, once each. One global order means two processes that
      take two names cannot deadlock. The lock is released by the end of the transaction, never by the caller. It is taken inside the body's
-     scope, so the watchdog covers the wait and a failure rolls back and frees the gate as for any other statement.
+     scope, so a failure (including a timeout, below) rolls back and frees the gate as for any other statement.
    - **Why it closes the race.** A write transaction is `BEGIN ISOLATION LEVEL READ COMMITTED` (said explicitly, so a server whose default
      is another level cannot change it; tested by setting the database default to REPEATABLE READ). Each statement then sees every commit
      that finished before it started, so a check that is the first statement after the lock sees what the previous holder committed.
@@ -44,9 +44,11 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
    - **A lock on a read-only transaction is `misuse` (`TX_LOCK_READONLY`)**, written there or inherited. PostgreSQL would accept it, but
      the snapshot of a REPEATABLE READ transaction is taken by its first statement, which is the lock call itself, before the wait: after
      the wait it does not see what the previous holder committed (measured). The lock would look like a guarantee and be none.
-   - **Nested.** A lock taken by a nested `tx` is held to the end of the outermost transaction when the savepoint is released, and goes
-     with the savepoint when it is rolled back to (measured on PostgreSQL 19: the brief's "held until the outermost ends" is true only
-     for the first case).
+   - **Only the outermost transaction takes locks.** A nested `tx` with `lock` is refused: `misuse`, `IN_TX`, before any SQL, and the
+     parent is not doomed. The global order of `TX_LOCKS` holds for the names ONE call takes; a lock taken later, under locks or row
+     locks already held, would escape it and two processes could deadlock (PostgreSQL would detect it, `40P01`, a 503, but nothing should
+     rely on that). A lock taken in a savepoint also goes back with it when the savepoint is rolled back to (measured on PostgreSQL 19).
+     No call site nests a lock; the facade review of 2026-12-10 (N1) asked for the refusal.
    - **Waiting holds the process's gate** and one connection (the transaction has begun). Other requests of that process wait too: the
      price of a lock that is held for the length of one short transaction. No `lock_timeout` is set; a server that set one would get
      SQLSTATE `55P03`, already mapped to `busy` and answered 503 (see Not done).
@@ -70,8 +72,8 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   the gate, the option rules. `db/tx-options.test.ts` (real SQLite and PostgreSQL 19): read-only refusal on both and a usable
   connection afterwards, one snapshot, the SQLite cross-process proof (a long read-only transaction leaves the file to a second handle,
   a plain one makes it wait and fail), the lost update without the lock and the serial result with it, release by commit and rollback, the
-  order read from `pg_locks` (and that a caller's opposite orders do not deadlock), the nested rule, a lock that times out, READ COMMITTED
-  whatever the database default. Mutation: acquiring in the caller's order fails three tests.
+  order read from `pg_locks` (and that a caller's opposite orders do not deadlock), a lock on a nested transaction is refused and takes
+  nothing, a lock that times out, READ COMMITTED whatever the database default. Mutation: acquiring in the caller's order fails three tests.
 - The call sites: `m11-claims.test.ts` of `mirror/`, `professional/`, `entities/` (probe on the transaction, and for the render a second
   process that writes during it), `people/` (three flows, two processes, each flow held before its first write), `mirror/` (setup against
   import). Each failed on the old code; removing the lock from any one site fails its test.
