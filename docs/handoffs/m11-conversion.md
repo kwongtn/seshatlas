@@ -2,8 +2,12 @@
 
 The server's data access went from synchronous better-sqlite3/Drizzle calls to the async facade of contract
 `docs/handoffs/m11-contracts.md`, on SQLite only. Built in a private clone (branch `m11-async`) and delivered as one
-patch against main. Nothing here changes behaviour beyond what `await` requires; the open race list (section 9) is the
-input of the separate check-then-write audit, not a fix.
+patch against main. Nothing here changes behaviour beyond what `await` requires, except the one race fixed in 5a;
+the open race list (section 9) is the input of the check-then-write audit (section 11, not started).
+
+- Clone: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-async` (frozen copy: `stage1-gate`).
+- Base: main `6d14188` (merged into the branch). Patch: `git diff 6d14188..stage1-gate`, written to
+  `/private/tmp/claude-501/s/361461587217/scratchpad/m11/m11-async.patch` (`git apply --check` clean on 6d14188).
 
 ## 1. Codemod
 
@@ -94,7 +98,7 @@ never from completion; a sequential `for...of` for writes and for anything whose
 - `mirror/mu6-usernames.test.ts`: the fake database handed to `freeUsername` gained `row: async () => undefined`.
 - **Main's facade tests** (`db/sqlite.test.ts`, `db/pg.test.ts`) clear `SESHATLAS_TX_STRICT` and `SESHATLAS_TX_FAIL_MS`
   at module load: they set their hooks per test, and seven of them (bodies that await timers on purpose, the slow-report
-  tests) failed with `TX_YIELDED` under the project-wide `env` that contract section 11 asks for. Main to confirm.
+  tests) failed with `TX_YIELDED` under the project-wide `env` that contract section 11 asks for. Confirmed by main (2026-12-09).
 
 ## 5a. Races the conversion opened, found by the suite and fixed
 
@@ -136,7 +140,7 @@ a second `.exec(` 2 failed; a `rawExec` write, an `.update(`, and `'accepted'` i
   where a test used `$client`, 3 `// sqlite-only: opens the backup's db.sqlite with better-sqlite3`. A pattern scan of
   the 98 files: 44 use something only SQLite has (`sqlite_master`, PRAGMA, `rowid`, FTS tables, `new Database(`,
   migrations, triggers, WAL); **54 use the raw handle only for plain reads and writes of ordinary tables** and can move to
-  the facade (`rawRow` with portable SQL) when the PostgreSQL test project needs them. List:
+  the facade (`rawRow` with portable SQL); main deferred that to the PostgreSQL test-project step. List:
   `/private/tmp/claude-501/s/361461587217/scratchpad/m11/sqlite-only-class.txt`.
 - `node scripts/check-async-misuse.mjs`: ok, 530 files, 0 escapes.
 - `node scripts/check-user-scope.mjs`: 301 statements checked, 123 annotated.
@@ -203,3 +207,39 @@ The db-access guard is type-aware and reports none. A plain grep for `.get()`, `
 - `.values()` of a `Map` or `Set`, and `cookies.values()` in the harness;
 - regular-expression text in `mcp/architecture.test.ts` and in the guards;
 - `apps/server/scripts/pg-parity.ts`, main's raw better-sqlite3 parity script, outside the guard's scope.
+
+## 11. Stage 3, not started: the check-then-write audit
+
+Stopped on the coordinator's order (owner conserving tokens); nothing of it was begun, no helper ran.
+
+Flows to audit, by group (paths under `apps/server/src`):
+- **auth** (`auth/`, `people/`, `account/`): first-run setup claim (`POST /api/setup`, `auth/routes.ts` ~159,
+  `auth/setup.ts`); invitations (`auth/invites.ts` `issueLink`, `openLink`, `claimLink`, `acceptInvite`); max users
+  (`assertRoom`, `assertInviteSlot`, callers incl. `people/routes.ts:54`); reset links (`auth/reset.ts` `issueReset`,
+  `acceptReset`); the last-admin guard (`auth/accounts.ts` `assertNotLastAdmin` and its callers); sessions
+  (`auth/session.ts` `readSession`, `auth/routes.ts` ~203), verdict only.
+- **oauth** (`oauth/`): auth-code redemption (`oauth/store.ts` `exchangeCode`); refresh rotation and reuse detection
+  (`refreshTokens`); authorization requests (`createRequest`, `claimRequest`, `releaseRequest`, `approveRequest`,
+  `denyRequest`); `revokeToken`, `verifyBearer`, `revokeGrant`, `revokeClientTokens`; `oauth/permissions.ts`
+  `noteRequested`; `oauth/clients.ts` `sweepClients`.
+- **limits** (`attachments/`, `entities/store.ts`, `mcp/queue.ts`, `mcp/tools-readings.ts`): attachment quota;
+  pseudonym counters (`allocatePseudonym`: both callers pass a `tx`, to verify); pending interpretation accept and reject
+  (`mcp/queue.ts` :159, :214); `addInterpretation` (`mcp/tools-readings.ts` :470).
+- Then the rest of section 9 and of `c3-hall.txt` (209 files) as a sweep.
+
+How to start: the brief is `/private/tmp/claude-501/s/361461587217/scratchpad/m11/stage3-brief.md` (method: a red
+parallel-claim test first, N claimers in one tick, then the smallest fix that makes the claim one SQL statement or one
+`db.tx`, then the focused tests and the four guards). One auditor per group on disjoint paths, notes to
+`c3-stage3-<group>.md` in the scratchpad, the lead commits by explicit path; an independent concurrency review of the
+fixes afterwards. Two couplings: `mcp/architecture.test.ts` (P10) allows one `.exec(` and no `.tx(`/`.update(` in
+`mcp/tools-*.ts`; the anchors of `scripts/mutation-user-scope.mjs` (`interpretation-accept`, `sessions-list`, the
+oauth ones) must be re-anchored by one writer when an anchored line changes. Also inputs: `c3-brief-P2.md` (the
+classification), `hscan/candidates.tsv` (section 9).
+
+## 12. Open
+
+- Stage 3 (section 11).
+- The 54 test files with a generic `sqlite-only` marker that could use the facade (section 7; deferred by main).
+- `apps/server/scripts/pg-parity.ts` stays a raw better-sqlite3 script outside the guards.
+- Not checked: the web app and e2e against the converted server (`corepack pnpm e2e`), the Docker image, and the full
+  `corepack pnpm check` (main runs it); the `db/pg.test.ts` PostgreSQL half (no `SESHATLAS_TEST_DATABASE_URL` here).

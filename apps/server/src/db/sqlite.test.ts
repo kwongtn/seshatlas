@@ -18,7 +18,7 @@ import type { SlowTx } from './mutex.js';
 import { invites, users } from './schema.js';
 import { mapSqliteError, openSqliteDb, type SqliteOptions, sqliteClient } from './sqlite.js';
 
-// The facade's own tests set their hooks explicitly; the project-wide SESHATLAS_TX_* (vitest.config.ts) is for app tests.
+// Opt out of the project-wide SESHATLAS_TX_* (vitest.config.ts): these tests await timers inside bodies on purpose.
 delete process.env.SESHATLAS_TX_STRICT;
 delete process.env.SESHATLAS_TX_FAIL_MS;
 
