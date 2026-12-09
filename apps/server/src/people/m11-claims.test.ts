@@ -5,9 +5,10 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { ReadingDetail } from '@seshatlas/core';
+import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
-import { users } from '../db/schema.js';
+import { auditEvents, users } from '../db/schema.js';
 import { PASSPHRASE, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { deleteAccount } from './cli.js';
 import { purgeAccount } from './purge.js';
@@ -136,4 +137,36 @@ it('H-H1-04: a photo uploaded just before the purge transaction is removed with 
   expect(purged.attachments).toBe(1);
   const files = await readdir(join(s.dir, 'attachments'), { recursive: true });
   expect(files.filter((f) => f.includes(sha))).toEqual([]);
+});
+
+const auditOf = async (userId: string) =>
+  (
+    await s.ctx.db.rows(s.ctx.db.select().from(auditEvents).where(eq(auditEvents.user_id, userId)))
+  ).map((a) => a.action);
+const account = async (id: string) =>
+  (await s.ctx.db.rows(s.ctx.db.select().from(users).where(eq(users.id, id))))[0];
+
+it('H-H1-15: a role change that becomes one only after the first read still asks for the step-up', async () => {
+  await boot();
+  const bea = await s.addUser({ name: 'Bea', role: 'admin' });
+  const tia = await s.addUser({ name: 'Tia' });
+  let fired = false;
+  const realTx = s.ctx.db.tx.bind(s.ctx.db);
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+    fired = true;
+    // Bea promotes Tia after Ada's PATCH read Tia as a member (no step-up asked) and before its transaction
+    await bea.ok(bea.patch(`/api/people/${tia.userId}`, { role: 'admin', passphrase: PASSPHRASE }));
+    return realTx(fn);
+  });
+  const res = await s.client.patch(`/api/people/${tia.userId}`, {
+    role: 'member',
+    status: 'disabled',
+  });
+  expect(fired).toBe(true);
+  // Serial order: Bea's promotion first, then Ada's demotion without a passphrase is refused.
+  expect(res.status).toBe(403);
+  expect(await code(res)).toBe('STEP_UP_REQUIRED');
+  expect(await account(tia.userId)).toMatchObject({ role: 'admin', status: 'active' });
+  expect((await auditOf(tia.userId)).filter((a) => a === 'account.role_changed')).toHaveLength(1);
+  expect(await auditOf(tia.userId)).not.toContain('account.disabled');
 });

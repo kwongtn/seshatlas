@@ -131,10 +131,14 @@ export const peopleHandlers = {
     const adminId = uid(req);
     const before = await accountById(app.db, params.id);
     if (!before) throw notFound();
-    if (body.role !== undefined && body.role !== before.role) await stepUp(req, body.passphrase);
+    const steppedUp = body.role !== undefined && body.role !== before.role;
+    if (steppedUp) await stepUp(req, body.passphrase);
     await app.db.tx(async (tx) => {
       const u = await accountById(tx, params.id);
       if (!u) throw notFound();
+      // The role may have changed since `before`: a change that is one only now was not stepped up (argon2 cannot run in here).
+      if (body.role !== undefined && body.role !== u.role && !steppedUp)
+        throw new AppError('STEP_UP_REQUIRED');
       const role = body.role ?? u.role;
       const status = body.status ?? u.status;
       const leaving =
