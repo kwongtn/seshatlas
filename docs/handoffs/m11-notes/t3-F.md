@@ -19,7 +19,7 @@ Agent: Sonnet 5.5 with the advisor (3 calls: two for the first pass, one before 
    `lockState(exec, key)` (what `pg_locks` shows of a key).
 
 ## After the Opus review (R-facade, 2026-12-10: 0 blockers, 3 should fix, 6 notes)
-Five fixes, one commit each. For N1, S1, S2 and S3 the tests were written first and run on the old code (red), then the fix, then a
+Five fixes, one commit each (S3 has a second one, below). For N1, S1, S2 and S3 the tests were written first and run on the old code (red), then the fix, then a
 mutation per piece. N3 is test hygiene: no flow under those spies takes an option today, so no test could go red. N2, N4, N5 and N6 need no
 code and are recorded under "Found, not fixed".
 | item | what changed | commit |
@@ -28,7 +28,7 @@ code and are recorded under "Found, not fixed".
 | N1 | `lock` on a nested `tx` is `misuse` `IN_TX`, before any SQL, the parent is not doomed (`TxScope.options`); the two nested-lock tests became the refusal; ADR-0149 and contracts 4.5 say "outermost only" | `019cae02` |
 | S1 | a PostgreSQL lock wait is bounded: the driver sets `lock_timeout` to `lockWaitMs` (default 5000, an `openPgDb` option like `txFailMs`) with `set_config(.., true)`, takes the locks, and puts the previous value back before the body; `55P03` is already `busy` (503). A body does not start on a transaction the watchdog ended during the wait (`this.check(f)` in `entered`). ADR-0149 and contracts 4.5 no longer say the watchdog covers the wait: it reports it, it cannot end it (its `ROLLBACK` queues behind the lock query on the same client) | `6c14bc1b` |
 | S2 | `bothChecked(dbs, lock, capMs = 8000)` ends the hold when `pg_locks` shows a waiter on the key (polled with the held transaction's own `tx.rawRows`, so it joins the frame and does not queue on that process's root gate), records how it ended (`heldUntil()`: `arrived`, `waiter` or `cap`) and offers `raced()`; the four callers assert `raced()`. `lockState` moved to `db/fixtures-tx.ts` (the facade test reaches it through a handle of its own, `Scratch.observer`). A case with the second operator 1.2 s late was added | `e4d19f0f` |
-| S3 | `db.checkpoint()` returns a boolean; SQLite waits 100 ms for a reader, not the handle's 5 s; on `false` the facade retries by itself; PostgreSQL answers `true`; `checkpointWal` (now called by all four purges) warns without a value | `07e25c7b` |
+| S3 | `db.checkpoint()` returns a boolean; SQLite waits 100 ms for a reader, not the handle's 5 s; on `false` the facade retries by itself; PostgreSQL answers `true`; `checkpointWal` (now called by all four purges) warns without a value; second commit: the reader empties the log when its read-only transaction ends | `07e25c7b`, `430affc1` |
 
 **What I chose for S3, and why.** The facts: a read-only transaction holds no write lock, so a purge in the other process commits during
 a render, and `wal_checkpoint(TRUNCATE)` then returns `busy = 1` with no exception after waiting the whole `busy_timeout`; the purged text
@@ -46,9 +46,18 @@ stays in the `-wal` file. Choices:
   root gate), and it is `min(the handle's value, 100)`: never longer than the handle's own.
 - **One warning, in one place.** `checkpointWal(app)` in `readings/purge.ts` (already the helper of the reading and account purges) now
   also serves the entity purge and the rectification-case purge, which called `app.db.checkpoint()` directly. The line is a constant: no id,
-  no name, no count. It says the log holds purged text and is emptied when the read ends.
-- **Not built:** retries beyond 14 s, a job tick, or a `PASSIVE`-then-restart dance. A read that outlives the schedule leaves the text in the
-  log until the next purge's checkpoint or the close of the last handle. The warning is the only report of that case (ADR-0149, Not done).
+  no name, no count. It says the log holds purged text and that the first checkpoint after the read ends empties it.
+- **The reader cleans up too (added after the advisor's look at this very fix).** The retries live in the purging process. For
+  `seshatctl users delete` while the server renders, that process is the CLI, which closes its database right after the purge and takes
+  the timer with it; the server's read ends later and nothing emptied the log. So `Root.tx` asks for a checkpoint, in the background and
+  unawaited, after an outermost `readOnly` transaction settles (ended or failed: a `finally`): the server's render, subject export and
+  purge preview empty the log they held back, whichever process purged. A `readOnly` transaction inside another one is a savepoint and
+  asks for nothing (`scope.peek(undefined)`; `whole()` would refuse it anyway). The price is one `wal_checkpoint(TRUNCATE)` after each
+  outermost read-only transaction: cheap when the log is already empty, up to 100 ms of a frozen event loop when another process still
+  reads. PostgreSQL has neither the retries nor this (`checkpointRetryMs` is unset there).
+- **Not built:** retries beyond 14 s, a job tick, or a `PASSIVE`-then-restart dance. What is left is a reader that is not a facade
+  `readOnly` transaction (another tool holding the file, a `sqlite3` shell) and that ends after the purging process has closed: the text
+  stays in the log until the next checkpoint of any handle. The warning is the only report of that case (ADR-0149, Not done).
 
 ## Decisions
 - **Lock in the body's scope, after BEGIN.** A failed lock rolls back and frees the gate like any statement. The wait is bounded by
@@ -94,6 +103,11 @@ Mutations of the review fixes (each restored byte for byte, logs in the scratchp
 - S3: busy flag ignored (`return true`): 4 tests fail; no retry scheduled: 3 fail; no short busy wait: 2 fail (5 s per call); a second
   chain allowed: 1 fails; no warning in `checkpointWal`: the end-to-end purge test fails. Not observable by a test: cancelling the timer at
   `close()` (a retry that ran after the close would be refused `DB_CLOSED` anyway); the line is there so nothing dangles.
+- S3, the reader's side (logs `m11f/logs3/mut-S3*.txt`): the sweep never asked: 3 tests fail (the reader empties the log, the failing read,
+  the one checkpoint at top level); the sweep only after a success: the failing-read test fails (the log is not emptied in 8 s); the
+  savepoint guard (`scope.peek`) removed: the savepoint test fails, because a spy on the handle's `checkpoint` sees the call that `whole()`
+  then refuses (the pragma count alone could not tell); no retry after a `false`, re-run now that the two retry tests hold their reader by
+  hand (a facade reader would sweep and hide the missing retry): the retry test and the schedule test fail.
 - N1: the two new tests failed on the old code (the nested lock was accepted).
 Final focused runs (HEAD of this work), passed / skipped, SQLite project `--project server` (with `SESHATLAS_TEST_DATABASE_URL` set, so the
 PostgreSQL parts of the facade files ran) and the PostgreSQL project (`vitest.pg.config.ts`, `m11f_`); no failures in any file below:
@@ -102,7 +116,7 @@ PostgreSQL parts of the facade files ran) and the PostgreSQL project (`vitest.pg
 | `db/mutex.test.ts` | 14 / 0 | 14 / 0 |
 | `db/tx-options.test.ts` | 27 / 3 (3 backend-specific cases of a loop) | 27 / 3 |
 | `db/exec.types.test.ts` | 7 / 0 | 7 / 0 |
-| `db/sqlite.test.ts` | 43 / 0 | 43 / 0 |
+| `db/sqlite.test.ts` | 46 / 0 | 46 / 0 |
 | `db/pg.test.ts` | 32 / 0 | 32 / 0 |
 | `people/m11-claims.test.ts` | 14 / 4 (PG-only) | 18 / 0 |
 | `mirror/m11-claims.test.ts` | 4 / 1 | 5 / 0 |
@@ -138,9 +152,10 @@ Earlier runs of the first pass (history): `src/db` 346 passed, `mirror professio
 - **N6, acceptable: the purge preview is now one read-only transaction.** What it shows is unchanged (the same `ownEntity` and `plan`, on one
   snapshot); the cost is the root gate held for the whole plan, where other requests could interleave between its statements before. The
   plan is the work the purge itself does in one transaction.
-- **A held-back checkpoint that outlives the retries (S3).** A read longer than 14 s on a server that purges leaves the purged text in the
-  `-wal` file until the next purge's checkpoint or the last handle's close; the warning is the only report. A longer schedule or a job tick
-  would close it.
+- **A held-back checkpoint that no facade reader ends (S3).** A reader that is not a facade `readOnly` transaction (another tool holding
+  the file, a `sqlite3` shell) and that ends after the purging process has closed leaves the purged text in the `-wal` file until the next
+  checkpoint of any handle (a later purge's, or the last handle's close); the warning is the only report. A job tick would close it.
+  Facade readers (render, subject export, preview) and a purger that stays up for 14 s are covered.
 - **A lock that is not taken is not a guarantee**: nothing enforces that a new flow applying `assertNotLastAdmin` opens its transaction
   with `ADMINS_LOCKED` (the doc comment of `assertNotLastAdmin` says so).
 - **`readOnly: true` is ignored inside a write transaction** (a savepoint cannot be downgraded). Every caller of the three read-only sites
@@ -168,7 +183,9 @@ Earlier runs of the first pass (history): `src/db` 346 passed, `mirror professio
 - `packages/cli` runs the same functions through `lib.ts`; its own tests were not run.
 - The review fixes were checked on the focused files of the table above, not on the whole suite or `corepack pnpm check`.
 - S3 with a real second process: the tests use a second handle on the same file (a second `openSqliteDb` or the second context of
-  `otherProcess`), and in the purge test a hand-held `BEGIN` on it, which is what SQLite sees of another process. The warning text was not
+  `otherProcess`), and a hand-held `BEGIN` on it, which is what SQLite sees of another process. The CLI-purges-then-closes pair is built
+  from a purger opened with no retries and a facade `readOnly` reader on the other handle; no real `seshatctl` ran against a rendering
+  server, and the cost of the reader-side checkpoint (one after each outermost read-only transaction) was not measured on a large log. The warning text was not
   read in a real server log, and the entity, account and rectification-case purges were not run against a held-back log (they call the
   one helper that the reading purge test covers).
 - S1 and S2 against a hung or suspended `seshatctl` (Ctrl-Z inside its transaction): the holder in the tests is a session of the test's own.
@@ -195,7 +212,10 @@ After the review (the same branch, in this order):
 8. `6c14bc1` fix(server): a PostgreSQL lock wait ends at lock_timeout (5 s), as a retryable busy, and the gate is free again (S1)
 9. `e4d19f0` test(server): the two-process lock tests fail when the race was never set up (a late second flow no longer passes) (S2)
 10. `07e25c7` fix(server): a purge's checkpoint that a reader holds back answers false, waits 100 ms not 5 s, retries in the background and warns (S3)
-11. the docs commit that holds this file's update
+11. `21f4d82` docs: the notes of T3-F after the facade review
+12. `dba06ba` test(server): type pin: Db.checkpoint() answers a boolean, never void
+13. `430affc` fix(server): a read-only transaction that ends empties the log a reader held back, whichever process purged (S3, the reader's side)
+14. the docs commit that holds this update (ADR-0149, contracts 4.5, this file)
 
 ## For the orchestrator: what to tick in `m11-stage3-backlog.md`
 - Section 4, "H-H5-01 (import into an empty instance) and the setup claim": closed by the `setup` lock, commit 542669c (facade a4f66a4). The owner's choice was a
@@ -205,7 +225,7 @@ After the review (the same branch, in this order):
   entity purge preview are read-only too). The sentence "also: the subject export has no per-person concurrency cap" stays open.
 - Stays open and should be written down: `SESHATLAS_MAX_USERS` across processes (needs a `room` lock); the raw-SQL port that is still to do
   (`entities/list.ts:66` FTS `MATCH`; `entities/store.ts:309` is done); the `bootAccounts` `freeUsername` race on legacy rows (N5, PostgreSQL
-  only, a unique violation at boot); a held-back checkpoint that outlives the 14 s of retries (S3, the warning is the only report).
+  only, a unique violation at boot); a held-back checkpoint that no facade reader ends (S3: a foreign reader that outlives the purging process; the warning is the only report).
 
 ## Commands to re-run
 ```

@@ -207,6 +207,9 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   the purged text stays in the `-wal` file. `false` means exactly that: the call waited 100 ms (not the handle's 5 s), did not throw (the
   purge has committed), and the facade retries by itself after 1 s, 3 s and 10 s (one chain at a time, a timer that does not keep the process
   alive, ended by `close()`, nobody awaits it). The caller logs a warning without a value (`checkpointWal`). PostgreSQL: `true`.
+  The reader empties the log as well: after an outermost `readOnly` transaction settles (ended or failed) the root handle asks for a
+  checkpoint in the background, because the purging process may be gone by then (the CLI closes right after it purges). One inside a
+  transaction is a savepoint and asks for nothing. PostgreSQL: not at all.
 - Waiting for a lock holds the process's gate and one connection, so on PostgreSQL the wait is bounded: `lock_timeout` is set to
   `lockWaitMs` (default 5000, an option of `openPgDb`) for the locks only, local to the transaction, and put back before the body; a
   timeout is `55P03`, `busy` (a 503). The watchdog (`TX_HELD_TOO_LONG`) reports a lock wait but cannot end it: its `ROLLBACK` queues
