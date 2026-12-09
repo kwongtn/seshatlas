@@ -18,6 +18,7 @@ import {
   freeUsername,
   hasPassphrase,
   loginAccounts,
+  SETUP_LOCKED,
   slugUsername,
 } from './accounts.js';
 import { hashPassphrase, verifyDummy, verifyPassphrase } from './passphrase.js';
@@ -150,7 +151,7 @@ export async function createUser(
       );
     await ensureInstanceRow(tx, app, { tz: doc.tz, ui_locale: doc.ui_locale }, now);
     return id;
-  });
+  }, SETUP_LOCKED);
 }
 
 export const authHandlers = {

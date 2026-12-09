@@ -42,7 +42,7 @@ import { readPackDir } from '@seshatlas/core/node';
 import { and, count, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { attachmentPath } from '../attachments/files.js';
-import { hasAnyUser } from '../auth/accounts.js';
+import { hasAnyUser, SETUP_LOCKED } from '../auth/accounts.js';
 import { assertRoom } from '../auth/invites.js';
 import { verifiedEntitySnapshots } from '../context/charts.js';
 import { freshSnapshots, writeSnapshots } from '../context/snapshots.js';
@@ -821,6 +821,9 @@ async function writeRows(
   as: string | undefined,
   installedPacks: readonly string[],
 ): Promise<void> {
+  // An import into an empty instance claims the first account like the setup does, so it takes the same lock: on PostgreSQL
+  // the recheck below is then exact against a setup in another process (ADR-0149). `--as` adds an account and claims nothing.
+  const lock = as === undefined ? SETUP_LOCKED : undefined;
   await app.db.tx(async (tx) => {
     const userId = prefs.user?.id ?? '';
     if (as === undefined)
@@ -921,5 +924,5 @@ async function writeRows(
       );
     }
     for (const r of parsed) await reindexReading(app, tx, r.front.id);
-  });
+  }, lock);
 }

@@ -59,6 +59,13 @@ const loginRows = (app: AppContext) =>
 export const loginAccounts = async (app: AppContext): Promise<Account[]> =>
   await app.db.rows(loginRows(app));
 
+/**
+ * The options of a transaction that claims the first account: the setup, and an import into an empty instance. On PostgreSQL the
+ * gate of one process does not order two processes (the server and `seshatctl`): both could find the instance empty, and both
+ * write. The lock `setup` makes the second wait for the first one's commit and look again (ADR-0149).
+ */
+export const SETUP_LOCKED = { lock: 'setup' } as const;
+
 /** True once any account holds a passphrase (any status): from then on setup is closed. */
 export async function hasPassphrase(db: Exec): Promise<boolean> {
   return (

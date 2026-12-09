@@ -3,16 +3,25 @@
 // journal and the tombstones, gave files that the importer refuses (H-H5-06). `renderMirror` now reads in one transaction. The window
 // needs a hook: it runs a request just before one statement of the render. Every hook asserts that it fired.
 // The render is also a read-only transaction (ADR-0149, backlog 1c): another process can write while it runs (SQLite) and what
-// it writes is not in the mirror (PostgreSQL reads one snapshot).
+// it writes is not in the mirror (PostgreSQL reads one snapshot). The setup claim and the import into an empty instance are one
+// kind of claim (lock `setup`): on PostgreSQL two processes could both find the instance empty.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type CaseView, type ReadingDetail, shortId } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createUser } from '../auth/routes.js';
+import { backend } from '../db/backend.js';
 import type { Db } from '../db/exec.js';
-import { otherProcess, probeTx } from '../db/fixtures-tx.js';
+import { bothChecked, otherProcess, probeTx } from '../db/fixtures-tx.js';
 import { readings, rectificationCaseRevisions, tombstones, users } from '../db/schema.js';
-import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import {
+  PASSPHRASE,
+  type TestClient,
+  type TestServer,
+  testServer,
+  threeCard,
+} from '../test/harness.js';
 import { fromYaml } from './format.js';
 import { importMirror } from './import.js';
 
@@ -240,5 +249,48 @@ describe('the render is a read-only snapshot (ADR-0149, backlog 1c)', () => {
       await a.ctx.db.exec(a.ctx.db.delete(tombstones).where(eq(tombstones.id, stone.id)));
       await other.db.close();
     }
+  });
+});
+
+// ADR-0149, lock 'setup': the first account is claimed by setup, or by an import into an empty instance. On PostgreSQL (READ
+// COMMITTED) the gate of one process does not order two processes, so the server's setup and `seshatctl import mirror` could both
+// find the instance empty and both write: two first accounts. Two contexts on one database stand for the two processes; each flow
+// is held before its first write until the other has checked too. With the lock the second flow cannot start its transaction, so
+// the first one waits out the cap and goes on alone, and the second then finds what the first wrote.
+describe.skipIf(backend !== 'pg')('setup and an import into an empty instance (lock setup)', () => {
+  it('run in two processes at once, they leave one account: setup claims the imported one, or the import is refused', async () => {
+    const source = await testServer();
+    servers.push(source);
+    await source.client.setup('Bea');
+    await source.client.ok(
+      source.client.post('/api/readings', threeCard({ question: 'To carry over' })),
+      201,
+    );
+    await source.client.ok(source.client.post('/api/mirror/export', {}));
+
+    const target = await testServer(); // empty: nobody has set up
+    servers.push(target);
+    const second = await otherProcess(target.ctx);
+    const hook = bothChecked([target.ctx.db, second.db], 4000); // the import reads its files first: give it time to arrive
+    let settled: PromiseSettledResult<unknown>[];
+    try {
+      settled = await Promise.allSettled([
+        createUser(target.ctx, { name: 'Ada', passphrase: PASSPHRASE, tz: 'Asia/Kuala_Lumpur' }),
+        importMirror(second, source.ctx.paths.mirror),
+      ]);
+    } finally {
+      hook.release();
+      await second.db.close();
+    }
+    expect(hook.arrivals()).toBeGreaterThanOrEqual(1);
+    const accounts = await target.ctx.db.rows(
+      target.ctx.db.select({ id: users.id, hash: users.passphrase_hash }).from(users),
+    );
+    expect(accounts).toHaveLength(1); // two first accounts is the bug
+    expect(settled[0]?.status).toBe('fulfilled'); // setup succeeds in both serial orders: it claims an imported account
+    const imported = settled[1];
+    if (imported?.status === 'rejected')
+      expect((imported.reason as Error).message).toContain('not empty'); // setup came first
+    else expect(accounts[0]?.hash).not.toBeNull(); // the import came first and setup gave its account the passphrase
   });
 });
