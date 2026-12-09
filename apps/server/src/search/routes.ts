@@ -15,6 +15,7 @@ import { and, count, eq, isNull, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import type { AppContext } from '../context.js';
+import { textContains } from '../db/fragments.js';
 import { readings, readingTags, tags } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
@@ -35,7 +36,7 @@ function listQuery(q: Partial<ListQuery>): ListQuery {
   return { sort: 'occurred_desc', deleted: 'exclude', limit: 30, ...q };
 }
 
-async function tagCounts(app: AppContext, userId: string, contains?: string) {
+export async function tagCounts(app: AppContext, userId: string, contains?: string) {
   const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
   return await app.db.rows(
     app.db
@@ -51,10 +52,11 @@ async function tagCounts(app: AppContext, userId: string, contains?: string) {
       .where(
         and(
           eq(tags.user_id, userId),
-          contains ? sql`instr(${tags.name}, ${fold(contains)}) > 0` : undefined,
+          contains ? textContains(tags.name, fold(contains)) : undefined,
         ),
       )
-      .groupBy(tags.name)
+      // (user_id, name) is the key: color and description follow from it, which PostgreSQL asks the GROUP BY to show
+      .groupBy(tags.user_id, tags.name)
       .orderBy(sql`count(${readings.id}) DESC`, tags.name),
   );
 }

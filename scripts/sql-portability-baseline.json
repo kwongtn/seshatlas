@@ -87,22 +87,10 @@
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/entities/page.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
-    },
-    {
       "file": "apps/server/src/entities/purge.ts",
       "pattern": "fts-table",
       "max": 1,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/entities/purge.ts",
-      "pattern": "json-fn",
-      "max": 6,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
     },
     {
       "file": "apps/server/src/entities/purge.ts",
@@ -121,12 +109,6 @@
       "pattern": "rowid",
       "max": 2,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/jobs/run.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
     },
     {
       "file": "apps/server/src/llm/bundle.ts",
@@ -136,33 +118,15 @@
     },
     {
       "file": "apps/server/src/mcp/queue.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
-    },
-    {
-      "file": "apps/server/src/mcp/queue.ts",
       "pattern": "like",
       "max": 1,
       "reason": "Drizzle like() on an escaped actor prefix (audit filter). Audit actors are ASCII ids, so SQLite case-insensitivity does not matter; Postgres needs ilike or a folded column."
     },
     {
       "file": "apps/server/src/mcp/tools-readings.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
-    },
-    {
-      "file": "apps/server/src/mcp/tools-readings.ts",
       "pattern": "rowid",
       "max": 1,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/oauth/clients.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
     },
     {
       "file": "apps/server/src/readings/list.ts",
@@ -187,12 +151,6 @@
       "pattern": "rowid",
       "max": 2,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/search/routes.ts",
-      "pattern": "string-fn",
-      "max": 1,
-      "reason": "instr() for the tag \"contains\" filter. Postgres spells it strpos(); folds into a dialect helper at the seam, or switch to a folded LIKE."
     }
   ]
 }
