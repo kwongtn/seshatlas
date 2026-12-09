@@ -224,7 +224,8 @@ async function view(app: AppContext, rec: JobRecord): Promise<JobView> {
 /**
  * When a job is over, whatever way: one audit row and one log line (counts and codes), and, for a hard search that finished and whose
  * case has not changed since it started, the small summary cache. The cache is the person's recomputable convenience; an edit that
- * happened meanwhile leaves it unwritten, so it never describes answers the case no longer holds. Never throws.
+ * happened meanwhile leaves it unwritten (the case is read, compared and written in one transaction), so it never describes answers
+ * the case no longer holds. Never throws.
  */
 async function settle(
   app: AppContext,
@@ -262,37 +263,41 @@ async function settle(
     );
     const r = rec.result;
     if (stage !== 'hard' || !r) return;
-    const now = await caseRow(app.db, rec.caseId);
-    if (!now || now.deleted_at !== null) return;
-    if (
-      JSON.stringify([now.answers, now.settings, now.packs]) !==
-      JSON.stringify([started.answers, started.settings, started.packs])
-    )
-      return;
-    const best = [...r.windows]
-      .sort((a, b) => a.end - a.start - (b.end - b.start) || a.start - b.start)
-      .slice(0, 3)
-      .map((w) => ({ start: w.start, end: w.end }));
-    const summary = CaseSummaryCache.safeParse({
-      input_hash: r.input_hash,
-      engine_version: r.engine_version,
-      stage: 'hard',
-      runner: 'server',
-      capabilities: r.capabilities_used,
-      computed_at: await userNow(app, rec.userId),
-      measure: r.measure_after,
-      best,
-      conflicts: Math.min(r.conflicts.length, 20),
+    // Read before the transaction: the case is read, compared and written in one `db.tx`, so no edit can land between the comparison and the write.
+    const computed_at = await userNow(app, rec.userId);
+    await app.db.tx(async (tx) => {
+      const now = await caseRow(tx, rec.caseId);
+      if (!now || now.deleted_at !== null) return;
+      if (
+        JSON.stringify([now.answers, now.settings, now.packs]) !==
+        JSON.stringify([started.answers, started.settings, started.packs])
+      )
+        return;
+      const best = [...r.windows]
+        .sort((a, b) => a.end - a.start - (b.end - b.start) || a.start - b.start)
+        .slice(0, 3)
+        .map((w) => ({ start: w.start, end: w.end }));
+      const summary = CaseSummaryCache.safeParse({
+        input_hash: r.input_hash,
+        engine_version: r.engine_version,
+        stage: 'hard',
+        runner: 'server',
+        capabilities: r.capabilities_used,
+        computed_at,
+        measure: r.measure_after,
+        best,
+        conflicts: Math.min(r.conflicts.length, 20),
+      });
+      if (!summary.success) return;
+      // `updated_at` stays as it is: a cache write is not an edit (as `PUT summary`).
+      // scope: by the case id of a job started through ownCase
+      await tx.exec(
+        tx
+          .update(rectificationCases)
+          .set({ summary: summary.data, input_hash: summary.data.input_hash })
+          .where(and(eq(rectificationCases.id, rec.caseId), isNull(rectificationCases.deleted_at))),
+      );
     });
-    if (!summary.success) return;
-    // `updated_at` stays as it is: a cache write is not an edit (as `PUT summary`).
-    // scope: by the case id of a job started through ownCase
-    await app.db.exec(
-      app.db
-        .update(rectificationCases)
-        .set({ summary: summary.data, input_hash: summary.data.input_hash })
-        .where(and(eq(rectificationCases.id, rec.caseId), isNull(rectificationCases.deleted_at))),
-    );
   } catch {
     app.log.error(
       { route: 'rectify.derive', job: rec.id, code: 'SETTLE_FAILED' },

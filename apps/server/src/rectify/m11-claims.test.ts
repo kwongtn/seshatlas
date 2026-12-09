@@ -1,7 +1,8 @@
 // M11 parallel claims in rectify/: since the async conversion another request can run at every await, so the per-person
 // quotas of a server search are checked again just before the job starts, with no await in between (derive.ts). z1-review.test.ts
 // holds the concurrency limit for two requests; this file holds the daily limit, which is decided by `used + running`, and the
-// trash, restore and purge of one case (H-H5-03, H-H5-07). Every hook asserts that it fired: without that a test proves nothing.
+// trash, restore and purge of one case (H-H5-03, H-H5-07), the summary a finished search writes (H-H5-08) and the person of a case
+// (H-H5-13). Every hook asserts that it fired: without that a test proves nothing.
 import { type CaseView, type DeriveResponse, newId, shortId } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -15,7 +16,11 @@ import {
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { jobsOf } from './jobs.js';
 
-const h = vi.hoisted(() => ({ fake: null as number | null }));
+const h = vi.hoisted(() => ({
+  fake: null as number | null,
+  /** Set by a test: `during` runs once, just before the `at`-th call of `userNow` after it was armed (see the settle test). */
+  hold: null as null | { calls: number; at: number; fired: boolean; during: () => Promise<void> },
+}));
 // The estimate is replaced only to force a job (a number the machine cannot be trusted to produce), as derive.test.ts does.
 vi.mock('./estimate.js', async (orig) => {
   const real = await orig<typeof import('./estimate.js')>();
@@ -29,13 +34,33 @@ vi.mock('./estimate.js', async (orig) => {
   };
 });
 
+// `userNow` delegates exactly, except while a test holds one of its calls: a stamp that is read between the read and the write of
+// the same row is the real await the conversion put into the settle of a search (derive.ts).
+vi.mock('../time.js', async (orig) => {
+  const real = await orig<typeof import('../time.js')>();
+  return {
+    ...real,
+    userNow: async (...a: Parameters<typeof real.userNow>) => {
+      const hold = h.hold;
+      if (hold && ++hold.calls === hold.at) {
+        h.hold = null;
+        hold.fired = true;
+        await hold.during();
+      }
+      return await real.userNow(...a);
+    },
+  };
+});
+
 const BASE = '/api/rectify/cases';
+const SMALL = { from: '1990-01-01', to: '1990-01-31', entered_as: 'solar' };
 const PLACE = { id: 'p1', name: 'Kuala Lumpur', lat: 3.1, lon: 101.7, tz: 'Asia/Kuala_Lumpur' };
 const WHOLE = { from: '1900-01-01', to: '2030-12-31', entered_as: 'solar' };
 
 const servers: TestServer[] = [];
 afterEach(() => {
   h.fake = null;
+  h.hold = null;
 });
 afterAll(async () => {
   while (servers.length) await servers.pop()?.close();
@@ -401,4 +426,54 @@ describe('the person of a case, purged between the check and the write (H-H5-13)
       await answer(await c.patch(`${BASE}/${id}`, { entity_id: body.entity_id, settings })),
     ).toBe(REFUSED);
   });
+});
+
+describe('the summary a finished search writes (H-H5-08)', () => {
+  const weekday = (n: number) => ({ state: 'answered', value: { kind: 'weekday', weekday: n } });
+
+  it('E-3: an edit of the answers that commits after the search settled read the case leaves no summary behind', async () => {
+    const s = await testServer();
+    servers.push(s);
+    const c = s.client;
+    await c.setup();
+    const made = await c.ok<CaseView>(
+      c.post(BASE, {
+        title: 'Searched while edited',
+        settings: { range: SMALL, places: [PLACE], gender: 'female' },
+        answers: { weekday: weekday(3) },
+      }),
+      201,
+    );
+    // The settle of a job reads the stamp of the summary twice: for its audit row (the first call) and for the summary. The hold is armed
+    // when the job starts, and fires on the second call: the old code had read the case by then, the new code reads it after.
+    let edited: Response | undefined;
+    const hold = {
+      calls: 0,
+      at: 2,
+      fired: false,
+      during: async () => {
+        edited = await c.patch(`${BASE}/${made.id}`, { answers: { weekday: weekday(5) } });
+      },
+    };
+    const jobs = jobsOf(s.ctx);
+    const start = jobs.start.bind(jobs);
+    const spy = vi.spyOn(jobs, 'start').mockImplementation((a) => {
+      h.hold = hold;
+      return start(a);
+    });
+    try {
+      // a small search is answered inline, after its settle (the inline limit is 2 s, the edit takes milliseconds)
+      const out = await c.ok<DeriveResponse>(c.post(`${BASE}/${made.id}/derive`, {}));
+      expect(out.mode).toBe('inline');
+    } finally {
+      spy.mockRestore();
+    }
+    expect(hold.fired).toBe(true);
+    expect(edited?.status).toBe(200);
+    const after = await c.ok<CaseView>(c.get(`${BASE}/${made.id}`));
+    expect(after.answers.weekday?.value).toEqual({ kind: 'weekday', weekday: 5 });
+    // a summary of the answers the case no longer holds is the failure: the edit cleared it, the settle must not bring it back
+    expect(after.summary).toBeNull();
+    expect(after.input_hash).toBeNull();
+  }, 60_000);
 });
