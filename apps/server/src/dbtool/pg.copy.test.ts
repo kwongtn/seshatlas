@@ -422,6 +422,11 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
       code: 'LOCALE',
       message: expect.stringMatching(/^source: /),
     });
+    const d = await mkdtemp(join(tmpdir(), 'seshatlas-dbtool-'));
+    dirs.push(d);
+    await exportDump(src, join(d, 'dump'));
+    await expect(exportDump(ascii.db, join(d, 'other'))).rejects.toMatchObject({ code: 'LOCALE' });
+    await expect(importDump(join(d, 'dump'), ascii.db)).rejects.toMatchObject({ code: 'LOCALE' });
     expect(await hasTable(ascii.db, PROGRESS_TABLE)).toBe(false);
     expect(await count(ascii.db, 'users')).toBe(0);
     const checks = await preflight(readOnly(src), readOnly(ascii.db));
