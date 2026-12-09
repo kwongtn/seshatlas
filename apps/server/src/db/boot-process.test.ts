@@ -20,7 +20,22 @@ const serverDir = join(here, '../..');
 const MAIN = join(here, '../main.ts');
 // Scheduler.start() cannot run on PostgreSQL yet (jobs/run.ts uses json_extract); see test/no-scheduler.mjs
 const NO_SCHEDULER = pathToFileURL(join(here, '../test/no-scheduler.mjs')).href;
+const OPEN_DATA_DIR = join(here, '../test/open-data-dir.ts');
 const run = promisify(execFile);
+
+/** seshatctl's way in (lib.ts openDataDir) as a process of its own, in a scrubbed environment. */
+async function seshatctl(dataDir: string, env: Record<string, string> = {}) {
+  try {
+    const out = await run(process.execPath, ['--import', 'tsx', OPEN_DATA_DIR, dataDir], {
+      cwd: serverDir,
+      env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', ...env },
+    });
+    return { code: 0, ...out };
+  } catch (e) {
+    const failed = e as { code: number; stdout: string; stderr: string };
+    return { code: failed.code, stdout: failed.stdout, stderr: failed.stderr };
+  }
+}
 
 interface Exit {
   code: number | null;
@@ -152,6 +167,17 @@ describe('on SQLite', () => {
     expect(existsSync(join(dir, 'db.sqlite'))).toBe(false);
   }, 90_000);
 
+  it('seshatctl opens the folder on SQLite, and refuses one marked as used with PostgreSQL', async () => {
+    folder();
+    const opened = await seshatctl(dir);
+    expect(opened.code).toBe(0);
+    expect(JSON.parse(opened.stdout)).toEqual({ ok: true, kind: 'sqlite' });
+    writeMarker(dir);
+    const refused = await seshatctl(dir);
+    expect(refused.code).toBe(1);
+    expect(refused.stderr).toMatch(/^StorageGuardError: .*last used with PostgreSQL/);
+  }, 90_000);
+
   it('keeps exit 78 and the message for a configuration error', async () => {
     folder();
     const server = start({ SESHATLAS_PORT: 'not-a-port' });
@@ -266,6 +292,30 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     );
     expect(seen).toEqual({ journal: null, users: null });
     expect(existsSync(join(dir, MARKER_FILE))).toBe(false);
+  }, 90_000);
+
+  it('seshatctl opens the database beside a running server without taking its lock, and writes the marker', async () => {
+    folder();
+    const name = await cluster.create();
+    const server = start(against(name));
+    await server.listening();
+    const elsewhere = folder(); // seshatctl may run from another data folder, even another machine
+    const opened = await seshatctl(elsewhere, against(name));
+    expect(opened.code).toBe(0);
+    expect(JSON.parse(opened.stdout)).toEqual({ ok: true, kind: 'pg' });
+    expect(readFileSync(join(elsewhere, MARKER_FILE), 'utf8')).toBe('postgres\n');
+    expect(await cluster.holders(name)).toHaveLength(1); // still only the server's
+    expect((await server.get('/readyz')).status).toBe(200);
+  }, 120_000);
+
+  it('seshatctl obeys guard (a) and shows no connection string when it is refused', async () => {
+    folder();
+    writeFileSync(join(dir, 'db.sqlite'), 'a journal with a diary in it');
+    const name = await cluster.create();
+    const refused = await seshatctl(dir, against(name));
+    expect(refused.code).toBe(1);
+    expect(refused.stderr).toMatch(/^StorageGuardError: .*seshatctl db migrate/);
+    expect(refused.stderr).not.toContain('seshatlas-test');
   }, 90_000);
 
   it('a wrong password is exit 1 with the code, without the password, and without waiting', async () => {

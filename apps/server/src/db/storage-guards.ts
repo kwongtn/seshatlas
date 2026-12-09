@@ -77,6 +77,6 @@ export function sqliteHoldsData(file: string): boolean {
 export function assertNoUnmigratedSqlite(sqliteFile: string, postgresIsEmpty: boolean): void {
   if (postgresIsEmpty && sqliteHoldsData(sqliteFile))
     throw new StorageGuardError(
-      `SESHATLAS_DATABASE_URL points at an empty PostgreSQL database, but this data folder holds a SQLite journal (db.sqlite): run \`seshatctl db migrate\` to move it, or unset SESHATLAS_DATABASE_URL to keep using SQLite.`,
+      `SESHATLAS_DATABASE_URL points at an empty PostgreSQL database, but this data folder holds a SQLite journal (db.sqlite): run \`seshatctl db migrate\` to move it, unset SESHATLAS_DATABASE_URL to keep using SQLite, or move db.sqlite away if it holds nothing you need.`,
     );
 }
