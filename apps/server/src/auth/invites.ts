@@ -71,18 +71,24 @@ export async function openLink(
   );
   if (!row || kindOf(row.id) !== kind) return undefined;
   if (row.used_at || row.revoked_at || row.expires_ms <= nowMs) return undefined;
-  // A link is only as good as the authority of the administrator who made it: demoted or disabled, their open links are dead (MU.6b).
+  return (await makerHolds(db, row)) ? row : undefined;
+}
+
+/** A link is only as good as the authority of the administrator who made it: demoted, disabled or gone, their open links are dead (MU.6b). */
+async function makerHolds(db: Exec, row: LinkRow): Promise<boolean> {
   const maker = await db.row(
     db
       .select({ role: users.role, status: users.status })
       .from(users)
       .where(eq(users.id, row.created_by)),
   );
-  if (maker?.role !== 'admin' || maker.status !== 'active') return undefined;
-  return row;
+  return maker?.role === 'admin' && maker.status === 'active';
 }
 
-/** Marks a link used; false when somebody got there first (single use holds under concurrent requests). */
+/**
+ * Marks a link used; false when somebody got there first (single use holds under concurrent requests) or its maker lost the
+ * authority since `openLink` (the argon2 hash runs in between). Call it in the transaction that acts on the claim.
+ */
 export async function claimLink(
   db: Exec,
   row: LinkRow,
@@ -90,6 +96,7 @@ export async function claimLink(
   by: string,
   nowMs: number,
 ): Promise<boolean> {
+  if (!(await makerHolds(db, row))) return false;
   return (
     (
       await db.exec(

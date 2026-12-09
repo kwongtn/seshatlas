@@ -3,7 +3,7 @@
 // that argon2 step at a gate, run the competing request to completion, then release it, and assert the end state.
 import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { auditEvents, sessions, users } from '../db/schema.js';
+import { auditEvents, invites, sessions, users } from '../db/schema.js';
 import { PASSPHRASE, type TestClient, type TestServer, testServer } from '../test/harness.js';
 
 const h = vi.hoisted(() => {
@@ -138,4 +138,69 @@ it('R12 guard: a change whose verified passphrase was replaced meanwhile fails l
   expect(after?.passphrase_hash).toBe(moved);
   expect(await actions(bea.userId)).not.toContain('session.passphrase_change');
   expect(await state(bea)).toBe('logged_in'); // nothing of the refused change was written
+});
+
+/** An administrator, Bea, and an administrator invitation she made. */
+async function beaInvites() {
+  const bea = await s.addUser({ name: 'Bea', role: 'admin', passphrase: BEA });
+  const inv = await bea.ok<{ id: string; token: string }>(
+    bea.post('/api/people/invites', { role: 'admin', passphrase: BEA }),
+    201,
+  );
+  return { bea, inv };
+}
+const linkRow = async (id: string) =>
+  (await s.ctx.db.rows(s.ctx.db.select().from(invites).where(eq(invites.id, id))))[0];
+
+for (const [what, change] of [
+  ['disabled', { status: 'disabled' }],
+  ['demoted', { role: 'member', passphrase: PASSPHRASE }],
+] as const)
+  it(`R4: an invitation whose maker is ${what} while the invitee's passphrase hashes is refused`, async () => {
+    const { bea, inv } = await beaInvites();
+    const invitee = await fresh();
+    const held = hold('hash');
+    const accepting = invitee.post('/api/invites/accept', {
+      token: inv.token,
+      username: 'newcomer',
+      display_name: 'Newcomer',
+      passphrase: OTHER,
+    });
+    await held.arrived; // past openLink: the maker was an active administrator then
+    await s.client.ok(s.client.patch(`/api/people/${bea.userId}`, change));
+    held.release();
+    const res = await accepting;
+    expect(held.g.fired).toBe(true);
+    // Serial order: the link died with the maker's authority (MU.6b), the answer for any dead link.
+    expect(res.status).toBe(404);
+    expect(await code(res)).toBe('INVITE_INVALID');
+    const all = await s.ctx.db.rows(s.ctx.db.select().from(users));
+    expect(all.filter((u) => u.username_key === 'newcomer')).toEqual([]);
+    expect((await linkRow(inv.id))?.used_at).toBeNull();
+    expect(await actions(bea.userId)).not.toContain('invite.accepted');
+    expect(await state(invitee)).toBe('logged_out');
+  });
+
+it('R8: a reset link whose maker is disabled while the new passphrase hashes is refused', async () => {
+  const bea = await s.addUser({ name: 'Bea', role: 'admin', passphrase: BEA });
+  const cy = await s.addUser({ name: 'Cyra', passphrase: BEA });
+  const link = await bea.ok<{ token: string }>(
+    bea.post(`/api/people/${cy.userId}/reset-link`, { passphrase: BEA }),
+    201,
+  );
+  const holder = await fresh();
+  const held = hold('hash');
+  const accepting = holder.post('/api/reset/accept', { token: link.token, passphrase: NEWER });
+  await held.arrived; // past openLink and the target check
+  await s.client.ok(s.client.patch(`/api/people/${bea.userId}`, { status: 'disabled' }));
+  held.release();
+  const res = await accepting;
+  expect(held.g.fired).toBe(true);
+  expect(res.status).toBe(404);
+  expect(await code(res)).toBe('INVITE_INVALID');
+  expect(await actions(cy.userId)).not.toContain('account.reset');
+  expect(await state(cy)).toBe('logged_in'); // the account's sessions were not ended
+  expect(await state(holder)).toBe('logged_out');
+  expect((await (await fresh()).login(NEWER, 'cyra')).status).toBe(401);
+  expect((await (await fresh()).login(BEA, 'cyra')).status).toBe(200);
 });
