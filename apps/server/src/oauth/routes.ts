@@ -286,23 +286,31 @@ export function mountOAuth(web: Hono, app: AppContext): void {
       if (!body.success)
         return oauthError('invalid_client_metadata', 'The registration metadata is not valid.');
       await sweepClients(app);
-      if ((await pendingClientTotal(app)) >= MAX_PENDING_CLIENTS)
+      const from = coarsenIp(requestFacts(app, c).ip);
+      // The cap count, the insert and its audit row in one transaction: registrations in flight cannot all pass the count.
+      // pendingClientTotal and registerClient write through app.db, which joins this transaction (statements only).
+      const reg = await app.db.tx(async (tx) => {
+        if ((await pendingClientTotal(app)) >= MAX_PENDING_CLIENTS) return undefined;
+        const r = await registerClient(app, body.data, from);
+        if (r.ok)
+          await recordAudit(app, tx, {
+            userId: null,
+            actor: `oauth:${r.client.id}`,
+            action: 'oauth.client_registered',
+            targetType: 'oauth_client',
+            targetId: r.client.id,
+            details: { redirect_hosts: r.client.redirect_uris.map((u) => new URL(u).host) },
+          });
+        return r;
+      });
+      if (!reg)
         return oauthError(
           'temporarily_unavailable',
           'Too many apps are waiting for approval. Approve or delete some in Seshatlas, then try again.',
           429,
           { 'retry-after': '3600' },
         );
-      const reg = await registerClient(app, body.data, coarsenIp(requestFacts(app, c).ip));
       if (!reg.ok) return oauthError(reg.error, reg.description);
-      await recordAudit(app, app.db, {
-        userId: null,
-        actor: `oauth:${reg.client.id}`,
-        action: 'oauth.client_registered',
-        targetType: 'oauth_client',
-        targetId: reg.client.id,
-        details: { redirect_hosts: reg.client.redirect_uris.map((u) => new URL(u).host) },
-      });
       return json(
         {
           client_id: reg.client.id,

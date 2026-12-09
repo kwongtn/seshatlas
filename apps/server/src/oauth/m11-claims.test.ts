@@ -1,0 +1,154 @@
+// M11 parallel claims in oauth/: since the async conversion another request can run at every await, so a check and the
+// write that depends on it must be one statement or one transaction. Each test forces the interleaving (requests started
+// in one tick, or a write injected just before the rotation transaction) and expects what a serial order gives.
+import type { GrantableScope } from '@seshatlas/core';
+import { and, eq, isNull } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { auditEvents, oauthClients, oauthGrants, oauthTokens } from '../db/schema.js';
+import { type TestServer, testServer } from '../test/harness.js';
+import { setClientScopes } from './permissions.js';
+import { connect, expectOAuthError, refresh, register } from './testing.js';
+
+let srv: TestServer;
+let proxied: TestServer;
+beforeAll(async () => {
+  srv = await testServer();
+  await srv.client.setup();
+  proxied = await testServer({ SESHATLAS_TRUST_PROXY: 'true' });
+}, 60_000);
+afterAll(async () => {
+  await srv.close();
+  await proxied.close();
+});
+
+const db = () => srv.ctx.db;
+const audits = async (s: TestServer, action: string, clientId?: string) =>
+  (
+    await s.ctx.db.rows(
+      s.ctx.db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.action, action),
+            clientId === undefined ? undefined : eq(auditEvents.target_id, clientId),
+          ),
+        ),
+    )
+  ).length;
+const grantOf = async (clientId: string) =>
+  await db().row(db().select().from(oauthGrants).where(eq(oauthGrants.client_id, clientId)));
+const liveTokens = async (clientId: string) =>
+  (
+    await db().rows(
+      db()
+        .select()
+        .from(oauthTokens)
+        .where(and(eq(oauthTokens.client_id, clientId), isNull(oauthTokens.revoked_ms))),
+    )
+  ).length;
+
+/** Runs `between` once, just before the next root `db.tx` goes ahead (in a refresh: the rotation transaction). */
+function beforeNextTx(between: () => Promise<unknown>) {
+  const real = srv.ctx.db.tx.bind(srv.ctx.db);
+  const hook = { fired: false, restore: () => spy.mockRestore() };
+  const spy = vi.spyOn(srv.ctx.db, 'tx').mockImplementation(async (fn) => {
+    if (!hook.fired) {
+      hook.fired = true; // first: `between`'s own transactions come back through this spy
+      await between();
+    }
+    return await real(fn);
+  });
+  return hook;
+}
+
+const revoke = (clientId: string, tok: string) =>
+  srv.app.request('/oauth/revoke', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, token: tok }).toString(),
+  });
+
+describe('refresh token rotation (H-H2-01)', () => {
+  it('8 refreshes of one token in one tick: one pair, the rest invalid_grant, one reuse revokes the grant', async () => {
+    const g = await connect(srv, srv.client, { name: 'Parallel' });
+    const res = await Promise.all(
+      Array.from({ length: 8 }, () => refresh(srv.app, g.client_id, g.refresh_token)),
+    );
+    expect(res.map((r) => r.status).sort()).toEqual([200, 400, 400, 400, 400, 400, 400, 400]);
+    for (const r of res.filter((x) => x.status !== 200))
+      await expectOAuthError(r, 400, 'invalid_grant');
+    // Serial order: the second refresh is a reuse (revokes the grant and the winner's pair), the rest meet a revoked grant.
+    expect((await grantOf(g.client_id))?.revoked_ms).not.toBeNull();
+    expect(await liveTokens(g.client_id)).toBe(0);
+    expect(await audits(srv, 'oauth.refresh_reuse', g.client_id)).toBe(1);
+  });
+
+  it('a revoke committed while the refresh is under way wins: invalid_grant, no live token, no reuse alarm', async () => {
+    const g = await connect(srv, srv.client, { name: 'Revoked' });
+    const hook = beforeNextTx(async () => {
+      expect((await revoke(g.client_id, g.refresh_token)).status).toBe(200);
+    });
+    try {
+      await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 400, 'invalid_grant');
+    } finally {
+      hook.restore();
+    }
+    expect(hook.fired).toBe(true);
+    expect((await grantOf(g.client_id))?.revoked_ms).not.toBeNull();
+    expect(await liveTokens(g.client_id)).toBe(0);
+    expect(await audits(srv, 'oauth.refresh_reuse', g.client_id)).toBe(0);
+  });
+
+  it('a scope widened while the refresh is under way is in the new pair', async () => {
+    const g = await connect(srv, srv.client, {
+      name: 'Widened',
+      approve: { decision: 'approve', scopes: ['packs:read'] },
+    });
+    expect(g.scope).toBe('packs:read');
+    const wider: GrantableScope[] = ['packs:read', 'readings:read'];
+    const hook = beforeNextTx(() =>
+      db().tx((tx) => setClientScopes(srv.ctx, tx, g.client_id, wider)),
+    );
+    let res: Response;
+    try {
+      res = await refresh(srv.app, g.client_id, g.refresh_token);
+    } finally {
+      hook.restore();
+    }
+    expect(hook.fired).toBe(true);
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { scope: string }).scope.split(' ').sort()).toEqual(wider);
+  });
+
+  it('an app deleted while the refresh is under way: invalid_grant and no false reuse alarm', async () => {
+    const g = await connect(srv, srv.client, { name: 'Deleted' });
+    const hook = beforeNextTx(() =>
+      db().exec(db().delete(oauthClients).where(eq(oauthClients.id, g.client_id))),
+    );
+    try {
+      await expectOAuthError(refresh(srv.app, g.client_id, g.refresh_token), 400, 'invalid_grant');
+    } finally {
+      hook.restore();
+    }
+    expect(hook.fired).toBe(true);
+    expect(await audits(srv, 'oauth.refresh_reuse', g.client_id)).toBe(0);
+  });
+});
+
+describe('client registration cap (H-H2-02, H-H2-10)', () => {
+  it('8 registrations in one tick with one slot left: one 201, seven 429, 20 pending, one audit row each', async () => {
+    const from = (i: number) => ({ 'x-forwarded-for': `203.0.113.${i}` }); // the per-address limit is not tested here
+    for (let i = 0; i < 19; i++)
+      expect((await register(proxied.app, {}, from(i))).status).toBe(201);
+    const res = await Promise.all(
+      Array.from({ length: 8 }, (_, i) => register(proxied.app, {}, from(100 + i))),
+    );
+    expect(res.map((r) => r.status).sort()).toEqual([201, 429, 429, 429, 429, 429, 429, 429]);
+    const pending = await proxied.ctx.db.rows(
+      proxied.ctx.db.select().from(oauthClients).where(eq(oauthClients.status, 'pending')),
+    );
+    expect(pending.length).toBe(20);
+    expect(await audits(proxied, 'oauth.client_registered')).toBe(20);
+  });
+});

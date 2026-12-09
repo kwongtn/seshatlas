@@ -482,25 +482,25 @@ export async function refreshTokens(app: AppContext, x: RefreshExchange): Promis
   const invalid = () =>
     new OAuthFailure('invalid_grant', 'The refresh token is invalid or expired.');
   const hash = sha256Hex(x.refreshToken);
-  // scope: refresh-token lookup by hash before the user is known; the client is compared next
-  const row = await app.db.row(
-    app.db
-      .select()
-      .from(oauthTokens)
-      .where(and(eq(oauthTokens.token_hash, hash), eq(oauthTokens.kind, 'refresh'))),
-  );
-  if (!row || row.client_id !== x.client.id || !row.grant_id) throw invalid();
-  const grantId = row.grant_id;
-  // scope: grant of the refresh token just found
-  const grant = await app.db.row(
-    app.db.select().from(oauthGrants).where(eq(oauthGrants.id, grantId)),
-  );
-  if (!grant || grant.revoked_ms !== null || row.revoked_ms !== null) throw invalid();
-  // A disabled or removed account cannot mint new tokens from an old refresh token.
-  if (!(await accountActive(app, grant.user_id))) throw invalid();
-  // OAuth 2.1 section 4.3.1 / RFC 9700 section 4.14: a rotated token came back, so one copy is stolen.
-  const reuse = async () => {
-    await app.db.tx(async (tx) => {
+  // Every check reads inside the rotation transaction: a revoke, a scope change or another refresh that commits while
+  // this request waits is seen here. Undefined means reuse (revoked and recorded in this transaction, so it commits).
+  const pair = await app.db.tx(async (tx) => {
+    // scope: refresh-token lookup by hash before the user is known; the client is compared next
+    const row = await tx.row(
+      tx
+        .select()
+        .from(oauthTokens)
+        .where(and(eq(oauthTokens.token_hash, hash), eq(oauthTokens.kind, 'refresh'))),
+    );
+    if (!row || row.client_id !== x.client.id || !row.grant_id) throw invalid();
+    const grantId = row.grant_id;
+    // scope: grant of the refresh token just found
+    const grant = await tx.row(tx.select().from(oauthGrants).where(eq(oauthGrants.id, grantId)));
+    if (!grant || grant.revoked_ms !== null || row.revoked_ms !== null) throw invalid();
+    // A disabled or removed account cannot mint new tokens from an old refresh token.
+    if (!(await accountActive(tx, grant.user_id))) throw invalid();
+    // OAuth 2.1 section 4.3.1 / RFC 9700 section 4.14: a rotated token came back, so one copy is stolen.
+    const reuse = async () => {
       await revokeGrant(app, tx, grantId);
       await recordAudit(app, tx, {
         userId: grant.user_id,
@@ -510,24 +510,28 @@ export async function refreshTokens(app: AppContext, x: RefreshExchange): Promis
         targetId: x.client.id,
         details: { revoked: 'grant' },
       });
-    });
-    return invalid();
-  };
-  if (row.used_ms !== null) throw await reuse();
-  if (row.expires_ms <= now) throw invalid();
-  if (x.resource !== undefined && !sameResource(x.resource, grant.resource))
-    throw new OAuthFailure('invalid_target', 'resource does not match the grant.');
-  let scopes: string[] = knownScopes(row.scopes);
-  if (x.scope !== undefined) {
-    // A refresh may narrow, never widen (RFC 6749 section 6).
-    if (x.scope.length === 0 || x.scope.some((s) => !row.scopes.includes(s)))
-      throw new OAuthFailure('invalid_scope', 'The scope exceeds the original grant.');
-    scopes = x.scope;
-  }
-  scopes = intersect(scopes, x.client.scopes);
-  if (scopes.length === 0) throw new OAuthFailure('invalid_scope', 'No scope is granted.');
-  // Rotate: claim the old token and issue the new pair together, or not at all.
-  const pair = await app.db.tx(async (tx) => {
+      return undefined;
+    };
+    if (row.used_ms !== null) return await reuse();
+    if (row.expires_ms <= now) throw invalid();
+    if (x.resource !== undefined && !sameResource(x.resource, grant.resource))
+      throw new OAuthFailure('invalid_target', 'resource does not match the grant.');
+    // scope: client of the refresh token just found: its current scopes cap the new pair
+    const client = await tx.row(
+      tx.select().from(oauthClients).where(eq(oauthClients.id, x.client.id)),
+    );
+    if (client?.status !== 'approved')
+      throw new OAuthFailure('invalid_client', 'The client is not approved.');
+    let scopes: string[] = knownScopes(row.scopes);
+    if (x.scope !== undefined) {
+      // A refresh may narrow, never widen (RFC 6749 section 6).
+      if (x.scope.length === 0 || x.scope.some((s) => !row.scopes.includes(s)))
+        throw new OAuthFailure('invalid_scope', 'The scope exceeds the original grant.');
+      scopes = x.scope;
+    }
+    scopes = intersect(scopes, client.scopes);
+    if (scopes.length === 0) throw new OAuthFailure('invalid_scope', 'No scope is granted.');
+    // Rotate: claim the old token and issue the new pair together, or not at all.
     // scope: rotates the refresh token found by its hash above
     const claimed =
       (
@@ -535,12 +539,18 @@ export async function refreshTokens(app: AppContext, x: RefreshExchange): Promis
           tx
             .update(oauthTokens)
             .set({ used_ms: now })
-            .where(and(eq(oauthTokens.token_hash, hash), isNull(oauthTokens.used_ms))),
+            .where(
+              and(
+                eq(oauthTokens.token_hash, hash),
+                isNull(oauthTokens.used_ms),
+                isNull(oauthTokens.revoked_ms),
+              ),
+            ),
         )
       ).changes === 1;
-    return claimed ? await issuePair(app, tx, grant, x.client, scopes) : undefined;
+    return claimed ? await issuePair(app, tx, grant, client, scopes) : await reuse();
   });
-  if (!pair) throw await reuse();
+  if (!pair) throw invalid();
   return pair;
 }
 
@@ -600,13 +610,10 @@ export interface Principal {
 const LAST_USED_EVERY_MS = 60_000;
 
 /** The account exists and is active (a disabled account keeps its rows, and none of them works). */
-async function accountActive(app: AppContext, userId: string): Promise<boolean> {
+async function accountActive(db: Exec, userId: string): Promise<boolean> {
   return (
-    (
-      await app.db.row(
-        app.db.select({ status: users.status }).from(users).where(eq(users.id, userId)),
-      )
-    )?.status === 'active'
+    (await db.row(db.select({ status: users.status }).from(users).where(eq(users.id, userId))))
+      ?.status === 'active'
   );
 }
 
@@ -640,7 +647,7 @@ export async function verifyBearer(
   if (client?.status !== 'approved') return undefined;
   // A disabled or removed account has no live token, even while its rows are still valid (revoking them is the account's
   // disable, reset and delete; this check is the backstop that makes it hold at once).
-  if (!(await accountActive(app, t.user_id))) return undefined;
+  if (!(await accountActive(app.db, t.user_id))) return undefined;
   if (t.grant_id) {
     // scope: grant of the token just found
     const g = await app.db.row(
