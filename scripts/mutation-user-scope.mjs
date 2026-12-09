@@ -180,7 +180,8 @@ export const MUTATIONS = [
     what: 'the case purge reads the case by id alone',
     file: `${SERVER}rectify/case-trash.ts`,
     find: "      const row = await caseRow(tx, params.id);\n      if (!row || row.user_id !== userId) throw notFound('Case');",
-    replace: "      const row = await caseRow(tx, params.id);\n      if (!row) throw notFound('Case');",
+    replace:
+      "      const row = await caseRow(tx, params.id);\n      if (!row) throw notFound('Case');",
     catches: ['POST /api/rectify/cases/:id/purge'],
   },
 ];
