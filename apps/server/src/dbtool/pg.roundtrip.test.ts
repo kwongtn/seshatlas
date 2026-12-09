@@ -97,7 +97,7 @@ describe.skipIf(!pgUrl)(
       expect(mp.schema_hash).toBe(ma.schema_hash);
     }, 120_000);
 
-    it('PostgreSQL filled by its own builders -> SQLite -> a second PostgreSQL, in batches that end exactly full', async () => {
+    it('PostgreSQL filled by its own builders -> SQLite -> a second PostgreSQL, and straight to a third, in batches that end exactly full', async () => {
       const p1 = await pgdb();
       // the fixture writes explicit ids: this database's identity sequences were never advanced
       await fillAllTables(p1, 4, pgSchema);
@@ -110,13 +110,21 @@ describe.skipIf(!pgUrl)(
       expect(back.report.ok, formatReport(back.report)).toBe(true);
       expect(back.report.tables).toHaveLength(41);
 
+      // and directly, one PostgreSQL to another
+      const p3 = await pgdb();
+      const direct = await copy(readOnly(p1), p3, { keepSessions: true, batch: 3 });
+      expect(direct.report.ok, formatReport(direct.report)).toBe(true);
+
       const m1 = await dump(p1);
       const ma = await dump(a);
       const m2 = await dump(p2);
-      for (const m of [m1, ma, m2]) holds(m, 41, 4);
+      const m3 = await dump(p3);
+      for (const m of [m1, ma, m2, m3]) holds(m, 41, 4);
       expect(sums(ma)).toEqual(sums(m1));
       expect(sums(m2)).toEqual(sums(m1));
+      expect(sums(m3)).toEqual(sums(m1));
       expect(m1.source_backend).toBe('pg');
+      expect(m3.source_backend).toBe('pg');
     }, 120_000);
 
     it('a dump goes into PostgreSQL, and a dump made from PostgreSQL goes into SQLite', async () => {

@@ -72,14 +72,17 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
 
   it('writes a batch and its progress row in one transaction: a death between them leaves neither, and resume finishes', async () => {
     const src = await filled(5);
-    const dst = await pgdb();
+    const killedDb = (await scratch.create()) as ScratchPg;
     const first = order[0] as string;
     // batches of 2 rows: the 3rd progress row belongs to the last batch (row 5) of the first table
-    await expect(copy(src, dieAtProgress(dst, 3), { batch: 2 })).rejects.toThrow(
+    await expect(copy(src, dieAtProgress(killedDb.db, 3), { batch: 2 })).rejects.toThrow(
       'killed by the test',
     );
-    expect(await count(dst, first)).toBe(4);
-    expect((await steps(dst)).find((x) => x.table_name === first)?.rows_done).toBe(4);
+    expect(await count(killedDb.db, first)).toBe(4);
+    expect((await steps(killedDb.db)).find((x) => x.table_name === first)?.rows_done).toBe(4);
+    // what follows is a new process: a connection that remembers nothing of the run that died
+    await killedDb.db.close();
+    const dst = await scratch.open(killedDb.url);
     expect(await hasTable(dst, PROGRESS_TABLE)).toBe(true);
     await expect(copy(src, dst, { batch: 2 })).rejects.toMatchObject({ code: 'INTERRUPTED' });
     const r = await copy(src, dst, { batch: 2, mode: 'resume' });
