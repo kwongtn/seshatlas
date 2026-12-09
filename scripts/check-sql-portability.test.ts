@@ -52,18 +52,11 @@ describe('SQL portability guard', () => {
     expect(check(root, base(1)).problems[0]).toMatch(/json-fn x2 \(baseline allows 1\)/);
   });
 
-  it('exempts adapter modules and ignores the informational patterns', () => {
-    const root = tree({
-      [SRC]:
-        "client.pragma('journal_mode = WAL');\nconst r = db.select().from(t).get();\ndb.transaction((tx) => {});",
-    });
+  it('exempts adapter modules', () => {
+    const root = tree({ [SRC]: "client.pragma('journal_mode = WAL');" });
     const adapter = { file: SRC, patterns: ['pragma'], reason };
     expect(check(root, { adapters: [adapter] }).problems).toEqual([]);
     expect(check(root, {}).problems).toHaveLength(1);
-    expect([...check(root, { adapters: [adapter] }).info.keys()]).toEqual([
-      'sync-call',
-      'sync-transaction',
-    ]);
   });
 
   it('rejects a baseline entry without a reason or with an unknown pattern', () => {

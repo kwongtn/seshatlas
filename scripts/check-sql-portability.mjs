@@ -25,7 +25,6 @@ const SQLITE_ADAPTERS = /^apps\/server\/src\/(?:db\/schema(?:\.sqlite)?\.ts|dbto
 /**
  * `sample` is a line the pattern must catch (the test checks every one). `only` limits a pattern to files.
  * `adapters` (a path regex) exempts the files where the pattern is the point; `check` skips them, `--report` still counts them.
- * `info` patterns are counted and printed but never fail: they measure the later sync-to-async work.
  */
 export const PATTERNS = [
   {
@@ -208,22 +207,6 @@ export const PATTERNS = [
     why: 'a raw SQL default is the usual place where dialects creep in',
     fix: 'set the value in TypeScript on insert; constant text defaults need a baseline entry',
   },
-  {
-    id: 'sync-call',
-    info: true,
-    re: /\.(?:get|all|run)\(\s*\)|\b(?:db|tx)\.(?:get|all|run|values)\(/g,
-    sample: 'const row = db.select().from(t).get();',
-    why: 'better-sqlite3 is synchronous, PostgreSQL drivers are not: each one becomes an await in M11.0',
-    fix: 'new data access should go through a repository module per aggregate (doc section 5.5)',
-  },
-  {
-    id: 'sync-transaction',
-    info: true,
-    re: /\.transaction\(/g,
-    sample: 'db.transaction((tx) => { tx.run(x); });',
-    why: 'a synchronous transaction callback has no PostgreSQL equivalent; it becomes async with explicit locking',
-    fix: 'keep transaction bodies short and free of awaits and I/O',
-  },
 ];
 
 const strip = (line, sql) =>
@@ -250,7 +233,7 @@ function* walk(dir, accept) {
   }
 }
 
-/** Counts per `file\tpattern`, plus the totals of the informational patterns. */
+/** Counts per `file\tpattern`. */
 export function scan(root) {
   const counts = new Map();
   const sources = [
@@ -285,8 +268,8 @@ export function check(root, baseline = JSON.parse(readFileSync(join(root, BASELI
   const ids = new Map(PATTERNS.map((p) => [p.id, p]));
   const allowed = new Map();
   for (const e of baseline.entries ?? []) {
-    if (!ids.has(e.pattern) || ids.get(e.pattern).info)
-      problems.push(`${BASELINE}: unknown or informational pattern "${e.pattern}" (${e.file})`);
+    if (!ids.has(e.pattern))
+      problems.push(`${BASELINE}: unknown pattern "${e.pattern}" (${e.file})`);
     else if (typeof e.reason !== 'string' || e.reason.trim().length < 10)
       problems.push(
         `${BASELINE}: entry ${e.file} / ${e.pattern} has no reason (write why, in a sentence)`,
@@ -302,14 +285,10 @@ export function check(root, baseline = JSON.parse(readFileSync(join(root, BASELI
     for (const id of a.patterns ?? []) adapters.add(`${a.file}\t${id}`);
   }
   const counts = scan(root);
-  const info = new Map();
   for (const [key, n] of counts) {
     const [file, id] = key.split('\t');
     const p = ids.get(id);
-    if (p.info) {
-      const t = info.get(id) ?? { n: 0, files: 0 };
-      info.set(id, { n: t.n + n, files: t.files + 1 });
-    } else if (!adapters.has(key) && !p.adapters?.test(file)) {
+    if (!adapters.has(key) && !p.adapters?.test(file)) {
       const max = allowed.get(key)?.max ?? 0;
       if (n > max)
         problems.push(
@@ -333,7 +312,7 @@ export function check(root, baseline = JSON.parse(readFileSync(join(root, BASELI
   for (const a of baseline.adapters ?? [])
     if (!existsSync(join(root, a.file)))
       notes.push(`adapter ${a.file} does not exist; update ${BASELINE}.`);
-  return { problems, notes, info, counts };
+  return { problems, notes, counts };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -343,14 +322,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`${n}\t${key.split('\t').reverse().join('\t')}`);
     process.exit(0);
   }
-  const { problems, notes, info } = check(root);
+  const { problems, notes } = check(root);
   for (const n of notes) console.log(`note: ${n}`);
-  const tail = [...info].map(([id, t]) => `${id} ${t.n} in ${t.files} files`).join(', ');
   if (problems.length) {
     console.error(
       `SQL portability guard failed (ADR-0060, docs/ideas/m11-postgres.md):\n${problems.join('\n')}`,
     );
     process.exit(1);
   }
-  console.log(`SQL portability guard ok (info, not gated: ${tail})`);
+  console.log('SQL portability guard ok');
 }
