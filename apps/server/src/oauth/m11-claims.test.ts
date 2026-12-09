@@ -152,3 +152,71 @@ describe('client registration cap (H-H2-02, H-H2-10)', () => {
     expect(await audits(proxied, 'oauth.client_registered')).toBe(20);
   });
 });
+
+describe('connected apps: the app is read inside the transaction that changes it (H-H2-07, H-H2-08, H-H2-09)', () => {
+  const url = (id: string) => `/api/connected-apps/${id}`;
+  const clientRow = async (id: string) =>
+    await db().row(db().select().from(oauthClients).where(eq(oauthClients.id, id)));
+
+  it('two DELETEs in one tick: one 200, one 404, one audit row', async () => {
+    const g = await connect(srv, srv.client, { name: 'DeleteTwice' });
+    const res = await Promise.all([
+      srv.client.delete(url(g.client_id)),
+      srv.client.delete(url(g.client_id)),
+    ]);
+    expect(res.map((r) => r.status).sort()).toEqual([200, 404]);
+    expect(await audits(srv, 'mcp.client_deleted', g.client_id)).toBe(1);
+  });
+
+  /** Runs `request` while `before` commits in the window between the handler's read of the app and its transaction. */
+  async function racing(before: () => Promise<Response>, request: () => Promise<Response>) {
+    let first: Response | undefined;
+    const hook = beforeNextTx(async () => {
+      first = await before();
+    });
+    let res: Response;
+    try {
+      res = await request();
+    } finally {
+      hook.restore();
+    }
+    expect(hook.fired).toBe(true);
+    return { first: first as Response, res };
+  }
+
+  it('a revoke that meets an app deleted a moment before answers 404 and writes no audit row', async () => {
+    const g = await connect(srv, srv.client, { name: 'RevokeAfterDelete' });
+    const { first, res } = await racing(
+      () => srv.client.delete(url(g.client_id)),
+      () => srv.client.post(`${url(g.client_id)}/revoke`),
+    );
+    expect([first.status, res.status]).toEqual([200, 404]);
+    expect(await audits(srv, 'mcp.client_deleted', g.client_id)).toBe(1);
+    expect(await audits(srv, 'mcp.client_revoked', g.client_id)).toBe(0);
+  });
+
+  it('a rename that meets an app deleted a moment before answers 404 and writes no audit row', async () => {
+    const g = await connect(srv, srv.client, { name: 'PatchAfterDelete' });
+    const { first, res } = await racing(
+      () => srv.client.delete(url(g.client_id)),
+      () => srv.client.patch(url(g.client_id), { name: 'Late' }),
+    );
+    expect([first.status, res.status]).toEqual([200, 404]);
+    expect(await audits(srv, 'mcp.client_updated', g.client_id)).toBe(0);
+  });
+
+  it('a scope edit that meets an app revoked a moment before answers 404 and leaves the scopes alone', async () => {
+    const g = await connect(srv, srv.client, {
+      name: 'ScopesAfterRevoke',
+      approve: { decision: 'approve', scopes: ['packs:read'] },
+    });
+    const { first, res } = await racing(
+      () => srv.client.post(`${url(g.client_id)}/revoke`),
+      () => srv.client.patch(url(g.client_id), { add_scopes: ['readings:read'] }),
+    );
+    expect([first.status, res.status]).toEqual([200, 404]);
+    expect((await clientRow(g.client_id))?.scopes).toEqual(['packs:read']);
+    expect(await audits(srv, 'mcp.client_updated', g.client_id)).toBe(0);
+    expect(await audits(srv, 'mcp.client_revoked', g.client_id)).toBe(1);
+  });
+});

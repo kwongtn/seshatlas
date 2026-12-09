@@ -51,3 +51,30 @@ Green: `settings/` + `jobs/` + `auth/auth`, `annotations`, `review-n`, `context/
 19 files, 180 tests passed.
 Other writers of `settings.data` read: `auth/routes.ts:134` (setup) reads `prior` and writes inside one `tx`: not racy. `setFeed`
 (`settings/routes.ts:49`) and `people/revoke.ts:18` write other columns (`ics_feed_id`, `updated_at`) and do not conflict.
+
+## H-H2-07, H-H2-08, H-H2-09 connected-apps PATCH, revoke and DELETE (LOW)
+
+R/W sequence before (`oauth/api.ts`): R `own(await clientById(app.db, params.id), userId)` OUTSIDE the transaction (:226, :267, :293), then
+`db.tx` with the writes: PATCH W `UPDATE oauth_clients SET ...`, `scopesAfter`/`setClientScopes`, W audit `mcp.client_updated`; revoke W
+`UPDATE ... SET status = 'revoked'`, `revokeClientTokens`, W delete permission requests, W audit `mcp.client_revoked`; DELETE W audit
+`mcp.client_deleted`, W `DELETE oauth_clients`; then R read-back `own(clientById(...))`.
+Verdict: RACY. The statements of the transaction use the id and the row of a read that another request may have outdated: after a
+competing DELETE the writes hit nothing but the audit rows are still written (the answer is 404 from the read-back, so the person sees
+nothing wrong while the audit page lists an action that never happened); two DELETEs both answer 200 with two audit rows; a scope edit
+that loses a race with a revoke edits the scopes of a revoked app (200; serial order says 404 because `c.status !== 'approved'`).
+Tests (`oauth/m11-claims.test.ts`, describe "connected apps: the app is read inside the transaction that changes it"), red on the unfixed code:
+- `two DELETEs in one tick: one 200, one 404, one audit row`: `expected [ 200, 200 ] to deeply equal [ 200, 404 ]`.
+- `a revoke that meets an app deleted a moment before answers 404 and writes no audit row`: `expected 1 to be +0` (the `mcp.client_revoked` count).
+- `a rename that meets an app deleted a moment before ...`: `expected 1 to be +0` (the `mcp.client_updated` count).
+- `a scope edit that meets an app revoked a moment before answers 404 and leaves the scopes alone`: `expected [ 200, 200 ] to deeply equal [ 200, 404 ]`.
+  The last three use the deterministic hook `beforeNextTx` (the competitor runs just before the handler's own root `db.tx`, outside any
+  transaction, so its statements are not joined to anything) and assert `hook.fired`. The same-tick form of the PATCH tests did NOT
+  go red (the JSON body makes the PATCH read later than the DELETE's whole transaction), which is why the hook is used.
+Fix (`oauth/api.ts:223-311`): the `own(await clientById(tx, params.id), userId)` read and, in the PATCH, the "scope edit needs an approved
+app" check move INSIDE the existing `db.tx` (the `AppError` NOT_FOUND rolls back and comes out unchanged). `c.id` after the tx became
+`params.id` (the same value). The read-back after the commit is left as it was: a delete between the commit and the read-back still answers
+404 for a change that took effect, which is serial order [change, delete] with the answer built later. Revoking an app twice still writes
+two `mcp.client_revoked` rows and answers 200 twice: the base has no status guard (`git show 565ffea:apps/server/src/oauth/api.ts`
+:258-280), so that is the serial result and was kept.
+Anchors: `connected-app-own` matches `if (!client || client.user_id !== userId)` in `own()`, untouched; `connected-apps-list` untouched.
+Green: `oauth/` (all) + `mcp/{permissions,access,records,mcp-users,review-j}.test.ts`: 19 files, 533 tests passed.

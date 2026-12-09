@@ -223,7 +223,6 @@ export const oauthApiHandlers = {
   'PATCH /api/connected-apps/:id': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const c = own(await clientById(app.db, params.id), userId);
     const set: Partial<ClientRow> = {};
     if (body.name !== undefined) set.name = cleanName(body.name);
     if (body.redaction_profile !== undefined) set.redaction_profile = body.redaction_profile;
@@ -233,10 +232,13 @@ export const oauthApiHandlers = {
       body.scopes !== undefined ||
       body.add_scopes !== undefined ||
       body.remove_scopes !== undefined;
-    // A client that was never approved or was revoked has no grant to edit.
-    if (editsScopes && c.status !== 'approved')
-      throw new AppError('NOT_FOUND', { detail: 'App not found' });
     await app.db.tx(async (tx) => {
+      // The app is read here, not before the transaction: another request may have revoked or deleted it since, and a
+      // stale read would write an audit row for (or edit the scopes of) an app that serial order answers 404 for.
+      const c = own(await clientById(tx, params.id), userId);
+      // A client that was never approved or was revoked has no grant to edit.
+      if (editsScopes && c.status !== 'approved')
+        throw new AppError('NOT_FOUND', { detail: 'App not found' });
       if (Object.keys(set).length)
         // scope: by id after own(clientById, userId): the client is this account's own
         await tx.exec(tx.update(oauthClients).set(set).where(eq(oauthClients.id, c.id)));
@@ -258,14 +260,15 @@ export const oauthApiHandlers = {
         },
       });
     });
-    return await appView(app, own(await clientById(app.db, c.id), userId));
+    return await appView(app, own(await clientById(app.db, params.id), userId));
   },
 
   'POST /api/connected-apps/:id/revoke': async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const c = own(await clientById(app.db, params.id), userId);
     await app.db.tx(async (tx) => {
+      // Read here, not before the transaction: an app another request deleted meanwhile is the 404 serial order gives.
+      const c = own(await clientById(tx, params.id), userId);
       // scope: by id after own(clientById, userId): the client is this account's own
       await tx.exec(
         tx
@@ -284,14 +287,15 @@ export const oauthApiHandlers = {
         targetId: c.id,
       });
     });
-    return await appView(app, own(await clientById(app.db, c.id), userId));
+    return await appView(app, own(await clientById(app.db, params.id), userId));
   },
 
   'DELETE /api/connected-apps/:id': async ({ params }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const c = own(await clientById(app.db, params.id), userId);
     await app.db.tx(async (tx) => {
+      // Read here, not before the transaction: a second delete of the same app is the 404 serial order gives, not a second audit row.
+      const c = own(await clientById(tx, params.id), userId);
       await recordAudit(app, tx, {
         userId,
         actor: 'user',
@@ -303,8 +307,8 @@ export const oauthApiHandlers = {
       // scope: by id after own(clientById, userId): the client is this account's own
       await tx.exec(tx.delete(oauthClients).where(eq(oauthClients.id, c.id)));
     });
-    oauthState(app).mcp.drop(`mcp:${c.id}`);
-    return { id: c.id };
+    oauthState(app).mcp.drop(`mcp:${params.id}`);
+    return { id: params.id };
   },
 
   'POST /api/connected-apps/local-tokens': async ({ body }, req) => {
