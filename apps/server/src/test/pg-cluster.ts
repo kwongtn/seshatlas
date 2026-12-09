@@ -5,6 +5,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import pg from 'pg'; // db-access-ok: test infrastructure that makes and drops its own scratch databases
 import { SERVER_LOCK_KEY } from '../db/pg-locks.js';
+import { prefixFromEnv } from './pg-scratch.js';
 
 const run = promisify(execFile);
 
@@ -33,7 +34,7 @@ export class Cluster {
 
   /** A database of its own, empty (template0) or a copy of `template`; `dropAll` removes it. */
   async create(template = 'template0'): Promise<string> {
-    const name = `seshatlas_proc_${process.pid}_${Date.now().toString(36)}_${this.names.length}`;
+    const name = `${prefixFromEnv()}${process.pid}_${Date.now().toString(36)}_${this.names.length}`; // the sweep of pg-scratch.ts collects what a killed run leaves
     await this.ask('postgres', `CREATE DATABASE "${name}" TEMPLATE ${template}`);
     this.names.push(name);
     return name;

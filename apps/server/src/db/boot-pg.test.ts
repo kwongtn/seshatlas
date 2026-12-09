@@ -1,7 +1,7 @@
 // The PostgreSQL half of the boot (ADR-0148). The first half needs no database: the retry, the refusals and the lock's
 // re-take loop run against fakes. The second half runs when SESHATLAS_TEST_DATABASE_URL is set (the shared test container,
-// `corepack pnpm --silent pg:url`): every case gets a scratch database of its own, and none of them stops the server or
-// ends a backend. The cases that end the lock's backend are in boot-pg-lock.test.ts, in a container of their own.
+// `corepack pnpm --silent pg:url`): every case gets a scratch database of its own, and none of them stops the server. The
+// cases that end the lock's backend end that one session, found by its pid, its database and its application name, and no other.
 import { EventEmitter } from 'node:events';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -503,6 +503,19 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
         [d.database, Number(SERVER_LOCK_KEY >> 32n), Number(SERVER_LOCK_KEY & 0xffffffffn)],
       )
     ).map((r) => Number(r.pid));
+  /**
+   * Ends the lock's own session `pid` in `d`'s database. The statement names the pid, the database and the application of the
+   * lock (`seshatlas-lock`), so no session of anything else on this cluster can be ended by it.
+   */
+  async function endLock(d: DatabaseConfig, pid: number): Promise<void> {
+    const rows = await ask(
+      d.database,
+      `SELECT pg_terminate_backend(pid) AS ended FROM pg_stat_activity
+         WHERE pid = $1 AND datname = $2 AND application_name = 'seshatlas-lock'`,
+      [pid, d.database],
+    );
+    expect(rows).toEqual([{ ended: true }]);
+  }
   /** A login that may read and write every table but create none; `journal` says whether it may read the journal. */
   async function role(d: DatabaseConfig, journal: boolean): Promise<DatabaseConfig> {
     const name = named(`role${seq++}${journal ? 'j' : 'n'}`);
@@ -592,6 +605,56 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(lines.some((l) => /lost/.test(String(l.msg)))).toBe(false);
     await db.close();
     expect(await holders(d)).toEqual([]);
+  }, 30_000);
+
+  it('takes the lock again when the server ends its connection, and a second server is still refused', async () => {
+    const d = await migrated();
+    const { log } = capture();
+    const lostFor = vi.fn();
+    const db = await openPostgres(d, paths(), log, { server: true, onLockLost: lostFor });
+    const [before] = await holders(d);
+    await endLock(d, before as number);
+    await vi.waitFor(
+      async () => {
+        const [now] = await holders(d);
+        expect(now).toBeDefined();
+        expect(now).not.toBe(before);
+      },
+      { timeout: 10_000, interval: 100 },
+    );
+    expect(lostFor).not.toHaveBeenCalled();
+    await expect(openPostgres(d, paths(), log, { server: true })).rejects.toThrow(
+      StorageGuardError,
+    );
+    await db.ping(); // the pool never noticed
+    await db.close();
+    expect(await holders(d)).toEqual([]);
+  }, 30_000);
+
+  it('tells the process to stop when another server took the lock in the gap', async () => {
+    const d = await migrated();
+    const { log } = capture();
+    const lostFor = vi.fn();
+    const db = await openPostgres(d, paths(), log, { server: true, onLockLost: lostFor });
+    const [before] = await holders(d);
+    const thief = new pg.Client({ connectionString: urlOf(d.database) });
+    await thief.connect();
+    try {
+      await endLock(d, before as number);
+      // the server waits a second before it asks again: the thief asks at once and keeps asking
+      await vi.waitFor(
+        async () => {
+          const got = await thief.query('SELECT pg_try_advisory_lock($1) AS ok', [SERVER_LOCK_KEY]);
+          expect(got.rows[0]?.ok).toBe(true);
+        },
+        { timeout: 5000, interval: 10 },
+      );
+      await vi.waitFor(() => expect(lostFor).toHaveBeenCalledTimes(1), { timeout: 10_000 });
+      expect(lostFor.mock.calls[0]?.[0]).toMatch(/another server/);
+    } finally {
+      await db.close();
+      await thief.end();
+    }
   }, 30_000);
 
   it('guard (e): starts on a database a newer build migrated, and runs nothing', async () => {
