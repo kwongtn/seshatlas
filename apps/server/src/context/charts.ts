@@ -344,10 +344,10 @@ export async function chartsAsOf(
   when: ChartAt,
   run: ChartRun = {},
 ): Promise<ChartEntry[]> {
+  const startedAt = epoch; // before the first await: a clear during it must be seen (C7)
   const input = inputFor(e, when);
   const now = await serverNow(app, s.tz);
   const out: ChartEntry[] = [];
-  const startedAt = epoch;
   for (const id of onIds(s)) {
     const opts: ProviderOptions = {
       ...chartOptionsFor(app, id, s, run.language),

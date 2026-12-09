@@ -7,6 +7,14 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { contextSnapshots, entities, readings } from '../db/schema.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
+import type { ChartSource } from './chart-options.js';
+import {
+  type ChartSubject,
+  chartCacheSize,
+  chartsAsOf,
+  clearChartCache,
+  noonOf,
+} from './charts.js';
 
 const BIRTH = {
   datetime: '1990-05-05T08:30:00+08:00',
@@ -131,4 +139,25 @@ it('H-H5-05: a reading purged just before its context snapshots are written gets
     [],
   );
   expect(await providersOf('reading', id)).toEqual([]);
+});
+
+// C7 (review F6): `chartsAsOf` took its cache epoch after its first await, so a clear (a purge, a birth edit) that landed
+// during that hop was not seen and the chart computed from the old row was remembered after it. The epoch is read at entry.
+it('C7: a chart computed while the chart cache was cleared is not remembered', async () => {
+  const tz = 'Asia/Kuala_Lumpur';
+  const source: ChartSource = { tz, late_zi_next_day: false, ui_locale: 'en' };
+  const subject: ChartSubject = {
+    birth: { datetime: BIRTH.datetime, tz, time_known: 'exact' },
+    gender: 'female',
+    type: 'person',
+    property: null,
+    spellings: null,
+  };
+  clearChartCache();
+  expect(chartCacheSize()).toBe(0);
+  const computing = chartsAsOf(s.ctx, source, subject, { at: noonOf('2026-11-24', tz), tz });
+  clearChartCache(); // while chartsAsOf waits at its first await
+  const entries = await computing;
+  expect(entries.some((e) => e.snapshot !== null)).toBe(true);
+  expect(chartCacheSize()).toBe(0);
 });
