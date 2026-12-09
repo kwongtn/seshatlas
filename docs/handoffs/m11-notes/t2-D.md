@@ -16,7 +16,7 @@ Every test asserts its hook fired. All tests are portable (facade only, no `sqli
 - Guard test `R12 guard: a change whose verified passphrase was replaced meanwhile fails like a wrong passphrase` (a direct hash write in the hold):
   run against the old `routes.ts`, `expected 200 to be 401`; green now. This branch is not reachable in one process (every hash writer revokes
   every session in the same transaction, so the session check answers first); it is a guard for a writer in another process.
-- Fix `auth/routes.ts:232-265`: one `app.db.tx`: the request's own session row must exist, else UNAUTHENTICATED (what dispatch answers in serial
+- Fix `auth/routes.ts:232-267`: one `app.db.tx`: the request's own session row must exist, else UNAUTHENTICATED (what dispatch answers in serial
   order once a reset, disable or other change deleted it); `UPDATE ... WHERE id = ? AND passphrase_hash = <verified>`, `changes !== 1` gives AUTH_FAILED;
   then `revokeOtherSessions`, `endSession`, `startSession` and the audit row, all on `tx`. Argon2 stays outside. `auth/session.ts`: `startSession`,
   `endSession` and `revokeOtherSessions` take an optional `db: Exec = req.app.db` (no caller had to change).
@@ -88,9 +88,35 @@ Every test asserts its hook fired. All tests are portable (facade only, no `sqli
   (:92), `resetAccount` decides `promote` and the audit's `from` on its role and returns it from the tx (:120), `disableAccount` calls it first (:72)
   so a removed account answers like `named` instead of a foreign-key error. `packages/cli/src/users.ts` only calls these functions: no change.
 
+## R1 S1: the acting administrator loses the right during their own step-up (orchestrator order after review R1)
+- R/W before: dispatch reads the caller's session, role and status (`http/dispatch.ts:88-93`) -> argon2 step-up -> the transaction re-checks the
+  target (F6, F7) but never the caller. Routes: `PATCH /api/people/:id`, `POST /api/people/:id/reset-link`, `POST /api/people/invites`,
+  `DELETE /api/people/:id` (purge).
+- Verdict: racy (pre-M11, argon2). Proved (R1's proof was the seed).
+- Tests (`people/m11-claims.test.ts`, the step-up hold; each asserts the hold fired): `R1 S1: an administrator demoted|disabled|reset during their own
+  step-up does not change a role`, `... demoted during their step-up issues no reset link and leaves the open one alone`, `... disabled during their
+  step-up creates no invitation`, `... demoted during their step-up removes no account`. Red on the old code: `expected [ 200, undefined ] to deeply
+  equal [ 403, 'ADMIN_ONLY' ]`, the same with 401 UNAUTHENTICATED, and `[ 201, undefined ]` for the reset link and the invitation. They also assert
+  the target keeps its role, the other admin's open reset link stays open with one `account.reset_issued`, no invitation row by the caller (so
+  nothing dead is counted among the open invitations), the disabled account is not removed.
+- Fix: `people/step-up.ts:29-46` `assertStillAdmin(db, session)` re-runs dispatch's own check (the session row joined with its account, by the
+  caller's token hash): no row or not active gives UNAUTHENTICATED, not admin gives ADMIN_ONLY. It is the first statement of the transactions at
+  `people/routes.ts:58` (invite create), `:139` (PATCH), `:191` (reset link), and of `purgeAccount` (`people/purge.ts:81`) when the new option
+  `caller` is given, which only the admin route passes (`people/routes.ts:230`); `DELETE /api/me` and the CLI are unchanged.
+- Deviation from the order: the order said `accountById(tx, uid(req))`; the session join is a superset (the same row plus the session), so a caller
+  whose own account was reset during the step-up (sessions revoked, still an active admin) also gets dispatch's 401. Tested (the `reset` case).
+- Test change: the file's `vi.mock('./step-up.js')` now spreads the real module (it returned only `stepUp`, so the new export was missing).
+- Throttle: the step-up's `succeed` already ran; serial order (dispatch refuses first) never touches it. Same cosmetic residual as R12 and F7.
+
+## Cookie before COMMIT
+- R1 proved that an error response carries no Set-Cookie (the dispatcher answers errors with a fresh Response), so a failed COMMIT after
+  `startSession` leaves the browser's old cookie and its rolled-back session row as they were. No behaviour change on the failure path.
+
 ## Green runs
 - `vitest run --project server --maxWorkers=2 apps/server/src/auth apps/server/src/people`: 23 files, 314 tests passed (after the last change).
 - `apps/server/src/people apps/server/src/account packages/cli/src/users.test.ts`: 11 files, 126 passed (after F8).
+- After S1: `apps/server/src/people apps/server/src/account` plus cross-user `admin-attacker` and `mu6-attacks`: 12 files, 305 passed.
+- Cross-user `admin-attacker`, `oauth-matrix`, `mu6-attacks` after the accept change: 185 passed. No other test hooks `db.tx` on these routes.
 - Biome (my files), `check-async-misuse`, `check-db-access`, `check-user-scope`, `check-sql-portability`, server `tsc --noEmit`: green after each commit.
 - `scripts/mutation-user-scope.mjs`: no anchor in the files I changed (`sessions-list` is in `auth/sessions.ts`, untouched). P10 not touched.
 
@@ -104,7 +130,8 @@ Every test asserts its hook fired. All tests are portable (facade only, no `sqli
 - The whole suite, `corepack pnpm check`, e2e, the web client. `scripts/mutation-user-scope.mjs` was not run.
 
 ## Files changed
-`apps/server/src/auth/{routes,session,invites,reset,m11-claims.test}.ts`, `apps/server/src/people/{routes,cli,m11-claims.test}.ts`, this file.
+`apps/server/src/auth/{routes,session,invites,reset,m11-claims.test}.ts`, `apps/server/src/people/{routes,cli,purge,step-up,m11-claims.test}.ts`, this file.
 
 ## Commits
-ed8fb1b (R12), 10d268f (R4, R8), 0b36334 (R11), 91556ef (F6), ac457ba (F7), 0fb7a0e (F8), 2a84f69 (accept sessions), and the commit of this file.
+ed8fb1b (R12), 10d268f (R4, R8), 0b36334 (R11), 91556ef (F6), ac457ba (F7), 0fb7a0e (F8), 2a84f69 (accept sessions), a886e1c (notes),
+ce7fa2d (R1 S1), and the commit of this update.
