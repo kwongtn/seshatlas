@@ -25,9 +25,11 @@
 //     and `entity_ids` are string arrays. `@>` keeps the other edges of json_each: false for a number in the array (5 is not
 //     '5' there either) and true for a string document equal to the value (json_each yields a scalar as one row).
 //   - PostgreSQL's jsonb refuses a string with a `\u0000` or an unpaired surrogate escape ANYWHERE in the document (22P05 or
-//     22P02) where SQLite answers: the cast fails the query. Documents of ids and fixed words cannot hold one;
-//     `revisions.snapshot` and `interpretations.author` hold person-written text and could, by deliberate input only. Found, not
-//     fixed (docs/handoffs/m11-notes/t3-C.md).
+//     22P02) where SQLite answers: the cast fails the query, it never answers NULL (a NULL would let `hiddenSql` keep a reading
+//     it should hide). Documents of ids and fixed words cannot hold one. `revisions.snapshot` (the person's text) and
+//     `interpretations.author` (an app's name: `cleanName` keeps unpaired surrogates) can, and one pending row of the second fails
+//     the cap and the connected-apps count for every account, which read all pending rows. Found, not fixed
+//     (docs/handoffs/m11-notes/t3-C.md).
 import { type AnyColumn, type SQL, sql } from 'drizzle-orm';
 import { backend } from './backend.js';
 
