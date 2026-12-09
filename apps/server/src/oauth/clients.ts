@@ -219,8 +219,12 @@ export async function clientById(db: Exec, id: string): Promise<ClientRow | unde
 }
 
 /** An unexpired registration, or an approved client. */
-export async function usableClient(app: AppContext, id: string): Promise<ClientRow | undefined> {
-  const c = await clientById(app.db, id);
+export async function usableClient(
+  app: AppContext,
+  id: string,
+  db: Exec = app.db,
+): Promise<ClientRow | undefined> {
+  const c = await clientById(db, id);
   if (!c || c.status === 'revoked') return undefined;
   if (c.status === 'pending' && (c.expires_ms ?? 0) < app.clock()) return undefined;
   return c;

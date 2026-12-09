@@ -17,7 +17,7 @@ import {
 } from '../db/schema.js';
 import { userNow } from '../time.js';
 import { recordAudit } from './audit.js';
-import type { ClientRow } from './clients.js';
+import { type ClientRow, usableClient } from './clients.js';
 import { newGrantId, newSecret, s256, VERIFIER_RE } from './crypto.js';
 import { sameResource } from './issuer.js';
 import { noteRequested, setClientScopes } from './permissions.js';
@@ -60,13 +60,17 @@ export interface TokenResponse {
 
 // ---- authorization requests (the consent screen) ----
 
+/** The new request's id, or undefined when the app is not usable any more (deleted, swept or revoked since the caller looked). */
 export async function createRequest(
   app: AppContext,
   r: Omit<RequestRow, 'id' | 'created_ms' | 'expires_ms' | 'status' | 'user_id'>,
-): Promise<string> {
+): Promise<string | undefined> {
   const id = newSecret('request');
   const now = app.clock();
-  await app.db.tx(async (tx) => {
+  return await app.db.tx(async (tx) => {
+    // The caller read the app before this transaction; an app that went away since must be the answer a later authorize
+    // gets, not a foreign-key error from the insert below.
+    if (!(await usableClient(app, r.client_id, tx))) return undefined;
     // Nothing else sweeps between registrations and visits to Connected apps: an app that asks again and again must not
     // grow the table without end (K9). An hour after a request ended it is of no use to anyone.
     // scope: global expiry prune of requests that ended an hour ago, every account's
@@ -84,8 +88,8 @@ export async function createRequest(
     );
     // Defaults are the server's choice, not something the app asked for.
     if (!r.scope_defaulted) await noteRequested(tx, r.client_id, r.scopes);
+    return id;
   });
-  return id;
 }
 
 /**
@@ -411,6 +415,10 @@ export async function exchangeCode(app: AppContext, x: CodeExchange): Promise<To
   if (!claimed) {
     // RFC 6749 section 4.1.2 / RFC 9700 section 4.5: a reused code revokes what it produced.
     await app.db.tx(async (tx) => {
+      // The claim also changes nothing when the code row is gone (its app was deleted or swept since the read above):
+      // nobody replayed anything, so there is nothing to revoke and no alarm to raise.
+      if (!(await tx.row(tx.select().from(oauthCodes).where(eq(oauthCodes.code_hash, hash)))))
+        return;
       await revokeGrant(app, tx, row.grant_id);
       // The account whose grant this is sees the event on its own audit page (MU.6): a row with no account is on nobody's.
       // scope: grant of the authorization code being replayed; the code row is bound to it

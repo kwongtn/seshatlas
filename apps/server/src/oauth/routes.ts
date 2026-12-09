@@ -391,6 +391,8 @@ export function mountOAuth(web: Hono, app: AppContext): void {
         code_challenge: challenge,
         resource: e.resource,
       });
+      // The app was deleted or swept after the check above: the same page as an app that was never here.
+      if (id === undefined) return errorPage('The app is not registered here.', 400);
       return new Response(null, {
         status: 302,
         headers: {

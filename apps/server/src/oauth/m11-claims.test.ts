@@ -3,11 +3,30 @@
 // in one tick, or a write injected just before the rotation transaction) and expects what a serial order gives.
 import type { GrantableScope } from '@seshatlas/core';
 import { and, eq, isNull } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { auditEvents, oauthClients, oauthGrants, oauthTokens } from '../db/schema.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  auditEvents,
+  clientScopeUsage,
+  oauthClients,
+  oauthGrants,
+  oauthTokens,
+  permissionRequests,
+} from '../db/schema.js';
 import { type TestServer, testServer } from '../test/harness.js';
-import { setClientScopes } from './permissions.js';
-import { connect, expectOAuthError, refresh, register } from './testing.js';
+import { recordPermissionRequest, recordScopeUse, setClientScopes } from './permissions.js';
+import {
+  authorize,
+  connect,
+  exchange,
+  expectErrorPage,
+  expectOAuthError,
+  grantCode,
+  pkce,
+  REDIRECT,
+  refresh,
+  register,
+  resetOAuth,
+} from './testing.js';
 
 let srv: TestServer;
 let proxied: TestServer;
@@ -58,6 +77,20 @@ function beforeNextTx(between: () => Promise<unknown>) {
       await between();
     }
     return await real(fn);
+  });
+  return hook;
+}
+
+/** Runs `between` once, just before the next root `db.exec` goes ahead (in a code exchange: the claim of the code). */
+function beforeNextExec(between: () => Promise<unknown>) {
+  const real = srv.ctx.db.exec.bind(srv.ctx.db);
+  const hook = { fired: false, restore: () => spy.mockRestore() };
+  const spy = vi.spyOn(srv.ctx.db, 'exec').mockImplementation(async (q) => {
+    if (!hook.fired) {
+      hook.fired = true; // first: `between`'s own statements come back through this spy
+      await between();
+    }
+    return await real(q);
   });
   return hook;
 }
@@ -218,5 +251,106 @@ describe('connected apps: the app is read inside the transaction that changes it
     expect((await clientRow(g.client_id))?.scopes).toEqual(['packs:read']);
     expect(await audits(srv, 'mcp.client_updated', g.client_id)).toBe(0);
     expect(await audits(srv, 'mcp.client_revoked', g.client_id)).toBe(1);
+  });
+});
+
+describe('an app deleted while a request of its own is under way (H-H2-05, H-H2-06)', () => {
+  beforeEach(() => resetOAuth(srv)); // the registration limit is per address and per hour
+  it('authorize: the error page, not a 500 from the foreign key, and no request row', async () => {
+    const reg = (await (await register(srv.app)).json()) as { client_id: string };
+    const { challenge } = pkce();
+    const hook = beforeNextTx(() =>
+      db().exec(db().delete(oauthClients).where(eq(oauthClients.id, reg.client_id))),
+    );
+    let res: Response;
+    try {
+      res = await authorize(srv.app, {
+        client_id: reg.client_id,
+        redirect_uri: REDIRECT,
+        state: 'st-1',
+        challenge,
+      });
+    } finally {
+      hook.restore();
+    }
+    expect(hook.fired).toBe(true);
+    await expectErrorPage(res, 400);
+  });
+
+  it('code exchange: invalid_grant and no false oauth.code_reuse alarm', async () => {
+    const g = await grantCode(srv, srv.client);
+    // The first root statement of the exchange after the read of the code row is the claim of the code.
+    const hook = beforeNextExec(() =>
+      db().exec(db().delete(oauthClients).where(eq(oauthClients.id, g.client_id))),
+    );
+    try {
+      await expectOAuthError(exchange(srv.app, g), 400, 'invalid_grant');
+    } finally {
+      hook.restore();
+    }
+    expect(hook.fired).toBe(true);
+    expect(await audits(srv, 'oauth.code_reuse', g.client_id)).toBe(0);
+  });
+
+  it('code exchange: a real replay still revokes the grant and writes the alarm once', async () => {
+    const g = await grantCode(srv, srv.client);
+    expect((await exchange(srv.app, g)).status).toBe(200);
+    await expectOAuthError(exchange(srv.app, g), 400, 'invalid_grant');
+    expect((await grantOf(g.client_id))?.revoked_ms).not.toBeNull();
+    expect(await audits(srv, 'oauth.code_reuse', g.client_id)).toBe(1);
+  });
+});
+
+describe('what the MCP side records for an app that is gone or revoked (H-H2-03, H-H2-04)', () => {
+  beforeEach(() => resetOAuth(srv));
+  it('recordScopeUse: an app deleted after its call ran is not a foreign-key error', async () => {
+    const g = await connect(srv, srv.client, { name: 'UsedThenDeleted' });
+    await recordScopeUse(srv.ctx, g.client_id, ['packs:read', 'readings:read']);
+    await db().exec(db().delete(oauthClients).where(eq(oauthClients.id, g.client_id)));
+    await expect(recordScopeUse(srv.ctx, g.client_id, ['packs:read'])).resolves.toBeUndefined();
+    expect(
+      await db().rows(
+        db().select().from(clientScopeUsage).where(eq(clientScopeUsage.client_id, g.client_id)),
+      ),
+    ).toEqual([]);
+  });
+
+  it('recordScopeUse: a live app still counts every scope once per call', async () => {
+    const g = await connect(srv, srv.client, { name: 'Counted' });
+    await recordScopeUse(srv.ctx, g.client_id, ['packs:read', 'readings:read']);
+    await recordScopeUse(srv.ctx, g.client_id, ['packs:read']);
+    const rows = await db().rows(
+      db().select().from(clientScopeUsage).where(eq(clientScopeUsage.client_id, g.client_id)),
+    );
+    expect(Object.fromEntries(rows.map((r) => [r.scope, r.call_count]))).toEqual({
+      'packs:read': 2,
+      'readings:read': 1,
+    });
+  });
+
+  it('recordPermissionRequest: an app revoked after its call was refused queues nothing', async () => {
+    const g = await connect(srv, srv.client, {
+      name: 'RefusedThenRevoked',
+      approve: { decision: 'approve', scopes: ['packs:read'] },
+    });
+    await srv.client.ok(srv.client.post(`/api/connected-apps/${g.client_id}/revoke`));
+    await recordPermissionRequest(srv.ctx, g.client_id, 'get_reading', ['readings:read']);
+    expect(
+      await db().rows(
+        db().select().from(permissionRequests).where(eq(permissionRequests.client_id, g.client_id)),
+      ),
+    ).toEqual([]);
+  });
+
+  it('recordPermissionRequest: a live app still gets its pending request', async () => {
+    const g = await connect(srv, srv.client, {
+      name: 'RefusedOnce',
+      approve: { decision: 'approve', scopes: ['packs:read'] },
+    });
+    await recordPermissionRequest(srv.ctx, g.client_id, 'get_reading', ['readings:read']);
+    const rows = await db().rows(
+      db().select().from(permissionRequests).where(eq(permissionRequests.client_id, g.client_id)),
+    );
+    expect(rows.map((r) => [r.status, r.scopes_key])).toEqual([['pending', 'readings:read']]);
   });
 });

@@ -78,3 +78,58 @@ two `mcp.client_revoked` rows and answers 200 twice: the base has no status guar
 :258-280), so that is the serial result and was kept.
 Anchors: `connected-app-own` matches `if (!client || client.user_id !== userId)` in `own()`, untouched; `connected-apps-list` untouched.
 Green: `oauth/` (all) + `mcp/{permissions,access,records,mcp-users,review-j}.test.ts`: 19 files, 533 tests passed.
+
+## H-H2-06 authorize against an app deleted or swept meanwhile (LOW)
+
+R/W sequence before (`oauth/routes.ts` GET /oauth/authorize): R `usableClient` (:`client`), sync checks, then `createRequest` (`oauth/store.ts`): ONE tx
+with W delete of old requests, W `INSERT oauth_requests` (FK `client_id`), `noteRequested`. An app deleted or swept between the read and
+the insert fails the FK: the `DbError` reaches `wrap` and the person gets a 500 `server_error` where serial order gives the 400 error page.
+Test: `authorize: the error page, not a 500 from the foreign key, and no request row` (hook `beforeNextTx`, the competitor deletes the app
+just before `createRequest`'s tx). Red: `{"error":"server_error",...}: expected 500 to be 400`.
+Fix: `createRequest` re-reads the app INSIDE its tx (`usableClient(app, id, tx)`, same rule as the route's own check: exists, not revoked,
+a pending one not expired) and returns `undefined` for an app that is gone; the route answers `errorPage('The app is not registered here.',
+400)`. `createRequest` has one caller (the route), so the `string | undefined` return is safe; `usableClient` gained an optional `db`
+parameter (default `app.db`, like `sweepClients`). A revoke in the same window now also gives the 400 (serial order [revoke, authorize]);
+the earlier 302-then-closed was serial order [authorize, revoke]: both are valid serial results.
+
+## H-H2-05 exchangeCode: spurious `oauth.code_reuse` row (LOW)
+
+R/W sequence before (`oauth/store.ts` `exchangeCode`): R code row (:397), W claim `UPDATE oauth_codes SET used_ms WHERE code_hash AND used_ms IS NULL`
+(:402), `changes === 1`. When the app is deleted or swept between the read and the claim the code row is gone (cascade), the claim changes
+0 rows and the branch for a REPLAYED code runs: `revokeGrant` and an audit row `oauth.code_reuse` for an app that no longer exists
+(serial order [delete, exchange] gives invalid_grant with no row).
+Test: `code exchange: invalid_grant and no false oauth.code_reuse alarm` (hook `beforeNextExec`: the first root `exec` after the code read is
+the claim; `hook.fired` asserted). Red: `expected 1 to be +0`. Guard test (green before and after): `a real replay still revokes the grant
+and writes the alarm once`.
+Fix: in the existing reuse tx, first re-read the code row; gone means nobody replayed anything: return without revoking or auditing, then
+`throw bad()` as always. A code that exists and is used goes the old way (RFC 9700 reuse detection exactly as it was). Not changed (the
+reviewer found it benign): the client snapshot (`x.client.scopes`, status) of the final issue tx is still the one read by `authenticateClient`;
+a revoked app gets a token row that `verifyBearer` refuses at once, a narrowed or widened scope set is capped by the live client scopes on
+every call. That is a divergence from serial order in the response only (200 instead of invalid_client); closing it means re-reading the
+client in the tx like Tier 1 did for the refresh grant. Not done for lack of budget, listed under Found, not fixed.
+
+## H-H2-04 recordScopeUse after an app delete (LOW)
+
+R/W sequence before (`oauth/permissions.ts`): one root `INSERT ... ON CONFLICT DO UPDATE` per scope into `client_scope_usage` (FK `client_id`),
+called by `mcp/server.ts` `run()` INSIDE the `try` that wraps the tool call. A delete of the app after the call ran makes the insert fail
+with a foreign-key `DbError`, `run()` turns it into `fail('INTERNAL')`: an error answer for a call that did run.
+Test: `recordScopeUse: an app deleted after its call ran is not a foreign-key error` (direct call after the delete, as the advisor
+suggested). Red: `promise rejected "DbError: FOREIGN KEY constraint failed" instead of resolving`. Guard test: `a live app still counts
+every scope once per call` (green before and after).
+Fix: one `db.tx`: re-read that the app exists (`// scope:` comment, new statement), return when it does not, then the same upserts.
+All scopes of one call are counted together or not at all. `mcp/architecture.test.ts` (P10) and all of `mcp/` stay green (the tx writes
+the same table as before).
+
+## H-H2-03 recordPermissionRequest (LOW): the revoked-app half fixed, the granted half not
+
+R/W sequence (`oauth/permissions.ts` `recordPermissionRequest`): already ONE `db.tx` (note requested scopes, sweep, muted check, read
+the request row, update or insert). Racy only against facts it did not re-check: the refusal that leads here was decided on the
+principal verified earlier.
+- Revoked app (FIXED): revoking deletes the app's permission requests; a late recording then inserted a fresh `pending` row for the
+  revoked app (listed nowhere because `liveRows` joins approved apps, but it counts toward the owner's cap of 100 for 7 days). The
+  `owner` read in the tx now also reads `status` and returns unless the app is `approved` (`noteRequested` still runs first: serial
+  order [call and record, revoke] updated the asked-for list too). Test: `recordPermissionRequest: an app revoked after its call was
+  refused queues nothing`, red: `expected [ { ...pending row... } ] to deeply equal []`. Guard test: `a live app still gets its pending request`.
+- Granted request re-opened (NOT FIXED, see Found, not fixed).
+Green for the group H-H2-03..06: `oauth/m11-claims.test.ts` 16 tests; `oauth/` + all of `mcp/`: 32 files, 700 tests passed.
+Anchors: none of `permission-requests`, `connected-app-own`, `connected-apps-list`, `oauth-request-holder` matches a changed line.

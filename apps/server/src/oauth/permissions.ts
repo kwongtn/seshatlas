@@ -133,15 +133,16 @@ export async function recordPermissionRequest(
         )?.n ?? 0;
       // One account's waiting requests: another account's apps cannot use up the room (the cap is per owner).
       // scope: the owner of the verified principal's client
-      const owner = (
-        await tx.row(
-          tx
-            .select({ u: oauthClients.user_id })
-            .from(oauthClients)
-            .where(eq(oauthClients.id, clientId)),
-        )
-      )?.u;
-      if (!owner) return;
+      const client = await tx.row(
+        tx
+          .select({ u: oauthClients.user_id, status: oauthClients.status })
+          .from(oauthClients)
+          .where(eq(oauthClients.id, clientId)),
+      );
+      // A revoked app has nothing left to ask for (revoking it deleted its requests): the refusal that brought us here began
+      // before that, and a request queued now would outlive the app's access.
+      if (!client?.u || client.status !== 'approved') return;
+      const owner = client.u;
       const waiting =
         (
           await tx.row(
@@ -184,16 +185,25 @@ export async function recordScopeUse(
   scopes: readonly string[],
 ): Promise<void> {
   const now = app.clock();
-  for (const scope of sorted(scopes))
-    await app.db.exec(
-      app.db
-        .insert(clientScopeUsage)
-        .values({ client_id: clientId, scope, call_count: 1, last_used_ms: now })
-        .onConflictDoUpdate({
-          target: [clientScopeUsage.client_id, clientScopeUsage.scope],
-          set: { call_count: sql`${clientScopeUsage.call_count} + 1`, last_used_ms: now },
-        }),
+  // One transaction: the app may have been deleted since the call that is counted began, and the counter's foreign key
+  // would answer the finished call with an error.
+  await app.db.tx(async (tx) => {
+    // scope: by client id of a verified principal; not user data
+    const alive = await tx.row(
+      tx.select({ id: oauthClients.id }).from(oauthClients).where(eq(oauthClients.id, clientId)),
     );
+    if (!alive) return;
+    for (const scope of sorted(scopes))
+      await tx.exec(
+        tx
+          .insert(clientScopeUsage)
+          .values({ client_id: clientId, scope, call_count: 1, last_used_ms: now })
+          .onConflictDoUpdate({
+            target: [clientScopeUsage.client_id, clientScopeUsage.scope],
+            set: { call_count: sql`${clientScopeUsage.call_count} + 1`, last_used_ms: now },
+          }),
+      );
+  });
 }
 
 // ---- owner side ----
