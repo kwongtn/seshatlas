@@ -15,9 +15,17 @@ export function bound(text: string, args: readonly unknown[]): SQL {
   );
 }
 
-/** The rows of a raw SELECT. */
-export const rowsOf = <T = Record<string, unknown>>(
+/**
+ * The rows of a raw SELECT. A boolean column comes back as true/false from PostgreSQL and as 1/0 from SQLite; the tests
+ * that read raw rows pin the integers, so booleans become integers here and the same assertion holds on both.
+ */
+export const rowsOf = async <T = Record<string, unknown>>(
   db: Exec,
   text: string,
   ...args: unknown[]
-): Promise<T[]> => db.rawRows<T>(bound(text, args));
+): Promise<T[]> =>
+  (await db.rawRows<Record<string, unknown>>(bound(text, args))).map((row) =>
+    Object.fromEntries(
+      Object.entries(row).map(([k, v]) => [k, typeof v === 'boolean' ? Number(v) : v]),
+    ),
+  ) as T[];

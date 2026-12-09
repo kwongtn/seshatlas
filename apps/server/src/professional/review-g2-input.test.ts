@@ -15,6 +15,7 @@ import { eq } from 'drizzle-orm';
 import { unzipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { backup } from '../backup/backup.js';
+import { backend } from '../db/backend.js';
 import { entities, exportRecords, users } from '../db/schema.js';
 import { ALL_SCOPES, localToken } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
@@ -420,40 +421,45 @@ describe('retention dates (attack list 7)', () => {
 });
 
 describe('the field key (attack list 4)', () => {
-  it('is in no database page, no WAL and no backup, and neither is the plaintext contact', async () => {
-    await c.ok(c.patch(`/api/entities/${client.id}`, { client: { contact: CONTACT } }));
-    const stored = (await c.ok<{ entity: EntityView }>(c.get(`/api/entities/${client.id}`))).entity;
-    expect(stored.client?.contact).toBe(CONTACT); // the owner reads it decrypted
-    const dir = join(s.dir, 'g2-backup');
-    const made = await backup(s.ctx, dir, { gzip: false });
-    const file = join(s.dir, 'db.sqlite');
-    const needles = [
-      CONTACT,
-      KEY.toString('base64'),
-      KEY.toString('base64').replace(/=+$/, ''),
-      KEY.toString('hex'),
-      KEY.toString('latin1'),
-    ];
-    for (const path of [file, `${file}-wal`, made.path]) {
-      const bytes = await readFile(path).catch(() => Buffer.alloc(0));
-      for (const n of needles)
-        expect([path, n.slice(0, 8), bytes.includes(n)]).toEqual([path, n.slice(0, 8), false]);
-    }
-    // what is stored is the envelope, and two writes of the same text differ (a fresh IV each time)
-    const a = (
-      await s.ctx.db.row(
-        s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(client.id)),
-      )
-    )?.c;
-    await c.ok(c.patch(`/api/entities/${client.id}`, { client: { contact: CONTACT } }));
-    const b = (
-      await s.ctx.db.row(
-        s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(client.id)),
-      )
-    )?.c;
-    expect(a?.contact).toMatch(/^enc:v1:[A-Za-z0-9+/]+=*$/);
-    expect(a?.contact).not.toBe(b?.contact);
-  });
+  // the database pages, the WAL and `backup()` are SQLite files; on PostgreSQL the portable dump is the backup
+  it.skipIf(backend === 'pg')(
+    'is in no database page, no WAL and no backup, and neither is the plaintext contact',
+    async () => {
+      await c.ok(c.patch(`/api/entities/${client.id}`, { client: { contact: CONTACT } }));
+      const stored = (await c.ok<{ entity: EntityView }>(c.get(`/api/entities/${client.id}`)))
+        .entity;
+      expect(stored.client?.contact).toBe(CONTACT); // the owner reads it decrypted
+      const dir = join(s.dir, 'g2-backup');
+      const made = await backup(s.ctx, dir, { gzip: false });
+      const file = join(s.dir, 'db.sqlite');
+      const needles = [
+        CONTACT,
+        KEY.toString('base64'),
+        KEY.toString('base64').replace(/=+$/, ''),
+        KEY.toString('hex'),
+        KEY.toString('latin1'),
+      ];
+      for (const path of [file, `${file}-wal`, made.path]) {
+        const bytes = await readFile(path).catch(() => Buffer.alloc(0));
+        for (const n of needles)
+          expect([path, n.slice(0, 8), bytes.includes(n)]).toEqual([path, n.slice(0, 8), false]);
+      }
+      // what is stored is the envelope, and two writes of the same text differ (a fresh IV each time)
+      const a = (
+        await s.ctx.db.row(
+          s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(client.id)),
+        )
+      )?.c;
+      await c.ok(c.patch(`/api/entities/${client.id}`, { client: { contact: CONTACT } }));
+      const b = (
+        await s.ctx.db.row(
+          s.ctx.db.select({ c: entities.client }).from(entities).where(eqId(client.id)),
+        )
+      )?.c;
+      expect(a?.contact).toMatch(/^enc:v1:[A-Za-z0-9+/]+=*$/);
+      expect(a?.contact).not.toBe(b?.contact);
+    },
+  );
 
   it('answers 409 without echoing the contact when the server has no key', async () => {
     const bare = await testServer();

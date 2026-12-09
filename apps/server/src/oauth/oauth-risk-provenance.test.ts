@@ -254,16 +254,19 @@ describe('where the app came from, and when', () => {
   const FROM = { 'x-forwarded-for': '203.0.113.77' };
 
   it('records a coarse network at registration, never the address', async () => {
-    await clientOf({}, FROM);
-    await clientOf({}, { 'x-forwarded-for': '2001:0db8:abcd:0012::1' });
-    expect(
+    const ids = [
+      await clientOf({}, FROM),
+      await clientOf({}, { 'x-forwarded-for': '2001:0db8:abcd:0012::1' }),
+    ];
+    const from = new Map(
       (
-        await dbAll<{ registered_from: string | null }>(
+        await dbAll<{ id: string; registered_from: string | null }>(
           srv,
-          'SELECT registered_from FROM oauth_clients ORDER BY created_ms, rowid',
+          'SELECT id, registered_from FROM oauth_clients',
         )
-      ).map((r) => r.registered_from),
-    ).toEqual(['203.0.113.0/24', '2001:db8:abcd::/48']);
+      ).map((r) => [r.id, r.registered_from]),
+    );
+    expect(ids.map((id) => from.get(id))).toEqual(['203.0.113.0/24', '2001:db8:abcd::/48']);
     // The full address is in no table (the audit log and the rate limiter's memory included).
     expect(await tablesHolding(srv, '203.0.113.77')).toEqual([]);
     expect(await tablesHolding(srv, '0012::1')).toEqual([]);

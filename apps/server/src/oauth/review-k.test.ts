@@ -412,7 +412,7 @@ describe('K: what a consent answer can grant', () => {
     const ev = (
       await dbAll<{ details: string }>(
         s,
-        "SELECT details FROM audit_events WHERE action = 'oauth.client_approved' ORDER BY rowid DESC",
+        "SELECT details FROM audit_events WHERE action = 'oauth.client_approved' ORDER BY id DESC",
       )
     )[0];
     const d = JSON.parse(ev?.details ?? '{}');
@@ -552,17 +552,20 @@ describe('K: provenance is a coarse hint, taken only from an address the server 
 
   it("behind one trusted proxy only the last entry counts; earlier ones are the client's own", async () => {
     const s = await server({ SESHATLAS_TRUST_PROXY: 'true' });
-    await regAt(s, REDIRECT, { 'x-forwarded-for': '10.0.0.1, 198.51.100.200, 203.0.113.77' });
-    await regAt(s, REDIRECT, { 'x-forwarded-for': '203.0.113.77, <script>alert(1)</script>' });
-    await regAt(s, REDIRECT, { 'x-forwarded-for': `203.0.113.77,${' '.repeat(20)}` });
-    expect(
+    const ids = [
+      await regAt(s, REDIRECT, { 'x-forwarded-for': '10.0.0.1, 198.51.100.200, 203.0.113.77' }),
+      await regAt(s, REDIRECT, { 'x-forwarded-for': '203.0.113.77, <script>alert(1)</script>' }),
+      await regAt(s, REDIRECT, { 'x-forwarded-for': `203.0.113.77,${' '.repeat(20)}` }),
+    ];
+    const from = new Map(
       (
-        await dbAll<{ registered_from: string | null }>(
+        await dbAll<{ id: string; registered_from: string | null }>(
           s,
-          'SELECT registered_from FROM oauth_clients ORDER BY rowid',
+          'SELECT id, registered_from FROM oauth_clients',
         )
-      ).map((r) => r.registered_from),
-    ).toEqual(['203.0.113.0/24', null, null]); // an empty last entry is no address: the peer's, which a test has not
+      ).map((r) => [r.id, r.registered_from]),
+    );
+    expect(ids.map((id) => from.get(id))).toEqual(['203.0.113.0/24', null, null]); // an empty last entry is no address: the peer's, which a test has not
     expect(await tablesHolding(s, '203.0.113.77')).toEqual([]);
     expect(await tablesHolding(s, '<script>')).toEqual([]);
   });
@@ -802,7 +805,7 @@ describe('K: answering a permission request', () => {
     const ev = (
       await dbAll<{ details: string }>(
         s,
-        "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY rowid DESC",
+        "SELECT details FROM audit_events WHERE action = 'permission.granted' ORDER BY id DESC",
       )
     )[0];
     expect(JSON.parse(ev?.details ?? '{}')).toEqual({
