@@ -102,8 +102,14 @@ async function main(): Promise<void> {
   // A rejected stream promise from an aborted upload must not take the server down; real bugs still
   // surface as uncaught exceptions, which exit (Docker restarts the container).
   process.on('unhandledRejection', (err) => log.error({ err }, 'unhandled rejection'));
-  process.on('SIGINT', () => shutdown('SIGINT', 0));
-  process.on('SIGTERM', () => shutdown('SIGTERM', 0));
+  // The first signal stops in order. A second one means nobody will wait for the requests still in flight: exit now (1).
+  const onSignal = (signal: string) => {
+    if (!stopping) return shutdown(signal, 0);
+    log.warn({ reason: signal }, 'a second signal: exiting at once');
+    process.exit(1);
+  };
+  process.on('SIGINT', () => onSignal('SIGINT'));
+  process.on('SIGTERM', () => onSignal('SIGTERM'));
 }
 
 main().catch(fatal);

@@ -6,7 +6,9 @@
 // this test's own (never name one that anybody else uses; docs/handoffs/m11-boot.md). Its login and port are read from the
 // container (test/pg-cluster.ts).
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -113,6 +115,11 @@ class Server {
     });
   }
 
+  /** Sends a signal and returns at once: the caller watches what the process does with it. */
+  signal(signal: NodeJS.Signals): void {
+    this.proc.kill(signal);
+  }
+
   stop(signal: NodeJS.Signals = 'SIGTERM'): Promise<Exit> {
     if (!this.result) this.proc.kill(signal);
     return this.exited;
@@ -179,6 +186,28 @@ describe('on SQLite', () => {
     const refused = await seshatctl(dir);
     expect(refused.code).toBe(1);
     expect(refused.stderr).toMatch(/^StorageGuardError: .*last used with PostgreSQL/);
+  }, 90_000);
+
+  it('exits at once on a second SIGTERM while the first still waits for a request in flight', async () => {
+    folder();
+    const server = start();
+    const port = await server.listening();
+    // a request whose header block never ends: the server counts it as in flight, so closing the listener keeps waiting
+    const stuck = connect(port, '127.0.0.1');
+    stuck.on('error', () => {});
+    await once(stuck, 'connect');
+    stuck.write('GET /healthz HTTP/1.1\r\nHost: localhost\r\n');
+    await sleep(500);
+    server.signal('SIGTERM');
+    await vi.waitFor(() => expect(server.has(/^shutting down$/)).toBe(1), { timeout: 10_000 });
+    await sleep(1500);
+    expect(server.result, server.stderr).toBeUndefined(); // the first signal is still waiting for the request
+    const t0 = Date.now();
+    server.signal('SIGTERM');
+    expect((await server.exited).code).toBe(1);
+    expect(Date.now() - t0).toBeLessThan(4000); // the hard stop of the first signal is 10 s after it
+    expect(server.has(/^a second signal: exiting at once$/)).toBe(1);
+    stuck.destroy();
   }, 90_000);
 
   it('keeps exit 78 and the message for a configuration error', async () => {
