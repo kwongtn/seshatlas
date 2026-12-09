@@ -1,10 +1,11 @@
 # M11.3 dbtool: the dump, the copy engine and verify (library of `seshatctl db`)
 
-Status: DONE 2026-12-09 (stages 1 to 5). Stages 1 to 3 (SQLite at both ends) are on main (19fde12); stage 4 (the PostgreSQL ends)
+Status: DONE 2026-12-09 (stages 1 to 5); the independent review (Opus, 2026-12-10) found one blocker and two should-fix items, all fixed the
+same day ("Review fixes" below). Stages 1 to 3 (SQLite at both ends) are on main (19fde12); stage 4 (the PostgreSQL ends)
 and the rest of stage 5 (this file, ADR-0145 "Open points") were built by T3-L4 on branch `m11-t3` and proved against PostgreSQL 19:
-31 tests, 13 mutations that each break at least one of them, and a database of 92,061 rows. Commits, decisions, the statement ledger and
-what was found but not fixed: [m11-notes/t3-L4.md](m11-notes/t3-L4.md). Left: the CLI, an independent review, and "What I did not
-verify" below. Decision record: [ADR-0145](../adr/0145-db-dump-format.md).
+35 tests, 13 mutations that each break at least one of them, and a database of 92,061 rows. Commits, decisions, the statement ledger and
+what was found but not fixed: [m11-notes/t3-L4.md](m11-notes/t3-L4.md). Left: the CLI, the owner's item S2 (no gate runs the PostgreSQL tests),
+and "What I did not verify" below. Decision record: [ADR-0145](../adr/0145-db-dump-format.md).
 Brief: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/briefs/L-dbtool.md` (scratch, may be gone; ADR-0145 holds the design).
 Index of M11: [m11-status.md](m11-status.md).
 
@@ -17,25 +18,27 @@ Index of M11: [m11-status.md](m11-status.md).
 | `format.ts` | value checks (`problemOf`, `decodeRow`, `decodeLine`), canonical line, manifest reader/validator, `DbToolError` and its codes |
 | `checksum.ts` | `Digest`, `fileSha256`, `compareKeys` (UTF-8 byte order) |
 | `schema-hash.ts` | `schemaHash`, `catalogLines` (live catalog), `assertSchema` |
-| `source.ts` | `dbBatches` (keyset pagination, batch 500, key order checked, the PostgreSQL bigint fallback), `dumpBatches` (newline-only splitting), `digestOf` |
-| `backend.ts` | the per-backend SQL: live catalog (PostgreSQL primary keys from `pg_catalog`, which every role can read), `hasTable`, identity sequences (`afterLoad`, `sequenceProblems`), `localeProblem` (builtin or libc C order, and UTF8). Imports `../db/schema.sqlite.js` and `../db/schema.pg.js` explicitly, never the switch |
+| `source.ts` | `dbBatches` (keyset pagination, batch 500, key order checked, the PostgreSQL bigint fallback, a NULL key at a page end refused), `dumpBatches` (newline-only splitting, a line over 64 Mi characters refused), `batchSize`, `digestOf` |
+| `backend.ts` | the per-backend SQL: live catalog (PostgreSQL primary keys from `pg_catalog`, which every role can read), `hasTable`, identity sequences (`afterLoad`, `sequenceProblems`, which reads the sequence itself), `localeProblem` (builtin or libc C order, and UTF8). Imports `../db/schema.sqlite.js` and `../db/schema.pg.js` explicitly, never the switch |
 | `fitness.ts` | `fitness` (data scan), `filledTables`, `preflight` (named checks, writes nothing) |
 | `export.ts`, `import.ts` | `exportDump(db, dir, opts)`, `importDump(dir, target, opts)`, `checkDump` |
-| `copy.ts` | `copy(source, target, opts)`, `load` (the engine behind import too), `_seshatlas_migrate`, `resume`/`restart` |
-| `verify.ts` | `verify(source, target, { tables, sampleCheck, sourceDb })`, `formatReport` |
-| `fixtures-dbtool.ts` | test fixtures: `fillAllTables(db, rows, schemaModule, only)` (works for the SQLite and the PostgreSQL schema modules), `readOnly(db)`, `dieAtProgress(db, n)` |
+| `copy.ts` | `copy(source, target, opts)`, `load` (the engine behind import too), `_seshatlas_migrate`, `resume`/`restart` (a finished copy is never emptied) |
+| `verify.ts` | `verify(source, target, { tables, sampleCheck, sourceDb })` (both reads, and each database's own `SELECT count(*)`), `formatReport` |
+| `fixtures-dbtool.ts` | test fixtures: `fillAllTables(db, rows, schemaModule, only)` (works for the SQLite and the PostgreSQL schema modules), `readOnly(db)`, `dieAtProgress(db, n)`, `firstPageOnly(db)` (a source that answers only the first page of a keyset read: the review's mutation M1 as a fixture) |
 | `fixtures-pg.ts` | test fixtures for a PostgreSQL server: `pgScratch()` (scratch databases `m11l_<pid>_<thread>_<n>` in six locale and encoding kinds, login roles, all dropped after), `pgUrl`, `rowAt`, `list` |
-| `pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts` | the 31 PostgreSQL tests; skipped without `SESHATLAS_TEST_DATABASE_URL`, never read `SESHATLAS_DATABASE_URL` |
+| `pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts` | the 35 PostgreSQL tests; skipped without `SESHATLAS_TEST_DATABASE_URL`, never read `SESHATLAS_DATABASE_URL` |
 | `index.ts` | the public API |
 
 API in one place (see ADR-0145 for the decisions): `exportDump`, `importDump`, `checkDump`, `copy`, `preflight`, `fitness`,
 `verify`, `formatReport`, `copyOrder`, `schemaHash`, `dbSource`, `dumpSource`, `DbToolError` (codes `SCHEMA LOCALE INTEGRITY UNFIT
 KEY_ORDER NOT_EMPTY INTERRUPTED EXISTS DUMP FORMAT_VERSION LOAD`), types `LoadOptions` (`keepSessions`, `batch`, `mode:
 'resume' | 'restart'`, `onProgress`, `reindex(target)`, `sampleCheck(source, target)`), `Progress`, `VerifyReport`, `Manifest`.
+A `batch` must be a positive integer and `verify` needs a non-empty `tables` (`RangeError`, not a report); `mode: 'restart'` never empties a
+finished copy (`NOT_EMPTY`; ADR-0145 decision 12).
 
 ## Evidence on SQLite at both ends (stages 1 to 3; 2026-12-09)
 
-49 focused tests in 6 files, all green (`columns`, `format`, `source`, `roundtrip`, `copy`, `verify`). Mutation check: moving the
+49 focused tests in 6 files, all green (`columns`, `format`, `source`, `roundtrip`, `copy`, `verify`); 64 after the review fixes below. Mutation check: moving the
 progress write out of the batch transaction makes "writes a batch and its progress row in one transaction" fail. A test found and
 fixed a real bug: Node's `readline` splits a dump line at U+2028 and U+2029.
 ```
@@ -50,10 +53,11 @@ randomness guard fails on `apps/server/src/db/backend.ts:21` (an exported `pick`
 
 ## Evidence on PostgreSQL 19 (stage 4 and the rest of stage 5; 2026-12-09, T3-L4)
 
-31 tests in 3 files (`pg.roundtrip.test.ts` 8, `pg.copy.test.ts` 16, `pg.verify.test.ts` 7): `describe.skipIf(!SESHATLAS_TEST_DATABASE_URL)`,
-120 s timeouts, one scratch database per test (builtin `C.UTF-8`, UTF8, dropped after). With a server, `src/dbtool` runs 80 tests, all green
-(49 SQLite + 31 PostgreSQL, 10 to 14 s); without one the 31 are skipped. Run on a container of its own and on the shared `seshatlas-pg-test`,
-and with `SESHATLAS_DATABASE_URL` exported (no effect: dbtool never uses the backend switch).
+35 tests in 3 files (`pg.roundtrip.test.ts` 8, `pg.copy.test.ts` 18, `pg.verify.test.ts` 9): `describe.skipIf(!SESHATLAS_TEST_DATABASE_URL)`,
+120 s timeouts, one scratch database per test (builtin `C.UTF-8`, UTF8, dropped after). With a server, `src/dbtool` runs 99 tests, all green
+(64 SQLite + 35 PostgreSQL, 15 s on the shared server, 2026-12-10, after the review fixes); without one the 35 are skipped (64 passed, 5.5 s).
+Before the review fixes it was 80 (49 + 31, 10 to 14 s), run on a container of its own and on the shared `seshatlas-pg-test`, and with
+`SESHATLAS_DATABASE_URL` exported (no effect: dbtool never uses the backend switch); the review fixes ran on the shared server only.
 ```
 cd apps/server
 SESHATLAS_TEST_DATABASE_URL="$(node ../../scripts/pg.mjs url)" corepack pnpm exec vitest run --project server src/dbtool --reporter=verbose
@@ -79,7 +83,10 @@ SESHATLAS_TEST_DATABASE_URL="$(node ../../scripts/pg.mjs url)" corepack pnpm exe
   PostgreSQL (1), verify re-reading the source instead of the target (3), no bigint fallback (2), keyset `>=` (6), keyset on the first key column only (1),
   a real nudged in the insert (7), `setval` without `is_called` (7), the catalog ignoring the storage type (1), the progress row written outside the batch
   transaction (1), primary keys from `information_schema` again (1), the encoding check removed (1). The skip path for an image without `en_US.utf8` was
-  run too (the libc tests skip, none fail).
+  run too (the libc tests skip, none fail). These counts are of the three PostgreSQL files only: the review re-ran three of them over the whole folder
+  and counted more failures (the source digest in verify 8, 3 PostgreSQL + 5 SQLite; keyset `>=` 20 of the 31 PostgreSQL tests then; the progress row
+  outside the transaction 2, 1 + 1); every one was caught. Its own mutations: verify on row counts only (5 failures), restart without the stranger check
+  (2), and M1, the source reader giving only its first page, which the tests caught but `report.ok` stayed true (fixed: S1 below).
 - Statements that behaved differently from this document, or that it left open:
   - Primary keys from `information_schema.table_constraints` and `key_column_usage`: those views list only what the role owns or holds a non-SELECT privilege
     on, so a SELECT-only role saw tables without primary keys and was refused as "another schema". Fixed: `pg_catalog.pg_constraint` with `unnest(conkey) WITH
@@ -91,8 +98,37 @@ SESHATLAS_TEST_DATABASE_URL="$(node ../../scripts/pg.mjs url)" corepack pnpm exe
   - `CREATE DATABASE ... LOCALE 'en_US.utf8'` on an image without that locale answers 42809, not 22023 (the fixture skips on 42809 only).
   - As documented and now run: `datcollate` keeps the image's libc name under the builtin provider (the provider decides); the driver's `INT8_RANGE` for a bigint beyond
     2^53 and the text-cast re-read (`CAST(col AS text) AS "col__t"`); `LIMIT $1` and `(a, b) > ($1, $2)` parameter typing; `hasTable` without `to_regclass`;
-    `setval(pg_get_serial_sequence(...), COALESCE(max, 1), EXISTS(...))`; `pg_sequence_last_value(...::regclass)`, which is NULL for a sequence never called (read as 0:
-    right, the table is empty then) and equals the maximum after the load for a superuser and for a non-superuser owner.
+    `setval(pg_get_serial_sequence(...), COALESCE(max, 1), EXISTS(...))`.
+  - `sequenceProblems` first read `pg_sequence_last_value(...::regclass)`: NULL for a sequence never called (read as 0, right for an empty table) and also NULL
+    for a role without USAGE or SELECT on the sequence. The review showed that reported a correct `setval(seq, max + 1, false)` (the next id is free) and a missing
+    privilege both as "stands at 0, below the largest value": always a failure, never a silent pass, but the wrong message. It now reads the sequence itself.
+
+## Review fixes (independent review R-dbtool, Opus, 2026-12-10; T3-L4, branch `m11-t3`)
+
+The review (scratch notes, may be gone: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review-t3/dbtool.md`) read `copy.ts`, `source.ts`,
+`verify.ts` and the PostgreSQL tests, proved one blocker and two should-fix items by running them, and listed twelve notes. Every fix below has a test that
+was red on the code before it and green after; nothing outside `apps/server/src/dbtool/` and the docs changed.
+
+| Finding | What was wrong | Fix | Commit |
+|---|---|---|---|
+| B1 (blocker) | `restart` of a finished copy deleted the rows of every table the progress table names, which by then held what the app wrote since, reloaded the old source and reported a green verify; a finished copy run with other options was told to "restart it" | `load` looks at the finished state first: the same run again only verifies; a `restart`, or other options or another tool version, is `NOT_EMPTY` in words that never say "restart"; an unfinished run's restart counts every table it names against the progress row, inside the transaction and before the first DELETE (`NOT_EMPTY` naming the table, nothing deleted); `importDump` the same | `eca6c21` |
+| S1 | verify compared the copy's reader with itself on both sides: a reader that drops the same rows for the copy and for both reads gave equal digests and `ok` | each database's own `SELECT count(*)` per table (target always, source when `sourceDb` is given), a table fails when it differs from its read; a NULL key at a page end throws `UNFIT` unless a `report` is given; `columns.ts` refuses a key column that is not NOT NULL (also on the primary-key path) | `7d957dd` |
+| N3 | `sequenceProblems` read `pg_sequence_last_value` | reads `last_value` and `is_called` of the sequence: `setval(max + 1, false)` passes, a missing SELECT is named ("cannot read the sequence (SQLSTATE 42501)", no value) | `525ec28` |
+| N4, N7, N8, N12 | a manifest could give a table another table's file; a `batch` of 0, 1.5 or NaN was accepted; `lines()` rescanned the whole line for each chunk and had no cap; `verify` with no tables said ok | `checkDump` requires `file === <table>.ndjson`; `RangeError` for a `batch` that is not a positive integer in `load`, `exportDump`, `verify`; only the new chunk is searched and a line over 64 Mi characters is a `DUMP` error while it is still being read; `verify` with no tables is a `RangeError` | `2322c5c` |
+
+Evidence (SQLite and PostgreSQL 19 on the shared server, 2026-12-10):
+- Red first, on the code before each fix: B1 3 of 18 in `copy.test.ts` (a finished copy emptied; "restart it" for a finished copy run with other options; a
+  restart that emptied a table somebody wrote into), then 4 of 26 SQLite and 2 of 18 PostgreSQL once the import and the PostgreSQL pair existed; S1 4 of 25
+  SQLite (the count, the NULL key, the nullable key column) and the PostgreSQL pair; N3 1 PostgreSQL test (the correct `setval(max + 1, false)` was reported);
+  N4, N7, N8, N12 6 of 49.
+- Mutation M1 of the review, put into `source.ts` as written (first page only): `report.ok` is now false, with "source: the table holds 5 rows but the read
+  returned 2" (the tests use `firstPageOnly(db)` for the same effect without touching the source). The N3 catch removed: its privilege half fails with the driver's
+  permission error. Mutations of the B1 fix, each put back after its run: no count check in the restart makes 2 tests fail (1 SQLite, 1 PostgreSQL); a
+  restart that skips the finished-copy guard makes 4 fail (3 SQLite, 1 PostgreSQL), which is the review's blocker again.
+- One dump line of 40 MB is read in 0.02 s; the code before took 1.40 s (it searched the whole growing line for the newline at every chunk).
+- Whole folder: 99 tests with a server (64 SQLite + 35 PostgreSQL), 64 passed and 35 skipped without one; tsc, Biome and the five guards clean.
+- On both backends: the finished-copy refusals and the counted-rows refusal of `load` (`copy.test.ts` and `pg.copy.test.ts`). SQLite only: the same for
+  `importDump` (`roundtrip.test.ts`; it calls the same `load`) and the wording test of the "restart" word.
 
 ## The two timeouts of `roundtrip.test.ts` (L's run), measured
 
@@ -105,27 +141,39 @@ files takes under 1.5 s. No artificial load was generated.
 ## What remains
 
 1. The CLI (`seshatctl db export|import|migrate|verify`), which only calls this library: the open points below are its brief.
-2. An independent review (Opus) of `copy.ts` (resume, restart, progress atomicity), `source.ts` and `verify.ts`, the integrity-critical parts; the
-   PostgreSQL tests are what it starts from.
-3. The items under "What I did not verify".
+2. The owner's item S2 (review): the 35 PostgreSQL tests are skipped without `SESHATLAS_TEST_DATABASE_URL`, and no job of `corepack pnpm check` or CI sets it,
+   so every PostgreSQL-specific path can regress behind a green check. A CI job with a `postgres:19` service running `src/dbtool`, or a switch that turns the
+   skip into a failure where the URL is expected. Not touched here (CI is not this track's).
+3. The items under "What I did not verify", and the limits listed as "Not caught" in ADR-0145 "Open points".
 4. (Done by the orchestrator, 2026-12-10: ADR-0145's Status line now says it is proved on PostgreSQL 19.)
+5. (Done 2026-12-10: the independent review of `copy.ts`, `source.ts` and `verify.ts`, and its fixes, above.)
 
 ## Open points for the CLI agent (`seshatctl db ...`)
 
 - `--dry-run` = `preflight(source, target)` (named checks, writes nothing, the fitness scan included); `migrate` should run it first and stop on any failed check; `copy()` itself only runs the cheap ones and stops at the first unfit value.
 - Taking a backup first, stopping the server (the SQLite file or the PostgreSQL advisory lock is held), free disk, and attachment files are the CLI's steps, not the library's.
 - `--keep-sessions` = `keepSessions: true`; `--resume`/`--restart` = `mode`; `--via <dir>` = `exportDump` then `importDump` (the dump holds secrets: files 0600 in a 0700 folder; never log it). `--from/--to` = two `Db` opened by `openSqliteDb(file)` or `openPgDb(config)` after `migratePg`; the PostgreSQL database must be UTF8 with the builtin `C.UTF-8` locale (`scripts/pg.mjs` does that), else `LOCALE`; a role that may only SELECT is enough for a source (the catalog comes from `pg_catalog`); the target role must own the tables and may set its sequences (checked as the database owner, who is not a superuser).
-- Restart empties every table named in the target's progress table; say so before asking for it. A `LOAD` error names kind, SQLSTATE, table and columns, never a value; the finished batches stay, so `--resume` after the cause is fixed on the target, `--restart` after the source was changed.
+- `--restart` empties every table named in the target's progress table, but only of an **unfinished** run, and only while each of them holds exactly the rows the run counted (`NOT_EMPTY` names the table otherwise, nothing is deleted); say so before asking for it. A **finished** copy is never emptied by the library, with `--restart` or with other options or another tool version (`NOT_EMPTY`, no word about restarting, no value): to copy again the person empties the database by hand, and the CLI should say that in those words; the same run again only verifies (`--resume` or no flag). A `LOAD` error names kind, SQLSTATE, table and columns, never a value; the finished batches stay, so `--resume` after the cause is fixed on the target, `--restart` after the source was changed.
+- Lock for the whole run (review N6): the library does not stop two runs into one target at once (primary keys make the loser fail loudly with a unique violation, and nothing is duplicated, but a person may then `--restart` while the winner still runs). A session advisory lock on a PostgreSQL target, a lock file next to a SQLite target.
+- Validate `--batch` as a positive integer before calling (the library throws a `RangeError`, a programming error, not a `DbToolError`). `db verify` must pass a non-empty `tables` (an empty list is a `RangeError`) and `sourceDb` when the source is a database: without it the source is not counted by its own `SELECT count(*)`.
+- A PostgreSQL target role needs SELECT on the identity sequences (verify reads `last_value` and `is_called`; without it the report says "cannot read the sequence (SQLSTATE 42501)"); the owner has it.
 - `preflight` does not predict a text too large for a PostgreSQL index (SQLSTATE 54000, about 2.7 KB when it does not compress); the app cannot write one (tags stop at 64 characters), a hand-edited database could.
 - `reindex(target)` must be the search track's rebuild (FTS5 or the PostgreSQL search tables); `sampleCheck(source, target)` is where the app-level sampled round trips go (interface only).
-- The source is only read through the library, but `openSqliteDb` itself writes (migrations, the FTS5 secure-delete command, journal pragma). Proposed to the facade owner: `SqliteOptions.readonly` (`new Database(file, { readonly: true })`, no migrate, no secure-delete insert, no `journal_mode` pragma). A read-only connection on a WAL file without a writable `-shm` is unverified.
+- The source is only read through the library, but `openSqliteDb` itself writes (migrations, the FTS5 secure-delete command, journal pragma), so an older source file, the person's only copy, is changed in place before the first row is read (review N11). Proposed to the facade owner: `SqliteOptions.readonly` (`new Database(file, { readonly: true })`, no migrate, no secure-delete insert, no `journal_mode` pragma). It must exist before the CLI ships `migrate --from <sqlite>`; until then the CLI backs the file up first. A read-only connection on a WAL file without a writable `-shm` is unverified.
+- A live source (server running) fails loudly, never silently: one statement per batch, no snapshot, so a row that changes during the copy is a verify mismatch, a child whose parent arrived late a foreign-key `LOAD` error; writes after the verify are lost. Stopping the server first is the CLI's step.
 - Wrapping a dump in `age`: the backup code in `apps/server/src/backup/{tar,age}.ts` does it: `pipeline(tarStream(files), createGzip(), encryptTo(parseRecipients(text)), createWriteStream(out, { mode: 0o600, flags: 'wx' }))`, with `files` = the dump folder's files as `{ path, source }`, and `decryptBackup(file, identityFile, out)` reads it back (then untar and `importDump`). Not tried on a dump.
 - The progress table `_seshatlas_migrate` stays in the migrated database as the record of the run; boot guards that look for "an empty database" must treat it as bookkeeping.
 
 ## What I did not verify
 
-The `--via` pipeline with `age` (not tried on a dump); a database larger than the 92,061 rows above; memory use as a bound (the code never holds a table, but only the
-process high-water mark was read, inside a process that holds the test server too); behaviour when the source is a live, changing database; `sequenceProblems` (target only)
-with a role that has no USAGE or SELECT on a sequence (checked in plain SQL: `pg_sequence_last_value` then returns NULL, read as 0, which would report "below the largest
-value": a false alarm, never a silent pass; not run through dbtool); a PostgreSQL server across a network or with TLS; Windows paths; PostgreSQL versions before 19 (by decision).
-An independent Opus review is still warranted for `copy.ts` (resume, restart, progress atomicity), `source.ts` and `verify.ts`.
+The `--via` pipeline with `age` (not tried on a dump); a database larger than the 92,061 rows above; memory use as a bound (the code never holds a table, and since
+the review a dump line is capped at 64 Mi characters, but only the process high-water mark was read, inside a process that holds the test server too); a PostgreSQL
+server across a network or with TLS; Windows paths; PostgreSQL versions before 19 (by decision); two runs into one target at once (the review read the code, nobody
+ran it). Limits the review found that the library does not catch, kept as short entries in ADR-0145 "Open points" ("Not caught"):
+- Invalid UTF-8 in a SQLite text column is copied as U+FFFD and verify passes (both reads decode alike; N1).
+- `-0` and `0` are one value on the wire (N2; ADR-0145 decision 8 says so).
+- The schema hash covers columns, not foreign keys, unique indexes, CHECKs, defaults or collations, and the PostgreSQL `integrityCheck` is `[]`: a target created
+  by hand without its constraints passes every check (N5).
+- Two runs into one target at once: a loud unique violation, no silent duplicate; the CLI must lock (N6).
+- An incompressible text over about 2704 bytes in an indexed column stops a PostgreSQL copy with SQLSTATE 54000; `fitness` cannot predict it (N9).
+- A live, changing source and a SQLite source that `openSqliteDb` migrates on open (N10, N11; the open points above).

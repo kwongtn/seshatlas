@@ -46,16 +46,19 @@ target holds the same data by reading it again.
    `null`. Refused, with table, row and column named: a value of the wrong type, a NUL character in text (PostgreSQL cannot
    store it), a lone surrogate (it cannot be encoded), JSON text that does not parse, an integer beyond 2^53 - 1 (the
    drivers hand integers over as JavaScript numbers; SQLite gives 2^53 + 1 back as 2^53, so 2^53 itself is refused too),
-   NaN or an infinity, NULL in a NOT NULL column, a SQLite boolean other than 0 or 1.
+   NaN or an infinity, NULL in a NOT NULL column, a SQLite boolean other than 0 or 1. `-0` and `0` are one value: the
+   canonical line writes both as `0` and PostgreSQL's driver sends `-0` as `"0"`.
 9. **The dump, format version 1**: a folder (mode 0700) with one file per table, `<table>.ndjson` (0600, created
    exclusively), and `manifest.json` (0600), written last, so a folder without it is an unfinished dump. Each line of a
    table file is the **canonical line** of a row: the compact JSON array of its values in schema column order. The
    manifest (snake_case, as the wire names): `format: "seshatlas-dump"`, `format_version: 1`, `tool_version`,
    `source_backend`, `schema_hash`, `tables` in load order (`name`, `file`, `columns`, `key`, `rows`, `sha256` of the file,
    `checksum`), `sequences` (the largest value of each identity column) and `excluded` (schema tables not in the dump, with
-   the reason). A reader refuses another `format_version`. No timestamp: two exports of the same data are identical. A table file is
-   read by splitting on "\n" only: Node's `readline` also splits on U+2028 and U+2029, which `JSON.stringify` leaves
-   raw inside a string (found by a test, fixed).
+   the reason). A reader refuses another `format_version`, and a manifest whose `file` is not `<table>.ndjson` (an edited manifest
+   could trade the files of two tables with the same column kinds, and verify reads the same files). No timestamp: two exports
+   of the same data are identical. A table file is read by splitting on "\n" only: Node's `readline` also splits on U+2028 and
+   U+2029, which `JSON.stringify` leaves raw inside a string (found by a test, fixed). Only the newly read text is searched for
+   the newline, and a line over 64 Mi characters is refused (`DUMP`) while it is still being read.
 10. **Table checksum**: sha256 over the canonical lines of the table in key order, each followed by `"\n"`. A dump file is
    exactly those bytes, so its `sha256` equals its `checksum` and `sha256sum readings.ndjson` reproduces it without Seshatlas.
    The same data gives the same checksum from SQLite, PostgreSQL and a dump; that is what verify compares.
@@ -72,17 +75,29 @@ target holds the same data by reading it again.
    check (a refused target is left exactly as it was). A meta row (`table_name = ''`) records the
    schema hash and whether sessions are kept, and turns `done` only after the after-load step. An interrupted run is refused
    until the caller says `resume` (continue after the last committed batch) or `restart` (delete the rows of the tables the
-   progress table names, children first, and start over; in one transaction that is rolled back, deleting nothing, when any
-   other table of the target holds rows; it works when the options or the tool version changed, `resume` does not). A finished run only verifies again. `batch_hash` is the sha256 of
-   the batch's canonical lines, an audit value; the final verify is the guarantee.
+   progress table names, children first, and start over; in one transaction that is rolled back, deleting nothing, when a
+   table it names holds other rows than the run counted in its progress row (a batch and its progress row commit together, so
+   somebody else wrote into it) or when any other table of the target holds rows; it works when the options or the tool
+   version changed, `resume` does not). A finished run, run again with the same options and version, only verifies again. A
+   **finished copy is never emptied** (review R-dbtool B1: it names every copied table, the app writes into the target from
+   the day it is finished, and `restart` used to erase that work and verify green against the old source): a `restart` of it,
+   or a run with other options or another version, is refused with `NOT_EMPTY` and no word about restarting; to copy again the
+   person empties the database by hand. `batch_hash` is the sha256 of the batch's canonical lines, an audit value; the final
+   verify is the guarantee. A `batch` that is not a positive integer is a `RangeError` at the top of `load`, `exportDump` and
+   `verify`.
 13. **After the load**: `afterLoad` sets every PostgreSQL identity sequence to the largest value (or to 1, not called, for an
    empty table); SQLite needs nothing, because `sqlite_sequence` follows explicit ids. Then the caller's `reindex(db)`
    rebuilds the derived search data (the search track owns it). The SQLite high-water mark of a purged top `seq` is not
    carried: the next id after a migration may reuse a purged one, which nothing depends on (FTS rows are deleted with the
    record).
 14. **Verify**: for every copied table the row count and the checksum read from the source and again **from the target**,
-   never from memory; the target's schema lines; its own checks (`integrityCheck`: SQLite integrity and foreign keys);
-   every identity sequence at or above its column's largest value; and the caller's `sampleCheck(source, target)` hook, where
+   never from memory, and each database's own `SELECT count(*)` of the table (the target always, the source when it is a
+   database; a dump has its manifest, which `importDump` compares): a reader defect that drops rows the same way for the copy
+   and for both reads would give equal digests, so the table fails when a count differs from what its read returned (review
+   R-dbtool S1). An empty list of tables is refused, not ok. The target's schema lines; its own checks (`integrityCheck`: SQLite integrity and foreign keys);
+   every identity sequence at or above its column's largest value (PostgreSQL: the sequence read as itself, `last_value` and
+   `is_called`, which needs SELECT on it; a role without it fails as "cannot read the sequence (SQLSTATE 42501)", and
+   `setval(seq, max + 1, false)` is fine); and the caller's `sampleCheck(source, target)` hook, where
    the app-level sampled round trips plug in later (plan 3.2 step 5; the interface only). `formatReport` prints the table of
    the plan; `ok` is false on any mismatch, and the CLI exits non-zero.
 15. **Checks before a copy**: `preflight` returns named checks (source and target schema, text order of a PostgreSQL end,
@@ -112,21 +127,43 @@ target holds the same data by reading it again.
   rowid of readings and entities (grep of `apps/server/src`, 2026-12-09), deleted with the record.
 
 ## Open points
-- Stage 4 is done (2026-12-09, T3-L4): the engine, the catalog queries, `setval`, `pg_sequence_last_value` and the bigint fallback ran against
-  PostgreSQL 19. 31 tests (`pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts`, skipped without `SESHATLAS_TEST_DATABASE_URL`): SQLite,
+- Stage 4 is done (2026-12-09, T3-L4): the engine, the catalog queries, `setval`, the sequence reads and the bigint fallback ran against
+  PostgreSQL 19. 35 tests (`pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts`, skipped without `SESHATLAS_TEST_DATABASE_URL`): SQLite,
   PostgreSQL, SQLite and PostgreSQL, SQLite, PostgreSQL with every table checksum equal, planted corruption caught, resume and restart after a kill;
   evidence, timings and mutations in `docs/handoffs/m11-dbtool.md`. The server changed two decisions: the live catalog (decision 11) reads primary keys
   from `pg_catalog`, because `information_schema` hides a table's constraints from a role that may only SELECT and the source was refused as another
   schema; and decision 7 gains a condition, the database must be UTF8, because a SQL_ASCII database with the builtin `C` locale passed the locale check.
-- A text over about 2.7 KB that does not compress cannot be in a PostgreSQL btree entry (SQLSTATE 54000), and SQLite indexes any size: `fitness` does not
-  look ahead for it, the copy stops at the load and names the table only. The app cannot write one (a tag stops at 64 characters), a hand-edited database could.
-- Still unverified: a database beyond 92,061 rows, memory use as a bound, a live changing source, the `age` wrapping of a dump, and
-  `pg_sequence_last_value` for a role without USAGE or SELECT on the sequence (it returns NULL, which reads as 0). The Status line above predates stage 4.
-- The PostgreSQL facade's `integrityCheck` is `[]` by design (the server enforces its constraints); verify therefore has
-  no foreign-key check of its own on a PostgreSQL target.
-- A read-only SQLite opener: `openSqliteDb` migrates and writes the FTS5 secure-delete command on open. Proposed to the
-  facade owner: `SqliteOptions.readonly` (open with `{ readonly: true }`, skip migrate, the secure-delete insert and the
-  journal-mode pragma). How a read-only connection behaves on a WAL file without a writable `-shm` is not verified.
+- The independent review (R-dbtool, 2026-12-10) found one blocker and two should-fix items, all fixed with tests that were red first: the restart of a
+  finished copy (decision 12), verify's independent count (decision 14), the sequence read (decision 14), the manifest's file names and the line cap
+  (decision 9), and the refusal of a bad `batch` or no tables (decisions 12 and 14). What it left open follows.
+- The 35 PostgreSQL tests are skipped without a server and no job of the gate (`corepack pnpm check`, CI) sets `SESHATLAS_TEST_DATABASE_URL`: every
+  PostgreSQL-specific path can regress behind a green check. A CI job with a `postgres:19` service running `src/dbtool`, or a switch that makes the skip a
+  failure where the URL is expected, is the owner's to add.
+- Not caught, by design or for want of a check (each is a limit to know, not a defect in a path that runs):
+  - **Invalid UTF-8 in a SQLite text column** (a hand-edited or corrupted file) is read as U+FFFD by better-sqlite3 and copied as such; verify passes,
+    because both reads decode alike, and so does `integrity_check`. The app itself shows the same U+FFFD. A fitness check could compare
+    `length(CAST(col AS BLOB))` with the UTF-8 length of the value; until then it sits next to NUL and lone surrogates in decision 8.
+  - **`-0` and `0` are one value**: node-pg sends `String(-0)`, which is `"0"`, and `JSON.stringify(-0)` is `"0"` too, so the canonical line cannot tell
+    them apart (SQLite cannot keep `-0` in a REAL column anyway). Decision 8 says so.
+  - **The schema hash covers columns, not constraints**: not foreign keys, unique indexes, CHECKs, defaults or collations, and the PostgreSQL facade's
+    `integrityCheck` is `[]` by design (the server enforces its constraints). A PostgreSQL target created by hand without its constraints passes every
+    check, and the app later runs without them. Comparing `pg_constraint` and the unique indexes with the Drizzle config would close it.
+  - **Two runs into one target at once** are not stopped by the library: primary keys make the loser stop loudly (`unique 23505 ... after 0 rows`) and
+    nothing is silently duplicated or skipped, but the person may then run `restart` while the winner still runs. The CLI must take a lock for the whole
+    run (a session advisory lock on PostgreSQL, a file lock for SQLite).
+  - **A text over about 2704 bytes that does not compress cannot be in a PostgreSQL btree entry** (SQLSTATE 54000), and SQLite indexes any size:
+    `fitness` cannot predict it (compression decides), the copy stops at the load naming the table, with no value, and a restart finishes once the
+    source is shorter. The app cannot write one (a tag stops at 64 characters), a hand-edited database could. A warning, not a refusal, on a value over
+    2704 bytes in a primary key or unique index would be the only possible check.
+  - **A live source** is read with one statement per batch and no snapshot: a row that changes during the copy shows up as a verify mismatch (verify
+    reads the source again), a child whose parent arrived late as a foreign-key `LOAD` error or in `foreign_key_check`; writes after the verify are lost
+    unless the server is stopped first, which is the CLI's step.
+  - **A read-only SQLite source** is not read-only before the library sees it: the library never writes to a source (the `Reader` type and the `readOnly()`
+    proxy of the tests), but `openSqliteDb` runs the migrations, the FTS5 secure-delete insert and the `journal_mode` pragma on open, so an older source
+    file (the person's only copy) is changed in place before the first row is read. `SqliteOptions.readonly` (open with `{ readonly: true }`, skip
+    migrate, the secure-delete insert and the pragma; how a read-only connection behaves on a WAL file without a writable `-shm` is not verified) must
+    exist before the CLI ships `migrate --from <sqlite>`; until then the CLI backs the file up first.
+- Still unverified: a database beyond 92,061 rows, memory use as a bound, the `age` wrapping of a dump. The Status line above counts 31 PostgreSQL tests; there are 35 since the review fixes (the Status line is not this section's to edit).
 
 ## Consequences
 - A schema change that adds a table fails the copied-table list test until the table is placed (copied, `DERIVED`, or
