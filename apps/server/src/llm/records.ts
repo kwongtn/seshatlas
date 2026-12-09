@@ -29,11 +29,9 @@ async function asChild<T>(what: string, find: () => Promise<T>): Promise<T> {
   }
 }
 
-export async function liveReadingOf(req: Req, readingId: string) {
+export async function liveReadingOf(req: Req, readingId: string, db: Exec = req.app.db) {
   // scope: by id; the owner is compared on the next line
-  const r = await req.app.db.row(
-    req.app.db.select().from(readings).where(eq(readings.id, readingId)),
-  );
+  const r = await db.row(db.select().from(readings).where(eq(readings.id, readingId)));
   if (!r || r.user_id !== uid(req) || r.deleted_at !== null) throw notFound('Reading');
   return r;
 }
@@ -104,10 +102,9 @@ export async function assertPredictionOfReading(
   req: Req,
   predictionId: string,
   readingId: string,
+  db: Exec = req.app.db,
 ): Promise<PredictionRow> {
-  const p = await req.app.db.row(
-    req.app.db.select().from(predictions).where(eq(predictions.id, predictionId)),
-  );
+  const p = await db.row(db.select().from(predictions).where(eq(predictions.id, predictionId)));
   if (!p || p.deleted_at !== null || p.reading_id !== readingId)
     throw new AppError('REFERENCE_INVALID', {
       errors: [
@@ -118,8 +115,8 @@ export async function assertPredictionOfReading(
         },
       ],
     });
-  const i = await req.app.db.row(
-    req.app.db.select().from(interpretations).where(eq(interpretations.id, p.interpretation_id)),
+  const i = await db.row(
+    db.select().from(interpretations).where(eq(interpretations.id, p.interpretation_id)),
   );
   if (i?.status !== 'accepted' || i.deleted_at !== null)
     throw new AppError('REFERENCE_INVALID', {

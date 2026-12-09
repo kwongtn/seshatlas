@@ -381,13 +381,11 @@ export const llmHandlers = {
 
   'POST /api/readings/:id/followups': async ({ params, body }, req) => {
     const { app } = req;
-    const reading = await liveReading(req, params.id);
-    if (body.prediction_id) await assertPredictionOfReading(req, body.prediction_id, reading.id);
     const now = await reqNow(req);
     const recorded_at = body.recorded_at ?? now;
     const row = {
       id: newId(),
-      reading_id: reading.id,
+      reading_id: params.id,
       prediction_id: body.prediction_id,
       recorded_at,
       recorded_ms: epochMs(recorded_at),
@@ -399,6 +397,11 @@ export const llmHandlers = {
       deleted_at: null,
     };
     const prediction = await app.db.tx(async (tx) => {
+      // The checks are the first statements of the transaction: a reading trashed and purged between them and the insert
+      // would fail on the foreign key (a 500) where serial order answers 404 (the same method as the entity links).
+      await liveReadingOf(req, params.id, tx);
+      if (body.prediction_id)
+        await assertPredictionOfReading(req, body.prediction_id, params.id, tx);
       await tx.exec(tx.insert(followups).values(row));
       if (!body.prediction_id) return null;
       // Recording an outcome is the person's explicit judgement, so it applies even to a withdrawn one.

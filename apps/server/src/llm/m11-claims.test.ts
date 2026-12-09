@@ -2,7 +2,13 @@
 // reads and its writes in one synchronous stretch. Now each statement is an await, so a request can run between a read and the
 // write that depends on it. These tests start the competing requests in one tick (`Promise.all`), or break the second step of a
 // pair on purpose (fault injection) to see whether the first step was committed alone, and assert the state, not only the statuses.
-import type { FollowUpResult, Prediction, ReadingDetail, SearchResult } from '@seshatlas/core';
+import {
+  type FollowUpResult,
+  type Prediction,
+  type ReadingDetail,
+  type SearchResult,
+  shortId,
+} from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { followups, interpretations, predictions } from '../db/schema.js';
@@ -309,5 +315,78 @@ describe('trash and restore of an interpretation (H-H4b-04, H-H4b-05)', () => {
     expect(restored.status).toBe(500);
     expect((await interpretationRow(id))?.deleted_at).not.toBeNull();
     expect(await hits('quibblemoss')).toEqual([]); // still trashed, so still not indexed
+  });
+});
+
+// The follow-up POST read the reading and the prediction (`liveReading`, `assertPredictionOfReading`) and, some statements later,
+// inserted the row in a transaction. A reading trashed and purged in that gap made the INSERT fail on its foreign key: a 500 where
+// either serial order gives an answer (404 if the purge came first). The two checks are now the first statements of the transaction.
+// The window needs a real await, so the competing requests run just before the first transaction (`before`), which asserts that it fired.
+describe('POST /api/readings/:id/followups (the checks run inside the transaction)', () => {
+  async function before<T>(during: () => Promise<unknown>, go: () => Promise<T>): Promise<T> {
+    const original = db().tx.bind(db());
+    let fired = false;
+    const holder = db() as unknown as { tx: unknown };
+    holder.tx = async (fn: never) => {
+      holder.tx = original;
+      fired = true;
+      await during();
+      return await original(fn);
+    };
+    try {
+      const out = await go();
+      expect(fired).toBe(true);
+      return out;
+    } finally {
+      holder.tx = original;
+    }
+  }
+
+  const purged = async (reading: string) => {
+    await c.ok(c.delete(`/api/readings/${reading}`));
+    await c.ok(c.post(`/api/readings/${reading}/purge`, { confirm: shortId(reading) }));
+  };
+
+  for (const withPrediction of [false, true])
+    it(`a reading trashed and purged after the checks answers the 404 serial order gives, not a foreign key 500 (${withPrediction ? 'with' : 'without'} a prediction)`, async () => {
+      const f = await fixture(`followup purge ${withPrediction}`);
+      const res = await before(
+        () => purged(f.reading),
+        () =>
+          c.post(`/api/readings/${f.reading}/followups`, {
+            prediction_id: withPrediction ? f.prediction : null,
+            outcome: 'partly',
+            text: 'too late',
+          }),
+      );
+      expect(await answer(res)).toBe('404 NOT_FOUND');
+      expect(
+        await db().rows(db().select().from(followups).where(eq(followups.reading_id, f.reading))),
+      ).toEqual([]);
+    });
+
+  it('a follow-up of a live reading and of its own prediction is recorded as before', async () => {
+    const f = await fixture('followup plain');
+    const made = await followUp(f.reading, f.prediction, { outcome: 'happened', text: 'it did' });
+    expect(made.followup).toMatchObject({ reading_id: f.reading, prediction_id: f.prediction });
+    expect(made.prediction).toMatchObject({ id: f.prediction, status: 'confirmed' });
+    expect(await followupRow(made.followup.id)).toMatchObject({
+      outcome: 'happened',
+      text: 'it did',
+    });
+  });
+
+  it('a prediction of another reading is the same 422 as before', async () => {
+    const f = await fixture('followup mine');
+    const other = await fixture('followup other');
+    const res = await c.post(`/api/readings/${f.reading}/followups`, {
+      prediction_id: other.prediction,
+      outcome: 'happened',
+      text: 'not mine',
+    });
+    expect(await answer(res)).toBe('422 REFERENCE_INVALID');
+    expect(
+      await db().rows(db().select().from(followups).where(eq(followups.reading_id, f.reading))),
+    ).toEqual([]);
   });
 });
