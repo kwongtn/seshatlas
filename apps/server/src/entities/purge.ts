@@ -497,15 +497,22 @@ export async function previewPurge(
   id: string,
   scrub: PurgeScrub,
 ): Promise<EntityPurgePreview> {
-  const row = await ownEntity(req, id);
-  if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
-  const p = await plan(req.app.db, req, row, 'placeholder', scrub);
-  return {
-    id: row.id,
-    placeholder: placeholderFor(req.app.secret, row.id),
-    changes: p.changes,
-    removed: p.removed,
-  };
+  // One read-only snapshot (ADR-0149): the counts come from one state of the database, also against another process, and
+  // the plan cannot write (a write is `TX_READ_ONLY`).
+  return await req.app.db.tx(
+    async (tx) => {
+      const row = await ownEntity(req, id, false, tx);
+      if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
+      const p = await plan(tx, req, row, 'placeholder', scrub);
+      return {
+        id: row.id,
+        placeholder: placeholderFor(req.app.secret, row.id),
+        changes: p.changes,
+        removed: p.removed,
+      };
+    },
+    { readOnly: true },
+  );
 }
 
 export async function purgeEntity(

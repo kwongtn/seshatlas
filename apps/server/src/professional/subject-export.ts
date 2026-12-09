@@ -96,6 +96,9 @@ const redactReport = (c: ReportContent, fn: (s: string) => string): ReportConten
   ...(c.followups ? { followups: c.followups.map((f) => ({ text: fn(f.text) })) } : {}),
 });
 
+/** The export reads one snapshot (ADR-0149). */
+const SNAPSHOT = { readOnly: true } as const;
+
 export async function subjectExport(req: Req, id: string): Promise<Response> {
   // A GET carries no CSRF token: refuse requests another site started (a link or form elsewhere).
   const site = req.c.req.header('sec-fetch-site');
@@ -106,7 +109,9 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   // One snapshot (H-H3-07): the people who keep their name, the people who do not, and every text that names them are read in one
   // transaction, so a person created or linked while the export is built is in both or in neither, and the counts agree. The
   // files are read after it. The transaction holds the write gate while the journal is rendered (every row of the account is
-  // loaded, then the client's readings are rendered), so a large diary stalls other requests for that long.
+  // loaded, then the client's readings are rendered), so a large diary stalls other requests of this server for that long. It
+  // is read-only (ADR-0149): another process is not held up by it, and on PostgreSQL the snapshot holds against another
+  // process's commits too.
   const {
     row,
     aliases,
@@ -288,7 +293,7 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
       journal,
       timeline,
     };
-  });
+  }, SNAPSHOT);
   const readingFiles = [...journal.files.values()].map((text) => ({ text, ...frontOf(text) }));
 
   // ---- the client document ----

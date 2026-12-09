@@ -433,14 +433,18 @@ export async function entityDocs(
  * The whole render is one transaction, so every file is made from one state of the database (a version saved or a reading purged
  * meanwhile is in all of the mirror or in none of it; the importer refuses a mirror that mixes the two). The body reads and computes:
  * no file is read or written in it, `copyAttachment` only fills a map, and every copy and write happens after the commit. Other requests
- * wait for the render, as they did when it was one synchronous stretch.
+ * of this server wait for the render, as they did when it was one synchronous stretch (one connection, one gate).
+ *
+ * It is a read-only transaction (ADR-0149): another process, `seshatctl`, can write while it runs instead of waiting for it and
+ * failing with a busy database (SQLite), and on PostgreSQL the render reads one snapshot even of another process's commits.
+ * Nothing in the render may write: a write is `TX_READ_ONLY`. Called inside a write transaction, the option is ignored.
  */
 export function renderMirror(
   app: AppContext,
   forUser: string | null,
   exportedAt: string,
 ): Promise<Rendered> {
-  return app.db.tx(() => readMirror(app, forUser, exportedAt));
+  return app.db.tx(() => readMirror(app, forUser, exportedAt), { readOnly: true });
 }
 
 async function readMirror(

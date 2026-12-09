@@ -20,6 +20,7 @@ import {
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attachmentPath } from '../attachments/files.js';
+import { probeTx } from '../db/fixtures-tx.js';
 import {
   attachments,
   auditEvents,
@@ -649,5 +650,25 @@ describe("a purge reaches only the caller's own account (P7)", () => {
     expect(
       (await bea.ok<ReadingDetail>(bea.get(`/api/readings/${bread.reading.id}`))).reading.question,
     ).toBe('Does Quillon Vex care?');
+  });
+});
+
+describe('the purge preview reads one snapshot in a read-only transaction (ADR-0149)', () => {
+  it('a write on its transaction is refused as TX_READ_ONLY, and the preview answers and writes nothing', async () => {
+    const p = await person('Previewed Person');
+    await trash(p.id);
+    const probe = probeTx(db());
+    let preview: EntityPurgePreview | undefined;
+    try {
+      preview = await c.ok<EntityPurgePreview>(
+        c.post(`/api/entities/${p.id}/purge-preview`, { scrub: ALL }),
+      );
+    } finally {
+      probe.release();
+    }
+    expect(preview?.id).toBe(p.id);
+    expect(probe.seen).toHaveLength(1); // the preview reads in one transaction, and the probe ran on it
+    expect(probe.seen[0]?.refused).toMatchObject({ kind: 'misuse', code: 'TX_READ_ONLY' });
+    expect((await entityOf(p.id))?.deleted_at).not.toBeNull(); // still in the trash, not purged
   });
 });

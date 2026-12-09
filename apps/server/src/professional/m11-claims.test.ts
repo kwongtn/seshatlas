@@ -9,6 +9,7 @@ import type { ReadingDetail, ReportView } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import { strFromU8, unzipSync } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { probeTx } from '../db/fixtures-tx.js';
 import { auditEvents, entities, reports } from '../db/schema.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 
@@ -272,7 +273,7 @@ describe('H-H3-07: the subject export is one snapshot', () => {
     const outside = AsyncLocalStorage.snapshot();
     const real = s.ctx.db.tx.bind(s.ctx.db);
     let open = 0;
-    const spy = vi.spyOn(s.ctx.db, 'tx').mockImplementation(async (fn) =>
+    const spy = vi.spyOn(s.ctx.db, 'tx').mockImplementation(async (fn, opts) =>
       real(async (tx) => {
         open++;
         try {
@@ -280,7 +281,7 @@ describe('H-H3-07: the subject export is one snapshot', () => {
         } finally {
           open--;
         }
-      }),
+      }, opts),
     );
     let fired = false;
     let landed = false;
@@ -322,5 +323,25 @@ describe('H-H3-07: the subject export is one snapshot', () => {
       s.ctx.db.select({ name: entities.name }).from(entities).where(eq(entities.name, STRANGER)),
     );
     expect(people).toHaveLength(1);
+  });
+});
+
+describe('the subject export reads in one read-only transaction (ADR-0149)', () => {
+  it('a write on its transaction is refused as TX_READ_ONLY, and the export still answers', async () => {
+    const c = s.client;
+    const client = await c.ok<{ id: string }>(
+      c.post('/api/entities', { type: 'person', name: 'Read Only Client', is_client: true }),
+      201,
+    );
+    const probe = probeTx(s.ctx.db);
+    let status = 0;
+    try {
+      status = (await c.get(`/api/entities/${client.id}/subject-export`)).status;
+    } finally {
+      probe.release();
+    }
+    expect(status).toBe(200);
+    expect(probe.seen).toHaveLength(1); // the export reads in one transaction, and the probe ran on it
+    expect(probe.seen[0]?.refused).toMatchObject({ kind: 'misuse', code: 'TX_READ_ONLY' });
   });
 });

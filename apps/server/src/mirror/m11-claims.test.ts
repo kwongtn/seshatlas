@@ -2,13 +2,16 @@
 // mirror was no longer one state of the database: a version saved between the cases and their versions, or a reading purged between the
 // journal and the tombstones, gave files that the importer refuses (H-H5-06). `renderMirror` now reads in one transaction. The window
 // needs a hook: it runs a request just before one statement of the render. Every hook asserts that it fired.
+// The render is also a read-only transaction (ADR-0149, backlog 1c): another process can write while it runs (SQLite) and what
+// it writes is not in the mirror (PostgreSQL reads one snapshot).
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type CaseView, type ReadingDetail, shortId } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../db/exec.js';
-import { readings, rectificationCaseRevisions, tombstones } from '../db/schema.js';
+import { otherProcess, probeTx } from '../db/fixtures-tx.js';
+import { readings, rectificationCaseRevisions, tombstones, users } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { fromYaml } from './format.js';
 import { importMirror } from './import.js';
@@ -23,18 +26,24 @@ afterAll(async () => {
  * other: `during` is awaited there, so a request commits exactly between two statements of it, as it could on PostgreSQL. In a
  * transaction (the render now) every statement runs in the transaction's async context: a request awaited or started there would
  * join the transaction or die with it. So there it is only recorded, and `later()` runs it once the render has resolved: the write
- * then comes after the render, which is a serial order.
+ * then comes after the render, which is a serial order. `inline`: `during` is awaited in place even in a transaction, for a
+ * writer that is not a request of this server (another process, with a database handle of its own).
  */
-function holdRows(db: Db, match: (sql: string) => boolean, during: () => Promise<unknown>) {
+function holdRows(
+  db: Db,
+  match: (sql: string) => boolean,
+  during: () => Promise<unknown>,
+  o: { inline?: boolean } = {},
+) {
   const root = db as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
   const real = { rows: root.rows, tx: root.tx };
   let open = 0;
   let fired = false;
   let deferred = false;
-  root.tx = async (fn) => {
+  root.tx = async (fn, opts) => {
     open++;
     try {
-      return await real.tx?.call(root, fn);
+      return await real.tx?.call(root, fn, opts);
     } finally {
       open--;
     }
@@ -42,7 +51,7 @@ function holdRows(db: Db, match: (sql: string) => boolean, during: () => Promise
   root.rows = async (q) => {
     if (!fired && match((q as { toSQL(): { sql: string } }).toSQL().sql)) {
       fired = true;
-      if (open > 0) deferred = true;
+      if (open > 0 && !o.inline) deferred = true;
       else await during();
     }
     return await real.rows?.call(root, q);
@@ -168,5 +177,68 @@ describe('the mirror is rendered from one state of the database (H-H5-06)', () =
     expect(index.trashed.map((t) => t.id)).toEqual([rid]);
     expect(index.tombstones.map((t) => t.record_id)).not.toContain(rid);
     expect((await importedAlone()).readings).toBe(1);
+  });
+});
+
+describe('the render is a read-only snapshot (ADR-0149, backlog 1c)', () => {
+  let a: TestServer;
+  let c: TestClient;
+  beforeAll(async () => {
+    a = await testServer();
+    servers.push(a);
+    c = a.client;
+    await c.setup('Ada');
+  }, 60_000);
+
+  it('a write on the transaction of the render is refused as TX_READ_ONLY', async () => {
+    const probe = probeTx(a.ctx.db);
+    try {
+      await c.ok(c.post('/api/mirror/export', {}));
+    } finally {
+      probe.release();
+    }
+    expect(probe.seen).toHaveLength(1); // the render is the one transaction of the export, and the probe ran on it
+    expect(probe.seen[0]?.refused).toMatchObject({ kind: 'misuse', code: 'TX_READ_ONLY' });
+  });
+
+  it('another process writes while the render runs: it does not wait for the render, and its row is not in the mirror', async () => {
+    const other = await otherProcess(a.ctx);
+    const owner = (await a.ctx.db.row(a.ctx.db.select({ id: users.id }).from(users)))?.id ?? null;
+    const stone = {
+      id: 'other-process-stone',
+      record_type: 'reading',
+      record_id: 'other-process-reading',
+      purged_at: '2026-12-10T00:00:00Z',
+      user_id: owner,
+    };
+    // Just before the render reads the tombstones (after it began, so after its snapshot) the other process commits one.
+    const hold = holdRows(
+      a.ctx.db,
+      (sql) => sql.includes('from "tombstones"'),
+      () => other.db.exec(other.db.insert(tombstones).values(stone)),
+      { inline: true },
+    );
+    try {
+      await c.ok(c.post('/api/mirror/export', {}));
+    } finally {
+      hold.release();
+    }
+    try {
+      expect(hold.fired()).toBe(true);
+      // the write committed (the other process did not wait for the render and was not refused) ...
+      const written = await a.ctx.db.rows(
+        a.ctx.db.select({ id: tombstones.id }).from(tombstones).where(eq(tombstones.id, stone.id)),
+      );
+      expect(written).toHaveLength(1);
+      // ... and the mirror is the state the render began with
+      const index = fromYaml(
+        (await filesOf(a.ctx.paths.mirror)).get('index.yaml') ?? '',
+        'index.yaml',
+      ) as { tombstones: { record_id: string }[] };
+      expect(index.tombstones.map((t) => t.record_id)).not.toContain(stone.record_id);
+    } finally {
+      await a.ctx.db.exec(a.ctx.db.delete(tombstones).where(eq(tombstones.id, stone.id)));
+      await other.db.close();
+    }
   });
 });
