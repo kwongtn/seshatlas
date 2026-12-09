@@ -19,7 +19,7 @@ import {
 import { createDb, type Driver } from './facade.js';
 import { type TxWatch, watchFromEnv } from './mutex.js';
 import { migrationsDir, privateDir } from './open.js';
-import * as schema from './schema.js';
+import * as schema from './schema.sqlite.js';
 
 type Orm = BetterSQLite3Database<typeof schema>;
 /** A Drizzle builder in its synchronous SQLite form. */
