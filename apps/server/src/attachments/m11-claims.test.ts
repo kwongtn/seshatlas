@@ -6,6 +6,8 @@
 // first upload right before its transaction (`before`), run the competing request to completion, and release it. The hook asserts
 // that it fired: without that the test proves nothing. Every photo is a different image, because a held upload keeps the lock of
 // its file and the competing upload must not need the same one.
+// The cleanup of a refused upload's file runs after the answer (T14: how long the answer takes must not tell whether another account
+// holds the photo), queued on the lock of the file: a test that looks at the file first waits for that lock (`cleaned`).
 import { access, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { shortId } from '@seshatlas/core';
@@ -15,7 +17,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sha256Hex } from '../auth/crypto.js';
 import { attachments, users } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { attachmentPath } from './files.js';
+import { attachmentPath, withFileLock } from './files.js';
 import { reencode } from './image.js';
 
 let s: TestServer;
@@ -89,6 +91,10 @@ async function filesOnDisk(): Promise<string[]> {
   return out.sort();
 }
 
+/** Waits for the cleanup of a refused upload: it is queued on the lock of its file before the answer goes out. */
+const cleaned = (...shas: string[]) =>
+  Promise.all(shas.map((sha) => withFileLock(sha, async () => {})));
+
 /**
  * Runs `during` to completion just before the first transaction that `go` opens: for the upload that is after the early checks,
  * after sharp and after the file write, where the old code had already decided. It asserts that it fired.
@@ -151,6 +157,7 @@ describe('the cap of a person is decided inside the insert transaction (R27)', (
     const rows = await rowsOf(m.userId);
     expect(rows.map((r) => r.sha256)).toEqual([quick.sha]);
     expect(rows.reduce((n, r) => n + r.bytes, 0)).toBeLessThanOrEqual(cap);
+    await cleaned(slow.sha);
     expect(await present(slow.sha)).toBe(false);
     expect(await present(quick.sha)).toBe(true);
   });
@@ -187,6 +194,7 @@ describe('the cap of a person is decided inside the insert transaction (R27)', (
     expect(rows).toHaveLength(1);
     expect(rows.reduce((n, r) => n + r.bytes, 0)).toBeLessThanOrEqual(cap);
     // the refused photos left nothing behind: the files are exactly the hashes the rows name
+    await cleaned(...photos.map((p) => p.sha));
     const everyRow = await db().rows(db().select({ sha: attachments.sha256 }).from(attachments));
     expect(await filesOnDisk()).toEqual([...new Set(everyRow.map((r) => r.sha))].sort());
   });
@@ -204,6 +212,7 @@ describe('the reading is checked again inside the insert transaction (C-6)', () 
     );
     expect(await answer(res)).toBe('404 NOT_FOUND');
     expect(await rowsOf(m.userId)).toEqual([]);
+    await cleaned(photo.sha);
     expect(await present(photo.sha)).toBe(false);
   });
 
@@ -221,6 +230,7 @@ describe('the reading is checked again inside the insert transaction (C-6)', () 
     );
     expect(await answer(res)).toBe('404 NOT_FOUND');
     expect(await rowsOf(m.userId)).toEqual([]);
+    await cleaned(photo.sha);
     expect(await present(photo.sha)).toBe(false);
   });
 
@@ -238,7 +248,44 @@ describe('the reading is checked again inside the insert transaction (C-6)', () 
     );
     expect(await answer(res)).toBe('404 NOT_FOUND');
     expect(await rowsOf(m.userId)).toEqual([]);
+    await cleaned(photo.sha);
     expect(await present(photo.sha)).toBe(true);
     expect(await rowsOf(holder.userId)).toHaveLength(1);
+  });
+});
+
+describe('the answer of a refused upload does not wait for the cleanup of its file (T14)', () => {
+  it('goes out while the cleanup still waits for the lock of the file, which is removed afterwards', async () => {
+    const photo = await stored();
+    const m = await member(null);
+    let release!: () => void;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    let holder: Promise<void> | undefined;
+    // The refused upload hands the lock of its file to a holder that does not let go, so its cleanup has to queue behind it. If the
+    // answer waited for the cleanup, it would wait for the holder, and for a client that could be told apart from a held photo.
+    const upload = before(
+      async () => {
+        await m.client.ok(m.client.delete(`/api/readings/${m.reading}`));
+        holder = withFileLock(photo.sha, () => gate);
+      },
+      () => send(m.client, m.reading, photo),
+    );
+    try {
+      const out = await Promise.race([
+        upload,
+        new Promise<'late'>((done) => setTimeout(() => done('late'), 1500)),
+      ]);
+      expect(out, 'the answer waited for the cleanup of its file').not.toBe('late');
+      expect(await answer(out as Response)).toBe('404 NOT_FOUND');
+      expect(await present(photo.sha)).toBe(true); // the cleanup has not run: it waits behind the holder
+    } finally {
+      release();
+    }
+    await holder;
+    await upload;
+    await cleaned(photo.sha);
+    expect(await present(photo.sha)).toBe(false);
   });
 });

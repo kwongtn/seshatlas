@@ -126,9 +126,11 @@ export const attachmentHandlers = {
         });
       });
     } catch (e) {
-      // The file was written before the refusal: it goes unless a row of any account holds the same bytes. After the lock is
-      // released (the helper takes it again), and a failure here must not turn the answer into a 500.
-      await removeUnreferencedFiles(app, [{ sha, ext: row.ext }]).catch(() => undefined);
+      // The file was written before the refusal: it goes unless a row of any account holds the same bytes. Not awaited: the
+      // cleanup takes longer when nothing holds the file, so an answer that waited for it would tell a photo another account
+      // holds from a new one (T14). It is queued on the lock of the file before this returns, after the lock was released (the
+      // helper takes it again); a failure leaves a file nothing refers to and must not turn the answer into a 500.
+      void removeUnreferencedFiles(app, [{ sha, ext: row.ext }]).catch(() => undefined);
       throw e;
     }
     return attachmentView(row);
