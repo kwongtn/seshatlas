@@ -106,6 +106,10 @@ Every test asserts its hook fired. All tests are portable (facade only, no `sqli
 - Deviation from the order: the order said `accountById(tx, uid(req))`; the session join is a superset (the same row plus the session), so a caller
   whose own account was reset during the step-up (sessions revoked, still an active admin) also gets dispatch's 401. Tested (the `reset` case).
 - Test change: the file's `vi.mock('./step-up.js')` now spreads the real module (it returned only `stepUp`, so the new export was missing).
+- Existing tests changed (my area, they pinned the overlap answer): `auth/mu6-accounts.test.ts` T5 `two administrators demote each other` now
+  expects [200, 403 ADMIN_ONLY] (was [200, 409 LAST_ADMIN]) and `two administrators disable each other` [200, 401] (was [200, 409]). Serial order
+  refuses the loser at dispatch with exactly these answers; the invariant the tests guard (exactly one administrator stays) is unchanged and
+  still asserted. Stable in three runs. LAST_ADMIN itself stays covered (H-H1-01, H-H1-03 and the other T5 cases).
 - Throttle: the step-up's `succeed` already ran; serial order (dispatch refuses first) never touches it. Same cosmetic residual as R12 and F7.
 
 ## Cookie before COMMIT
@@ -117,6 +121,8 @@ Every test asserts its hook fired. All tests are portable (facade only, no `sqli
 - `apps/server/src/people apps/server/src/account packages/cli/src/users.test.ts`: 11 files, 126 passed (after F8).
 - After S1: `apps/server/src/people apps/server/src/account` plus cross-user `admin-attacker` and `mu6-attacks`: 12 files, 305 passed.
 - Cross-user `admin-attacker`, `oauth-matrix`, `mu6-attacks` after the accept change: 185 passed. No other test hooks `db.tx` on these routes.
+- After S1: `apps/server/src/auth` plus cross-user `matrix` and `canaries`: 17 files, 401 tests, 2 red in `auth/mu6-accounts.test.ts` (above),
+  then 24 of 24 in that file after the change. No other test mocks `step-up.js`.
 - Biome (my files), `check-async-misuse`, `check-db-access`, `check-user-scope`, `check-sql-portability`, server `tsc --noEmit`: green after each commit.
 - `scripts/mutation-user-scope.mjs`: no anchor in the files I changed (`sessions-list` is in `auth/sessions.ts`, untouched). P10 not touched.
 

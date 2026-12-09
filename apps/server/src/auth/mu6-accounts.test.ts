@@ -164,8 +164,9 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
       s.client.patch(`/api/people/${bea.userId}`, { role: 'member', passphrase: PASSPHRASE }),
       bea.patch(`/api/people/${ada}`, { role: 'member', passphrase: BEA }),
     ]);
-    expect([r1.status, r2.status].sort()).toEqual([200, 409]);
-    expect((await problem(r1.status === 409 ? r1 : r2)).code).toBe('LAST_ADMIN');
+    // Serial order: the loser is no longer an administrator when its transaction runs, so it gets dispatch's answer (R1 S1).
+    expect([r1.status, r2.status].sort()).toEqual([200, 403]);
+    expect((await problem(r1.status === 403 ? r1 : r2)).code).toBe('ADMIN_ONLY');
     expect(
       (await accounts()).filter((u) => u.role === 'admin' && u.status === 'active'),
     ).toHaveLength(1);
@@ -178,7 +179,7 @@ describe('the last administrator cannot be removed by two requests at once (T5)'
       s.client.patch(`/api/people/${bea.userId}`, { status: 'disabled' }),
       bea.patch(`/api/people/${ada}`, { status: 'disabled' }),
     ]);
-    expect([r1.status, r2.status].sort()).toEqual([200, 409]);
+    expect([r1.status, r2.status].sort()).toEqual([200, 401]); // the loser was disabled first: dispatch's answer (R1 S1)
     expect(
       (await accounts()).filter((u) => u.role === 'admin' && u.status === 'active'),
     ).toHaveLength(1);
