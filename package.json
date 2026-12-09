@@ -18,6 +18,7 @@
     "guard": "node scripts/check-no-randomness.mjs && node scripts/check-user-scope.mjs",
     "portability": "node scripts/check-sql-portability.mjs",
     "async-guard": "node scripts/check-async-misuse.mjs",
+    "db-access-guard": "node scripts/check-db-access.mjs",
     "mutation:user-scope": "node scripts/mutation-user-scope.mjs",
     "pg:up": "node scripts/pg.mjs up",
     "pg:down": "node scripts/pg.mjs down",
