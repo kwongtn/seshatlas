@@ -90,19 +90,25 @@ export async function createContext(config: Config, o: ContextOverrides = {}): P
   const db =
     o.db ??
     (o.dbFile !== undefined ? await openDb(o.dbFile) : await openDb(config, paths, log, o.storage));
-  const packs = new PackRegistry(db);
-  await packs.load();
-  return {
-    config,
-    db,
-    log,
-    clock: o.clock ?? Date.now,
-    secret: loadSecret(config, paths),
-    paths,
-    packs,
-    argon: o.argon ?? DEFAULT_ARGON_COST,
-    throttle: new LoginThrottle(o.throttle ?? DEFAULT_THROTTLE),
-    learnLimit: new TokenBucket(o.learnLimit ?? DEFAULT_LEARN_BUCKET),
-    setupCode: null,
-  };
+  try {
+    const packs = new PackRegistry(db);
+    await packs.load();
+    return {
+      config,
+      db,
+      log,
+      clock: o.clock ?? Date.now,
+      secret: loadSecret(config, paths),
+      paths,
+      packs,
+      argon: o.argon ?? DEFAULT_ARGON_COST,
+      throttle: new LoginThrottle(o.throttle ?? DEFAULT_THROTTLE),
+      learnLimit: new TokenBucket(o.learnLimit ?? DEFAULT_LEARN_BUCKET),
+      setupCode: null,
+    };
+  } catch (e) {
+    // a database opened here is closed here: its pool, and for the server its one-server lock, would outlive the failure
+    if (o.db === undefined) await db.close().catch(() => {});
+    throw e;
+  }
 }
