@@ -20,7 +20,9 @@ import {
   ServerLock,
   waitForPg,
 } from './boot-pg.js';
+import { DbError } from './exec.js';
 import { migratePg } from './migrate-pg.js';
+import { openPgDb } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
 import {
   MARKER_FILE,
@@ -168,6 +170,36 @@ describe('waiting for PostgreSQL at boot', () => {
     const again = vi.fn().mockRejectedValue(ours);
     await expect(waitForPg(again, where, log, { windowMs: 1000, stepMs: 5 })).rejects.toBe(ours);
     expect(again).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits on a DbError that is an outage or contention, and fails at once on one that is a bug', async () => {
+    const { log, lines } = capture();
+    const dbError = (kind: 'unavailable' | 'busy' | 'misuse') =>
+      new DbError({ kind, code: 'ECONNREFUSED', backend: 'pg', message: 'the database failed' });
+    const attempt = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(dbError('unavailable'))
+      .mockRejectedValueOnce(dbError('busy'))
+      .mockResolvedValueOnce('opened');
+    expect(await waitForPg(attempt, where, log, { windowMs: 1000, stepMs: 5 })).toBe('opened');
+    expect(lines).toHaveLength(2);
+    const bug = dbError('misuse');
+    const again = vi.fn().mockRejectedValue(bug);
+    await expect(waitForPg(again, where, log, { windowMs: 1000, stepMs: 5 })).rejects.toBe(bug);
+    expect(again).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits on the pool step too: openPgDb answers an unreachable server with an unavailable DbError', async () => {
+    const { log, lines } = capture();
+    const refused = await waitForPg(
+      () => openPgDb({ host: '127.0.0.1', port: 1, user: 'x', database: 'x' }),
+      where,
+      log,
+      { windowMs: 300, stepMs: 20 },
+    ).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageUnavailableError);
+    expect(refused.message).toMatch(/did not answer within/);
+    expect(lines.length).toBeGreaterThan(1); // it tried again; it did not end the start at the first refusal
   });
 
   it('names the TLS settings for a certificate failure', async () => {

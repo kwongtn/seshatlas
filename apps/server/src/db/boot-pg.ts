@@ -13,7 +13,7 @@ import pg from 'pg';
 import { type DatabaseConfig, storageSummary } from '../config.js';
 import type { Paths } from '../context.js';
 import type { Logger } from '../log.js';
-import { type Db, DbError } from './exec.js';
+import { type Db, DbError, isRetryable } from './exec.js';
 import { MigrationError, migratePg, pgMigrationsDir } from './migrate-pg.js';
 import { openPgDb } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
@@ -130,7 +130,8 @@ export interface WaitOptions {
 /**
  * Runs `attempt` until it succeeds and returns what it returned. An outage is retried every `stepMs` for `windowMs` (a line
  * in the log per attempt); a refusal that waiting cannot mend (wrong password, no such database, TLS) and any error of our
- * own fail at once, as `safe` words them.
+ * own fail at once, as `safe` words them. The one error of ours that is waited on is a retryable `DbError` (an outage or no
+ * free connection met by the pool).
  */
 export async function waitForPg<T = void>(
   attempt: () => Promise<T>,
@@ -145,7 +146,8 @@ export async function waitForPg<T = void>(
     try {
       return await attempt();
     } catch (e) {
-      if (isOurs(e) || !isTransient(e)) throw safe(where, e);
+      // a DbError of kind busy or unavailable is what the pool step (openPgDb's ping) makes of an outage: wait on it too
+      if (!isRetryable(e) && (isOurs(e) || !isTransient(e))) throw safe(where, e);
       const code = codeOf(e);
       if (Date.now() + stepMs > deadline)
         throw new StorageUnavailableError(
