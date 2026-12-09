@@ -1,13 +1,13 @@
-// M11.0 check-then-write races of the professional area (T2-F; c3 H-H3-10, review F). Before M11 a report was built from
+// M11.0 check-then-write races of the professional area (T2-F; c3 H-H3-10, H-H3-11, review F). Before M11 a report was built from
 // many reads and inserted in one synchronous stretch; now every read is an await, so a purge that lands between the reads
 // and the insert leaves the purged person's name (or a whole orphan report) in a frozen report. The purge only rewrites text,
 // so a "still live" re-check is not enough: the reads that build the report run in the same transaction as the insert.
 // The hook runs a competing request at the first `db.tx` the request under test opens, before it takes the gate: that is
 // "between the reads and the insert" on the old code, and "just before the whole transaction" on the new one.
 import type { ReadingDetail, ReportView } from '@seshatlas/core';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { reports } from '../db/schema.js';
+import { auditEvents, reports } from '../db/schema.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 
 let s: TestServer;
@@ -200,5 +200,28 @@ describe('H-H3-10: creating a report while a purge lands', () => {
     expect(made.content.client.name).toBe('Yara Client E');
     const rows = await reportsOf(eq(reports.reading_id, e.session));
     expect(rows.map((r) => r.id)).toEqual([made.id]);
+  });
+});
+
+describe('H-H3-11: deleting one report from several requests at once', () => {
+  it('started together, one DELETE wins (200) and the others are 404, with one audit row', async () => {
+    const c = s.client;
+    const f = await scene('F');
+    const made = await c.ok<ReportView>(
+      c.post(`/api/readings/${f.session}/reports`, { ...ASK, interpretation_ids: [f.interp] }),
+      201,
+    );
+    const answers = await Promise.all(
+      Array.from({ length: 8 }, () => c.delete(`/api/reports/${made.id}`)),
+    );
+    expect(answers.map((r) => r.status).sort()).toEqual([200, 404, 404, 404, 404, 404, 404, 404]);
+    expect(await reportsOf(eq(reports.id, made.id))).toEqual([]);
+    const audited = await s.ctx.db.rows(
+      s.ctx.db
+        .select()
+        .from(auditEvents)
+        .where(and(eq(auditEvents.action, 'report.delete'), eq(auditEvents.target_id, made.id))),
+    );
+    expect(audited).toHaveLength(1);
   });
 });

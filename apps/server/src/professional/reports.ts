@@ -221,8 +221,15 @@ export const reportHandlers = {
     const userId = uid(req);
     const row = await ownReport(req.app, userId, params.id);
     await req.app.db.tx(async (tx) => {
-      // scope: by id after ownReport(app, userId, id)
-      await tx.exec(tx.delete(reports).where(eq(reports.id, row.id)));
+      // The claim: a request that read the row before a concurrent delete took it finds nothing here, and answers 404 as the second request of a serial pair does.
+      const taken = await tx.exec(
+        tx
+          .delete(reports)
+          .where(
+            and(eq(reports.id, row.id), eq(reports.user_id, userId), isNull(reports.deleted_at)),
+          ),
+      );
+      if (taken.changes !== 1) throw notFound('Report');
       await recordAudit(req.app, tx, {
         userId,
         actor: 'user',
