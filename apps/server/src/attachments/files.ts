@@ -4,6 +4,7 @@ import { rm, statfs } from 'node:fs/promises';
 import { AppError } from '@seshatlas/core';
 import { eq, sum } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
+import type { Exec } from '../db/exec.js';
 import { attachments, users } from '../db/schema.js';
 import { safeJoin } from '../fs.js';
 import { instanceDoc } from '../settings/instance.js';
@@ -80,20 +81,24 @@ export async function assertDiskRoom(app: AppContext): Promise<void> {
 /**
  * QUOTA_EXCEEDED when the account's attachment rows (trashed ones too: the files are still there) plus `adding` bytes pass its
  * limit: its own `quota_bytes`, else the instance default, else none. Counts row bytes, not files, so it does not depend on
- * whether another account holds the same photo (T14).
+ * whether another account holds the same photo (T14). A check that must hold for the write that follows it runs inside that
+ * write's transaction: pass its `tx` as `db` (the instance default is read through `app.db`, which joins the open transaction).
  */
-export async function assertQuota(app: AppContext, userId: string, adding: number): Promise<void> {
+export async function assertQuota(
+  app: AppContext,
+  userId: string,
+  adding: number,
+  db: Exec = app.db,
+): Promise<void> {
   const own = (
-    await app.db.row(
-      app.db.select({ q: users.quota_bytes }).from(users).where(eq(users.id, userId)),
-    )
+    await db.row(db.select({ q: users.quota_bytes }).from(users).where(eq(users.id, userId)))
   )?.q;
   const limit = own ?? (await instanceDoc(app)).default_quota_bytes;
   if (limit === null || limit === undefined) return;
   const held = Number(
     (
-      await app.db.row(
-        app.db
+      await db.row(
+        db
           .select({ n: sum(attachments.bytes) })
           .from(attachments)
           .where(eq(attachments.user_id, userId)),

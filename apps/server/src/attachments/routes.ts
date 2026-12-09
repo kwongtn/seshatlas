@@ -12,9 +12,17 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { ownReading } from '../readings/routes.js';
+import { readingRow } from '../readings/store.js';
 import { attachmentView } from '../readings/views.js';
 import { reqNow } from '../time.js';
-import { assertDiskRoom, assertQuota, attachmentPath, thumbPath, withFileLock } from './files.js';
+import {
+  assertDiskRoom,
+  assertQuota,
+  attachmentPath,
+  removeUnreferencedFiles,
+  thumbPath,
+  withFileLock,
+} from './files.js';
 import { MAX_PIXELS, reencode, THUMB_EDGE } from './image.js';
 
 async function ownAttachment(req: Req, id: string, includeDeleted = false) {
@@ -79,7 +87,8 @@ export const attachmentHandlers = {
       Buffer.from(await body.file.arrayBuffer()),
       keep,
     );
-    // shortcut: two uploads in flight can both pass and overrun the limit by one photo; upgrade when a limit must be hard
+    // A cheap early refusal, before the file is written. Uploads in flight together can all pass it (sharp and the file write sit
+    // between here and the insert), so the transaction below decides the reading and the limit again.
     await assertQuota(app, uid(req), data.byteLength);
     const sha = sha256Hex(data);
     const path = attachmentPath(app, sha, 'webp');
@@ -101,15 +110,27 @@ export const attachmentHandlers = {
       created_at: now,
       deleted_at: null,
     } as const;
-    await withFileLock(sha, async () => {
-      await writeAtomic(path, data); // content-addressed: same bytes, one file; always written so a photo another account holds takes the same time (T14)
-      await ownReading(req, params.id, true); // still live after the await; nothing yields from here to the insert
-      await app.db.tx(async (tx) => {
-        // scope: row is built above with user_id: uid(req)
-        await tx.exec(tx.insert(attachments).values(row));
-        await touch(tx, params.id, now);
+    try {
+      await withFileLock(sha, async () => {
+        await writeAtomic(path, data); // content-addressed: same bytes, one file; always written so a photo another account holds takes the same time (T14)
+        await app.db.tx(async (tx) => {
+          // Decided here, where nothing else can write, in the order of the early checks: the reading (still the caller's and
+          // live: a trash or purge since then refuses the photo), then the limit with the photos stored since.
+          const reading = await readingRow(tx, params.id);
+          if (!reading || reading.user_id !== uid(req) || reading.deleted_at !== null)
+            throw notFound('Reading');
+          await assertQuota(app, uid(req), data.byteLength, tx);
+          // scope: row is built above with user_id: uid(req)
+          await tx.exec(tx.insert(attachments).values(row));
+          await touch(tx, params.id, now);
+        });
       });
-    });
+    } catch (e) {
+      // The file was written before the refusal: it goes unless a row of any account holds the same bytes. After the lock is
+      // released (the helper takes it again), and a failure here must not turn the answer into a 500.
+      await removeUnreferencedFiles(app, [{ sha, ext: row.ext }]).catch(() => undefined);
+      throw e;
+    }
     return attachmentView(row);
   },
 
