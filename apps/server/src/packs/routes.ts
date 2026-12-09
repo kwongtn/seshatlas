@@ -11,7 +11,6 @@ import {
   readPackZip,
   validatePack,
 } from '@seshatlas/core';
-import { and, eq } from 'drizzle-orm';
 import { personalNames, withPersonalMethodNames } from '../annotations/names.js';
 import { assertDiskRoom } from '../attachments/files.js';
 import { packOverlays } from '../db/schema.js';
@@ -224,15 +223,15 @@ export const packHandlers = {
       });
     const userId = uid(req);
     const updated_at = await reqNow(req);
-    await app.db.exec(
-      app.db
-        .delete(packOverlays)
-        .where(and(eq(packOverlays.user_id, userId), eq(packOverlays.deck_id, params.deck_id))),
-    );
+    // One statement (not a DELETE then an INSERT): two saves that start together must not both insert the key.
     await app.db.exec(
       app.db
         .insert(packOverlays)
-        .values({ user_id: userId, deck_id: params.deck_id, doc: body, updated_at }),
+        .values({ user_id: userId, deck_id: params.deck_id, doc: body, updated_at })
+        .onConflictDoUpdate({
+          target: [packOverlays.user_id, packOverlays.deck_id],
+          set: { doc: body, updated_at },
+        }),
     );
     return { deck_id: params.deck_id, ...body, updated_at };
   },
