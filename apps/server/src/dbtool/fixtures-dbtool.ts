@@ -9,7 +9,7 @@ import {
   SQLiteTable,
   getTableConfig as sqliteTableConfig,
 } from 'drizzle-orm/sqlite-core';
-import type { Db, Exec } from '../db/exec.js';
+import type { Db, Exec, TxOptions } from '../db/exec.js';
 import { PROGRESS_TABLE, sqliteSchema } from './backend.js';
 import { type AnyColumn, columnKind } from './columns.js';
 import { copyOrder } from './order.js';
@@ -157,7 +157,8 @@ export function dieAtProgress<T extends Db>(db: T, nth: number): T {
   return new Proxy(db, {
     get(target, prop, receiver) {
       if (prop === 'tx')
-        return <R>(fn: (tx: Exec) => Promise<R>) => target.tx((tx) => fn(watched(tx)));
+        return <R>(fn: (tx: Exec) => Promise<R>, opts?: TxOptions) =>
+          target.tx((tx) => fn(watched(tx)), opts);
       return forward(target, prop, receiver);
     },
   });

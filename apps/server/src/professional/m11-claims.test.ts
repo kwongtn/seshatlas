@@ -107,12 +107,12 @@ async function scene(label: string) {
 function atFirstTx(before: () => Promise<void>) {
   const real = s.ctx.db.tx.bind(s.ctx.db);
   let fired = false;
-  const spy = vi.spyOn(s.ctx.db, 'tx').mockImplementation(async (fn) => {
+  const spy = vi.spyOn(s.ctx.db, 'tx').mockImplementation(async (fn, opts) => {
     if (!fired) {
       fired = true;
       await before();
     }
-    return real(fn);
+    return real(fn, opts);
   });
   return { fired: () => fired, restore: () => spy.mockRestore() };
 }

@@ -240,8 +240,8 @@ for (const [what, meanwhile] of [
 function afterNextTx(meanwhile: () => Promise<unknown>) {
   const fired = { yes: false };
   const realTx = s.ctx.db.tx.bind(s.ctx.db);
-  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
-    const out = await realTx(fn);
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn, opts) => {
+    const out = await realTx(fn, opts);
     fired.yes = true;
     await meanwhile();
     return out;

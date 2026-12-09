@@ -72,12 +72,12 @@ const liveTokens = async (clientId: string) =>
 function beforeNextTx(between: () => Promise<unknown>) {
   const real = srv.ctx.db.tx.bind(srv.ctx.db);
   const hook = { fired: false, restore: () => spy.mockRestore() };
-  const spy = vi.spyOn(srv.ctx.db, 'tx').mockImplementation(async (fn) => {
+  const spy = vi.spyOn(srv.ctx.db, 'tx').mockImplementation(async (fn, opts) => {
     if (!hook.fired) {
       hook.fired = true; // first: `between`'s own transactions come back through this spy
       await between();
     }
-    return await real(fn);
+    return await real(fn, opts);
   });
   return hook;
 }
