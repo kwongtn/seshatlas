@@ -516,7 +516,6 @@ export async function patchEntity(
   body: PatchBody,
 ): Promise<void> {
   const now = await userNow(app, seen.user_id);
-  const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
   await app.db.tx(async (tx) => {
     // Another request may have changed or trashed the entity since the caller read it (H-H4a-02): decide from the row as it is now.
     const row = await entityRow(tx, seen.id);
@@ -526,6 +525,8 @@ export async function patchEntity(
       body.type ?? row.type,
       body.property === undefined ? row.property : body.property,
     );
+    // Pure and synchronous, so it may run here: the errors come in the old order (property, birth, client).
+    const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
     const client = nextClient(
       row.client,
       body.client,
