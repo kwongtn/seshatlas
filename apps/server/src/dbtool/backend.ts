@@ -175,13 +175,22 @@ export async function sequenceProblems(
  * Rows are read and compared in key order, and that order must be byte order on both ends (ADR-0145). SQLite compares
  * text with BINARY, which is byte order. A PostgreSQL database must use the builtin provider (C, C.UTF-8 or
  * PG_UNICODE_FAST, all code point order) or the libc C locale. PostgreSQL 19 has no `lc_collate` setting, and
- * `datcollate` keeps the image's libc name under the builtin provider, so the provider decides.
+ * `datcollate` keeps the image's libc name under the builtin provider, so the provider decides. The database must also
+ * be UTF8: the driver reads text as UTF-8 and the tool was proved on nothing else, so a SQL_ASCII (or LATIN1) database,
+ * which takes any bytes unconverted, is refused too.
  */
 export async function localeProblem(db: Reader): Promise<string | undefined> {
   if (db.kind !== 'pg') return undefined;
-  const d = await db.rawRow<{ provider: string; locale: string | null; libc_order: string | null }>(
-    sql`SELECT datlocprovider AS provider, datlocale AS locale, datcollate AS libc_order FROM pg_database WHERE datname = current_database()`,
+  const d = await db.rawRow<{
+    provider: string;
+    locale: string | null;
+    libc_order: string | null;
+    encoding: string;
+  }>(
+    sql`SELECT datlocprovider AS provider, datlocale AS locale, datcollate AS libc_order, pg_encoding_to_char(encoding) AS encoding FROM pg_database WHERE datname = current_database()`,
   );
+  if (d?.encoding !== 'UTF8')
+    return 'the PostgreSQL database is not UTF8 encoded: create it with ENCODING UTF8 (scripts/pg.mjs does)';
   const ok =
     (d?.provider === 'b' && ['C', 'C.UTF-8', 'PG_UNICODE_FAST'].includes(d.locale ?? '')) ||
     (d?.provider === 'c' && ['C', 'POSIX'].includes(d.libc_order ?? ''));

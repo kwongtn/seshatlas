@@ -20,6 +20,8 @@ const LOCALES = {
   'builtin-c': "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C'",
   'builtin-fast': "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'PG_UNICODE_FAST'",
   'libc-c': "LOCALE_PROVIDER libc LOCALE 'C'",
+  /** Byte order, but not UTF8 (see `create`): the tool refuses it. */
+  ascii: "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C'",
   /** The image's own default: text sorts by the language's rules, not by bytes. */
   'libc-en': "LOCALE_PROVIDER libc LOCALE 'en_US.utf8'",
 } as const;
@@ -94,7 +96,7 @@ export function pgScratch(adminUrl = pgUrl as string) {
       const name = `m11l_${process.pid}_${threadId}_${++n}`;
       try {
         await (admin as pg.Client).query(
-          `CREATE DATABASE "${name}" TEMPLATE template0 ENCODING 'UTF8' ${LOCALES[locale]}${owner ? ` OWNER "${owner.user}"` : ''}`,
+          `CREATE DATABASE "${name}" TEMPLATE template0 ENCODING '${locale === 'ascii' ? 'SQL_ASCII' : 'UTF8'}' ${LOCALES[locale]}${owner ? ` OWNER "${owner.user}"` : ''}`,
         );
       } catch (e) {
         // 42809 "invalid LC_COLLATE locale name": the image has no en_US.utf8 (every other failure is a real one)

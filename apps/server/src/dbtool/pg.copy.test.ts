@@ -1,7 +1,8 @@
 // The copy engine with a PostgreSQL end (ADR-0145 decisions 7, 12, 15): the progress table `_seshatlas_migrate` written
-// with each batch in one transaction, resume, restart and the refusals, the text-order refusals on a real libc database, a
+// with each batch in one transaction, resume, restart and the refusals, the text-order and encoding refusals on real databases, a
 // unique violation that names no value, and the checks before a copy. Skipped unless SESHATLAS_TEST_DATABASE_URL is set.
 // The same engine on SQLite at both ends is proved in copy.test.ts.
+import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -256,6 +257,38 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
     expect(await count(dst, 'tags')).toBe(5);
   }, 120_000);
 
+  it('stops on a text PostgreSQL cannot index, naming the table and no value, and a restart finishes once it is shorter', async () => {
+    const src = await filled(3);
+    // SQLite indexes a text of any size. A PostgreSQL btree entry holds about 2.7 KB after compression, and a chain of
+    // hashes does not compress.
+    let h = createHash('sha256').update('seed').digest();
+    let big = '';
+    while (big.length < 8000) {
+      h = createHash('sha256').update(h).digest();
+      big += h.toString('base64');
+    }
+    const user = (await one<{ id: string }>(src, sql`SELECT id FROM users ORDER BY id LIMIT 1`)).id;
+    await src.rawExec(sql`INSERT INTO tags (user_id, name) VALUES (${user}, ${big})`);
+    const dst = await pgdb();
+    const err = await copy(src, dst, { batch: 2 }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(DbToolError);
+    expect(err).toMatchObject({
+      code: 'LOAD',
+      message: expect.stringMatching(/^loading tags failed after \d+ rows: other 54000 on tags$/),
+    });
+    const all = shown(err);
+    for (const text of [user, big.slice(0, 40)]) expect(all).not.toContain(text);
+    // the batch that failed left nothing behind: the rows in tags are the rows its progress row counts
+    const kept = await dst.rawRow<{ rows_done: number }>(
+      sql`SELECT rows_done FROM _seshatlas_migrate WHERE table_name = 'tags'`,
+    );
+    expect(await count(dst, 'tags')).toBe(Number(kept?.rows_done ?? 0));
+    await src.rawExec(sql`UPDATE tags SET name = ${'short'} WHERE name = ${big}`);
+    const r = await copy(src, dst, { batch: 2, mode: 'restart' });
+    expect(r.report.ok, formatReport(r.report)).toBe(true);
+    expect(await count(dst, 'tags')).toBe(4);
+  }, 120_000);
+
   it('a role that may only SELECT is a good source of a copy and of an export, and cannot write', async () => {
     const s = (await scratch.create()) as ScratchPg;
     await fillAllTables(s.db, 3, pgSchema);
@@ -372,6 +405,28 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
     expect(await count(libc.db, 'users')).toBe(0);
     const checks = await preflight(readOnly(src), readOnly(libc.db));
     expect(checks.filter((c) => !c.ok).map((c) => c.name)).toEqual(['target text order']);
+  }, 120_000);
+
+  it('refuses a database that is not UTF8, as the source and the target, and writes nothing', async () => {
+    const ascii = (await scratch.create('ascii')) as ScratchPg;
+    expect(await localeProblem(ascii.db)).toMatch(/is not UTF8 encoded/);
+    const src = await filled(2);
+    await expect(copy(src, ascii.db)).rejects.toMatchObject({
+      code: 'LOCALE',
+      message: expect.stringMatching(/^target: the PostgreSQL database is not UTF8 encoded/),
+    });
+    await expect(copy(ascii.db, await lite())).rejects.toMatchObject({
+      code: 'LOCALE',
+      message: expect.stringMatching(/^source: /),
+    });
+    expect(await hasTable(ascii.db, PROGRESS_TABLE)).toBe(false);
+    expect(await count(ascii.db, 'users')).toBe(0);
+    const checks = await preflight(readOnly(src), readOnly(ascii.db));
+    expect(checks.filter((c) => !c.ok).map((c) => c.name)).toEqual(['target text order']);
+    // negative control: the same database with UTF8 passes
+    expect(
+      await localeProblem((await scratch.create('builtin-c', false))?.db as Db),
+    ).toBeUndefined();
   }, 120_000);
 
   it('would catch the wrong order anyway: every read checks that keys rise in byte order', async ({
