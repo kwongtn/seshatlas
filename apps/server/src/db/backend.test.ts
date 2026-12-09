@@ -71,9 +71,9 @@ describe('the table switch', () => {
     },
   );
 
-  it('pick() returns the SQLite object, or the PostgreSQL one cast to its type', async () => {
-    expect((await load()).be.pick('lite', 'pg')).toBe('lite');
-    expect((await load({ SESHATLAS_DATABASE_URL: URL })).be.pick('lite', 'pg')).toBe('pg');
+  it('forBackend() returns the SQLite object, or the PostgreSQL one cast to its type', async () => {
+    expect((await load()).be.forBackend('lite', 'pg')).toBe('lite');
+    expect((await load({ SESHATLAS_DATABASE_URL: URL })).be.forBackend('lite', 'pg')).toBe('pg');
   });
 });
 

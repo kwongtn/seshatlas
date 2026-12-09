@@ -18,7 +18,7 @@ export function backendFor(env: Readonly<Record<string, string | undefined>>): B
 export const backend: Backend = backendFor(process.env);
 
 /** The SQLite table, or its PostgreSQL twin typed as the SQLite one (the static types stay SQLite, ADR-0138). */
-export function pick<T>(sqlite: T, pg: unknown): T {
+export function forBackend<T>(sqlite: T, pg: unknown): T {
   return backend === 'pg' ? (pg as T) : sqlite;
 }
 

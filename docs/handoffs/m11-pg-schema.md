@@ -7,7 +7,7 @@ Decision record: [ADR-0139](../adr/0139-pg-schema-generator.md). Index of M11: [
 |---|---|
 | `scripts/gen-pg-schema.mjs` (+ `.test.ts`, 48 tests) | `schema.sqlite.ts` to `schema.pg.ts` and to the switch `schema.ts` through the TypeScript AST; `--check`; `--in`, `--out`, `--switch` (all or none) |
 | `apps/server/src/db/schema.sqlite.ts` | the hand-written SQLite schema, source of truth (renamed from `schema.ts`, ADR-0146) |
-| `apps/server/src/db/schema.ts`, `backend.ts` (+ `backend.test.ts`, 20 tests) | GENERATED switch (`pick(sqlite.x, pg.x)` per table; constants and types re-exported) and the once-at-load backend decision; Biome skips the switch |
+| `apps/server/src/db/schema.ts`, `backend.ts` (+ `backend.test.ts`, 20 tests) | GENERATED switch (`forBackend(sqlite.x, pg.x)` per table; constants and types re-exported) and the once-at-load backend decision; Biome skips the switch |
 | `apps/server/src/db/schema.pg.ts` | GENERATED twin (header says so; Biome skips it) |
 | `apps/server/src/db/pg-codecs.ts` | `jsonText<T>()`: JSON as PostgreSQL `text` |
 | `apps/server/drizzle.pg.config.ts`, `apps/server/drizzle-pg/` | the PostgreSQL drizzle-kit config; `0000_baseline.sql` (41 tables) and `meta/` |

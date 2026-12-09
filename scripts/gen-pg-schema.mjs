@@ -9,7 +9,7 @@
 // export names. Anything outside the vocabulary fails loudly with its line: a new construct is decided, never guessed.
 //
 // The switch (`schema.ts`, ADR-0146) is the module the server imports. Every export of the source is classified:
-//   - a table (`export const x = sqliteTable(...)`) becomes `export const x: typeof sqlite.x = pick(sqlite.x, pg.x)`,
+//   - a table (`export const x = sqliteTable(...)`) becomes `export const x: typeof sqlite.x = forBackend(sqlite.x, pg.x)`,
 //   - a constant of plain data (`['a', 'b'] as const`, a string, a number) and every exported type or interface is
 //     re-exported from the SQLite module as it is,
 //   - anything else (an alias of a table, a call, a function, a class, a destructuring, `let`, `export *`) fails with its
@@ -441,7 +441,7 @@ function isPlainData(n) {
 }
 
 /** The names the switch declares for itself; a table with one of them would clash with an import. */
-const SWITCH_NAMES = ['pick', 'pg', 'sqlite'];
+const SWITCH_NAMES = ['forBackend', 'pg', 'sqlite'];
 
 /**
  * Returns the text of schema.ts, the backend switch (ADR-0146), for the given schema.sqlite.ts text. Every export is
@@ -514,13 +514,15 @@ export function generateSwitch(
     '// db/backend.ts decided on PostgreSQL at startup. Its static type is the SQLite one either way (ADR-0138), so the same',
     '// Drizzle builder code type-checks against it and runs on both. Constants and types are re-exported as they are. Code',
     '// that needs both schemas (dbtool, the parity tests) imports schema.sqlite.ts and schema.pg.ts by name, never this file.',
-    "import { pick } from './backend.js';",
+    "import { forBackend } from './backend.js';",
     `import * as pg from '${pgModule}';`,
     `import * as sqlite from '${sqliteModule}';`,
     '',
     ...(constants.length ? [`export {\n${list(constants)}} from '${sqliteModule}';`, ''] : []),
     ...(types.length ? [`export type {\n${list(types)}} from '${sqliteModule}';`, ''] : []),
-    ...tables.map((t) => `export const ${t}: typeof sqlite.${t} = pick(sqlite.${t}, pg.${t});`),
+    ...tables.map(
+      (t) => `export const ${t}: typeof sqlite.${t} = forBackend(sqlite.${t}, pg.${t});`,
+    ),
     '',
   ].join('\n');
 }
