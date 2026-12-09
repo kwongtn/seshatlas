@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/exec.js';
+import { jsonAt } from '../db/fragments.js';
 import {
   interpretations,
   oauthClients,
@@ -259,7 +260,7 @@ export async function appView(app: AppContext, c: ClientRow): Promise<ConnectedA
             and(
               eq(interpretations.status, 'pending'),
               isNull(interpretations.deleted_at),
-              sql`json_extract(${interpretations.author}, '$.client_id') = ${c.id}`,
+              sql`${jsonAt(interpretations.author, 'client_id')} = ${c.id}`,
             ),
           ),
       )

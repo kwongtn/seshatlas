@@ -22,6 +22,7 @@ import {
 import { and, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import { personalNames } from '../annotations/names.js';
 import { storedSnapshots } from '../context/snapshots.js';
+import { jsonAt } from '../db/fragments.js';
 import { exportRecords, interpretations } from '../db/schema.js';
 import { redactableEntities } from '../entities/store.js';
 import { renderReadingBundle } from '../llm/bundle.js';
@@ -522,7 +523,7 @@ export async function addInterpretation(ctx: Ctx, a: Args<'add_interpretation'>)
               and(
                 eq(interpretations.status, 'pending'),
                 isNull(interpretations.deleted_at),
-                sql`json_extract(${interpretations.author}, '$.client_id') = ${ctx.p.clientId}`,
+                sql`${jsonAt(interpretations.author, 'client_id')} = ${ctx.p.clientId}`,
               ),
             ),
         )

@@ -10,6 +10,7 @@ import {
 } from '@seshatlas/core';
 import { and, asc, count, desc, eq, gt, isNull, like, or, sql } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
+import { jsonAt } from '../db/fragments.js';
 import { auditEvents, interpretations, oauthClients, predictions, readings } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import { uid } from '../http/util.js';
@@ -128,7 +129,7 @@ export const queueHandlers = {
     const cur = query.cursor ? decode<{ t: string; id: string }>(query.cursor) : undefined;
     const where = [waiting(userId)];
     if (query.client_id)
-      where.push(sql`json_extract(${interpretations.author}, '$.client_id') = ${query.client_id}`);
+      where.push(sql`${jsonAt(interpretations.author, 'client_id')} = ${query.client_id}`);
     if (cur)
       where.push(
         or(
