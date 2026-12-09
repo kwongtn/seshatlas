@@ -133,7 +133,9 @@ ADR-0148, `m11-boot.md`).
 ## Commits
 - `da3a4222` feat(server): /mcp and /oauth answer a busy or unreachable database with 503 and Retry-After, in their own wire forms
 - `6c9749a0` feat(cli): seshatctl accepts a PostgreSQL deployment's data folder (db.sqlite or the .storage-backend marker); users and data commands share one opener
-- the commit of the two documents above (the one this file is in)
+- `ac29ab1e` docs: seshatctl on SQLite and PostgreSQL, command by command (works, refused, beside a server), and the notes of T3-N2b
+- `e7c7a4cf` docs: the CLI matrix says 'beside a server' means a server of the same build (after the advisor's review)
+- the commit that wrote these hashes into this list
 
 ## Commands to re-run
 ```sh
