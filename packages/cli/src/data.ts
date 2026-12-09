@@ -11,7 +11,19 @@ interface DataOpts {
   dataDir?: string;
 }
 
-async function withDataDir<T>(
+/**
+ * The file a server leaves in its data folder once it has started on PostgreSQL (`MARKER_FILE` in the server's
+ * db/storage-guards.ts; the server library is loaded only after the check below, so this package cannot import it). A
+ * PostgreSQL deployment has no `db.sqlite`: the marker is what tells such a folder from a mistyped one.
+ */
+const POSTGRES_MARKER = '.storage-backend';
+
+/**
+ * Opens the data directory the command names, runs `fn`, closes it. With `mustExist` the folder must belong to a deployment
+ * (`db.sqlite`, or the PostgreSQL marker): a mistyped --data-dir must not make an empty database or open the wrong folder.
+ * Which storage it then opens is the environment's (SESHATLAS_DATABASE_URL), through the server's own guards.
+ */
+export async function withDataDir<T>(
   opts: DataOpts,
   mustExist: boolean,
   fn: (lib: Lib, app: App) => Promise<T>,
@@ -19,7 +31,10 @@ async function withDataDir<T>(
   const given = opts.dataDir ?? process.env.SESHATLAS_DATA_DIR;
   if (!given) throw new Error('pass --data-dir <dir> or set SESHATLAS_DATA_DIR');
   const dir = resolve(given);
-  if (mustExist && !existsSync(join(dir, 'db.sqlite'))) throw new Error(`no database in ${dir}`);
+  if (mustExist && !existsSync(join(dir, 'db.sqlite')) && !existsSync(join(dir, POSTGRES_MARKER)))
+    throw new Error(
+      `no database in ${dir}: it has no db.sqlite, and no ${POSTGRES_MARKER} (the file a server leaves there once it has run on PostgreSQL)`,
+    );
   process.umask(0o077); // the journal is private: everything created here is owner-only
   const lib = await import('@seshatlas/server/lib');
   const app = await lib.openDataDir(dir);

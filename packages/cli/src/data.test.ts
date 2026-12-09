@@ -1,6 +1,7 @@
 // sqlite-only: raw SQLite handle (sqliteClient)
 // seshatctl export/import mirror and backup on temp data dirs, run as a real process (tsx).
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +11,8 @@ import { generateIdentity, identityToRecipient } from 'age-encryption';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 // a SQLite-only test reads through the raw handle (not exported by the server package)
 import { sqliteClient } from '../../../apps/server/src/db/sqlite.js';
+// the marker a server leaves in its data folder on PostgreSQL (loads no driver): a rename of the file breaks these tests
+import { MARKER_FILE, writeMarker } from '../../../apps/server/src/db/storage-guards.js';
 
 const run = promisify(execFile);
 const main = join(import.meta.dirname, 'main.ts');
@@ -349,4 +352,54 @@ test('export mirror --user, users export and import mirror --as work on a data d
     },
   ]);
   await closeDataDir(check);
+}, 180_000);
+
+/** Every command that needs an existing deployment, with the arguments before `--data-dir`. */
+const NEEDS_A_DEPLOYMENT: [string, ...string[]][] = [
+  ['export', 'mirror', 'm'],
+  ['users', 'export', 'ada', 'u'],
+  ['users', 'list'],
+  ['users', 'disable', 'ada'],
+  ['users', 'enable', 'ada'],
+  ['users', 'reset', 'ada'],
+  ['users', 'delete', 'ada', '--confirm', 'ada'],
+  ['backup'],
+  ['mcp', 'token'],
+];
+
+test('a data folder with neither db.sqlite nor the PostgreSQL marker is refused before anything is opened or made', async () => {
+  const empty = join(tmp, 'neither');
+  await mkdir(empty);
+  for (const [dir, what] of [
+    [join(tmp, 'not-there'), 'a folder that does not exist'],
+    [empty, 'a folder with nothing in it'],
+  ] as const)
+    for (const [first, ...rest] of NEEDS_A_DEPLOYMENT) {
+      const args = [first, ...rest.map((a) => (a === 'm' || a === 'u' ? join(tmp, a) : a))];
+      const r = await seshatctlWith({ SESHATLAS_DATABASE_URL: '' }, ...args, '--data-dir', dir);
+      const said = `${what}: ${args.join(' ')}`;
+      expect(r.code, said).toBe(2);
+      expect(r.stderr, said).toContain(
+        `no database in ${dir}: it has no db.sqlite, and no ${MARKER_FILE}`,
+      );
+    }
+  expect(existsSync(join(tmp, 'not-there'))).toBe(false); // the check is first: not even the folder was made
+  expect(await readdir(empty)).toEqual([]);
+  expect(existsSync(join(tmp, 'm'))).toBe(false);
+}, 180_000);
+
+test('a data folder that holds only the PostgreSQL marker is a deployment: the server guard answers, and no db.sqlite is made', async () => {
+  const marked = join(tmp, 'marked');
+  await mkdir(marked);
+  writeMarker(marked);
+  for (const [first, ...rest] of NEEDS_A_DEPLOYMENT) {
+    const args = [first, ...rest.map((a) => (a === 'm' || a === 'u' ? join(tmp, a) : a))];
+    // no SESHATLAS_DATABASE_URL: the folder says PostgreSQL and the environment does not (guard b, ADR-0148)
+    const r = await seshatctlWith({ SESHATLAS_DATABASE_URL: '' }, ...args, '--data-dir', marked);
+    expect(r.code, args.join(' ')).toBe(2);
+    expect(r.stderr, args.join(' ')).toContain('last used with PostgreSQL');
+    expect(r.stderr, args.join(' ')).not.toContain('no database in');
+  }
+  expect(await readdir(marked)).not.toContain('db.sqlite');
+  expect(await readFile(join(marked, MARKER_FILE), 'utf8')).toBe('postgres\n'); // and it was left as it was
 }, 180_000);

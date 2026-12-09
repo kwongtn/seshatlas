@@ -2,33 +2,14 @@
 // log in. Stop the server first, or restart it afterwards: charts and the login throttle live in its memory. Nothing here reads
 // a reading or a name: a list shows usernames, roles, status and last login; a new passphrase comes from a prompt or a file, never
 // from the command line.
-import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import type { Command } from 'commander';
-
-type Lib = typeof import('@seshatlas/server/lib');
-type App = Awaited<ReturnType<Lib['openDataDir']>>;
+import { withDataDir } from './data.js';
 
 interface DataOpts {
   dataDir?: string;
-}
-
-// The same opening as data.ts: its helper is not exported, and that file belongs to another slice.
-async function withDataDir<T>(opts: DataOpts, fn: (lib: Lib, app: App) => Promise<T>): Promise<T> {
-  const given = opts.dataDir ?? process.env.SESHATLAS_DATA_DIR;
-  if (!given) throw new Error('pass --data-dir <dir> or set SESHATLAS_DATA_DIR');
-  const dir = resolve(given);
-  if (!existsSync(join(dir, 'db.sqlite'))) throw new Error(`no database in ${dir}`);
-  process.umask(0o077); // the journal is private: everything created here is owner-only
-  const lib = await import('@seshatlas/server/lib');
-  const app = await lib.openDataDir(dir);
-  try {
-    return await fn(lib, app);
-  } finally {
-    await lib.closeDataDir(app);
-  }
 }
 
 const DATA_DIR = ['--data-dir <dir>', 'data directory (default: $SESHATLAS_DATA_DIR)'] as const;
@@ -100,7 +81,7 @@ export function addUsersCommands(cli: Command): void {
     .description('usernames, roles, status and last login (metadata only)')
     .option(...DATA_DIR)
     .action((opts: DataOpts) =>
-      withDataDir(opts, async (lib, app) => {
+      withDataDir(opts, true, async (lib, app) => {
         const rows = await lib.listAccounts(app);
         const when = (ms: number | null) => (ms === null ? 'never' : new Date(ms).toISOString());
         const width = Math.max(8, ...rows.map((r) => r.username.length));
@@ -118,7 +99,7 @@ export function addUsersCommands(cli: Command): void {
     .argument('<username>')
     .option(...DATA_DIR)
     .action((username: string, opts: DataOpts) =>
-      withDataDir(opts, async (lib, app) => {
+      withDataDir(opts, true, async (lib, app) => {
         const gone = await lib.disableAccount(app, username);
         say(
           `disabled ${username.toLowerCase()}: ${gone.sessions} sessions and ${gone.tokens} app tokens ended`,
@@ -132,7 +113,7 @@ export function addUsersCommands(cli: Command): void {
     .argument('<username>')
     .option(...DATA_DIR)
     .action((username: string, opts: DataOpts) =>
-      withDataDir(opts, async (lib, app) => {
+      withDataDir(opts, true, async (lib, app) => {
         await lib.enableAccount(app, username);
         say(`enabled ${username.toLowerCase()}`);
       }),
@@ -151,7 +132,7 @@ export function addUsersCommands(cli: Command): void {
     )
     .option('--make-admin', 'also make the account an administrator')
     .action((username: string, opts: DataOpts & { passphraseFile?: string; makeAdmin?: boolean }) =>
-      withDataDir(opts, async (lib, app) => {
+      withDataDir(opts, true, async (lib, app) => {
         const passphrase = await newPassphrase(opts.passphraseFile);
         const r = await lib.resetAccount(app, username, passphrase, {
           makeAdmin: opts.makeAdmin === true,
@@ -171,7 +152,7 @@ export function addUsersCommands(cli: Command): void {
     .option(...DATA_DIR)
     .option('--confirm <username>', 'the username again, instead of being asked')
     .action((username: string, opts: DataOpts & { confirm?: string }) =>
-      withDataDir(opts, async (lib, app) => {
+      withDataDir(opts, true, async (lib, app) => {
         await lib.deleteAccount(app, username, await typed(username, opts.confirm));
         say(`deleted ${username.toLowerCase()}`);
       }),
