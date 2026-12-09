@@ -1,7 +1,9 @@
 // Test helpers for the transaction options (ADR-0149), shared by the `m11-claims` tests of the call sites. Not production code.
+import { sql } from 'drizzle-orm';
 import { type AppContext, createContext } from '../context.js';
 import { createLogger } from '../log.js';
-import type { Db, Exec, TxOptions } from './exec.js';
+import type { Db, Exec, TxLock, TxOptions } from './exec.js';
+import { TX_LOCK_KEYS } from './pg-locks.js';
 import { tombstones } from './schema.js';
 import { sqliteClient } from './sqlite.js';
 
@@ -84,27 +86,67 @@ export function probeTx(db: Db): { readonly seen: Probed[]; release(): void } {
 }
 
 /**
- * Lets two flows, one in each process, both check before either writes. For the next outermost transaction that writes, on
- * each of `dbs`, the first write waits until every one of them has reached its first write, or until `ms` have passed. A flow
- * that cannot start its transaction (it waits for a lock) never arrives, so the other one waits out `ms` and goes on alone.
- * `arrivals()` is how many reached their first write: a test asserts it, so a hook that never ran fails the test.
+ * Who holds, and who waits for, the advisory lock `key` in the current database, as `pg_locks` shows it (a key is split into
+ * `classid` and `objid`, `db/pg-locks.ts`). Run it on a handle that is not behind the transaction under watch.
+ */
+export async function lockState(
+  x: Exec,
+  key: bigint,
+): Promise<{ granted: number; waiting: number }> {
+  const k = BigInt.asUintN(64, key);
+  const rows = await x.rawRows<{ granted: boolean }>(
+    sql`SELECT granted FROM pg_locks
+      WHERE locktype = 'advisory' AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+        AND classid = ${Number(k >> 32n)}::oid AND objid = ${Number(k & 0xffffffffn)}::oid AND objsubid = 1`,
+  );
+  return {
+    granted: rows.filter((r) => r.granted).length,
+    waiting: rows.filter((r) => !r.granted).length,
+  };
+}
+
+/** What ended the hold of `bothChecked`: every flow reached its first write, a transaction was seen waiting for the lock, or the cap. */
+export type HeldUntil = 'arrived' | 'waiter' | 'cap';
+
+const nap = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Lets two flows, one in each process, both check before either writes. For the next outermost transaction that writes, on each
+ * of `dbs`, the first write waits until the window is proved open: every flow has reached its first write (the old race, with no
+ * lock), or, on PostgreSQL, another transaction is seen waiting for the lock `lock` in `pg_locks` (the second flow could not even
+ * start, which is what the lock is for). A flow that is too late for either, within `capMs`, ends the hold by the cap: nothing was
+ * raced, and `raced()` says so, with or without the lock. A test asserts `raced()`, so a late second flow, a hook that never ran
+ * and a lock that was never contended all fail it loudly instead of passing for want of a race.
+ *
+ * SQLite has no `pg_locks` and needs none: its lock is `BEGIN IMMEDIATE`, so the second flow's transaction fails with `busy` and
+ * never arrives; the hold there lasts until the cap.
  */
 export function bothChecked(
   dbs: readonly Db[],
-  ms = 1000,
-): { arrivals(): number; release(): void } {
+  lock: TxLock,
+  capMs = 8000,
+): { arrivals(): number; heldUntil(): HeldUntil | undefined; raced(): boolean; release(): void } {
   let arrived = 0;
-  let go!: () => void;
+  let ended: HeldUntil | undefined;
+  let over!: () => void;
   const gate = new Promise<void>((resolve) => {
-    go = resolve;
+    over = resolve;
   });
-  const wait = async () => {
-    let timer: NodeJS.Timeout | undefined;
-    const late = new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, ms);
-    });
-    await Promise.race([gate, late]);
-    clearTimeout(timer);
+  const end = (how: HeldUntil) => {
+    ended ??= how;
+    over();
+  };
+  /** Inside the held transaction: its own statements join its frame, so the poll does not queue behind that process's root gate. */
+  const hold = async (tx: Exec) => {
+    const cap = setTimeout(() => end('cap'), capMs);
+    try {
+      while (ended === undefined)
+        if (tx.kind === 'pg' && (await lockState(tx, TX_LOCK_KEYS[lock])).waiting > 0)
+          end('waiter');
+        else await Promise.race([gate, nap(25)]);
+    } finally {
+      clearTimeout(cap);
+    }
   };
   const undo: (() => void)[] = [];
   for (const db of dbs) {
@@ -124,8 +166,8 @@ export function bothChecked(
             (tx as unknown as { exec: Exec['exec'] }).exec = async (q) => {
               if (armed) {
                 armed = false;
-                if (++arrived >= dbs.length) go();
-                await wait();
+                if (++arrived >= dbs.length) end('arrived');
+                await hold(tx);
               }
               return await exec(q);
             };
@@ -142,5 +184,10 @@ export function bothChecked(
       else delete (root as { tx?: Db['tx'] }).tx;
     });
   }
-  return { arrivals: () => arrived, release: () => undo.forEach((f) => void f()) };
+  return {
+    arrivals: () => arrived,
+    heldUntil: () => ended,
+    raced: () => ended === 'arrived' || ended === 'waiter',
+    release: () => undo.forEach((f) => void f()),
+  };
 }

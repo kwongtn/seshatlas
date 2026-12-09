@@ -84,8 +84,11 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   timeout), `lock_timeout` back to the server's setting before the body, READ COMMITTED whatever the database default. Mutations:
   acquiring in the caller's order fails three tests; leaving out the `lock_timeout` fails three; not putting it back fails one.
 - The call sites: `m11-claims.test.ts` of `mirror/`, `professional/`, `entities/` (probe on the transaction, and for the render a second
-  process that writes during it), `people/` (three flows, two processes, each flow held before its first write), `mirror/` (setup against
-  import). Each failed on the old code; removing the lock from any one site fails its test.
+  process that writes during it), `people/` (three flows, two processes, each flow held before its first write; also with the second
+  operator 1.2 s late), `mirror/` (setup against import). The hold ends when the window is proved open (both flows checked, or a waiter
+  on the key in `pg_locks`) and each test asserts that it did (`raced()`): a second flow that comes too late fails the test, with or
+  without the lock, instead of passing for want of a race. Each failed on the old code; removing the lock from any one site fails its
+  test, also with the late second operator.
 
 ## Not done, and what a reader must not assume
 - **A lock that is not taken is not a guarantee.** The list above is the list of flows that apply the rule today. A new flow that applies

@@ -255,8 +255,8 @@ describe('the render is a read-only snapshot (ADR-0149, backlog 1c)', () => {
 // ADR-0149, lock 'setup': the first account is claimed by setup, or by an import into an empty instance. On PostgreSQL (READ
 // COMMITTED) the gate of one process does not order two processes, so the server's setup and `seshatctl import mirror` could both
 // find the instance empty and both write: two first accounts. Two contexts on one database stand for the two processes; each flow
-// is held before its first write until the other has checked too. With the lock the second flow cannot start its transaction, so
-// the first one waits out the cap and goes on alone, and the second then finds what the first wrote.
+// is held before its first write until the other has checked too, or, with the lock, until a transaction is seen waiting for it (the
+// second flow cannot start its transaction), and the second then finds what the first wrote. A flow too late for either fails `raced()`.
 describe.skipIf(backend !== 'pg')('setup and an import into an empty instance (lock setup)', () => {
   it('run in two processes at once, they leave one account: setup claims the imported one, or the import is refused', async () => {
     const source = await testServer();
@@ -271,7 +271,7 @@ describe.skipIf(backend !== 'pg')('setup and an import into an empty instance (l
     const target = await testServer(); // empty: nobody has set up
     servers.push(target);
     const second = await otherProcess(target.ctx);
-    const hook = bothChecked([target.ctx.db, second.db], 4000); // the import reads its files first: give it time to arrive
+    const hook = bothChecked([target.ctx.db, second.db], 'setup'); // the import reads its files first, so it may arrive late
     let settled: PromiseSettledResult<unknown>[];
     try {
       settled = await Promise.allSettled([
@@ -282,7 +282,9 @@ describe.skipIf(backend !== 'pg')('setup and an import into an empty instance (l
       hook.release();
       await second.db.close();
     }
-    expect(hook.arrivals()).toBeGreaterThanOrEqual(1);
+    expect(hook.raced(), `the race was never set up: the hold ended by ${hook.heldUntil()}`).toBe(
+      true,
+    );
     const accounts = await target.ctx.db.rows(
       target.ctx.db.select({ id: users.id, hash: users.passphrase_hash }).from(users),
     );

@@ -336,8 +336,9 @@ it('R1 S1: an administrator demoted during their step-up removes no account', as
 
 // ADR-0149, lock 'admins': on PostgreSQL (READ COMMITTED) the gate of one process does not order two processes, so the server and
 // `seshatctl` could both see another administrator, and both take theirs away. Two contexts on one database stand for the two
-// processes. `bothChecked` holds each flow before its first write until the other has checked too (the old window); with the lock
-// the second flow cannot even start its transaction, so the first one waits out the hook's cap and goes on alone.
+// processes. `bothChecked` holds each flow before its first write until the window is proved open: the other flow has checked too
+// (the old window, with no lock), or, with the lock, a transaction is seen waiting for it in `pg_locks` (the second flow cannot even
+// start). A second flow that comes too late for either ends the hold by the cap and fails `raced()`, with or without the lock.
 describe.skipIf(backend !== 'pg')(
   'the last administrator across two processes (lock admins)',
   () => {
@@ -359,31 +360,41 @@ describe.skipIf(backend !== 'pg')(
       return { adaId: ada.id, beaId: bea.userId };
     }
 
-    it('two operators disable the two administrators at once, one in each process: one is refused', async () => {
+    /** The second operator starts `lateMs` after the first: a flow that comes late must still meet the first one's lock. */
+    async function disableBoth(lateMs: number) {
       await twoAdmins();
       const second = other as AppContext;
-      const hook = bothChecked([s.ctx.db, second.db]);
+      const hook = bothChecked([s.ctx.db, second.db], 'admins');
       let settled: PromiseSettledResult<unknown>[];
       try {
+        const start = () => disableAccount(second, 'bea');
         settled = await Promise.allSettled([
           disableAccount(s.ctx, 'ada'),
-          disableAccount(second, 'bea'),
+          lateMs ? new Promise((resolve) => setTimeout(resolve, lateMs)).then(start) : start(),
         ]);
       } finally {
         hook.release();
       }
-      expect(hook.arrivals()).toBeGreaterThanOrEqual(1); // the window opened: the winner reached its write
+      expect(hook.raced(), `the race was never set up: the hold ended by ${hook.heldUntil()}`).toBe(
+        true,
+      );
       expect(settled.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
       expect(settled.find((r) => r.status === 'rejected')).toMatchObject({
         reason: { code: 'LAST_ADMIN' },
       });
       expect(await activeAdmins()).toHaveLength(1);
-    });
+    }
+
+    it('two operators disable the two administrators at once, one in each process: one is refused', () =>
+      disableBoth(0));
+
+    it('the second operator starts 1.2 s after the first, while it holds the lock: still one is refused', () =>
+      disableBoth(1200));
 
     it('an administrator disables the other through the people route while the operator disables them: only one goes through', async () => {
       const { beaId } = await twoAdmins();
       const second = other as AppContext;
-      const hook = bothChecked([s.ctx.db, second.db]);
+      const hook = bothChecked([s.ctx.db, second.db], 'admins');
       let settled: PromiseSettledResult<unknown>[];
       try {
         settled = await Promise.allSettled([
@@ -393,7 +404,9 @@ describe.skipIf(backend !== 'pg')(
       } finally {
         hook.release();
       }
-      expect(hook.arrivals()).toBeGreaterThanOrEqual(1);
+      expect(hook.raced(), `the race was never set up: the hold ended by ${hook.heldUntil()}`).toBe(
+        true,
+      );
       const [route, operator] = settled;
       const routed = route?.status === 'fulfilled' && (route.value as Response).status === 200;
       expect([routed, operator?.status === 'fulfilled'].filter(Boolean)).toHaveLength(1);
@@ -403,7 +416,7 @@ describe.skipIf(backend !== 'pg')(
     it('two processes remove the two administrators at once: one is refused', async () => {
       const { adaId, beaId } = await twoAdmins();
       const second = other as AppContext;
-      const hook = bothChecked([s.ctx.db, second.db]);
+      const hook = bothChecked([s.ctx.db, second.db], 'admins');
       let settled: PromiseSettledResult<unknown>[];
       try {
         settled = await Promise.allSettled([
@@ -413,7 +426,9 @@ describe.skipIf(backend !== 'pg')(
       } finally {
         hook.release();
       }
-      expect(hook.arrivals()).toBeGreaterThanOrEqual(1);
+      expect(hook.raced(), `the race was never set up: the hold ended by ${hook.heldUntil()}`).toBe(
+        true,
+      );
       expect(settled.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
       expect(settled.find((r) => r.status === 'rejected')).toMatchObject({
         reason: { code: 'LAST_ADMIN' },

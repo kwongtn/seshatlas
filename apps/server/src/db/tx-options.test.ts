@@ -14,6 +14,7 @@ import pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PG_MIGRATIONS } from '../../scripts/pg-parity.js';
 import { type Db, DbError, type Exec, isRetryable, TX_LOCKS, type TxOptions } from './exec.js';
+import { lockState as lockStateOf } from './fixtures-tx.js';
 import { openPgDb, type PgOptions } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY, TX_LOCK_KEYS } from './pg-locks.js';
 import * as pgTables from './schema.pg.js';
@@ -59,6 +60,8 @@ interface Scratch {
   more: (opts?: PgOptions) => Promise<Db>;
   /** PostgreSQL: a session of its own on the scratch database (pg_locks, pg_stat_activity, session locks). */
   watcher: pg.Client;
+  /** PostgreSQL: a handle that nothing else uses, so that looking at `pg_locks` never queues behind a transaction under test. */
+  observer: Db;
   close: () => Promise<void>;
 }
 let seq = 0;
@@ -80,6 +83,7 @@ async function sqliteScratch(): Promise<Scratch> {
     db,
     more,
     watcher: undefined as never,
+    observer: undefined as never,
     close: async () => {
       for (const h of handles) await h.close();
       rmSync(dir, { recursive: true, force: true });
@@ -113,6 +117,7 @@ async function pgScratch(settings: string[] = []): Promise<Scratch> {
     db: await more(),
     more,
     watcher,
+    observer: await more(),
     close: async () => {
       await watcher.end().catch(() => {});
       for (const h of handles) await h.close();
@@ -125,19 +130,7 @@ async function pgScratch(settings: string[] = []): Promise<Scratch> {
 const tablesOf = (s: Scratch): Tables => (s.kind === 'pg' ? (pgTables as unknown as Tables) : lite);
 
 /** Who holds, and who waits for, the advisory lock `key` in the scratch database. */
-async function lockState(s: Scratch, key: bigint) {
-  const k = BigInt.asUintN(64, key);
-  const { rows } = await s.watcher.query<{ granted: boolean }>(
-    `SELECT granted FROM pg_locks
-      WHERE locktype = 'advisory' AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
-        AND classid = $1::oid AND objid = $2::oid AND objsubid = 1`,
-    [Number(k >> 32n), Number(k & 0xffffffffn)],
-  );
-  return {
-    granted: rows.filter((r) => r.granted).length,
-    waiting: rows.filter((r) => !r.granted).length,
-  };
-}
+const lockState = (s: Scratch, key: bigint) => lockStateOf(s.observer, key);
 
 describe('the lock keys', () => {
   it('are the 8 ASCII bytes of their text as a big-endian int64, one per name, all distinct', () => {
