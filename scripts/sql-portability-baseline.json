@@ -59,24 +59,6 @@
       "reason": "Applied migration (never edited): hand-written FTS5 DDL. Not replayed on Postgres; the baseline creates plain search tables instead (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/backup/backup.ts",
-      "pattern": "raw-handle",
-      "max": 1,
-      "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
-    },
-    {
-      "file": "apps/server/src/backup/backup.ts",
-      "pattern": "raw-statement",
-      "max": 1,
-      "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
-    },
-    {
-      "file": "apps/server/src/backup/backup.ts",
-      "pattern": "vacuum",
-      "max": 1,
-      "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
-    },
-    {
       "file": "apps/server/src/db/schema.ts",
       "pattern": "schema-default-sql",
       "max": 1,
@@ -114,18 +96,6 @@
     },
     {
       "file": "apps/server/src/entities/purge.ts",
-      "pattern": "pragma",
-      "max": 1,
-      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
-    },
-    {
-      "file": "apps/server/src/entities/purge.ts",
-      "pattern": "raw-handle",
-      "max": 1,
-      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
-    },
-    {
-      "file": "apps/server/src/entities/purge.ts",
       "pattern": "rowid",
       "max": 1,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
@@ -155,12 +125,6 @@
       "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
     },
     {
-      "file": "apps/server/src/lib.ts",
-      "pattern": "raw-handle",
-      "max": 1,
-      "reason": "Closes the SQLite connection at shutdown. Becomes db.close() in apps/server/src/db/ in the seam stage."
-    },
-    {
       "file": "apps/server/src/llm/bundle.ts",
       "pattern": "json-fn",
       "max": 2,
@@ -171,12 +135,6 @@
       "pattern": "rowid",
       "max": 1,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/main.ts",
-      "pattern": "raw-handle",
-      "max": 1,
-      "reason": "Closes the SQLite connection at shutdown. Becomes db.close() in apps/server/src/db/ in the seam stage."
     },
     {
       "file": "apps/server/src/mcp/queue.ts",
@@ -233,18 +191,6 @@
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/readings/purge.ts",
-      "pattern": "pragma",
-      "max": 1,
-      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
-    },
-    {
-      "file": "apps/server/src/readings/purge.ts",
-      "pattern": "raw-handle",
-      "max": 1,
-      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
-    },
-    {
       "file": "apps/server/src/readings/store.ts",
       "pattern": "fts-table",
       "max": 2,
@@ -255,18 +201,6 @@
       "pattern": "rowid",
       "max": 2,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/rectify/case-trash.ts",
-      "pattern": "pragma",
-      "max": 1,
-      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
-    },
-    {
-      "file": "apps/server/src/rectify/case-trash.ts",
-      "pattern": "raw-handle",
-      "max": 1,
-      "reason": "wal_checkpoint(TRUNCATE) after a purge so deleted text leaves the WAL (ADR-0017, security review D1). Becomes db.checkpoint() in apps/server/src/db/ in the seam stage; Postgres purge uses VACUUM instead (m11 doc section 6.2)."
     },
     {
       "file": "apps/server/src/search/routes.ts",
