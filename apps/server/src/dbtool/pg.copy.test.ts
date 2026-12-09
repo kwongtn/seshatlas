@@ -344,9 +344,11 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
     }
   }, 120_000);
 
-  it('refuses a database that sorts by the language, as the source, the target and an import, and writes nothing', async () => {
+  it('refuses a database that sorts by the language, as the source, the target and an import, and writes nothing', async ({
+    skip,
+  }) => {
     const libc = await scratch.create('libc-en');
-    if (!libc) return; // the image has no en_US.utf8: nothing to refuse (the other locales above were checked)
+    if (!libc) return skip(); // the image has no en_US.utf8: nothing to refuse
     expect(await localeProblem(libc.db)).toMatch(/does not sort text in byte order/);
     const src = await filled(2);
     const d = await mkdtemp(join(tmpdir(), 'seshatlas-dbtool-'));
@@ -372,9 +374,11 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
     expect(checks.filter((c) => !c.ok).map((c) => c.name)).toEqual(['target text order']);
   }, 120_000);
 
-  it('would catch the wrong order anyway: every read checks that keys rise in byte order', async () => {
+  it('would catch the wrong order anyway: every read checks that keys rise in byte order', async ({
+    skip,
+  }) => {
     const libc = await scratch.create('libc-en');
-    if (!libc) return;
+    if (!libc) return skip();
     const good = await pgdb();
     const names = ['b', 'B', 'a', '_', 'Z'];
     const byBytes = [...names].sort((x, y) => Buffer.compare(Buffer.from(x), Buffer.from(y)));

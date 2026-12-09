@@ -97,7 +97,8 @@ export function pgScratch(adminUrl = pgUrl as string) {
           `CREATE DATABASE "${name}" TEMPLATE template0 ENCODING 'UTF8' ${LOCALES[locale]}${owner ? ` OWNER "${owner.user}"` : ''}`,
         );
       } catch (e) {
-        if ((e as { code?: string }).code === '22023') return undefined; // invalid_parameter_value: no such locale
+        // 42809 "invalid LC_COLLATE locale name": the image has no en_US.utf8 (every other failure is a real one)
+        if (locale === 'libc-en' && (e as { code?: string }).code === '42809') return undefined;
         throw e;
       }
       names.push(name);
