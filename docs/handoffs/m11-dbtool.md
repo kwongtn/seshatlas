@@ -15,7 +15,7 @@ Index of M11: [m11-status.md](m11-status.md).
 |---|---|
 | `columns.ts` | `TABLES`: neutral specs (name, kind, NOT NULL, pk position, identity, read key, parents) of every Drizzle table; `columnKind`, `tableSpecs` for either dialect module |
 | `order.ts` | `copyOrder({ keepSessions })` parents first (cycle, self reference, reference to an uncopied table refused), `DERIVED`, `SESSIONS` |
-| `format.ts` | value checks (`problemOf`, `decodeRow`, `decodeLine`), canonical line, manifest reader/validator, `DbToolError` and its codes |
+| `format.ts` | value checks (`problemOf`, `decodeRow`, `decodeLine`: wrong type, NUL, lone surrogate, JSON that does not parse, JSON whose string or key holds an escaped NUL or lone surrogate (PostgreSQL's jsonb refuses it, T3-J), integer past 2^53, NaN, NULL, SQLite boolean), canonical line, manifest reader/validator, `DbToolError` and its codes |
 | `checksum.ts` | `Digest`, `fileSha256`, `compareKeys` (UTF-8 byte order) |
 | `schema-hash.ts` | `schemaHash`, `catalogLines` (live catalog), `assertSchema` |
 | `source.ts` | `dbBatches` (keyset pagination, batch 500, key order checked, the PostgreSQL bigint fallback, a NULL key at a page end refused), `dumpBatches` (newline-only splitting, a line over 64 Mi characters refused), `batchSize`, `countRows` (the database's own `SELECT count(*)`), `digestOf` |

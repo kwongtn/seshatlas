@@ -59,6 +59,55 @@ describe('values', () => {
     expect(problemOf('real', true, null, 'pg')).toMatch(/NOT NULL/);
   });
 
+  it("refuses JSON text whose strings or keys hold a NUL or an unpaired surrogate escape, which PostgreSQL's jsonb refuses", () => {
+    const refused =
+      "holds a NUL or a lone surrogate in a JSON string or key, which PostgreSQL's jsonb refuses";
+    const json = (text: string) => problemOf('json-text', true, text, 'sqlite');
+    for (const bad of [
+      '{"a":"\\ud800"}', // a lone high surrogate
+      '{"a":"x\\udc00y"}', // a lone low one, inside a text
+      '{"a":"\\uD800"}', // the hex digits in capitals
+      '{"a":"\\ud800\\u0041"}', // a high one that no low one follows
+      '{"a":"\\udc00\\ud800"}', // a low one, then a high one: not a pair
+      '{"a":"\\u0000"}',
+      '{"a":"x\\u0000y"}',
+      '{"\\u0000":1}', // a key
+      '{"ok":{"\\ud800":1}}', // a nested key
+      '["x",{"y":["\\udc00"]}]', // a nested value
+      '"\\u0000"', // the document is the string
+      '{"a":"\\ud83d\\ude00\\ud800"}', // a valid pair, then a lone one
+    ])
+      expect(json(bad), bad).toBe(refused);
+    for (const fine of [
+      '{"a":"\\ud83d\\ude00"}', // a valid pair, written as two escapes
+      '{"a":"\u{1F600}"}', // the same character, written as itself
+      '{"a":"C:\\\\users"}', // an escaped backslash before a u: the text `\users`
+      '{"a":"\\\\u0000"}', // an escaped backslash, then the five characters u0000: no NUL
+      '{"a":"\\u00e9\\u0041"}', // escapes of ordinary characters
+      '{"a":"\\u001f\\n"}', // other controls are not the concern here
+      '{"a":["x",null,true,1.5],"b":{}}',
+      '"plain"',
+      '[]',
+      'null',
+    ])
+      expect(json(fine), fine).toBeUndefined();
+    // a deep document is walked without recursion
+    expect(json(`${'['.repeat(50_000)}"\\u0000"${']'.repeat(50_000)}`)).toBe(refused);
+    // a dump line says the same, in a column that holds JSON
+    const settings = spec('settings');
+    const line = (data: string) => `["u1",${JSON.stringify(data)},true,null,"x"]`;
+    const err = thrown(() =>
+      decodeLine(settings, line(`{"a":"\\ud800${MARKER}"}`), 'settings.ndjson line 5', 5),
+    );
+    expect(err.code).toBe('UNFIT');
+    expect(err.message).toBe(
+      `settings.ndjson line 5, settings row 5 in key order (user_id u1): data ${refused}`,
+    );
+    expect(
+      decodeLine(settings, line('{"a":"\\ud83d\\ude00"}'), 'settings.ndjson line 6', 6),
+    ).toHaveLength(5);
+  });
+
   it('names a row by its opaque ids and its ordinal, never by a name or a token hash', () => {
     expect(rowRef(spec('tags'), ['01JUSER', MARKER, null, null], 3)).toBe(
       'tags row 3 in key order (user_id 01JUSER, name not shown)',
@@ -143,6 +192,34 @@ describe('fitness scan', () => {
     expect(await fitness(db, { keepSessions: true })).toEqual([]);
     const checks = await preflight(db);
     expect(checks.every((c) => c.ok)).toBe(true);
+  });
+
+  it("finds an author document that PostgreSQL's jsonb refuses, by table, row and column, and passes a clean one and a valid pair", async () => {
+    db = await openSqliteDb(':memory:');
+    await fillAllTables(db, 4);
+    const author = (name: string) =>
+      JSON.stringify({ type: 'llm', name, provider: 'anthropic', model: 'm', client_id: 'c' });
+    const raw = sqliteClient(db);
+    const set = raw.prepare('UPDATE interpretations SET author = ? WHERE rowid = ?');
+    set.run(author(`a\ud800${MARKER}`), 1); // JSON.stringify spells a lone surrogate as the escape \ud800
+    set.run(author(`fine ${MARKER} \u{1F600}`), 2); // a valid pair, written as itself
+    set.run(author(`fine ${MARKER}`).replace(MARKER, '\\ud83d\\ude00'), 3); // a valid pair, written as two escapes
+    set.run(author(`x\0${MARKER}`), 4); // JSON.stringify spells a NUL as the escape \u0000
+    const problems = await fitness(db);
+    expect(problems.join('\n')).not.toContain(MARKER);
+    // rows are numbered in key order, not in the order they were written
+    const order = (
+      raw.prepare('SELECT rowid AS r FROM interpretations ORDER BY id').all() as { r: number }[]
+    ).map((x) => x.r);
+    const reported = [1, 4].map((rowid) => order.indexOf(rowid) + 1).sort((a, b) => a - b);
+    expect(problems).toEqual(
+      reported.map(
+        (n) =>
+          `interpretations row ${n} in key order (id not shown): author holds a NUL or a lone surrogate in a JSON string or key, which PostgreSQL's jsonb refuses`,
+      ),
+    );
+    const checks = await preflight(db);
+    expect(checks.find((c) => c.name === 'source data fitness')?.ok).toBe(false);
   });
 
   it('finds every unfit value and broken foreign key, naming table, row and column but never the value', async () => {

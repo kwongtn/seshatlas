@@ -38,6 +38,26 @@ export class DbToolError extends Error {
 }
 
 const LONE_SURROGATE = /\p{Cs}/u;
+const illFormed = (s: string) => s.includes('\0') || LONE_SURROGATE.test(s);
+
+/** Whether a string or an object key anywhere in a parsed JSON document is ill-formed (NUL, lone surrogate). A stack, not recursion: a document may be deep. */
+function illFormedJson(doc: unknown): boolean {
+  const todo = [doc];
+  while (todo.length) {
+    const v = todo.pop();
+    if (typeof v === 'string') {
+      if (illFormed(v)) return true;
+    } else if (Array.isArray(v)) {
+      for (const x of v) todo.push(x);
+    } else if (v !== null && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        if (illFormed(k)) return true;
+        todo.push(x);
+      }
+    }
+  }
+  return false;
+}
 
 /** What is wrong with one value of a column, in words without the value; undefined when it is fine. */
 export function problemOf(
@@ -54,12 +74,18 @@ export function problemOf(
       if (typeof v !== 'string') return 'is not text';
       if (v.includes('\0')) return 'holds a NUL character, which PostgreSQL cannot store';
       if (LONE_SURROGATE.test(v)) return 'is not well-formed Unicode (a lone surrogate)';
-      if (kind === 'json-text')
+      if (kind === 'json-text') {
+        let doc: unknown;
         try {
-          JSON.parse(v);
+          doc = JSON.parse(v);
         } catch {
           return 'is not valid JSON';
         }
+        // A raw NUL or surrogate is refused above, so one inside a parsed string or key was spelled as an escape (\u0000, \ud800): the
+        // row parses and SQLite keeps it, but every `doc::jsonb` over it fails on PostgreSQL (22P05, 22P02). No `\u` in the text, no escape.
+        if (v.includes('\\u') && illFormedJson(doc))
+          return "holds a NUL or a lone surrogate in a JSON string or key, which PostgreSQL's jsonb refuses";
+      }
       return undefined;
     case 'int':
       return typeof v === 'number' && Number.isSafeInteger(v)

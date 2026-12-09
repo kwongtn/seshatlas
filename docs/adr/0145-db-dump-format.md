@@ -44,7 +44,12 @@ target holds the same data by reading it again.
 8. **Values** (the neutral form): text and JSON text as the stored string (JSON is never parsed and re-serialised, so
    `{ "a" : 1.0 }` stays those bytes), integers as JSON numbers, booleans as `true`/`false`, reals as numbers, NULL as
    `null`. Refused, with table, row and column named: a value of the wrong type, a NUL character in text (PostgreSQL cannot
-   store it), a lone surrogate (it cannot be encoded), JSON text that does not parse, an integer beyond 2^53 - 1 (the
+   store it), a lone surrogate (it cannot be encoded), JSON text that does not parse, JSON text that parses but holds a NUL
+   or a lone surrogate in a string or an object key (it can only be spelled as an escape, `\u0000` or `\ud800`; SQLite keeps it,
+   but PostgreSQL's jsonb refuses the whole document, 22P05 or 22P02, so every `jsonAt` and `jsonArrayHas` over its row fails there:
+   the scan only looks for an escape when the text holds `\u`, walks the parsed document without recursion, and says "holds a NUL or
+   a lone surrogate in a JSON string or key, which PostgreSQL's jsonb refuses"; an escaped valid pair is fine), an integer beyond
+   2^53 - 1 (the
    drivers hand integers over as JavaScript numbers; SQLite gives 2^53 + 1 back as 2^53, so 2^53 itself is refused too),
    NaN or an infinity, NULL in a NOT NULL column, a SQLite boolean other than 0 or 1. `-0` and `0` are one value: the
    canonical line writes both as `0` and PostgreSQL's driver sends `-0` as `"0"`.

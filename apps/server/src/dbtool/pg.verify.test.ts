@@ -305,6 +305,36 @@ describe.skipIf(!pgUrl)(
       expect(done.report.ok, formatReport(done.report)).toBe(true);
     }, 120_000);
 
+    // ADR-0145 decision 8, JSON text: the document parses and a text column keeps it, but the server itself refuses to cast it to jsonb
+    it("names table and row of a JSON document that PostgreSQL's jsonb refuses, in the scan and the copy, and never the value", async () => {
+      const p = await pgdb();
+      await fillAllTables(p, 3, pgSchema);
+      const spec = tableSpec('interpretations');
+      const author = (name: string) =>
+        JSON.stringify({ type: 'llm', name, provider: 'anthropic', model: 'm', client_id: 'c' });
+      const plant = (nth: number, doc: string) =>
+        p.rawExec(sql`UPDATE interpretations SET author = ${doc} WHERE ${rowAt(spec, nth)}`);
+      await plant(0, author(`a\ud800${MARKER}`)); // JSON.stringify writes a lone surrogate as the escape \ud800
+      await plant(1, author(`ok ${MARKER} \u{1F600}`)); // a valid pair, written as itself
+      const cast = (nth: number) =>
+        p.rawRows<{ v: string }>(
+          sql`SELECT author::jsonb #>> '{type}' AS v FROM interpretations WHERE ${rowAt(spec, nth)}`,
+        );
+      await expect(cast(0)).rejects.toThrow(); // what the finding is about: every jsonAt over this row fails
+      expect(await cast(1)).toEqual([{ v: 'llm' }]);
+
+      const problems = await fitness(p);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toMatch(
+        /^interpretations row 1 in key order \(.*\): author holds a NUL or a lone surrogate in a JSON string or key, which PostgreSQL's jsonb refuses$/,
+      );
+      expect(JSON.stringify(problems)).not.toContain(MARKER);
+      const refused = await copy(p, await lite()).catch((e: unknown) => e);
+      expect(refused).toMatchObject({ code: 'UNFIT' });
+      expect((refused as Error).message).toMatch(/^interpretations row 1 /);
+      expect(shown(refused)).not.toContain(MARKER);
+    }, 120_000);
+
     it('says which side could not be read when the target holds a bigint beyond 2^53, without the value', async () => {
       const { src, dst } = await copied();
       await plantBeyond(dst, 2);
