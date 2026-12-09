@@ -1,5 +1,6 @@
 // The PostgreSQL half of the boot (ADR-0148). In order: wait until the server answers; take the one-server lock (the
-// server only); the guards that need the database; migrate; open the pool; write the storage marker (the server only). It talks to
+// server only); the guards that need the database; migrate; check that the runtime login may read the tables; open the
+// pool; write the storage marker (the server only). It talks to
 // PostgreSQL through `pg` and refuses with errors that are safe to print: a SQLSTATE or socket code and a fixed hint,
 // never the server's message (it can quote a value), the SQL or the connection string.
 //
@@ -429,6 +430,27 @@ export async function inspect(login: pg.ClientConfig): Promise<Inspection> {
 }
 
 /**
+ * The runtime login has to read what the migration login made. A role that was never granted the tables starts, then
+ * answers 500 to everything (42501): the boot says so, and how to mend it, before the pool and the marker.
+ */
+async function assertMayRead(login: pg.ClientConfig): Promise<void> {
+  const client = new pg.Client(login);
+  client.on('error', () => {});
+  try {
+    await client.connect();
+    await client.query('SELECT 1 FROM users LIMIT 0');
+  } catch (e) {
+    if (codeOf(e) === '42501')
+      throw new StorageGuardError(
+        'The login of SESHATLAS_DATABASE_URL may not read the tables of the diary (42501): grant it SELECT, INSERT, UPDATE and DELETE on the tables and USAGE on the sequences that the migrations made (ALTER DEFAULT PRIVILEGES does it for the ones still to come), then start again.',
+      );
+    throw e;
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+/**
  * `migratePg` waits for the migration lock without a limit. A migration that someone else runs is waited for here
  * with one: the lock is polled, and freed again at once, for `windowMs`.
  */
@@ -512,6 +534,7 @@ export async function openPostgres(
             log.info({ applied }, 'applied the PostgreSQL migrations');
           }
         }
+        await assertMayRead(runtime);
         const db = await openPgDb({ ...runtime, max: d.poolMax });
         // Only the server marks a folder as PostgreSQL's: seshatctl run with a stray URL in its shell must not turn a SQLite folder away
         if (o.server) {

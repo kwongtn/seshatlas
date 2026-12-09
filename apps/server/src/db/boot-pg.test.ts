@@ -752,6 +752,35 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     );
   });
 
+  it('refuses a runtime login that may read none of the tables, with the way out, and gives the lock back', async () => {
+    const d = await migrated();
+    const name = named(`role${seq++}x`);
+    const password = 'test-only-role-password';
+    roles.push(name);
+    await admin.query(`CREATE ROLE "${name}" LOGIN PASSWORD '${password}'`);
+    await ask(d.database, `GRANT CONNECT ON DATABASE "${d.database}" TO "${name}"`);
+    // the superuser migrates; the new role is the runtime login: it connects, holds the lock, and may read nothing
+    const bare: DatabaseConfig = {
+      ...d,
+      user: name,
+      password,
+      migrate: { user: base.user, password: base.password },
+    };
+    const { log } = capture();
+    const refused = await openPostgres(bare, paths(), log, { server: true }).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageGuardError);
+    expect(refused.message).toContain('42501');
+    expect(refused.message).toMatch(/grant it SELECT, INSERT, UPDATE and DELETE/);
+    expect(refused.message).not.toContain(password);
+    expect(readMarker(dir)).toBeUndefined(); // refused before the marker
+    expect(await holders(d)).toEqual([]); // and the lock went back
+    // the same database with a role that was granted the tables starts
+    const granted = await role(d, true);
+    const db = await openPostgres(granted, paths(), log, { server: true });
+    await db.ping();
+    await db.close();
+  });
+
   it('guard (e): starts on a database a newer build migrated, and runs nothing', async () => {
     const d = await migrated();
     // a journal row later than every migration this build has: what a newer build leaves behind
