@@ -909,3 +909,42 @@ SESHATLAS_TEST_PG_NO_STAND_IN=1 corepack pnpm test:pg src/readings
 
 Every `testServer()` keeps its own database (a copy of the template), so no test file sees another's rows, and a killed run leaves nothing behind that the next run does not drop.
 The tables of this document were built from the three JSON reports of section 1 by a throwaway script (the `assertionResults` of each file; a failure's text holds the `[server log: ...]` line that names the statement). The reports and the script are in the author's scratch directory and are not kept; repeating the runs gives the same tables up to load noise (a hook that times out on a loaded machine).
+
+## 10. After T3-C
+
+T3-C, 2026-12-10. The raw SQL that is not search is ported (`docs/handoffs/m11-notes/t3-C.md`): sections 8.1 to 8.3 are done. `pg-probe-shims.sql` is deleted, so the third column of section 1 and the second command of section 9 no longer exist; the template hook `SESHATLAS_TEST_PG_TEMPLATE_SQL` stays. Sections 1 to 9 above describe the tree before this work and are not rewritten.
+
+One whole `server-pg` run, `SESHATLAS_TEST_DB_PREFIX=m11c_ corepack pnpm test:pg --maxWorkers=40%`, with `SESHATLAS_TEST_PG_TEMPLATE_SQL` unset, started 02:23:50 at `abba639` (the code of `8001b3d`; `abba639` is documents only), load average 2.15 at the start and 8.8 at the end (other agents were running focused tests). Nobody else ran the whole suite.
+
+| | as is (section 1) | with the probe (section 1) | after T3-C |
+|---|---|---|---|
+| test files collected | 228 | 228 | 234 |
+| files with a failure | 103 | 24 | 18 |
+| tests passed | 2858 | 4439 | 4554 |
+| tests failed | 323 | 70 | 43 |
+| tests skipped | 1338 | 10 | 6 |
+| tests in all | 4519 | 4519 | 4603 |
+| files whose hook failed (their tests skipped) | 27 | 0 | 0 |
+| wall time | 6:08 (368 s) | 7:09 (429 s) | 6:54 (414 s) |
+
+The 84 tests more than in section 1 are 33 of T3-C's (six portable files: `db/fragments.test.ts`, `db/fragments-sites.test.ts`, `jobs/scheduled-slot.test.ts`, `entities/purge-json.test.ts`, `oauth/pending-count.test.ts`, `search/tag-counts.test.ts`) and 51 that other agents added. No failure names a missing function (SQLSTATE 42883) or a GROUP BY (42803); the only SQLSTATE in a server log line is `42601` at `MATCH`.
+
+**What still fails: 43 tests in 18 files, all of them search (full text) or what search leaves behind.**
+
+| cause | tests | where |
+|---|---|---|
+| `MATCH` at `readings/list.ts:189` (the reading list and `/api/search` with a text query) | 22 | `readings/m11-claims` 7, `search/search` 5, `search/mu6-fts-scope` 3, `llm/m11-claims` 2, `mcp/queue` 1, `readings/sessions` 1, `professional/clients-canary` 1, `review/m6-annot` 1, `settings/language` 1 |
+| `MATCH` at `entities/list.ts:66` (the people list with a text query) | 3 | `entities/entities` 1, `entities/m11-claims` 1, `search/mu6-fts-scope` 1 |
+| `MATCH` at `llm/bundle.ts:199` (a history bundle with a text filter) | 2 | `llm/bundle` 1, `search/mu6-fts-scope` 1 |
+| the same statement, seen from a bundle export: HTTP 500 on `history_filter.q` | 2 | `test/cross-user/canaries` 2 |
+| an MCP tool with a text query answers `INTERNAL` (`search_readings`, `list_entities`) | 3 | `mcp/tools` 1, `mcp/review-i` 1, `professional/clients-canary` 1 |
+| the FTS5-syntax test: `/api/search` answers 500 | 1 | `search/search` |
+| consequence: the cross-user runner takes each attack inside a transaction; the route's `MATCH` statement fails in it, PostgreSQL cannot continue, and the runner's next statement (`digest`) is refused as `misuse` ("A statement failed inside this transaction and the error was swallowed") | 10 | `test/cross-user/matrix` 4, `admin-attacker` 3, `mcp-matrix` 3: exactly the three routes and the two MCP tools that take a text query |
+
+The 10 consequence rows are read from the stack (`run.ts:189`, `testing.ts:20`) and from which routes fail, not from a log line of their own; the other cases of those files pass (`matrix` 190, `admin-attacker` 163, `mcp-matrix` 31). Of the 16 `m11-claims.test.ts` files, 13 are green on PostgreSQL; the three with failures (`entities` 1, `llm` 2, `readings` 7) fail only at `MATCH`.
+
+The 6 skipped tests all name their reason: `db/boot-process` 2 (the outage cases need `SESHATLAS_TEST_OUTAGE_CONTAINER`), `db/tx-options` 3 (each belongs to one backend), `professional/review-g2-input` 1 (it reads database pages).
+
+The run also printed one unhandled error, `terminating connection due to administrator command` (57P01), attributed to `db/schema-pg-catalog.test.ts`. It is not a test failure, but it makes the command exit 1. It did not repeat when that file ran alone (twice). Likely cause, read from the code and not proven: `withScratchDatabase` in `apps/server/scripts/pg-parity.ts` ends a raw `pg.Pool` that has no `'error'` listener and then drops the database `WITH (FORCE)`, so a client that is still closing gets the FATAL as an unhandled error; the product's own pool ignores that event (`db/pg.ts`). One line, `pool.on('error', () => {})`, would end it. See "Found, not fixed" 2 in the notes of T3-C.
+
+Next, in order: the search twin (section 8.4) should take the 43 to 0, the consequence rows with it; then delete `SEARCH_STAND_IN` in `test/pg-scratch.ts`, look at the unhandled error, and decide which of the 94 `sqlite-only` files get a PostgreSQL twin (8.6).
