@@ -83,8 +83,9 @@ export async function createContext(config: Config, o: ContextOverrides = {}): P
   privateDir(paths.data);
   for (const dir of [paths.packs, paths.attachments, paths.thumbs, paths.cache, paths.tmp])
     privateDir(dir);
-  const db = o.db ?? (await openDb(o.dbFile ?? paths.db));
-  const log = o.log ?? createLogger(config.logLevel);
+  const log = o.log ?? createLogger(config.logLevel); // before the database: the opener logs what it waits for
+  const db =
+    o.db ?? (o.dbFile !== undefined ? await openDb(o.dbFile) : await openDb(config, paths, log));
   const packs = new PackRegistry(db);
   await packs.load();
   return {

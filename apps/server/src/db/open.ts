@@ -1,10 +1,17 @@
 // Opens the database (docs/IMPLEMENTATION.md §6 "Data dir"): private file modes, WAL, foreign keys on, migrations
 // applied before the server takes requests. The async `Db` facade (ADR-0138) does the work; `db/sqlite.ts` is the backend.
+// `openDb(config, paths, log)` is the one opener of the server and of seshatctl: it opens what the configuration names
+// and applies the boot guards of ADR-0148 first; `openDb(file)` is the bare SQLite open of tests and scripts.
 import { chmodSync, existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Config } from '../config.js';
+import type { Paths } from '../context.js';
+import type { Logger } from '../log.js';
+import { assertBackend } from './backend.js';
 import type { Db } from './exec.js';
 import { openSqliteDb } from './sqlite.js';
+import { assertNotLeftOnPostgres } from './storage-guards.js';
 
 export type { Db, Exec } from './exec.js';
 
@@ -28,7 +35,18 @@ export function privateDir(path: string): void {
   chmodSync(path, 0o700);
 }
 
-/** `:memory:` for tests; otherwise a file created 0600 (SQLite gives -wal/-shm the same mode). */
-export async function openDb(file: string): Promise<Db> {
-  return openSqliteDb(file);
+type OpenArgs = [file: string] | [config: Config, paths: Paths, log: Logger];
+
+/**
+ * `openDb(file)`: SQLite at `file` (`:memory:` for tests, otherwise created 0600; SQLite gives -wal/-shm the same mode),
+ * no boot guards. `openDb(config, paths, log)`: the database `config` names, after the boot guards of ADR-0148; on SQLite
+ * the `db.sqlite` of `paths`.
+ */
+export async function openDb(...args: OpenArgs): Promise<Db> {
+  if (args.length === 1) return openSqliteDb(args[0]);
+  const [config, paths] = args;
+  assertBackend(config);
+  if (config.database) throw new Error('PostgreSQL is not wired into the opener yet');
+  assertNotLeftOnPostgres(paths.data);
+  return openSqliteDb(paths.db);
 }

@@ -1,0 +1,66 @@
+// The boot guards that decide, before the database is touched, whether Seshatlas may start on the storage it was given
+// (ADR-0148; plan docs/ideas/m11-postgres.md 3.2). Each one is a named check with a plain message and no value in it.
+// This module imports no database driver, so every entry point (server, seshatctl, tests) can use it.
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** The file in the data folder that remembers a folder was used with PostgreSQL (written at the first successful start there). */
+export const MARKER_FILE = '.storage-backend';
+
+/** A refusal to start on this storage. The process entry exits 78 (EX_CONFIG), like a configuration error. */
+export class StorageGuardError extends Error {
+  override readonly name = 'StorageGuardError';
+}
+
+/** The storage cannot be reached or opened, so nothing can start; the process entry exits 1. The message is safe to print. */
+export class StorageUnavailableError extends Error {
+  override readonly name = 'StorageUnavailableError';
+}
+
+/** `'postgres'` when the marker says so, otherwise undefined (no file, or anything else in it). */
+export function readMarker(dataDir: string): 'postgres' | undefined {
+  try {
+    return readFileSync(join(dataDir, MARKER_FILE), 'utf8').trim() === 'postgres'
+      ? 'postgres'
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Idempotent. Mode 0600 like everything else in the data folder. */
+export function writeMarker(dataDir: string): void {
+  if (readMarker(dataDir) !== 'postgres')
+    writeFileSync(join(dataDir, MARKER_FILE), 'postgres\n', { mode: 0o600 });
+}
+
+/**
+ * Guard (b): no PostgreSQL URL, but this folder was last used with PostgreSQL. Starting on SQLite would show an empty
+ * journal that looks like data loss, and it would hide the real one.
+ */
+export function assertNotLeftOnPostgres(dataDir: string): void {
+  if (readMarker(dataDir) === 'postgres')
+    throw new StorageGuardError(
+      `This data folder was last used with PostgreSQL, but SESHATLAS_DATABASE_URL is not set, so Seshatlas would start on an empty SQLite journal: set the URL again, or move the data back to SQLite before starting.`,
+    );
+}
+
+/** True when `db.sqlite` exists and is not empty: any journal that was ever opened has tables in it. */
+export function sqliteHoldsData(file: string): boolean {
+  try {
+    return statSync(file).size > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Guard (a): the PostgreSQL database is empty, but this folder holds a SQLite journal. Starting would create an empty
+ * diary next to the real one after a typo in the environment; the move is `seshatctl db migrate`, which the person runs on purpose.
+ */
+export function assertNoUnmigratedSqlite(sqliteFile: string, postgresIsEmpty: boolean): void {
+  if (postgresIsEmpty && sqliteHoldsData(sqliteFile))
+    throw new StorageGuardError(
+      `SESHATLAS_DATABASE_URL points at an empty PostgreSQL database, but this data folder holds a SQLite journal (db.sqlite): run \`seshatctl db migrate\` to move it, or unset SESHATLAS_DATABASE_URL to keep using SQLite.`,
+    );
+}
