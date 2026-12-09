@@ -1,6 +1,6 @@
 // The hard delete of a reading (SPEC §8.3, security review D1), lifted out of its route handler (MU.5b) so the removal of a
 // whole account runs exactly the same code: search row, owned photos, snapshots, tag names, the row and everything under it.
-import { newId } from '@seshatlas/core';
+import { AppError, newId } from '@seshatlas/core';
 import { and, count, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { removeUnreferencedFiles } from '../attachments/files.js';
 import { deleteSnapshots } from '../context/snapshots.js';
@@ -16,8 +16,9 @@ import {
   revisions,
   tombstones,
 } from '../db/schema.js';
+import { notFound } from '../http/util.js';
 import { dropReadingIndex } from '../search/fts.js';
-import type { ReadingRow } from './store.js';
+import { type ReadingRow, readingRow } from './store.js';
 
 /** The photos a reading owns itself or through one of its interpretations (a mirror can carry those). */
 const ownedBy = (db: Exec, readingId: string) =>
@@ -43,7 +44,7 @@ export type ReadingPurged = {
   attachments: number;
 };
 
-/** What a purge will remove: the counts for the audit line and the stored files to look at afterwards. */
+/** What a purge will remove: the counts for the audit line (the files to remove come back from `deleteReadingRows`). */
 export async function readingPurgePlan(
   db: Exec,
   row: ReadingRow,
@@ -73,15 +74,21 @@ export async function readingPurgePlan(
 /**
  * The deletes of a purge, in the caller's transaction. `trashedOnly` keeps the reading's own row unless it is in the trash (the
  * route's belt and braces); `sweepTags` drops the tag names no other reading uses (an account purge deletes every tag instead).
+ * Returns the stored files of the photos it deleted, for the caller to remove after the commit.
  */
 export async function deleteReadingRows(
   tx: Exec,
   row: ReadingRow,
   o: { trashedOnly: boolean; sweepTags: boolean } = { trashedOnly: true, sweepTags: true },
-): Promise<void> {
+): Promise<{ sha: string; ext: string }[]> {
   await dropReadingIndex(tx, row.seq);
   // scope: owned: attachments of the reading the caller already proved to be theirs
-  await tx.exec(tx.delete(attachments).where(ownedBy(tx, row.id)));
+  const files = await tx.rows(
+    tx
+      .delete(attachments)
+      .where(ownedBy(tx, row.id))
+      .returning({ sha: attachments.sha256, ext: attachments.ext }),
+  );
   await deleteSnapshots(tx, { type: 'reading', id: row.id });
   // Tag names are journal text too: drop the ones no other reading uses (mirror, backups).
   if (o.sweepTags)
@@ -96,6 +103,7 @@ export async function deleteReadingRows(
         and(eq(readings.id, row.id), o.trashedOnly ? isNotNull(readings.deleted_at) : undefined),
       ),
   );
+  return files;
 }
 
 /** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
@@ -103,15 +111,23 @@ export async function checkpointWal(app: AppContext): Promise<void> {
   await app.db.checkpoint();
 }
 
-/** `POST /api/readings/:id/purge` after its checks: delete, leave a tombstone and an audit line (ids and counts), clean the files. */
+/**
+ * `POST /api/readings/:id/purge` after its checks: delete, leave a tombstone and an audit line (ids and counts), clean the files.
+ * The route's checks read the row before this transaction (H-H4b-01): the row is read again inside it, so a restore or a second
+ * purge that committed in between is a 409 or a 404 (the serial answers), and the plan and the file list are those of the rows
+ * deleted here. The files are removed after the commit.
+ */
 export async function purgeReading(
   app: AppContext,
   row: ReadingRow,
   now: string,
 ): Promise<{ id: string; purged: ReadingPurged }> {
-  const { purged, files } = await readingPurgePlan(app.db, row);
-  await app.db.tx(async (tx) => {
-    await deleteReadingRows(tx, row);
+  const { purged, files } = await app.db.tx(async (tx) => {
+    const current = await readingRow(tx, row.id);
+    if (!current || current.user_id !== row.user_id) throw notFound('Reading');
+    if (current.deleted_at === null) throw new AppError('READING_NOT_DELETED');
+    const { purged } = await readingPurgePlan(tx, current);
+    const files = await deleteReadingRows(tx, current);
     await tx.exec(
       tx.insert(tombstones).values({
         id: newId(),
@@ -133,6 +149,7 @@ export async function purgeReading(
         created_at: now,
       }),
     );
+    return { purged, files };
   });
   await removeUnreferencedFiles(app, files);
   await checkpointWal(app);

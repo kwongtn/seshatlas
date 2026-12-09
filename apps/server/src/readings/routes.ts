@@ -27,7 +27,11 @@ async function setDeleted(req: Req, id: string, deleted: boolean) {
   await ownReading(req, id);
   const deleted_at = deleted ? await reqNow(req) : null;
   // scope: by id after ownReading(req, id)
-  await req.app.db.exec(req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)));
+  const hit = await req.app.db.exec(
+    req.app.db.update(readings).set({ deleted_at }).where(eq(readings.id, id)),
+  );
+  // A purge that committed after ownReading took the row: the serial answer is the 404 ownReading would give.
+  if (hit.changes !== 1) throw notFound('Reading');
   return { id, deleted_at };
 }
 
