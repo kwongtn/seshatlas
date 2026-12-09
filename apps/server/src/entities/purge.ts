@@ -37,6 +37,7 @@ import { hmac, sha256Hex } from '../auth/crypto.js';
 import { clearChartCache } from '../context/charts.js';
 import { deleteSnapshots } from '../context/snapshots.js';
 import type { Exec } from '../db/exec.js';
+import { jsonArrayHas, jsonAt } from '../db/fragments.js';
 import {
   attachments,
   auditEvents,
@@ -46,6 +47,7 @@ import {
   entityAliases,
   entityLinks,
   entityStories,
+  exportRecords,
   followups,
   interpretations,
   placements,
@@ -203,8 +205,8 @@ async function plan(
   // Readings: the person replaced where querent or reader, unlinked where mentioned, text scrubbed.
   const refers = or(
     eq(readings.querent_key, id),
-    sql`json_extract(${readings.reader}, '$.id') = ${id}`,
-    sql`EXISTS (SELECT 1 FROM json_each(${readings.mentions}) j WHERE j.value = ${id})`,
+    sql`${jsonAt(readings.reader, 'id')} = ${id}`,
+    jsonArrayHas(readings.mentions, id),
   );
   for (const r of await db.rows(
     db
@@ -273,7 +275,7 @@ async function plan(
       .where(
         and(
           inArray(revisions.reading_id, mine),
-          fix.idle ? sql`json_extract(${revisions.snapshot}, '$.querent.id') = ${id}` : undefined,
+          fix.idle ? sql`${jsonAt(revisions.snapshot, 'querent', 'id')} = ${id}` : undefined,
         ),
       ),
   )) {
@@ -610,10 +612,25 @@ export async function purgeEntity(
           ),
       );
     // The id leaves the export records too: a record naming "entities in this bundle" must not outlive them.
-    await tx.rawExec(sql`UPDATE export_records
-      SET entity_ids = (SELECT json_group_array(j.value) FROM json_each(export_records.entity_ids) j WHERE j.value <> ${row.id})
-      WHERE user_id = ${row.user_id}
-        AND EXISTS (SELECT 1 FROM json_each(export_records.entity_ids) j WHERE j.value = ${row.id})`);
+    // In JavaScript, so both backends store the same compact list: the records that name it are found with the
+    // "array contains" fragment, and each gets the rest of its list back (one row at a time, in this transaction).
+    for (const rec of await tx.rows(
+      tx
+        .select({ id: exportRecords.id, ids: exportRecords.entity_ids })
+        .from(exportRecords)
+        .where(
+          and(
+            eq(exportRecords.user_id, row.user_id),
+            jsonArrayHas(exportRecords.entity_ids, row.id),
+          ),
+        ),
+    ))
+      await tx.exec(
+        tx
+          .update(exportRecords)
+          .set({ entity_ids: rec.ids.filter((x) => x !== row.id) })
+          .where(and(eq(exportRecords.id, rec.id), eq(exportRecords.user_id, row.user_id))),
+      );
     await tx.exec(tx.delete(readingMentions).where(eq(readingMentions.entity_id, row.id)));
     await deleteSnapshots(tx, { type: 'entity', id: row.id });
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)

@@ -13,6 +13,7 @@ import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import { ensureEntitySnapshots } from '../context/charts.js';
 import type { Exec } from '../db/exec.js';
+import { jsonArrayHas } from '../db/fragments.js';
 import {
   auditEvents,
   consentRecords,
@@ -138,12 +139,7 @@ async function leftSystem(
       db
         .select()
         .from(exportRecords)
-        .where(
-          and(
-            eq(exportRecords.user_id, userId),
-            sql`EXISTS (SELECT 1 FROM json_each(${exportRecords.entity_ids}) j WHERE j.value = ${id})`,
-          ),
-        )
+        .where(and(eq(exportRecords.user_id, userId), jsonArrayHas(exportRecords.entity_ids, id)))
         .orderBy(desc(exportRecords.created_at), desc(exportRecords.id))
         .limit(EXPORTS_SHOWN),
     )
