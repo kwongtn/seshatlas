@@ -138,8 +138,8 @@ export async function runMirror(
     )
       .map(mirrorFolderOf)
       .filter((f) => f.length > 0);
-    for (const userId of (await activeUserIds(app)).length ? await activeUserIds(app) : [null])
-      await failed(userId, e, folders);
+    const active = await activeUserIds(app); // read once: a second read could differ across the await
+    for (const userId of active.length ? active : [null]) await failed(userId, e, folders);
     throw e;
   }
   if (targets.length === 0) return exportMirror(app, root, { actor, trigger, ...slotDetail });
