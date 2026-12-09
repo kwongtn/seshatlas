@@ -60,6 +60,7 @@ import {
 } from '../db/schema.js';
 import type { Req } from '../http/request.js';
 import { notFound } from '../http/util.js';
+import { checkpointWal } from '../readings/purge.js';
 import { reindexReading } from '../readings/store.js';
 import { applyCasePurge, type CasePurgePlan, planCasePurge } from '../rectify/purge.js';
 import { reqNow } from '../time.js';
@@ -688,8 +689,7 @@ export async function purgeEntity(
     return { row, p, files };
   });
   await removeUnreferencedFiles(app, files);
-  // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it.
-  await app.db.checkpoint();
+  await checkpointWal(app); // the WAL still holds the pre-purge pages: empty it (and warn when a reader holds it back)
   return {
     id: row.id,
     replaced_with: p.replacement,

@@ -1,6 +1,7 @@
 // The backend-neutral half of the `Db` facade (ADR-0138): entry points that resolve their builder source when they are
 // called, statements that pass through the gate of the frame they belong to, and the named adapter operations. A
 // backend supplies a `Driver`; `db/sqlite.ts` is one, the PostgreSQL one drops in beside it.
+import { clearTimeout, setTimeout } from 'node:timers';
 import { type SQL, sql } from 'drizzle-orm';
 import {
   type Builders,
@@ -14,6 +15,10 @@ import {
 import { type Frame, type TxOps, TxScope, type TxWatch } from './mutex.js';
 
 type Maybe<T> = T | Promise<T>;
+
+// The real timers, held from module load so that a test's fake timers do not reach the retry of `checkpoint` (as in db/mutex.ts).
+const later = setTimeout;
+const cancel = clearTimeout;
 
 /**
  * What a backend supplies. `S` is a session: SQLite's one connection, or on PostgreSQL the pool (`root`) and the one
@@ -31,7 +36,10 @@ export interface Driver<S> extends TxOps<S> {
   rawGet(session: S, q: SQL): Maybe<unknown>;
   rawRun(session: S, q: SQL): Maybe<Changes>;
   close(): Maybe<void>;
-  checkpoint(): Maybe<void>;
+  /** True when the log is empty; false when a reader holds it back (never a throw for that). */
+  checkpoint(): Maybe<boolean>;
+  /** Milliseconds to wait before each retry of a checkpoint that answered false: the schedule is the whole of the retrying. */
+  readonly checkpointRetryMs?: readonly number[] | undefined;
   backupTo(file: string): Maybe<void>;
   integrityCheck(): Maybe<string[]>;
 }
@@ -185,6 +193,9 @@ class Handle<S> {
 
 class Root<S> extends Handle<S> {
   private closing: Promise<void> | undefined;
+  /** The pending retry of a checkpoint that a reader held back, and whether a chain of retries is under way. */
+  private retry: ReturnType<typeof later> | undefined;
+  private mending = false;
 
   constructor(engine: Engine<S>) {
     super(engine, undefined);
@@ -194,6 +205,7 @@ class Root<S> extends Handle<S> {
     this.closing ??= this.engine
       .whole('close()', () => {
         this.engine.scope.closed = true;
+        cancel(this.retry);
         return this.engine.driver.close();
       })
       .then(
@@ -208,8 +220,34 @@ class Root<S> extends Handle<S> {
   async ping(): Promise<void> {
     await this.rawRow(sql`SELECT 1`);
   }
-  checkpoint(): Promise<void> {
+  async checkpoint(): Promise<boolean> {
+    const done = await this.attempt();
+    if (!done) this.mend(0);
+    return done;
+  }
+  private attempt(): Promise<boolean> {
     return this.engine.whole('checkpoint()', () => this.engine.driver.checkpoint());
+  }
+  /**
+   * A checkpoint that a reader held back is tried again by the driver's schedule, one chain at a time, and the chain ends when
+   * one succeeds, when the schedule does, or at `close()`. The timer does not keep the process alive. Nobody awaits it.
+   */
+  private mend(step: number): void {
+    if (step === 0 && this.mending) return;
+    const wait = this.engine.driver.checkpointRetryMs?.[step];
+    this.mending = wait !== undefined;
+    if (wait === undefined) return;
+    this.retry = later(() => {
+      void this.attempt().then(
+        (done) => {
+          if (done) this.mending = false;
+          else this.mend(step + 1);
+        },
+        () => {
+          this.mending = false; // closed meanwhile, or the statement failed: the next purge's checkpoint does it
+        },
+      );
+    }, wait).unref();
   }
   backupTo(file: string): Promise<void> {
     return this.engine.whole('backupTo()', () => this.engine.driver.backupTo(file));

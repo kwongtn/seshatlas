@@ -436,7 +436,7 @@ describe.skipIf(!url)('what only PostgreSQL 19 has', () => {
       server_version: expect.stringMatching(/^19\./),
     });
     expect(() => sqliteClient(db)).toThrow(/SQLite/);
-    await db.checkpoint();
+    expect(await db.checkpoint()).toBe(true); // nothing to empty: PostgreSQL has no log of ours
     expect(await db.integrityCheck()).toEqual([]);
     await expect(db.backupTo('/nowhere')).rejects.toThrow(/SQLite only/);
   });

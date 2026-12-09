@@ -83,7 +83,16 @@ export function sqliteClient(db: Db | Exec): Database.Database {
   return client;
 }
 
-function driver(client: Database.Database, orm: Orm): Driver<Orm> {
+/** How long a checkpoint waits for a reader (the handle's busy_timeout is 5000): the retries of the facade do the waiting. */
+const CHECKPOINT_BUSY_MS = 100;
+/** Retries of a checkpoint that a reader held back: 1 s, 3 s, 10 s after it, and then it is left to the next purge's. */
+const CHECKPOINT_RETRY_MS = [1000, 3000, 10_000];
+
+function driver(
+  client: Database.Database,
+  orm: Orm,
+  checkpointRetryMs: readonly number[],
+): Driver<Orm> {
   const begin = client.prepare('BEGIN IMMEDIATE');
   const beginRead = client.prepare('BEGIN');
   const commit = client.prepare('COMMIT');
@@ -177,8 +186,19 @@ function driver(client: Database.Database, orm: Orm): Driver<Orm> {
     close: () => {
       client.close();
     },
+    checkpointRetryMs,
+    // A purge runs this right after its commit. Another process that is reading (a mirror render, since the render holds no write
+    // lock) makes TRUNCATE wait out the whole busy_timeout, freezing the event loop for 5 s, and then answer busy = 1 without an
+    // exception: the purged text stays in the -wal file. So wait only briefly, and say so; the facade retries later.
     checkpoint: () => {
-      client.pragma('wal_checkpoint(TRUNCATE)');
+      const wait = client.pragma('busy_timeout', { simple: true }) as number;
+      client.pragma(`busy_timeout = ${Math.min(wait, CHECKPOINT_BUSY_MS)}`);
+      try {
+        const [row] = client.pragma('wal_checkpoint(TRUNCATE)') as { busy: number }[];
+        return row?.busy === 0;
+      } finally {
+        client.pragma(`busy_timeout = ${wait}`);
+      }
     },
     backupTo: (file) => {
       client.prepare('VACUUM INTO ?').run(file);
@@ -195,7 +215,10 @@ function driver(client: Database.Database, orm: Orm): Driver<Orm> {
   };
 }
 
-export type SqliteOptions = TxWatch;
+export type SqliteOptions = TxWatch & {
+  /** Tests: the waits before each retry of a checkpoint that a reader held back, in milliseconds. Default 1 s, 3 s, 10 s. */
+  checkpointRetryMs?: readonly number[] | undefined;
+};
 
 /** `:memory:` or a file created 0600 (SQLite gives -wal/-shm the same mode). Migrations run before it resolves. */
 export async function openSqliteDb(file: string, opts: SqliteOptions = {}): Promise<Db> {
@@ -217,7 +240,10 @@ export async function openSqliteDb(file: string, opts: SqliteOptions = {}): Prom
     migrate(orm, { migrationsFolder: migrationsDir() });
     for (const fts of ['readings_fts', 'entities_fts'])
       client.exec(`INSERT INTO ${fts}(${fts}, rank) VALUES('secure-delete', 1)`);
-    const db = createDb(driver(client, orm), watchFromEnv(opts));
+    const db = createDb(
+      driver(client, orm, opts.checkpointRetryMs ?? CHECKPOINT_RETRY_MS),
+      watchFromEnv(opts),
+    );
     clients.set(db, client);
     return db;
   } catch (e) {

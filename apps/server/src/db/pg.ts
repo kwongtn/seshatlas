@@ -215,7 +215,7 @@ function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
       say(s, `ROLLBACK TO SAVEPOINT s${depth}; RELEASE SAVEPOINT s${depth}`),
     mapError: mapPgError,
     close: () => pool.end(),
-    checkpoint: () => {},
+    checkpoint: () => true, // nothing of ours to empty
     backupTo: () => {
       throw new Error('backupTo() is SQLite only: on PostgreSQL the portable dump is the backup.');
     },

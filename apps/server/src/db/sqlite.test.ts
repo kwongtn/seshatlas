@@ -1,11 +1,11 @@
 // The SQLite facade (ADR-0138, docs/handoffs/m11-contracts.md): transactions, the gate, the watchdog and the error
 // mapper. Deterministic: the only waits are single event-loop turns and timers of a few milliseconds.
-import { mkdtempSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspect } from 'node:util';
 import { count, eq, sql } from 'drizzle-orm';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   type Db,
   DbError,
@@ -692,7 +692,7 @@ describe('close and the whole-database operations', () => {
       const d = await openSqliteDb(join(dir, 'db.sqlite'));
       open.push(d);
       await add(d, 'a');
-      await d.checkpoint();
+      expect(await d.checkpoint()).toBe(true);
       expect(statSync(join(dir, 'db.sqlite-wal')).size).toBe(0);
       await d.backupTo(join(dir, 'copy.sqlite'));
       const copy = await openSqliteDb(join(dir, 'copy.sqlite'));
@@ -713,6 +713,124 @@ describe('close and the whole-database operations', () => {
       for (const d of open.splice(0)) await d.close();
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+// A purge commits and then empties the write-ahead log, so that the purged text does not stay in the `-wal` file. A reader in
+// another process (an export, `seshatctl`) that began before the purge holds the log back: the checkpoint cannot truncate it.
+describe('checkpoint while another handle reads', () => {
+  const SECRET = 'zxj-purged-marker-8c41';
+  const nap = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+  /** The server's handle and a second one on the same file, standing for the other process. Everything is closed and removed after. */
+  async function twoHandles(
+    retryMs: number[],
+    body: (h: {
+      wal: string;
+      server: Db;
+      /** A read-only transaction on the other handle that has read and stays open until the test ends or `end()`. */
+      reading: () => Promise<{ end: () => Promise<void> }>;
+    }) => Promise<void>,
+  ) {
+    const dir = mkdtempSync(join(tmpdir(), 'seshatlas-facade-'));
+    const file = join(dir, 'db.sqlite');
+    const server = await openSqliteDb(file, { checkpointRetryMs: retryMs });
+    const other = await openSqliteDb(file);
+    const doors: (() => void)[] = [];
+    const ending: Promise<unknown>[] = [];
+    try {
+      await body({
+        wal: `${file}-wal`,
+        server,
+        reading: async () => {
+          const held = door();
+          const inside = door();
+          doors.push(held.open);
+          const finished = other.tx(
+            async (tx) => {
+              await ids(tx); // the snapshot starts at the first read
+              inside.open();
+              await held.shut;
+            },
+            { readOnly: true },
+          );
+          ending.push(finished);
+          await inside.shut;
+          return {
+            end: async () => {
+              held.open();
+              await finished;
+            },
+          };
+        },
+      });
+    } finally {
+      for (const open of doors) open();
+      await Promise.allSettled(ending);
+      await server.close();
+      await other.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  const checkpointCalls = (spy: { mock: { calls: unknown[][] } }) =>
+    spy.mock.calls.filter(([p]) => String(p).startsWith('wal_checkpoint')).length;
+
+  it('answers false without throwing and without freezing for the busy timeout; the retry empties the log once the read ends', async () => {
+    await twoHandles([100, 200, 400, 800], async ({ wal, server, reading }) => {
+      await server.checkpoint(); // a clean log
+      await add(server, SECRET); // committed: the text is in the log
+      const reader = await reading(); // its snapshot has the row
+      await server.exec(server.delete(users).where(eq(users.id, SECRET))); // the purge commits after the snapshot
+      const t0 = Date.now();
+      const done = await server.checkpoint();
+      const took = Date.now() - t0;
+      const inLog = readFileSync(wal).includes(SECRET); // looked at before the reader ends
+      await reader.end();
+      expect(done).toBe(false); // the log could not be emptied, and nothing was thrown
+      expect(took).toBeLessThan(1500); // the busy timeout of the handle is 5000 ms
+      expect(inLog).toBe(true); // the problem is real: the purged text is still readable in the log
+      // the retry of the facade: no caller waits for it
+      const end = Date.now() + 8000;
+      while (statSync(wal).size > 0 && Date.now() < end) await nap(20);
+      expect(statSync(wal).size).toBe(0);
+      expect(readFileSync(wal).includes(SECRET)).toBe(false);
+    });
+  });
+
+  it('tries again as often as the schedule says and no more, one chain at a time', async () => {
+    await twoHandles([30, 30, 30], async ({ server, reading }) => {
+      const pragma = vi.spyOn(sqliteClient(server), 'pragma');
+      await reading();
+      await add(server, 'cp-a'); // a commit after the reader's snapshot: the log cannot be emptied while it reads
+      expect(await server.checkpoint()).toBe(false);
+      expect(await server.checkpoint()).toBe(false); // a second purge while a chain is pending starts no second chain
+      await nap(400);
+      expect(checkpointCalls(pragma)).toBe(2 + 3); // the two calls, and the three retries of the one chain
+      expect(await server.checkpoint()).toBe(false); // the schedule is over: a new purge starts a new chain
+      await nap(400);
+      expect(checkpointCalls(pragma)).toBe(2 + 3 + 1 + 3);
+    });
+  });
+
+  it('close() ends a pending retry', async () => {
+    await twoHandles([60], async ({ server, reading }) => {
+      const pragma = vi.spyOn(sqliteClient(server), 'pragma');
+      await reading();
+      await add(server, 'cp-b');
+      expect(await server.checkpoint()).toBe(false);
+      await server.close();
+      await nap(200);
+      expect(checkpointCalls(pragma)).toBe(1);
+    });
+  });
+
+  it('is refused, as before, inside a transaction (the retry never runs there either)', async () => {
+    const d = await db();
+    await d.tx(async () => {
+      expect(code(await rejection(d.checkpoint()))).toBe('IN_TX');
+    });
+    expect(await d.checkpoint()).toBe(true); // an in-memory database has no log to hold back
   });
 });
 

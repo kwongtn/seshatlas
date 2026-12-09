@@ -5,7 +5,8 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type ReadingDetail, shortId } from '@seshatlas/core';
 import sharp from 'sharp';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { otherProcess } from '../db/fixtures-tx.js';
 import { sqliteClient } from '../db/sqlite.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 
@@ -103,4 +104,42 @@ describe('purge', () => {
     const files = await readdir(join(s.dir, 'attachments'), { recursive: true });
     expect(files.filter((n) => n.endsWith('.webp'))).toEqual([]);
   });
+
+  // A reader in another process that began before the purge (an export, `seshatctl`) holds the write-ahead log back: the checkpoint
+  // that follows the commit cannot empty it. The purge is done, so it must not fail (a retry would be a 404); it warns, without a
+  // word of what was purged, and the database empties the log by itself once the read ends.
+  it('a read in another process holds the log back: the purge still answers 200 and warns without a value; the log is emptied after', async () => {
+    const MARK = 'Qzxjwalmarker';
+    const wal = `${s.ctx.paths.db}-wal`;
+    const id = (
+      await c.ok<ReadingDetail>(
+        c.post('/api/readings', threeCard({ question: `${MARK} question` })),
+        201,
+      )
+    ).reading.id;
+    await c.ok(c.delete(`/api/readings/${id}`));
+    const other = await otherProcess(s.ctx);
+    // a read transaction on the second handle, begun by hand (a facade transaction may not wait for the test): its snapshot is old
+    const reader = sqliteClient(other.db);
+    reader.exec('BEGIN'); // db-access-ok: the other process's read, held open by hand until the test ends it
+    reader.prepare('SELECT count(*) FROM readings').get(); // the snapshot starts here and has the reading
+    const warn = vi.spyOn(s.ctx.log, 'warn');
+    try {
+      await c.ok(c.post(`/api/readings/${id}/purge`, { confirm: shortId(id) }));
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0]).toHaveLength(1); // one line, no object of values
+      expect(JSON.stringify(warn.mock.calls)).not.toContain(MARK);
+      expect(JSON.stringify(warn.mock.calls)).not.toContain(id);
+      expect((await readFile(wal)).includes(MARK)).toBe(true); // the problem is real: still readable in the log
+      reader.exec('COMMIT'); // db-access-ok: the read ends; the facade's retry (1 s) then empties the log
+      const end = Date.now() + 8000;
+      while ((await readFile(wal)).length > 0 && Date.now() < end)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      expect((await readFile(wal)).includes(MARK)).toBe(false);
+    } finally {
+      if (reader.inTransaction) reader.exec('COMMIT'); // db-access-ok: the read ends even when an assertion failed
+      warn.mockRestore();
+      await other.db.close();
+    }
+  }, 30_000);
 });

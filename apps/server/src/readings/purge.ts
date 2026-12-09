@@ -106,9 +106,17 @@ export async function deleteReadingRows(
   return files;
 }
 
-/** The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. */
+/**
+ * The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. A reader in another process that began before the
+ * purge (an export, `seshatctl`) can hold it back: the purge has committed, so that is not an error (a retry would find nothing to
+ * purge), but the purged text is still readable in the -wal file until the database's own retries empty it, so say so. The line
+ * carries nothing of the purged rows.
+ */
 export async function checkpointWal(app: AppContext): Promise<void> {
-  await app.db.checkpoint();
+  if (!(await app.db.checkpoint()))
+    app.log.warn(
+      'the write-ahead log still holds purged text: a reader in another process holds it back; it is emptied when that read ends',
+    );
 }
 
 /**

@@ -31,6 +31,16 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
      transaction stays what it was (the account export, if it were ever called inside a write transaction, would render in it).
    - **In-process writers still queue behind it**: one gate and one connection per database, so every other request of this server
      waits for a read-only transaction exactly as it waited for the old one. What changes is the OTHER process.
+   - **A long reader holds a purge's checkpoint back (SQLite).** A read-only transaction takes no write lock, so a purge in the other
+     process commits during a render, and its `wal_checkpoint(TRUNCATE)` then cannot empty the log: it waits out the handle's
+     `busy_timeout` (5 s of a frozen event loop) and answers `busy = 1` with no exception, and the purged text stays readable in the
+     `-wal` file until the reader ends (found by the facade review of 2026-12-10, S3, measured with two handles on one file). So
+     `db.checkpoint()` returns a boolean, **never throws for this** (the purge has committed: a throw would turn it into a 5xx and
+     the client's retry into a 404), waits 100 ms instead of 5 s, and on `false` the facade retries by itself, in the background,
+     after 1 s, 3 s and 10 s: one chain at a time, from a timer that does not keep the process alive and that `close()` ends, with no
+     caller waiting. `checkpointWal` (the reading, account, entity and rectification-case purges all call it) logs one warning without
+     a value of what was purged. A read that outlives the schedule leaves the text in the log until the next purge's checkpoint or the
+     close of the last handle (see Not done). PostgreSQL has no such log of ours: `true`.
 3. **`lock`: named locks that make a check-then-write exact across processes.**
    - PostgreSQL: right after `BEGIN` and before `fn`, `SELECT pg_advisory_xact_lock($1)` for
      each name, in the order of `TX_LOCKS` whatever order the caller wrote, once each. One global order means two processes that
@@ -101,3 +111,6 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   too, where the rule needs it only for a change to an active administrator. Narrowing it takes a read before the lock; accepted,
   because the wait is bounded and in one process nothing changes (the gate already serialised these flows).
 - On PostgreSQL `renderMirror` etc. read one snapshot of the database; the files and photos copied afterwards are not part of it.
+- **A checkpoint that a reader holds back for longer than the schedule (14 s)** leaves the purged text in the `-wal` file until a
+  later purge's checkpoint or the last handle's close; the warning is the only report. A mirror render that long on a purge-heavy
+  server is the case; a longer schedule or a job tick would close it and was not built.

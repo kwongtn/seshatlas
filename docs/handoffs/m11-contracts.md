@@ -35,7 +35,7 @@ interface Exec extends Builders {
 interface Db extends Exec {
   close(): Promise<void>;                 // replaces $client.close()
   ping(): Promise<void>;                  // replaces db.get(sql`SELECT 1`) in /readyz
-  checkpoint(): Promise<void>;            // replaces $client.pragma('wal_checkpoint(TRUNCATE)')
+  checkpoint(): Promise<boolean>;         // replaces $client.pragma('wal_checkpoint(TRUNCATE)'); false: a reader held the log back (4.5)
   backupTo(file: string): Promise<void>;  // replaces $client.prepare('VACUUM INTO ?').run(file)
   integrityCheck(): Promise<string[]>;    // PRAGMA integrity_check + foreign_key_check; [] when sound (new)
 }
@@ -97,7 +97,7 @@ builder chain without its terminal.
 | 15 | `DB.all<T>(sql`...`)`, `DB.get<T>(sql`...`)` | `await DB.rawRows<T>(sql`...`)`, `await DB.rawRow<T>(sql`...`)` (now `T | undefined`) |
 | 16 | `app.db.get(sql`SELECT 1`)` (`app.ts:109`) | `await app.db.ping()` |
 | 17 | `app.db.$client.close()` (`main.ts:54`, `lib.ts:61`, test harness) | `await app.db.close()` |
-| 18 | `app.db.$client.pragma('wal_checkpoint(TRUNCATE)')` (`readings/purge.ts:99`, `entities/purge.ts:587`, `rectify/case-trash.ts:95`) | `await app.db.checkpoint()` |
+| 18 | `app.db.$client.pragma('wal_checkpoint(TRUNCATE)')` (`readings/purge.ts:99`, `entities/purge.ts:587`, `rectify/case-trash.ts:95`) | `await app.db.checkpoint()` (since ADR-0149 all four purges call `checkpointWal(app)`, which warns on `false`) |
 | 19 | `app.db.$client.prepare('VACUUM INTO ?').run(file)` (`backup/backup.ts:111`; tests) | `await app.db.backupTo(file)` |
 | 20 | tests: `db.$client.prepare(sql).all()/.get()/.run()`, `.pluck()`, `.pragma(...)`, `.exec(...)` | `sqliteClient(db).prepare(sql)...` unchanged and synchronous (SQLite-only test), or a portable `await db.rawRows(sql`...`)` |
 | 21 | `openDb(file)` | `await openSqliteDb(file, opts)` |
@@ -202,6 +202,11 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   file's lock). Use it on the outermost transaction of a flow whose check and write must not interleave with another PROCESS
   (`SETUP_LOCKED`, `ADMINS_LOCKED` in `auth/accounts.ts`); a flow that does not take it has no guarantee across processes. A lock on a
   read-only transaction is `misuse` `TX_LOCK_READONLY`.
+- **`checkpoint()` answers a boolean** (a consequence of `readOnly` on SQLite): a read-only transaction takes no write lock, so a purge in
+  another process can commit while one reads, and then its `wal_checkpoint(TRUNCATE)` cannot empty the log (`busy = 1`, no exception) and
+  the purged text stays in the `-wal` file. `false` means exactly that: the call waited 100 ms (not the handle's 5 s), did not throw (the
+  purge has committed), and the facade retries by itself after 1 s, 3 s and 10 s (one chain at a time, a timer that does not keep the process
+  alive, ended by `close()`, nobody awaits it). The caller logs a warning without a value (`checkpointWal`). PostgreSQL: `true`.
 - Waiting for a lock holds the process's gate and one connection, so on PostgreSQL the wait is bounded: `lock_timeout` is set to
   `lockWaitMs` (default 5000, an option of `openPgDb`) for the locks only, local to the transaction, and put back before the body; a
   timeout is `55P03`, `busy` (a 503). The watchdog (`TX_HELD_TOO_LONG`) reports a lock wait but cannot end it: its `ROLLBACK` queues
@@ -298,7 +303,7 @@ the forecast the SQLite commit carried; 9.1 lists what the proof corrected.
 | errors | `DrizzleQueryError` (it carries the statement and the parameters) is unwrapped and dropped; SQLSTATE `23505` unique, `23503` foreign_key, `23502` not_null, `23514` check, `40001`/`40P01`/`55P03` busy, class `08`, `57P01`-`57P03`, `53300` unavailable, else other; an error without SQLSTATE that is a socket error or a `pg` connection error is unavailable (`code` `ECONNREFUSED`..., else `CONNECTION`); `code` is otherwise the SQLSTATE; `table`, `constraint` from the error fields, `columns` from `column` or from the names in `detail` (values discarded; an expression index gives none, as on SQLite); the message is the server's for class 23 and class 42 (identifiers only) and a fixed text otherwise, because PostgreSQL puts values into messages such as `22P02` |
 | `close` | root gate, `pool.end()` |
 | `ping` | `SELECT 1` |
-| `checkpoint` | nothing (the purge rewrite of m11-status decision 2 is a separate step, M11.5) |
+| `checkpoint` | nothing, answers `true` (the purge rewrite of m11-status decision 2 is a separate step, M11.5) |
 | `backupTo` | refuses with a plain `Error`: the portable dump is the backup (M11.3) |
 | `integrityCheck` | `[]` (the server guarantees its own constraints) |
 | `sqliteClient` | throws |

@@ -90,8 +90,14 @@ export interface Db extends Exec {
   close(): Promise<void>;
   /** `SELECT 1`: rejects with a `DbError` when the database cannot answer. */
   ping(): Promise<void>;
-  /** SQLite: `wal_checkpoint(TRUNCATE)`, so purged text does not stay in the write-ahead log. PostgreSQL: nothing. */
-  checkpoint(): Promise<void>;
+  /**
+   * SQLite: `wal_checkpoint(TRUNCATE)`, so purged text does not stay in the write-ahead log; true when the log was emptied. A reader in
+   * another process that began earlier (a mirror export, `seshatctl`) holds it back: that is not an error (a purge has committed
+   * when this runs), so it answers false, after a short wait, and the facade tries again by itself in the background (the driver's
+   * `checkpointRetryMs`: 1 s, 3 s, 10 s, from a timer that does not keep the process alive and ends with `close()`). The caller logs a
+   * warning without any value of what was purged. PostgreSQL: nothing to empty, true.
+   */
+  checkpoint(): Promise<boolean>;
   /** SQLite: a consistent copy of the database into a new file (`VACUUM INTO`). PostgreSQL: refuses (the dump is the backup). */
   backupTo(file: string): Promise<void>;
   /** Problems found by the storage's own checks, as text without values; empty when sound. */

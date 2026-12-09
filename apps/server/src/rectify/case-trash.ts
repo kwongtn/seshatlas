@@ -12,6 +12,7 @@ import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { audit } from '../jobs/audit.js';
+import { checkpointWal } from '../readings/purge.js';
 import { reqNow } from '../time.js';
 import { caseRow } from './store.js';
 
@@ -123,8 +124,7 @@ export const caseTrashHandlers = {
       );
       return counts;
     });
-    // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it (as the reading purge does).
-    await app.db.checkpoint();
+    await checkpointWal(app); // the WAL still holds the pre-purge pages: empty it, as the reading purge does
     return { id: params.id, purged };
   },
 } satisfies Partial<Handlers>;
