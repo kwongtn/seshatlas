@@ -300,7 +300,7 @@ Facts:
   full-index scan." The padding rule ("Each word is considered to have two spaces prefixed and one space suffixed") does not help a
   `%x%` pattern.
 - **libc `C`**: the index is useless for any Chinese token (no CJK trigrams) and the results stay correct (counts equal).
-- `pg_trgm` 1.6 on 19.0 (`pg_available_extensions`); docs: "This module is considered 'trusted', that is, it can be installed by
+- `pg_trgm` 1.6 on 19.0 (`pg_available_extensions`); docs: "This module is considered “trusted”, that is, it can be installed by
   non-superusers who have CREATE privilege on the current database."
 
 ### 4.2 What this adds to ADR-0140
@@ -878,17 +878,24 @@ Limits stated elsewhere in this file, so that nobody assumes otherwise:
 
 Checks made when this file was written (by its writer, not by the collector):
 
-- Quotations. Each quoted string of 15 or more characters (147 of them; 159 pieces after splitting at ellipses) was looked up in the saved copies of the PostgreSQL pages
-  (71 pieces), in the repository documents and code cited here (31), and in the two collector notes (53 found only there). The 53 are: quotations of provider pages and of
-  the versioning page (1.1, 9, 10), which the collectors did not save and which were not re-fetched for this file; probe output as the collector recorded it (the
-  `VACUUM (VERBOSE)` lines in 5.2, `Key (name_key)=(first) already exists.`, `No changes detected`, the value `9007199254740993`); three phrases of the collector (`would
-  diverge from the TS fold on edge cases`, `try TLS, fall back to plaintext`, `Not verified by me`); the plan's sentence in 3.7, which `docs/ideas/m11-postgres.md` has
-  with bold markup around part of it; the `SECURITY WARNING` text in 6.2, which was then compared with `index.js` of `pg-connection-string` 2.14.1 in `node_modules`; and shell, SQL
-  and trigram-array fragments that only look like quotations. Four pieces were not found in any of these: two are the text between two quotations, one comes from the quotation marks inside a code span (`"$user", public`,
-  which is on `ddl-schemas.html` 5.10.2), and one is "To prepare for this change:", which is in `index.js` of `pg-connection-string`.
-- Numbers. Every number of 3 or more digits and every decimal in this file was looked up in the two collector notes, the saved pages and the repository files cited. All were
-  found except `0300` in `U+0300`, which is the start of the combining-mark range of the collector's probe (`U+0300` to `U+036F`, which its note writes as the literal characters). Every date was
-  found in a source. The three tables copied from the collector (3.4, 4.1, 5.2) were compared row by row with its note and match; the cells of the table in 2.3 are reworded.
+- Quotations. Quoted strings of 15 or more characters were split at ellipses and looked up in the saved copies of the PostgreSQL pages, in the repository documents and code
+  cited here, and in the two collector notes. There were two passes: quotations that close on the line they open on (147 quotations, 159 pieces) and quotations that wrap across
+  lines (24 quotations, 28 pieces). The counts are for this file before this list was added. Found in a saved page: 71 and 17 pieces. Found in a repository file: 31 and 0.
+  Found only in a collector note: 53 and 5. Found nowhere: 4 and 6.
+  - The pieces found only in a collector note are: quotations of provider pages, of the image README and of the versioning page (1.1, 9, 10), which the collectors did not save
+    and which were not re-fetched for this file; the `view-pg-locks` sentence in 7.1 (marked there); probe output as the collector recorded it (the `VACUUM (VERBOSE)` lines in
+    5.2, the `initdb` line in 3.3, the `Bitmap Index Scan` line in 4.1, `Key (name_key)=(first) already exists.`, `No changes detected`, the value `9007199254740993`); three
+    phrases of the collector (`would diverge from the TS fold on edge cases`, `try TLS, fall back to plaintext`, `Not verified by me`); the plan's sentence in 3.7, which
+    `docs/ideas/m11-postgres.md` has with bold markup around part of it; the `SECURITY WARNING` text in 6.2, which was then compared with `index.js` of `pg-connection-string`
+    2.14.1 in `node_modules`; and shell, SQL and trigram-array fragments that only look like quotations.
+  - The pieces found nowhere are: eight where quotation marks pair up wrongly (text between two quotations in 4.1, 8 and 9; the `"$user", public` value, which is on
+    `ddl-schemas.html` 5.10.2; probe output inside code spans in items 1, 7 and 8 of section 8); the line "To prepare for this change:", which is in `index.js` of
+    `pg-connection-string`; and the plan's sentence in 6.4, which `docs/ideas/m11-postgres.md` 6.2 has with bold markup and with double quotation marks inside it, where this file
+    has single ones.
+- Numbers. Every number of 3 or more digits and every decimal in this file (239 distinct ones, counted before this list was added) was looked up in the two collector notes, the
+  saved pages and the repository files cited. All were found except `0300` in `U+0300`, which is the start of the combining-mark range of the collector's probe (`U+0300` to
+  `U+036F`, which its note writes as the literal characters). Every date was found in a source. The three tables copied from the collector (3.4, 4.1, 5.2) were compared row by
+  row with its note and match; the cells of the table in 2.3 are reworded.
 - Repository statements marked "Read at HEAD 2026-12-09, not run" say what code does and were not executed. The versions of `pg`, `pg-pool`, `pg-protocol`, `pg-connection-string`,
   `drizzle-orm` and `drizzle-kit` come from the directory names in `node_modules/.pnpm`. Three client facts were read in the installed sources: the pool default (`idleTimeoutMillis`
   10000, `pg-pool` 3.14.0 `index.js` lines 98 and 99), the SSL warning text and the `sslmode` handling (`pg-connection-string` 2.14.1 `index.js`), and the error `The server does not
