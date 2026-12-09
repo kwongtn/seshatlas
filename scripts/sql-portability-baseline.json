@@ -17,7 +17,7 @@
       "reason": "Type-only imports: the static types of the Db facade stay SQLite on both backends (m11-status decision 4, ADR-0138), so the builder entry points are typed from Drizzle's SQLite database type. Nothing is imported at run time."
     },
     {
-      "file": "apps/server/src/db/schema.ts",
+      "file": "apps/server/src/db/schema.sqlite.ts",
       "patterns": ["driver-import", "autoincrement"],
       "reason": "The Drizzle SQLite schema is the source of truth; the Postgres schema is generated from it (m11 doc section 5.1). autoIncrement is only used on the two integer seq keys."
     },
@@ -32,7 +32,7 @@
       "file": "apps/server/drizzle/0000_init.sql",
       "pattern": "autoincrement",
       "max": 1,
-      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.ts, where it becomes an identity column."
+      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.sqlite.ts, where it becomes an identity column."
     },
     {
       "file": "apps/server/drizzle/0001_fts.sql",
@@ -44,7 +44,7 @@
       "file": "apps/server/drizzle/0002_entities.sql",
       "pattern": "autoincrement",
       "max": 1,
-      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.ts, where it becomes an identity column."
+      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.sqlite.ts, where it becomes an identity column."
     },
     {
       "file": "apps/server/drizzle/0003_entities_fts.sql",
@@ -77,7 +77,7 @@
       "reason": "VACUUM INTO snapshot for the backup tarball (ADR-0025). On Postgres the tarball carries the portable dump instead (m11 doc section 7, M11.3); the branch stays inside this module."
     },
     {
-      "file": "apps/server/src/db/schema.ts",
+      "file": "apps/server/src/db/schema.sqlite.ts",
       "pattern": "schema-default-sql",
       "max": 1,
       "reason": "One constant text default ('[]' for a JSON-as-text column). The Postgres generator maps it; no function call is involved."

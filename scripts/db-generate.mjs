@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// The schema-change procedure in one command (docs/AGENT-RULES.md "Working in a shared tree", ADR-0139):
-// under apps/server/drizzle/.lock it runs `drizzle-kit generate` for SQLite, regenerates schema.pg.ts, then generates
-// the PostgreSQL migration in apps/server/drizzle-pg with the same tag suffix.
+// The schema-change procedure in one command (docs/AGENT-RULES.md "Working in a shared tree", ADR-0139, ADR-0146):
+// under apps/server/drizzle/.lock it runs `drizzle-kit generate` for SQLite, regenerates schema.pg.ts and the backend
+// switch schema.ts, then generates the PostgreSQL migration in apps/server/drizzle-pg with the same tag suffix.
 //
 //   corepack pnpm db:generate [--name <name>] [--custom]   takes the lock (waits 30 s and retries while it is held)
-//   corepack pnpm db:generate --have-lock [...]             you already hold the lock (you edited schema.ts under it)
+//   corepack pnpm db:generate --have-lock [...]             you already hold the lock (you edited schema.sqlite.ts under it)
 //   node scripts/db-generate.mjs --check                    part of `corepack pnpm check`; changes nothing
 //
-// `--check` fails when schema.pg.ts is stale, when a SQLite migration after the baseline has no PostgreSQL twin (or the
-// reverse), or when drizzle-kit would write a new PostgreSQL migration (tried in a temporary copy that is removed).
+// `--check` fails when schema.pg.ts or the switch schema.ts is stale, when a SQLite migration after the baseline has no
+// PostgreSQL twin (or the reverse), or when drizzle-kit would write a new PostgreSQL migration (tried in a temporary copy
+// that is removed).
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -21,9 +22,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_IN, DEFAULT_OUT, generate } from './gen-pg-schema.mjs';
+import { DEFAULT_IN, generateDefaults } from './gen-pg-schema.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SERVER = join(ROOT, 'apps/server');
@@ -82,17 +83,17 @@ function kit(args, { interactive = false, cwd = SERVER } = {}) {
   return r;
 }
 
-const schemaProblems = () => {
+/** The generated files (schema.pg.ts and the switch schema.ts) that differ from a fresh run; `root` is the repository (a test passes a copy). */
+export const schemaProblems = (root = ROOT) => {
   try {
-    const fresh = generate(readFileSync(join(ROOT, DEFAULT_IN), 'utf8'), { label: DEFAULT_IN });
-    const current = existsSync(join(ROOT, DEFAULT_OUT))
-      ? readFileSync(join(ROOT, DEFAULT_OUT), 'utf8')
-      : '';
-    return fresh === current
-      ? []
-      : [`${DEFAULT_OUT} is stale (run: corepack pnpm schemas:pg --check for the diff)`];
+    return generateDefaults(root)
+      .filter(([path, text]) => (existsSync(path) ? readFileSync(path, 'utf8') : '') !== text)
+      .map(
+        ([path]) =>
+          `${relative(root, path)} is stale (run: corepack pnpm schemas:pg --check for the diff)`,
+      );
   } catch (e) {
-    return [`${DEFAULT_IN} uses constructs outside the vocabulary:\n${e.message}`];
+    return [`${DEFAULT_IN} cannot be generated:\n${e.message}`];
   }
 };
 
@@ -166,11 +167,10 @@ function run(argv) {
   const before = tags(SQLITE_OUT);
   kit(['generate', '--config', 'drizzle.config.ts', ...pass], { interactive: true });
   const added = tags(SQLITE_OUT).slice(before.length);
-  writeFileSync(
-    join(ROOT, DEFAULT_OUT),
-    generate(readFileSync(join(ROOT, DEFAULT_IN), 'utf8'), { label: DEFAULT_IN }),
-  );
-  console.log(`db-generate: wrote ${DEFAULT_OUT}`);
+  for (const [path, text] of generateDefaults()) {
+    writeFileSync(path, text);
+    console.log(`db-generate: wrote ${relative(ROOT, path)}`);
+  }
   for (const tag of added) {
     const pgBefore = tags(PG_OUT).length;
     const custom = pass.includes('--custom') ? ['--custom'] : [];
@@ -209,11 +209,13 @@ function main(argv) {
     const problems = check();
     if (problems.length) {
       console.error(
-        `db-generate --check failed (ADR-0139):\n${problems.join('\n')}\nFix: corepack pnpm db:generate (under the .lock rule, docs/AGENT-RULES.md).`,
+        `db-generate --check failed (ADR-0139, ADR-0146):\n${problems.join('\n')}\nFix: corepack pnpm db:generate (under the .lock rule, docs/AGENT-RULES.md).`,
       );
       return 1;
     }
-    console.log('db-generate --check: schema.pg.ts and drizzle-pg are in step with schema.ts');
+    console.log(
+      'db-generate --check: schema.pg.ts, the switch schema.ts and drizzle-pg are in step with schema.sqlite.ts',
+    );
     return 0;
   }
   const haveLock = argv.includes('--have-lock');

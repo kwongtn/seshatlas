@@ -20,8 +20,8 @@ import {
   uniqueViolationOn,
 } from './exec.js';
 import { mapPgError, openPgDb } from './pg.js';
-import * as lite from './schema.js';
 import * as pgTables from './schema.pg.js';
+import * as lite from './schema.sqlite.js';
 import { openSqliteDb, sqliteClient } from './sqlite.js';
 
 const url = process.env.SESHATLAS_TEST_DATABASE_URL;

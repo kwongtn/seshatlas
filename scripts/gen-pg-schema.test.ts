@@ -1,11 +1,17 @@
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs without types
-import { DEFAULT_IN, DEFAULT_OUT, generate } from './gen-pg-schema.mjs';
+import {
+  DEFAULT_IN,
+  DEFAULT_OUT,
+  DEFAULT_SWITCH,
+  generate,
+  generateSwitch,
+} from './gen-pg-schema.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const tmp = mkdtempSync(join(tmpdir(), 'gen-pg-schema-'));
@@ -28,6 +34,8 @@ const bool = (name: string) => integer(name, { mode: 'boolean' });
 const json = <T>(name: string) => text(name, { mode: 'json' }).$type<T>();
 
 export const KINDS = ['a', 'b'] as const;
+export const LIMIT = -1;
+export const LABELS = { a: 'A', 'b-c': [1, null, true] } as const;
 
 export const owners = sqliteTable('owners', {
   id: text('id').primaryKey(),
@@ -63,6 +71,11 @@ export const links = sqliteTable(
   { a: text('a').notNull(), b: text('b').notNull() },
   (t) => [primaryKey({ columns: [t.a, t.b] })],
 );
+
+export type Thing = typeof things.$inferSelect;
+export interface Extra {
+  n: number;
+}
 `;
 
 /** The sample with one line replaced; the 1-based line number of that line. */
@@ -201,31 +214,228 @@ describe('gen-pg-schema', () => {
     );
   });
 
-  it('--check passes on fresh output and fails on a stale file with the diff and the fix', () => {
-    const input = join(tmp, 'schema.ts');
+  describe('the command line', () => {
+    const input = join(tmp, 'schema.sqlite.ts');
     const output = join(tmp, 'schema.pg.ts');
-    writeFileSync(input, SAMPLE);
+    const switchOut = join(tmp, 'schema.ts');
     const run = (...args: string[]) =>
       spawnSync(
         process.execPath,
-        ['scripts/gen-pg-schema.mjs', '--in', input, '--out', output, ...args],
-        {
-          cwd: ROOT,
-          encoding: 'utf8',
-        },
+        [
+          'scripts/gen-pg-schema.mjs',
+          '--in',
+          input,
+          '--out',
+          output,
+          '--switch',
+          switchOut,
+          ...args,
+        ],
+        { cwd: ROOT, encoding: 'utf8' },
       );
-    expect(run().status).toBe(0);
-    expect(run('--check').status).toBe(0);
-    writeFileSync(output, readFileSync(output, 'utf8').replace("default('a')", "default('b')"));
-    const stale = run('--check');
-    expect(stale.status).toBe(1);
-    expect(stale.stderr).toMatch(/^-.*default\('b'\)/m);
-    expect(stale.stderr).toMatch(/^\+.*default\('a'\)/m);
-    expect(stale.stderr).toContain('Fix: corepack pnpm schemas:pg');
-  }, 120_000);
+    const edit = (path: string, find: string, replace: string) => {
+      const text = readFileSync(path, 'utf8');
+      expect(text, find).toContain(find);
+      writeFileSync(path, text.replace(find, replace));
+    };
 
-  it('the committed schema.pg.ts is the fresh output of schema.ts', () => {
-    const fresh = generate(readFileSync(join(ROOT, DEFAULT_IN), 'utf8'), { label: DEFAULT_IN });
-    expect(readFileSync(join(ROOT, DEFAULT_OUT), 'utf8')).toBe(fresh);
+    it('writes both files; --check passes on fresh output', () => {
+      writeFileSync(input, SAMPLE);
+      expect(run().status).toBe(0);
+      expect(run('--check').status).toBe(0);
+      expect(readFileSync(switchOut, 'utf8')).toBe(
+        generateSwitch(SAMPLE, {
+          label: relative(ROOT, input).split('\\').join('/'),
+        }),
+      );
+    }, 120_000);
+
+    it('--check fails on a hand-edited PostgreSQL twin, with the diff and the fix', () => {
+      edit(output, "default('a')", "default('b')");
+      const stale = run('--check');
+      expect(stale.status).toBe(1);
+      expect(stale.stderr).toMatch(/^-.*default\('b'\)/m);
+      expect(stale.stderr).toMatch(/^\+.*default\('a'\)/m);
+      expect(stale.stderr).toMatch(/schema\.pg\.ts stale\. Fix: corepack pnpm schemas:pg/);
+      expect(run().status).toBe(0);
+    }, 120_000);
+
+    it('--check fails on a hand-edited switch, and only the switch is reported', () => {
+      edit(switchOut, 'pick(sqlite.owners, pg.owners)', 'sqlite.owners');
+      const stale = run('--check');
+      expect(stale.status).toBe(1);
+      expect(stale.stderr).toMatch(
+        /^-export const owners: typeof sqlite\.owners = sqlite\.owners;/m,
+      );
+      expect(stale.stderr).toMatch(
+        /^\+export const owners: .* = pick\(sqlite\.owners, pg\.owners\);/m,
+      );
+      expect(stale.stderr).toMatch(/schema\.ts stale\. Fix: corepack pnpm schemas:pg/);
+      expect(stale.stderr).not.toMatch(/schema\.pg\.ts/);
+      expect(run().status).toBe(0);
+    }, 120_000);
+
+    it('--check fails for both files when a table is added to the source without regenerating', () => {
+      writeFileSync(
+        input,
+        `${SAMPLE}\nexport const extras = sqliteTable('extras', { id: text('id').primaryKey() });\n`,
+      );
+      const stale = run('--check');
+      expect(stale.status).toBe(1);
+      expect(stale.stderr).toMatch(/schema\.pg\.ts and .*schema\.ts stale/);
+      expect(stale.stderr).toMatch(/^\+.*pgTable\('extras'/m);
+      expect(stale.stderr).toMatch(
+        /^\+export const extras: typeof sqlite\.extras = pick\(sqlite\.extras, pg\.extras\);/m,
+      );
+      expect(run().status).toBe(0);
+      expect(run('--check').status).toBe(0);
+    }, 120_000);
+
+    it('fails with the line of an export the switch cannot classify, and writes nothing', () => {
+      writeFileSync(input, `${SAMPLE}\nexport const ALIAS = owners;\n`);
+      writeFileSync(switchOut, 'untouched');
+      const r = run();
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/schema\.sqlite\.ts:\d+: export ALIAS is neither a sqliteTable/);
+      expect(readFileSync(switchOut, 'utf8')).toBe('untouched');
+    });
+
+    it('refuses --in and --out without --switch, so a run on other files never writes the repository files', () => {
+      const r = spawnSync(
+        process.execPath,
+        ['scripts/gen-pg-schema.mjs', '--in', input, '--out', output],
+        { cwd: ROOT, encoding: 'utf8' },
+      );
+      expect(r.status).toBe(1);
+      expect(r.stderr).toMatch(/--in, --out and --switch go together/);
+    });
+  });
+
+  it('the committed schema.pg.ts and switch are the fresh output of schema.sqlite.ts', () => {
+    const source = readFileSync(join(ROOT, DEFAULT_IN), 'utf8');
+    expect(readFileSync(join(ROOT, DEFAULT_OUT), 'utf8')).toBe(
+      generate(source, { label: DEFAULT_IN }),
+    );
+    const committed = readFileSync(join(ROOT, DEFAULT_SWITCH), 'utf8');
+    expect(committed).toBe(generateSwitch(source, { label: DEFAULT_IN }));
+    // Every table of the source is picked, none twice.
+    const tables = [...source.matchAll(/^export const (\w+) = sqliteTable\(/gm)].map((m) => m[1]);
+    const picked = [...committed.matchAll(/^export const (\w+): typeof sqlite\.\1 = pick\(/gm)].map(
+      (m) => m[1],
+    );
+    expect(tables.length).toBeGreaterThan(35);
+    expect(picked).toEqual(tables);
+  });
+});
+
+describe('gen-pg-schema switch (ADR-0146)', () => {
+  const sw: string = generateSwitch(SAMPLE, { label: 'schema.sqlite.ts' });
+
+  it('picks every table and re-exports constants and types as they are', () => {
+    expect(sw).toMatch(/^\/\/ GENERATED by scripts\/gen-pg-schema\.mjs from schema\.sqlite\.ts\./);
+    for (const line of [
+      "import { pick } from './backend.js';",
+      "import * as pg from './schema.pg.js';",
+      "import * as sqlite from './schema.sqlite.js';",
+      "export {\n  KINDS,\n  LIMIT,\n  LABELS,\n} from './schema.sqlite.js';",
+      "export type {\n  Thing,\n  Extra,\n} from './schema.sqlite.js';",
+      'export const owners: typeof sqlite.owners = pick(sqlite.owners, pg.owners);',
+      'export const things: typeof sqlite.things = pick(sqlite.things, pg.things);',
+      'export const links: typeof sqlite.links = pick(sqlite.links, pg.links);',
+    ])
+      expect(sw).toContain(line);
+    // The internal helpers (`bool`, `json`) and the builders are no part of the switch.
+    expect(sw.split('\n').slice(6).join('\n')).not.toMatch(/\bbool\b|\bjson\b|sqliteTable/);
+  });
+
+  it('is deterministic, and imports the modules by the specifiers it is given', () => {
+    expect(generateSwitch(SAMPLE, { label: 'schema.sqlite.ts' })).toBe(sw);
+    const other = generateSwitch(SAMPLE, {
+      sqliteModule: './lite.js',
+      pgModule: '../twin/pg.js',
+    });
+    expect(other).toContain("import * as sqlite from './lite.js';");
+    expect(other).toContain("import * as pg from '../twin/pg.js';");
+    expect(other).toContain("} from './lite.js';");
+  });
+
+  const refuseSwitch = (src: string): string => {
+    try {
+      generateSwitch(src, { label: 'schema.sqlite.ts' });
+    } catch (e) {
+      return (e as Error).message;
+    }
+    throw new Error('generateSwitch() accepted an export it cannot classify');
+  };
+  const after = 'export const LIMIT = -1;';
+  it.each([
+    [
+      'a function',
+      'export function helper() {}',
+      /export of a FunctionDeclaration cannot be classified/,
+    ],
+    ['a class', 'export class Helper {}', /export of a ClassDeclaration cannot be classified/],
+    ['an enum', 'export enum Mode { A }', /export of a EnumDeclaration cannot be classified/],
+    [
+      'an alias of a table',
+      'export const ALIAS = owners;',
+      /export ALIAS is neither a sqliteTable\(\.\.\.\) nor plain data/,
+    ],
+    ['a call', 'export const COLUMNS = getTableColumns(owners);', /export COLUMNS is neither/],
+    ['a spread', 'export const MORE = [...KINDS];', /export MORE is neither/],
+    ['a computed key', 'export const KEYS = { [KINDS[0]]: 1 };', /export KEYS is neither/],
+    [
+      'a template with a substitution',
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: the source under test holds a template
+      'export const T = `x${LIMIT}`;',
+      /export T is neither/,
+    ],
+    [
+      'a destructuring',
+      'export const { first } = { first: 1 };',
+      /cannot be classified: one name with a value per declaration/,
+    ],
+    ['a let', 'export let counter = 1;', /an exported let or var cannot be re-exported as it is/],
+    ['a var', 'export var counter = 1;', /an exported let or var cannot be re-exported as it is/],
+    [
+      'a name list',
+      'export { owners };',
+      /export \{ \.\.\. \}, export \* and export default are not in the switch/,
+    ],
+    [
+      'export *',
+      "export * from './other.js';",
+      /export \{ \.\.\. \}, export \* and export default are not in the switch/,
+    ],
+    [
+      'export default',
+      'export default owners;',
+      /export \{ \.\.\. \}, export \* and export default are not in the switch/,
+    ],
+  ])('refuses %s, naming the line', (_name, statement, message) => {
+    const [src, line] = mutate(after, `${after}\n${statement}`);
+    const msg = refuseSwitch(src);
+    expect(msg).toMatch(message);
+    expect(Number(/^schema\.sqlite\.ts:(\d+):/.exec(msg)?.[1])).toBe(line + 1);
+  });
+
+  it.each(['pick', 'pg', 'sqlite'])(
+    'refuses a table named %s, which would clash with an import',
+    (name) => {
+      const [src, line] = mutate('export const links =', `export const ${name} =`);
+      const msg = refuseSwitch(src);
+      expect(msg).toMatch(new RegExp(`table ${name} would clash with a name of the switch`));
+      expect(Number(/^schema\.sqlite\.ts:(\d+):/.exec(msg)?.[1])).toBe(line);
+    },
+  );
+
+  it('lists every export it cannot classify, not only the first', () => {
+    const msg = refuseSwitch(`${SAMPLE}\nexport function a() {}\nexport let b = 1;\n`);
+    expect(msg.split('\n')).toHaveLength(2);
+  });
+
+  it('leaves a name that is not exported alone', () => {
+    const src = `${SAMPLE}\nfunction internal() {}\nconst local = owners;\nlet counter = 1;\n`;
+    expect(generateSwitch(src, { label: 'schema.sqlite.ts' })).toBe(sw);
   });
 });
