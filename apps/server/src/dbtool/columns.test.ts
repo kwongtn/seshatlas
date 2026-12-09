@@ -1,4 +1,5 @@
 // The table set, its order and the schema hash (ADR-0145).
+import { primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Db } from '../db/exec.js';
 import { openSqliteDb, sqliteClient } from '../db/sqlite.js';
@@ -41,6 +42,19 @@ describe('table specs', () => {
     expect(spec('identities').key).toEqual(['provider', 'subject']);
     expect(col('tags', 'name')?.pk).toBe(2);
     expect(col('identities', 'provider')?.pk).toBe(0);
+  });
+});
+
+describe('key columns (review R-dbtool S1)', () => {
+  it('refuses a key column that can hold NULL, because keyset pagination cannot go past it', () => {
+    const loose = sqliteTable('loose', { a: text('a'), b: text('b') }, (t) => [
+      primaryKey({ columns: [t.a, t.b] }),
+    ]);
+    expect(() => tableSpecs({ loose })).toThrow(/loose\.a is a key column that is not NOT NULL/);
+    const tight = sqliteTable('tight', { a: text('a').notNull(), b: text('b').notNull() }, (t) => [
+      primaryKey({ columns: [t.a, t.b] }),
+    ]);
+    expect(tableSpecs({ tight })[0]?.key).toEqual(['a', 'b']);
   });
 });
 

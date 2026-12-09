@@ -4,7 +4,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { SQL } from 'drizzle-orm';
+import { type SQL, sql } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type Db, DbError } from '../db/exec.js';
@@ -116,6 +116,51 @@ describe('a PostgreSQL bigint beyond 2^53', () => {
       /the scan of this table stops after row 2, whose key is unfit/,
     );
     expect(found.join('\n')).not.toContain(MARKER);
+  });
+});
+
+describe('a key that holds NULL (review R-dbtool S1)', () => {
+  // SQLite lets a composite primary key hold NULL; the spec of such a table would say notNull false for its key columns
+  const loose: TableSpec = {
+    name: 'loose',
+    columns: [
+      { name: 'a', kind: 'text', notNull: false, pk: 1, identity: false },
+      { name: 'b', kind: 'text', notNull: false, pk: 2, identity: false },
+    ],
+    key: ['a', 'b'],
+    parents: [],
+    selfReference: false,
+  };
+  const looseDb = async () => {
+    const db = await openSqliteDb(':memory:');
+    await db.rawExec(sql`CREATE TABLE loose (a text, b text, PRIMARY KEY (a, b))`);
+    await db.rawExec(sql`INSERT INTO loose (a, b) VALUES (NULL, '1'), (NULL, '2'), (NULL, '3')`);
+    return db;
+  };
+
+  it('refuses a read whose page ends on a NULL key, instead of silently stopping there', async () => {
+    const db = await looseDb();
+    try {
+      await expect(drain(dbBatches(db, loose, { size: 2 }))).rejects.toMatchObject({
+        code: 'UNFIT',
+        message: expect.stringMatching(/^loose: the scan of this table stops after row 2/),
+      });
+    } finally {
+      await db.close();
+    }
+  });
+
+  it('still collects it, and stops, when the caller only reports (the fitness scan)', async () => {
+    const db = await looseDb();
+    try {
+      const found: string[] = [];
+      await drain(dbBatches(db, loose, { size: 2, report: (p) => found.push(p) }));
+      expect(found).toEqual([
+        expect.stringMatching(/^loose: the scan of this table stops after row 2/),
+      ]);
+    } finally {
+      await db.close();
+    }
   });
 });
 

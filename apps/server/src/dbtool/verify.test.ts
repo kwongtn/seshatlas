@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Db } from '../db/exec.js';
 import { openSqliteDb, sqliteClient } from '../db/sqlite.js';
 import { copy } from './copy.js';
-import { fillAllTables } from './fixtures-dbtool.js';
+import { fillAllTables, firstPageOnly } from './fixtures-dbtool.js';
 import { copyOrder } from './order.js';
 import { dbSource } from './source.js';
 import { formatReport, type VerifyReport, verify } from './verify.js';
@@ -123,6 +123,34 @@ describe('verify', () => {
     const r = await check(src, dst);
     expect(bad(r)).toEqual(['tags']);
     expect(formatReport(r)).not.toContain(MARKER);
+  });
+
+  // Review R-dbtool S1: a reader defect that drops rows the same way on both sides must not pass as ok. The counts are asked
+  // of each database by `SELECT count(*)`, a path the copy's reader is not on.
+  it('notices a source reader that stops after the first page, with the report alone to go on', async () => {
+    const src = await openSqliteDb(':memory:');
+    const dst = await openSqliteDb(':memory:');
+    open.push(src, dst);
+    await fillAllTables(src, 5);
+    const r = await copy(firstPageOnly(src), dst, { batch: 2 });
+    expect(r.report.ok).toBe(false);
+    const readings = r.report.tables.find((t) => t.table === 'readings');
+    expect(readings).toMatchObject({ sourceRows: 2, targetRows: 2, ok: false });
+    expect(readings?.problem).toMatch(/^source: .*holds 5 rows.* 2/);
+    expect(r.report.tables.filter((t) => t.ok)).toEqual([]);
+    expect(formatReport(r.report)).toContain('verify: MISMATCH, the target is not ready');
+  });
+
+  it('notices a target read that stops after the first page, also when the source is a dump with no database', async () => {
+    const { src, dst } = await copied();
+    const r = await verify(dbSource(firstPageOnly(src)), firstPageOnly(dst), {
+      tables: copyOrder(),
+      batch: 2,
+    });
+    expect(r.ok).toBe(false);
+    const tags = r.tables.find((t) => t.table === 'tags');
+    expect(tags).toMatchObject({ sourceRows: 2, targetRows: 2, ok: false });
+    expect(tags?.problem).toMatch(/^target: .*holds 4 rows.* 2/);
   });
 
   it('says which side could not be read, without a value', async () => {

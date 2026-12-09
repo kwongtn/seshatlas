@@ -75,6 +75,9 @@ function specOf(cfg: Config): TableSpec {
       (c as { generatedIdentity?: unknown }).generatedIdentity !== undefined,
   }));
   const notNull = new Set(columns.filter((c) => c.notNull).map((c) => c.name));
+  // Rows are read by keyset pagination, which cannot go past a NULL key (SQLite lets a composite primary key hold NULL)
+  const loose = pk.find((k) => !notNull.has(k));
+  if (loose) throw new Error(`dbtool: ${cfg.name}.${loose} is a key column that is not NOT NULL`);
   const unique = cfg.indexes
     .map((i) => i.config)
     .find(

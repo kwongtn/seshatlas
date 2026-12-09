@@ -15,7 +15,7 @@ import { tableSpec } from './columns.js';
 import { copy } from './copy.js';
 import { exportDump } from './export.js';
 import { fitness, preflight } from './fitness.js';
-import { fillAllTables } from './fixtures-dbtool.js';
+import { fillAllTables, firstPageOnly } from './fixtures-dbtool.js';
 import { pgScratch, pgUrl, rowAt } from './fixtures-pg.js';
 import { copyOrder } from './order.js';
 import { dbSource } from './source.js';
@@ -100,6 +100,33 @@ describe.skipIf(!pgUrl)(
         r.tables.every((t) => t.sourceChecksum === t.targetChecksum && t.sourceRows === 4),
       ).toBe(true);
       expect(formatReport(r)).toMatch(/^readings\s+4\s+4\s+[0-9a-f]{12}\s+[0-9a-f]{12}\s+ok$/m);
+    }, 120_000);
+
+    // Review R-dbtool S1 (also on SQLite in verify.test.ts): each side is also counted by `SELECT count(*)`, a path the
+    // readers are not on, so a reader that stops after its first page cannot pass as equal
+    it('notices a reader that stops after the first page, on the source and on the target, from the report alone', async () => {
+      const src = await lite();
+      await fillAllTables(src, 5);
+      const dst = await pgdb();
+      const r = await copy(firstPageOnly(src), dst, { batch: 2 });
+      expect(r.report.ok).toBe(false);
+      expect(r.report.tables.find((t) => t.table === 'readings')).toMatchObject({
+        sourceRows: 2,
+        targetRows: 2,
+        ok: false,
+        problem: expect.stringMatching(/^source: the table holds 5 rows but the read returned 2$/),
+      });
+      // a whole copy, read back by a PostgreSQL reader that stops, with no source database to count (an import)
+      const whole = await pgdb();
+      expect((await copy(src, whole)).report.ok).toBe(true);
+      const t = await verify(dbSource(firstPageOnly(src)), firstPageOnly(whole), {
+        tables: copyOrder(),
+        batch: 2,
+      });
+      expect(t.ok).toBe(false);
+      expect(t.tables.find((x) => x.table === 'tags')?.problem).toMatch(
+        /^target: the table holds 5 rows but the read returned 2$/,
+      );
     }, 120_000);
 
     it('notices one changed value in the target, and shows the table without the value', async () => {

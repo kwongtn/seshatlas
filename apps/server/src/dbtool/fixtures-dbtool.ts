@@ -117,6 +117,25 @@ export function readOnly<T extends Db>(db: T): T {
 }
 
 /**
+ * A database whose keyset pages after the first come back empty: the reader defect of review R-dbtool's mutation M1
+ * (`raw.length <= size` in `dbBatches`), which stops every table after its first page, the same way in the copy and in
+ * verify's own reads. Counts and other queries pass through.
+ */
+export function firstPageOnly<T extends Db>(db: T): T {
+  const dialect = new SQLiteSyncDialect();
+  return new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop === 'rawRows')
+        return (q: SQL) =>
+          /\bWHERE\b.* > .*\bORDER BY\b.*\bLIMIT\b/s.test(dialect.sqlToQuery(q).sql)
+            ? Promise.resolve([])
+            : target.rawRows(q);
+      return forward(target, prop, receiver);
+    },
+  });
+}
+
+/**
  * A target whose `nth` write of the progress table inside a transaction throws: a process killed between a batch's rows
  * and its progress row. Whatever the batch wrote must roll back with it.
  */

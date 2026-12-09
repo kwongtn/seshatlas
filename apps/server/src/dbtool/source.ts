@@ -110,10 +110,11 @@ export async function* dbBatches(
     if (raw.length < size) return;
     after = keyOf(spec, rows[rows.length - 1] as Row);
     if (after.includes(null)) {
-      // an unfit key (collected, not thrown): the next page cannot be asked for
-      opts.report?.(
-        `${spec.name}: the scan of this table stops after row ${ordinal}, whose key is unfit`,
-      );
+      // an unfit key: the next page cannot be asked for. Collected for the fitness scan, otherwise refused: returning here
+      // would end the copy, and verify's own reads, at the same row and call the table complete.
+      const msg = `${spec.name}: the scan of this table stops after row ${ordinal}, whose key is unfit`;
+      if (!opts.report) throw new DbToolError('UNFIT', msg);
+      opts.report(msg);
       return;
     }
   }
