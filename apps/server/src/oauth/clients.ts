@@ -5,6 +5,7 @@ import {
   DEFAULT_RATE_LIMIT_PER_MIN,
   type RedactionProfile,
   toOffsetTimestamp,
+  wellFormed,
 } from '@seshatlas/core';
 import { and, count, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -43,12 +44,13 @@ const BIDI_AND_INVISIBLE =
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
 
-/** Untrusted display name: NFC, no control, bidi or zero-width characters, one line, at most 80 code points. */
+/**
+ * Untrusted display name: NFC, no unpaired surrogate (PostgreSQL's jsonb refuses the author document that holds one, for every
+ * account), no control, bidi or zero-width characters, one line, at most 80 code points.
+ */
 export function cleanName(raw: unknown, fallback = 'Unnamed app'): string {
   if (typeof raw !== 'string') return fallback;
-  const cleaned = raw
-    .normalize('NFC')
-    .replace(CONTROL, ' ')
+  const cleaned = wellFormed(raw.normalize('NFC').replace(CONTROL, ' '))
     .replace(BIDI_AND_INVISIBLE, '')
     .replace(/\s+/g, ' ')
     .trim();
