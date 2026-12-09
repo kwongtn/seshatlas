@@ -12,7 +12,6 @@ import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -23,8 +22,6 @@ import { MARKER_FILE, writeMarker } from './storage-guards.js';
 const here = import.meta.dirname;
 const serverDir = join(here, '../..');
 const MAIN = join(here, '../main.ts');
-// Scheduler.start() cannot run on PostgreSQL yet (jobs/run.ts uses json_extract); see test/no-scheduler.mjs
-const NO_SCHEDULER = pathToFileURL(join(here, '../test/no-scheduler.mjs')).href;
 const OPEN_DATA_DIR = join(here, '../test/open-data-dir.ts');
 const run = promisify(execFile);
 
@@ -57,8 +54,7 @@ class Server {
   private buffer = '';
 
   constructor(dataDir: string, env: Record<string, string>) {
-    const preload = env.SESHATLAS_DATABASE_URL ? ['--import', NO_SCHEDULER] : [];
-    this.proc = spawn(process.execPath, ['--import', 'tsx', ...preload, MAIN], {
+    this.proc = spawn(process.execPath, ['--import', 'tsx', MAIN], {
       cwd: serverDir,
       stdio: ['ignore', 'pipe', 'pipe'],
       env: {
