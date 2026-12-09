@@ -5,6 +5,7 @@ import { and, eq, ne } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { AppContext } from '../context.js';
+import type { Exec } from '../db/exec.js';
 import { sessions, users } from '../db/schema.js';
 import type { Req, SessionRef } from '../http/request.js';
 import { hmac, randomToken, safeEqual, sha256Hex } from './crypto.js';
@@ -73,22 +74,26 @@ export async function readSession(
   return { tokenHash, userId: row.user_id, role: row.role };
 }
 
-async function roleOf(app: AppContext, userId: string): Promise<SessionRef['role']> {
+async function roleOf(db: Exec, userId: string): Promise<SessionRef['role']> {
   return (
-    (await app.db.row(app.db.select({ role: users.role }).from(users).where(eq(users.id, userId))))
-      ?.role ?? 'member'
+    (await db.row(db.select({ role: users.role }).from(users).where(eq(users.id, userId))))?.role ??
+    'member'
   );
 }
 
-/** New session for `userId`; sets the cookie and returns its reference. */
-export async function startSession(req: Req, userId: string): Promise<SessionRef> {
-  const role = await roleOf(req.app, userId);
+/** New session for `userId`; sets the cookie and returns its reference. `db` is the caller's transaction, if any. */
+export async function startSession(
+  req: Req,
+  userId: string,
+  db: Exec = req.app.db,
+): Promise<SessionRef> {
+  const role = await roleOf(db, userId);
   const { app, c } = req;
   const token = randomToken();
   const tokenHash = sha256Hex(token);
   const now = app.clock();
-  await app.db.exec(
-    app.db.insert(sessions).values({
+  await db.exec(
+    db.insert(sessions).values({
       token_hash: tokenHash,
       user_id: userId,
       created_ms: now,
@@ -108,22 +113,20 @@ export async function startSession(req: Req, userId: string): Promise<SessionRef
   return req.session;
 }
 
-export async function endSession(req: Req): Promise<void> {
+export async function endSession(req: Req, db: Exec = req.app.db): Promise<void> {
   if (req.session)
     // scope: ends the session of the request, by its own token hash
-    await req.app.db.exec(
-      req.app.db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)),
-    );
+    await db.exec(db.delete(sessions).where(eq(sessions.token_hash, req.session.tokenHash)));
   deleteCookie(req.c, cookieNames(req.secure).session, cookieOptions(req.secure));
   req.session = null;
 }
 
 /** Revokes every other session of the user (after a passphrase change). */
-export async function revokeOtherSessions(req: Req): Promise<number> {
+export async function revokeOtherSessions(req: Req, db: Exec = req.app.db): Promise<number> {
   if (!req.session) return 0;
   return (
-    await req.app.db.exec(
-      req.app.db
+    await db.exec(
+      db
         .delete(sessions)
         .where(
           and(

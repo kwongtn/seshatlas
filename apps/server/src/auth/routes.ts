@@ -1,8 +1,8 @@
 // Session, setup, login, logout and passphrase change (docs/IMPLEMENTATION.md §6; accounts and roles: ADR-0116).
 import { AppError, foldUsername, newId, type SessionInfo } from '@seshatlas/core';
-import { asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import { auditEvents, settings, users } from '../db/schema.js';
+import { auditEvents, sessions, settings, users } from '../db/schema.js';
 import { rateLimited } from '../http/dispatch.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
@@ -212,27 +212,44 @@ export const authHandlers = {
     app.throttle.succeed(keys, false);
     const hash = await hashPassphrase(body.passphrase, app.argon);
     const now = await reqNow(req);
-    await app.db.exec(
-      app.db
-        .update(users)
-        .set({ passphrase_hash: hash, updated_at: now })
-        .where(eq(users.id, user.id)),
-    );
-    await revokeOtherSessions(req);
-    await endSession(req);
-    await startSession(req, user.id);
-    await app.db.exec(
-      app.db.insert(auditEvents).values({
-        id: newId(),
-        user_id: user.id,
-        actor: 'user',
-        action: 'session.passphrase_change',
-        target_type: 'user',
-        target_id: user.id,
-        details: {},
-        created_at: now,
-      }),
-    );
+    const verified = user.passphrase_hash;
+    // Argon2 ran outside; what it decided holds only while nothing changed meanwhile, so the check and the writes are one transaction.
+    await app.db.tx(async (tx) => {
+      // A reset, a disable or another change since this request began ended its session: serial order refuses it at the door.
+      if (
+        !req.session ||
+        // scope: the request's own session, by its own token hash
+        !(await tx.row(
+          tx
+            .select({ t: sessions.token_hash })
+            .from(sessions)
+            .where(eq(sessions.token_hash, req.session.tokenHash)),
+        ))
+      )
+        throw new AppError('UNAUTHENTICATED');
+      const changed = await tx.exec(
+        tx
+          .update(users)
+          .set({ passphrase_hash: hash, updated_at: now })
+          .where(and(eq(users.id, user.id), eq(users.passphrase_hash, verified))),
+      );
+      if (changed.changes !== 1) throw new AppError('AUTH_FAILED'); // the passphrase verified is no longer the stored one
+      await revokeOtherSessions(req, tx);
+      await endSession(req, tx);
+      await startSession(req, user.id, tx);
+      await tx.exec(
+        tx.insert(auditEvents).values({
+          id: newId(),
+          user_id: user.id,
+          actor: 'user',
+          action: 'session.passphrase_change',
+          target_type: 'user',
+          target_id: user.id,
+          details: {},
+          created_at: now,
+        }),
+      );
+    });
     return await sessionInfo(req);
   },
 
