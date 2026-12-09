@@ -18,6 +18,7 @@ import {
 } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
+import type { Exec } from '../db/exec.js';
 import { userPrompts } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
@@ -28,10 +29,10 @@ import type { Installed } from './registry.js';
 
 export const EMPTY_PERSONAL: PersonalPrompts = { blocks: [], templates: [] };
 
-export async function loadPersonal(app: AppContext, userId: string): Promise<PersonalPrompts> {
+export async function loadPersonal(db: Exec, userId: string): Promise<PersonalPrompts> {
   return (
-    (await app.db.row(app.db.select().from(userPrompts).where(eq(userPrompts.user_id, userId))))
-      ?.doc ?? EMPTY_PERSONAL
+    (await db.row(db.select().from(userPrompts).where(eq(userPrompts.user_id, userId))))?.doc ??
+    EMPTY_PERSONAL
   );
 }
 
@@ -40,7 +41,7 @@ export async function personalPack(
   app: AppContext,
   userId: string,
 ): Promise<Installed<LoadedPrompts> | null> {
-  const doc = await loadPersonal(app, userId);
+  const doc = await loadPersonal(app.db, userId);
   const blocks: PromptBlock[] = doc.blocks
     .filter((b) => !b.deleted_at)
     .map(({ id, category, title, body, methods }) => ({
@@ -115,7 +116,11 @@ function makeRoom<T extends { deleted_at: string | null }>(rows: T[], limit: num
   }
 }
 
-/** Runs `change` on a copy of the document and stores the result (size-limited), with one audit event. */
+/**
+ * Runs `change` on a copy of the document and stores the result (size-limited), with one audit event. The whole row is the
+ * document, so the read, `change` and the write are one transaction: an edit built on a copy that another edit has replaced since
+ * would write that copy back and lose the other edit. `change` is synchronous, so the body awaits statements only.
+ */
 async function edit<T>(
   req: Req,
   action: string,
@@ -124,12 +129,12 @@ async function edit<T>(
 ): Promise<T> {
   const { app } = req;
   const userId = uid(req);
-  const now = await reqNow(req);
-  const doc = structuredClone(await loadPersonal(app, userId));
-  const out = change(doc, now);
-  if (Buffer.byteLength(JSON.stringify(doc), 'utf8') > PersonalLimits.doc_bytes)
-    throw new AppError('PAYLOAD_TOO_LARGE');
-  await app.db.tx(async (tx) => {
+  return await app.db.tx(async (tx) => {
+    const now = await reqNow(req); // inside, so a later commit carries a later stamp
+    const doc = structuredClone(await loadPersonal(tx, userId));
+    const out = change(doc, now);
+    if (Buffer.byteLength(JSON.stringify(doc), 'utf8') > PersonalLimits.doc_bytes)
+      throw new AppError('PAYLOAD_TOO_LARGE');
     await tx.exec(
       tx
         .insert(userPrompts)
@@ -143,15 +148,15 @@ async function edit<T>(
       targetType: 'prompt_pack',
       details,
     });
+    return out;
   });
-  return out;
 }
 
 const liveBlock = (doc: PersonalPrompts, id: string) =>
   doc.blocks.find((b) => b.id === id && !b.deleted_at);
 
 export const personalPromptHandlers = {
-  'GET /api/prompts/personal': async (_i, req) => await loadPersonal(req.app, uid(req)),
+  'GET /api/prompts/personal': async (_i, req) => await loadPersonal(req.app.db, uid(req)),
 
   'POST /api/prompts/personal/blocks': async ({ body }, req) =>
     await edit(req, 'prompt.block.create', { category: body.category }, (doc, now) => {
