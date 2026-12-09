@@ -191,8 +191,14 @@ async function heldIds(
 }
 
 async function stateOf(db: Exec, row: EntityRow): Promise<MergeState> {
+  // Ordered (date, then the time-sortable id) so the state read at plan time and at commit compares the same on every backend;
+  // on SQLite this is the order the entity_stories_entity index already gives.
   const stories = await db.rows(
-    db.select().from(entityStories).where(eq(entityStories.entity_id, row.id)),
+    db
+      .select()
+      .from(entityStories)
+      .where(eq(entityStories.entity_id, row.id))
+      .orderBy(entityStories.date, entityStories.id),
   );
   const links = await db.rows(
     db
