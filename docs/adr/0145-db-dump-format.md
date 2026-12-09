@@ -58,7 +58,8 @@ target holds the same data by reading it again.
    could trade the files of two tables with the same column kinds, and verify reads the same files). No timestamp: two exports
    of the same data are identical. A table file is read by splitting on "\n" only: Node's `readline` also splits on U+2028 and
    U+2029, which `JSON.stringify` leaves raw inside a string (found by a test, fixed). Only the newly read text is searched for
-   the newline, and a line over 64 Mi characters is refused (`DUMP`) while it is still being read.
+   the newline, and a line over 64 Mi characters is refused (`DUMP`) while it is still being read (characters, because that is what a
+   line costs in memory; for non-Latin text it is up to about 192 MiB of file).
 10. **Table checksum**: sha256 over the canonical lines of the table in key order, each followed by `"\n"`. A dump file is
    exactly those bytes, so its `sha256` equals its `checksum` and `sha256sum readings.ndjson` reproduces it without Seshatlas.
    The same data gives the same checksum from SQLite, PostgreSQL and a dump; that is what verify compares.
@@ -92,8 +93,9 @@ target holds the same data by reading it again.
    record).
 14. **Verify**: for every copied table the row count and the checksum read from the source and again **from the target**,
    never from memory, and each database's own `SELECT count(*)` of the table (the target always, the source when it is a
-   database; a dump has its manifest, which `importDump` compares): a reader defect that drops rows the same way for the copy
-   and for both reads would give equal digests, so the table fails when a count differs from what its read returned (review
+   database; a dump source is not counted, and the manifest `importDump` compares guards the files between export and import,
+   not a reader defect at export: see "Not caught"): a reader defect that drops rows the same way for the copy and for both
+   reads would give equal digests, so the table fails when a count differs from what its read returned (review
    R-dbtool S1). An empty list of tables is refused, not ok. The target's schema lines; its own checks (`integrityCheck`: SQLite integrity and foreign keys);
    every identity sequence at or above its column's largest value (PostgreSQL: the sequence read as itself, `last_value` and
    `is_called`, which needs SELECT on it; a role without it fails as "cannot read the sequence (SQLSTATE 42501)", and
@@ -155,6 +157,12 @@ target holds the same data by reading it again.
     `fitness` cannot predict it (compression decides), the copy stops at the load naming the table, with no value, and a restart finishes once the
     source is shorter. The app cannot write one (a tag stops at 64 characters), a hand-edited database could. A warning, not a refusal, on a value over
     2704 bytes in a primary key or unique index would be the only possible check.
+  - **A reader defect at export is not caught by the `--via` path.** `exportDump` writes each table's `rows` and `checksum` from the reader it just ran and
+    counts nothing itself, so a reader that drops rows (the review's mutation M1) gives a short dump that agrees with its own manifest, and `importDump` verifies it
+    green (the target is counted, against the same short dump). `copy` and `verify` are covered by decision 14. A `SELECT count(*)` per table in `exportDump`, compared
+    with the digest's rows before the file is closed, would close it (a live source would then fail the export loudly instead of dumping a table that changed
+    under it); not built, because the review asked for the count in verify only. Until then a caller that has the source database at hand runs `verify` against it
+    after the import.
   - **A live source** is read with one statement per batch and no snapshot: a row that changes during the copy shows up as a verify mismatch (verify
     reads the source again), a child whose parent arrived late as a foreign-key `LOAD` error or in `foreign_key_check`; writes after the verify are lost
     unless the server is stopped first, which is the CLI's step.

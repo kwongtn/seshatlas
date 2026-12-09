@@ -118,8 +118,8 @@ was red on the code before it and green after; nothing outside `apps/server/src/
 
 Evidence (SQLite and PostgreSQL 19 on the shared server, 2026-12-10):
 - Red first, on the code before each fix: B1 3 of 18 in `copy.test.ts` (a finished copy emptied; "restart it" for a finished copy run with other options; a
-  restart that emptied a table somebody wrote into), then 4 of 26 SQLite and 2 of 18 PostgreSQL once the import and the PostgreSQL pair existed; S1 4 of 25
-  SQLite (the count, the NULL key, the nullable key column) and the PostgreSQL pair; N3 1 PostgreSQL test (the correct `setval(max + 1, false)` was reported);
+  restart that emptied a table somebody wrote into), then 4 of 26 SQLite and 2 of 18 PostgreSQL once the import and the two PostgreSQL tests existed; S1 4 of 25
+  SQLite (the count, the NULL key, the nullable key column) and the one PostgreSQL test (source and target); N3 1 PostgreSQL test (the correct `setval(max + 1, false)` was reported);
   N4, N7, N8, N12 6 of 49.
 - Mutation M1 of the review, put into `source.ts` as written (first page only): `report.ok` is now false, with "source: the table holds 5 rows but the read
   returned 2" (the tests use `firstPageOnly(db)` for the same effect without touching the source). The N3 catch removed: its privilege half fails with the driver's
@@ -156,6 +156,9 @@ files takes under 1.5 s. No artificial load was generated.
 - `--restart` empties every table named in the target's progress table, but only of an **unfinished** run, and only while each of them holds exactly the rows the run counted (`NOT_EMPTY` names the table otherwise, nothing is deleted); say so before asking for it. A **finished** copy is never emptied by the library, with `--restart` or with other options or another tool version (`NOT_EMPTY`, no word about restarting, no value): to copy again the person empties the database by hand, and the CLI should say that in those words; the same run again only verifies (`--resume` or no flag). A `LOAD` error names kind, SQLSTATE, table and columns, never a value; the finished batches stay, so `--resume` after the cause is fixed on the target, `--restart` after the source was changed.
 - Lock for the whole run (review N6): the library does not stop two runs into one target at once (primary keys make the loser fail loudly with a unique violation, and nothing is duplicated, but a person may then `--restart` while the winner still runs). A session advisory lock on a PostgreSQL target, a lock file next to a SQLite target.
 - Validate `--batch` as a positive integer before calling (the library throws a `RangeError`, a programming error, not a `DbToolError`). `db verify` must pass a non-empty `tables` (an empty list is a `RangeError`) and `sourceDb` when the source is a database: without it the source is not counted by its own `SELECT count(*)`.
+- `--via` and the source: `exportDump` counts nothing itself (its manifest rows come from the reader it ran), so a dump made through a defective reader agrees with its
+  own manifest and imports green. When the CLI runs export and import in one process (`migrate --via`), also call `verify(dbSource(source), target, { tables:
+  copyOrder(opts), sourceDb: source })` after the import; a dump carried to another machine has no such check until `exportDump` counts (ADR-0145 "Not caught").
 - A PostgreSQL target role needs SELECT on the identity sequences (verify reads `last_value` and `is_called`; without it the report says "cannot read the sequence (SQLSTATE 42501)"); the owner has it.
 - `preflight` does not predict a text too large for a PostgreSQL index (SQLSTATE 54000, about 2.7 KB when it does not compress); the app cannot write one (tags stop at 64 characters), a hand-edited database could.
 - `reindex(target)` must be the search track's rebuild (FTS5 or the PostgreSQL search tables); `sampleCheck(source, target)` is where the app-level sampled round trips go (interface only).
@@ -176,4 +179,7 @@ ran it). Limits the review found that the library does not catch, kept as short 
   by hand without its constraints passes every check (N5).
 - Two runs into one target at once: a loud unique violation, no silent duplicate; the CLI must lock (N6).
 - An incompressible text over about 2704 bytes in an indexed column stops a PostgreSQL copy with SQLSTATE 54000; `fitness` cannot predict it (N9).
+- A reader defect at export: `exportDump` takes `rows` and `checksum` from the reader it just ran, so a reader that drops rows gives a short dump that agrees with its
+  manifest and imports green; the review's S1 asked for the count in `verify` only, and I found this while checking the work (a `SELECT count(*)` per table in
+  `exportDump` would close it; the coordinator's call).
 - A live, changing source and a SQLite source that `openSqliteDb` migrates on open (N10, N11; the open points above).
