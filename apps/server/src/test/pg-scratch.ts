@@ -49,7 +49,8 @@ export function prefixFromEnv(env: Record<string, string | undefined> = process.
  * `relation "readings_fts" does not exist` and hides every other failure. Everything that SEARCHES (MATCH, bm25) still
  * fails: that is M11.2's work, counted in docs/handoffs/m11-pg-triage.md. IF NOT EXISTS: a migration that creates the
  * real tables makes this a no-op, then delete it. SESHATLAS_TEST_PG_NO_STAND_IN=1 leaves it out (to see the product as is).
- * SESHATLAS_TEST_PG_TEMPLATE_SQL=<file> runs one more SQL file in the template (pg-probe-shims.sql: the probe of the triage).
+ * SESHATLAS_TEST_PG_TEMPLATE_SQL=<file> runs one more SQL file in the template (the triage's probe ran SQLite's json_extract, json_each
+ * and instr as PostgreSQL functions this way, until M11.2 ported them).
  */
 const SEARCH_STAND_IN = [
   'CREATE TABLE IF NOT EXISTS readings_fts (rowid bigint PRIMARY KEY, question text, context_notes text, tags text, cards text, interpretations text, entities text)',
