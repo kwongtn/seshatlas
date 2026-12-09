@@ -1,5 +1,5 @@
 // The PostgreSQL half of the boot (ADR-0148). In order: wait until the server answers; take the one-server lock (the
-// server only); the guards that need the database; migrate; check that the runtime login may read the tables; open the
+// server only); the guards that need the database ((f) and (a)); migrate; check that the runtime login may read the tables; open the
 // pool; write the storage marker (the server only). It talks to
 // PostgreSQL through `pg` and refuses with errors that are safe to print: a SQLSTATE or socket code and a fixed hint,
 // never the server's message (it can quote a value), the SQL or the connection string.
@@ -20,6 +20,7 @@ import { openPgDb } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
 import {
   assertNoUnmigratedSqlite,
+  assertPostgresNotReplaced,
   MARKER_FILE,
   StorageGuardError,
   type StorageOptions,
@@ -369,6 +370,8 @@ export class ServerLock {
 export interface Inspection {
   /** No `users` table, or no row in it: nobody has used this database yet. */
   empty: boolean;
+  /** No `users` table at all: never migrated, or made again. A migrated database that nobody has set up has the table and no row. */
+  noUsersTable: boolean;
   /** The code has migrations the journal lacks, or the login may not read the journal (then `migratePg` says why). */
   pending: boolean;
   /**
@@ -418,6 +421,7 @@ export async function inspect(login: pg.ClientConfig): Promise<Inspection> {
     );
     return {
       empty: users === 'absent' || (users !== 'denied' && users.length === 0),
+      noUsersTable: users === 'absent',
       pending:
         typeof last === 'string' ||
         last.length === 0 ||
@@ -521,7 +525,9 @@ export async function openPostgres(
             );
         }
         const seen = await inspect(migrator);
-        assertNoUnmigratedSqlite(paths.db, seen.empty); // before anything is written to the database
+        // both guards run before anything is written to the database, and (f) first: its advice (restore) is the safer one
+        assertPostgresNotReplaced(paths.data, seen.noUsersTable);
+        assertNoUnmigratedSqlite(paths.db, seen.empty);
         if (seen.pending) {
           // seshatctl would migrate the schema under a running server of an older build: that one is stopped first
           if (!o.server && seen.serverRunning)

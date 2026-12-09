@@ -29,6 +29,7 @@ import {
   readMarker,
   StorageGuardError,
   StorageUnavailableError,
+  writeMarker,
 } from './storage-guards.js';
 
 /** A SQLSTATE comes from the server as a `pg.DatabaseError`; a socket or TLS code, or no code, is a plain Error, as `pg` raises it. */
@@ -744,6 +745,7 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(await holders(d)).toEqual([holder]); // the server's lock, never touched: looking took nothing
     await server.close();
 
+    rmSync(join(dir, MARKER_FILE)); // the server marked this folder; the control below is a new diary, as guard (f) lets it be
     const empty = await database(); // no server on it: seshatctl may migrate
     const cli = await openPostgres(empty, paths(), log);
     await cli.close();
@@ -836,6 +838,38 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     await first.close();
     const third = await openPostgres(d, paths(), log, { server: true });
     await third.close();
+  });
+
+  it("guard (f): a folder marked as PostgreSQL's does not start on a database without tables, and writes nothing there", async () => {
+    const d = await database(); // no tables: dropped and made again, or another database
+    writeMarker(dir);
+    const { log } = capture();
+    const refused = await openPostgres(d, paths(), log, { server: true }).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageGuardError);
+    expect(refused.message).toContain(`delete ${join(dir, MARKER_FILE)}`);
+    const seshatctl = await openPostgres(d, paths(), log).catch((e) => e);
+    expect(seshatctl).toBeInstanceOf(StorageGuardError); // seshatctl is refused as well
+    const rows = await ask(
+      d.database,
+      `SELECT to_regclass('drizzle.__drizzle_migrations') AS journal, to_regclass('public.users') AS users`,
+    );
+    expect(rows[0]).toEqual({ journal: null, users: null }); // before anything was written
+    expect(readMarker(dir)).toBe('postgres'); // and the marker is as it was
+    expect(await holders(d)).toEqual([]); // the lock of the refused start went back
+    // the way out the message names: delete the file, and the empty database is a new diary
+    rmSync(join(dir, MARKER_FILE));
+    const fresh = await openPostgres(d, paths(), log, { server: true });
+    await fresh.close();
+    expect(readMarker(dir)).toBe('postgres');
+  });
+
+  it("guard (f): a migrated database that nobody has set up yet still starts in a folder marked as PostgreSQL's", async () => {
+    const d = await migrated(); // the users table is there, with no row in it: the state until POST /api/setup
+    writeMarker(dir);
+    const { log } = capture();
+    const db = await openPostgres(d, paths(), log, { server: true });
+    await db.ping();
+    await db.close();
   });
 
   it('guard (a): refuses an empty database next to a SQLite journal, and leaves the database as it was', async () => {

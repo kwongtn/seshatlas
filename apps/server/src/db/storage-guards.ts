@@ -63,6 +63,20 @@ export function assertNotLeftOnPostgres(dataDir: string): void {
     );
 }
 
+/**
+ * Guard (f): the folder says PostgreSQL (the marker), and the database has no `users` table at all: it was dropped and made
+ * again, or the URL names another database. Starting would migrate a new, empty diary there, and the old one would look lost.
+ * It is not the first start of a folder (no marker yet), and not a migrated database that nobody has set up: the marker is
+ * written at the first start, long before the first account (POST /api/setup), so that database has its tables and no row.
+ */
+export function assertPostgresNotReplaced(dataDir: string, noUsersTable: boolean): void {
+  if (!noUsersTable || readMarker(dataDir) !== 'postgres') return;
+  const file = join(dataDir, MARKER_FILE);
+  throw new StorageGuardError(
+    `This data folder was last used with PostgreSQL (the file ${file} says so), but the PostgreSQL database that SESHATLAS_DATABASE_URL names has no tables: it was dropped and made again, or the URL names another database. Seshatlas will not start an empty diary there: fix the URL or restore the database, or, if this empty database is meant, delete ${file} and start again.`,
+  );
+}
+
 /** True when `db.sqlite` exists and is not empty: any journal that was ever opened has tables in it. */
 export function sqliteHoldsData(file: string): boolean {
   try {

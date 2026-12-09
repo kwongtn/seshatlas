@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   assertNotLeftOnPostgres,
   assertNoUnmigratedSqlite,
+  assertPostgresNotReplaced,
   MARKER_FILE,
   readMarker,
   StorageGuardError,
@@ -62,6 +63,30 @@ describe('guard (b): no URL, but the folder was last used with PostgreSQL', () =
     expect(text).toContain('SESHATLAS_DATABASE_URL');
     // the way out when the folder never held a diary on PostgreSQL (a stray URL, a start that failed after the marker)
     expect(text).toContain(`delete ${join(dir, MARKER_FILE)}`);
+  });
+});
+
+describe("guard (f): a folder that is PostgreSQL's, and a database without tables", () => {
+  it('refuses a marked folder when there is no users table, naming the marker file, the way out and no value', () => {
+    writeMarker(dir);
+    const e = (() => {
+      try {
+        assertPostgresNotReplaced(dir, true);
+      } catch (x) {
+        return x;
+      }
+    })();
+    expect(e).toBeInstanceOf(StorageGuardError);
+    const text = (e as Error).message;
+    expect(text).toContain('has no tables');
+    expect(text).toContain(`delete ${join(dir, MARKER_FILE)}`);
+    expect(text).toContain('SESHATLAS_DATABASE_URL');
+  });
+
+  it('lets the first start of a folder, and a migrated database nobody has set up yet, through', () => {
+    expect(() => assertPostgresNotReplaced(dir, true)).not.toThrow(); // no marker: nothing was ever there
+    writeMarker(dir);
+    expect(() => assertPostgresNotReplaced(dir, false)).not.toThrow(); // the table is there (no row in it is fine)
   });
 });
 

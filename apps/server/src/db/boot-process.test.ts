@@ -289,6 +289,46 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     expect(existsSync(join(dir, MARKER_FILE))).toBe(false);
   }, 90_000);
 
+  it("guard (f): a folder marked as PostgreSQL's and a database without tables is exit 78 that names the file to delete", async () => {
+    folder();
+    writeMarker(dir);
+    const name = await cluster.create(); // empty: made again, or another database
+    const server = start(against(name));
+    expect((await server.exited).code, server.stderr).toBe(78);
+    expect(server.stderr).toContain(`delete ${join(dir, MARKER_FILE)}`);
+    expect(server.has(/^listening$/)).toBe(0);
+    const [seen] = await cluster.ask(
+      name,
+      `SELECT to_regclass('drizzle.__drizzle_migrations') AS journal, to_regclass('public.users') AS users`,
+    );
+    expect(seen).toEqual({ journal: null, users: null }); // nothing was written to it
+    expect(readFileSync(join(dir, MARKER_FILE), 'utf8')).toBe('postgres\n');
+    const refused = await seshatctl(dir, against(name));
+    expect(refused.code).toBe(1);
+    expect(refused.stderr).toMatch(
+      /^StorageGuardError: .*has no tables.*delete .*\.storage-backend/s,
+    );
+    // the way out the message names
+    rmSync(join(dir, MARKER_FILE));
+    const again = start(against(name));
+    expect((await again.get('/readyz')).status).toBe(200);
+    expect(readFileSync(join(dir, MARKER_FILE), 'utf8')).toBe('postgres\n');
+  }, 120_000);
+
+  it('guard (f) does not fire on a restart before the first account: the marker is written at the first start, the account only at setup', async () => {
+    folder();
+    const name = await cluster.create();
+    const first = start(against(name));
+    expect((await first.get('/readyz')).status).toBe(200);
+    expect(readFileSync(join(dir, MARKER_FILE), 'utf8')).toBe('postgres\n');
+    expect(await first.stop()).toEqual({ code: 0, signal: null });
+    const [users] = await cluster.ask(name, 'SELECT count(*)::int AS n FROM users');
+    expect(users).toEqual({ n: 0 }); // nobody has set up: the table is there, with no row in it
+    const second = start(against(name));
+    expect((await second.get('/readyz')).status, second.stderr).toBe(200);
+    expect(second.has(/^applied the PostgreSQL migrations$/)).toBe(0);
+  }, 120_000);
+
   it('seshatctl opens the database beside a running server without taking its lock, and writes no marker', async () => {
     folder();
     const name = await cluster.create();
