@@ -13,7 +13,9 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
 2. **The order on PostgreSQL.** Every refusal is a named check with a plain message that holds no value.
    1. Wait until the server answers (guard d): an outage is retried every 2 s for 60 s with one log line per attempt (the SQLSTATE
       or socket code, nothing else); a refusal that waiting cannot mend (wrong login, no such database, TLS) fails at once.
-      Then exit 1 with "PostgreSQL at host:port did not answer within 60 s".
+      Then exit 1 with "PostgreSQL at host:port did not answer within 60 s". The same window covers the steps below: a server that
+      goes away, or has no connection to give (53300), between two of them is waited for too, and the start begins again from the
+      probe after the lock of the failed try was given back. Only a refusal waiting cannot mend, or an error of ours, ends it.
    2. The server only: take the one-server lock (guard c). Refused with exit 78: "Another Seshatlas server is already running on
       this PostgreSQL database". seshatctl takes no lock, so it may run beside a server.
    3. Read the state with the migration login (`SESHATLAS_DATABASE_MIGRATE_URL`, else the main one): `empty` is no `users` table
@@ -45,9 +47,11 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
    - another server holds it, or the retry fails for a reason waiting cannot mend: `onLockLost` runs once (main.ts logs it and shuts
      down with exit 1). A second server could have started in the gap; it is the one that keeps the database.
    One loop at a time; `release()` sets its flag before it ends the connection, so a deliberate close never starts a retry; the
-   timer is unref'd. The window in which no lock is held is the retry interval plus the outage. Proved by
-   `db/boot-pg.test.ts` (the backend terminated from another session, and the lock taken by a thief in the gap) and by
-   `db/boot-process.test.ts` (the same on a real server process, and a stopped container).
+   timer is unref'd. The window in which no lock is held is the retry interval plus the outage. Proved with fakes by
+   `db/boot-pg.test.ts` (every branch of the loop), and on a real PostgreSQL by `db/boot-pg-lock.test.ts` (the backend ended from
+   another session, and the lock taken by a thief in the gap) and by `db/boot-process.test.ts` (the same on a real server process,
+   and a stopped container). Ending a backend and stopping PostgreSQL are destructive: those cases run only in a container of their
+   own (`SESHATLAS_TEST_OUTAGE_CONTAINER`) and are skipped in the `server-pg` project.
 5. **A database that goes away while the server runs.** One error boundary, `toProblem` in `http/dispatch.ts`: a `DbError` of kind
    `busy` or `unavailable` becomes HTTP 503 with `Retry-After` (1 s for contention, 5 s for an outage) and the problem
    `SERVICE_UNAVAILABLE` with the finding `STORAGE_UNAVAILABLE`. A `DbError` of kind `misuse`, a constraint nobody caught and an
