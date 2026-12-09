@@ -1,5 +1,5 @@
 // Mirror export (SPEC §14.3, ADR-0009): the whole database as plain files. Everything is read
-// synchronously (one consistent view), rendered in memory, written to a sibling temp directory and
+// in one transaction (one consistent view), rendered in memory, written to a sibling temp directory and
 // swapped in, so readers never see half a mirror. Same database -> byte-identical files, except
 // index.yaml's exported_at.
 import { cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -429,8 +429,21 @@ export async function entityDocs(
  * mirror). On an instance with exactly one account the rows that belong to no account (a backup's audit line, a purge
  * tombstone written before accounts existed) are the instance's and stay in that one person's mirror, as they always were;
  * with more accounts they are in nobody's.
+ *
+ * The whole render is one transaction, so every file is made from one state of the database (a version saved or a reading purged
+ * meanwhile is in all of the mirror or in none of it; the importer refuses a mirror that mixes the two). The body reads and computes:
+ * no file is read or written in it, `copyAttachment` only fills a map, and every copy and write happens after the commit. Other requests
+ * wait for the render, as they did when it was one synchronous stretch.
  */
-export async function renderMirror(
+export function renderMirror(
+  app: AppContext,
+  forUser: string | null,
+  exportedAt: string,
+): Promise<Rendered> {
+  return app.db.tx(() => readMirror(app, forUser, exportedAt));
+}
+
+async function readMirror(
   app: AppContext,
   forUser: string | null,
   exportedAt: string,

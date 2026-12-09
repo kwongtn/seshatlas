@@ -1,0 +1,172 @@
+// M11 parallel claims in mirror/: since the async conversion another request can run between two statements of the render, so a
+// mirror was no longer one state of the database: a version saved between the cases and their versions, or a reading purged between the
+// journal and the tombstones, gave files that the importer refuses (H-H5-06). `renderMirror` now reads in one transaction. The window
+// needs a hook: it runs a request just before one statement of the render. Every hook asserts that it fired.
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { type CaseView, type ReadingDetail, shortId } from '@seshatlas/core';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Db } from '../db/exec.js';
+import { readings, rectificationCaseRevisions, tombstones } from '../db/schema.js';
+import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { fromYaml } from './format.js';
+import { importMirror } from './import.js';
+
+const servers: TestServer[] = [];
+afterAll(async () => {
+  while (servers.length) await servers.pop()?.close();
+});
+
+/**
+ * Runs `during` once, just before the first `rows` statement that `match` selects. The render ran as one root statement after the
+ * other: `during` is awaited there, so a request commits exactly between two statements of it, as it could on PostgreSQL. In a
+ * transaction (the render now) every statement runs in the transaction's async context: a request awaited or started there would
+ * join the transaction or die with it. So there it is only recorded, and `later()` runs it once the render has resolved: the write
+ * then comes after the render, which is a serial order.
+ */
+function holdRows(db: Db, match: (sql: string) => boolean, during: () => Promise<unknown>) {
+  const root = db as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
+  const real = { rows: root.rows, tx: root.tx };
+  let open = 0;
+  let fired = false;
+  let deferred = false;
+  root.tx = async (fn) => {
+    open++;
+    try {
+      return await real.tx?.call(root, fn);
+    } finally {
+      open--;
+    }
+  };
+  root.rows = async (q) => {
+    if (!fired && match((q as { toSQL(): { sql: string } }).toSQL().sql)) {
+      fired = true;
+      if (open > 0) deferred = true;
+      else await during();
+    }
+    return await real.rows?.call(root, q);
+  };
+  return {
+    fired: () => fired,
+    /** True when `during` has run, before the render ended (old code) or by `later()` (new code). */
+    later: async () => {
+      if (deferred) await during();
+    },
+    release: () => {
+      // own properties shadow the methods of the prototype: removing them puts the real ones back
+      delete root.rows;
+      delete root.tx;
+    },
+  };
+}
+
+/** Every text file of a mirror directory, path -> text. */
+async function filesOf(root: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const e of (await readdir(root, { recursive: true, withFileTypes: true })).filter((d) =>
+    d.isFile(),
+  )) {
+    const path = join(e.parentPath, e.name);
+    out.set(path.slice(root.length + 1), await readFile(path, 'utf8'));
+  }
+  return out;
+}
+
+describe('the mirror is rendered from one state of the database (H-H5-06)', () => {
+  let a: TestServer;
+  let c: TestClient;
+  beforeAll(async () => {
+    a = await testServer();
+    servers.push(a);
+    c = a.client;
+    await c.setup('Ada');
+  }, 60_000);
+
+  const db = () => a.ctx.db;
+  const exportRoute = () => c.post('/api/mirror/export', {});
+  /** Imports the mirror the export route wrote into an empty database (a refused file is the failure this file is about). */
+  async function importedAlone() {
+    const b = await testServer();
+    servers.push(b);
+    return await importMirror(b.ctx, a.ctx.paths.mirror);
+  }
+
+  it('E-4: a version saved between the cases and their versions is not in the mirror, and the mirror imports', async () => {
+    const { id } = await c.ok<CaseView>(
+      c.post('/api/rectify/cases', { title: 'Saved while rendered' }),
+      201,
+    );
+    const save = () => c.post(`/api/rectify/cases/${id}/revisions`, {});
+    await c.ok(save(), 201);
+    const saved = async () =>
+      (
+        await db().rows(
+          db()
+            .select({ revision: rectificationCaseRevisions.revision })
+            .from(rectificationCaseRevisions)
+            .where(eq(rectificationCaseRevisions.case_id, id)),
+        )
+      ).length;
+    expect(await saved()).toBe(1);
+
+    const hold = holdRows(db(), (sql) => sql.includes('from "rectification_case_revisions"'), save);
+    try {
+      await c.ok(exportRoute());
+    } finally {
+      hold.release();
+    }
+    expect(hold.fired()).toBe(true);
+    await hold.later();
+    expect(await saved()).toBe(2); // the hooked save did commit: after the render (or inside the window, on the old code)
+
+    const files = await filesOf(a.ctx.paths.mirror);
+    const caseFile = [...files].find(
+      ([path]) => path.startsWith('cases/') && path.includes(shortId(id)),
+    );
+    expect(caseFile?.[1]).toContain('revision: 1\n');
+    expect((caseFile?.[1].match(/<!-- version /g) ?? []).length).toBe(1);
+    expect((await importedAlone()).warnings).toEqual([]);
+  });
+
+  it('E-4: a reading purged between the journal and the tombstones is in the mirror without a tombstone, and the mirror imports', async () => {
+    const made = await c.ok<ReadingDetail>(
+      c.post('/api/readings', threeCard({ question: 'Purged while rendered' })),
+      201,
+    );
+    const rid = made.reading.id;
+    await c.ok(c.delete(`/api/readings/${rid}`));
+    const purge = () => c.post(`/api/readings/${rid}/purge`, { confirm: shortId(rid) });
+    const stones = async () =>
+      (
+        await db().rows(
+          db().select({ id: tombstones.id }).from(tombstones).where(eq(tombstones.record_id, rid)),
+        )
+      ).length;
+    const rows = async () =>
+      (await db().rows(db().select({ id: readings.id }).from(readings).where(eq(readings.id, rid))))
+        .length;
+    expect([await rows(), await stones()]).toEqual([1, 0]);
+
+    const hold = holdRows(db(), (sql) => sql.includes('from "tombstones"'), purge);
+    try {
+      await c.ok(exportRoute());
+    } finally {
+      hold.release();
+    }
+    expect(hold.fired()).toBe(true);
+    await hold.later();
+    expect([await rows(), await stones()]).toEqual([0, 1]); // the hooked purge did commit
+
+    // the state before the purge: the reading file is in the trash folder and index.yaml lists it as trashed, not as a tombstone
+    const files = await filesOf(a.ctx.paths.mirror);
+    expect([...files.keys()].filter((p) => p.startsWith('trash/'))).toHaveLength(1);
+    const index = fromYaml(files.get('index.yaml') ?? '', 'index.yaml') as {
+      trashed: { id: string }[];
+      tombstones: { record_id: string }[];
+    };
+    expect(index.trashed.map((t) => t.id)).toEqual([rid]);
+    expect(index.tombstones.map((t) => t.record_id)).not.toContain(rid);
+    expect((await importedAlone()).readings).toBe(1);
+  });
+});
