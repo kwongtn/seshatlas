@@ -23,6 +23,7 @@ import type { z } from 'zod';
 import { decryptField, encryptField, FieldDecryptError } from '../auth/field-crypto.js';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/exec.js';
+import { jsonAt } from '../db/fragments.js';
 import {
   entities,
   entityAliases,
@@ -308,7 +309,7 @@ export async function readingIdsOf(db: Exec, entityId: string): Promise<string[]
   return (
     await db.rawRows<{ id: string }>(
       sql`SELECT r.id AS id FROM readings r WHERE r.querent_key = ${entityId}
-          OR json_extract(r.reader, '$.id') = ${entityId}
+          OR ${jsonAt(sql`r.reader`, 'id')} = ${entityId}
           OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId})`,
     )
   ).map((r) => r.id);
@@ -613,6 +614,7 @@ export async function readingCounts(
     ids.map((id) => sql`${id}`),
     sql`, `,
   );
+  const readerId = jsonAt(sql`r.reader`, 'id');
   // scope: by ids of entities the caller owns
   return new Map(
     (
@@ -620,8 +622,8 @@ export async function readingCounts(
         sql`SELECT entity_id AS id, count(DISTINCT reading_id) AS n FROM (
               SELECT r.querent_key AS entity_id, r.id AS reading_id FROM readings r
                 WHERE r.deleted_at IS NULL AND r.querent_key IN (${list})
-              UNION ALL SELECT json_extract(r.reader, '$.id'), r.id FROM readings r
-                WHERE r.deleted_at IS NULL AND json_extract(r.reader, '$.id') IN (${list})
+              UNION ALL SELECT ${readerId}, r.id FROM readings r
+                WHERE r.deleted_at IS NULL AND ${readerId} IN (${list})
               UNION ALL SELECT m.entity_id, m.reading_id FROM ${readingMentions} m
                 JOIN ${readings} r ON r.id = m.reading_id
                 WHERE r.deleted_at IS NULL AND m.entity_id IN (${list})

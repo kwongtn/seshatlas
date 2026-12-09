@@ -2,11 +2,12 @@
 // do not exist for it; free text is redacted field by field, never by walking ids.
 import type { Redactor } from '@seshatlas/core';
 import { type SQL, sql } from 'drizzle-orm';
+import { jsonAt } from '../db/fragments.js';
 
 /** On `r` = readings: the reading names none of `ids` as querent, reader or mention. */
 export function hiddenSql(ids: readonly string[]): SQL | undefined {
   if (!ids.length) return undefined;
-  return sql`NOT (r.querent_key IN ${ids} OR coalesce(json_extract(r.reader, '$.id'), '') IN ${ids}
+  return sql`NOT (r.querent_key IN ${ids} OR coalesce(${jsonAt(sql`r.reader`, 'id')}, '') IN ${ids}
     OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id IN ${ids}))`;
 }
 

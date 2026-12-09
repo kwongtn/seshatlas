@@ -27,6 +27,11 @@
       "reason": "The FTS5 search adapter (ADR-0008): MATCH, bm25, rowid and the LIKE fallback for 1-2 character tokens. M11 adds a Postgres twin behind the same functions."
     },
     {
+      "file": "apps/server/src/db/fragments.ts",
+      "patterns": ["json-fn", "string-fn"],
+      "reason": "The portable SQL fragments (M11.2): the one place that writes SQLite's json_extract, json_each and instr beside their PostgreSQL spellings, so no call site writes either. db/fragments.test.ts runs every fragment on both backends."
+    },
+    {
       "file": "apps/server/src/dbtool/backend.ts",
       "patterns": ["fts-table", "sqlite-internal"],
       "reason": "The dump and copy tool reads the LIVE catalog to check a database against the schema hash (sqlite_master for the table list and to skip FTS5 virtual tables and their shadow tables, which are derived data) and sqlite_sequence for the identity check. Its PostgreSQL twin is information_schema and pg_sequence_last_value in the same file (ADR-0145)."
@@ -113,12 +118,6 @@
     },
     {
       "file": "apps/server/src/entities/store.ts",
-      "pattern": "json-fn",
-      "max": 3,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
-    },
-    {
-      "file": "apps/server/src/entities/store.ts",
       "pattern": "rowid",
       "max": 2,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
@@ -127,12 +126,6 @@
       "file": "apps/server/src/jobs/run.ts",
       "pattern": "json-fn",
       "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
-    },
-    {
-      "file": "apps/server/src/llm/bundle.ts",
-      "pattern": "json-fn",
-      "max": 2,
       "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
     },
     {
@@ -166,12 +159,6 @@
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/mcp/visibility.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
-    },
-    {
       "file": "apps/server/src/oauth/clients.ts",
       "pattern": "json-fn",
       "max": 1,
@@ -182,12 +169,6 @@
       "pattern": "fts-table",
       "max": 1,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/readings/list.ts",
-      "pattern": "json-fn",
-      "max": 1,
-      "reason": "JSON column filtered with SQLite json_extract/json_each. Replace with a join table (reading_mentions already exists) or a dialect helper at the data-access seam (m11 doc section 5.3)."
     },
     {
       "file": "apps/server/src/readings/list.ts",

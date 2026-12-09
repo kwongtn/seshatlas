@@ -46,6 +46,7 @@ import {
 } from '../context/charts.js';
 import { ensureSnapshots, providerOptions } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
+import { jsonArrayHas, jsonAt } from '../db/fragments.js';
 import { attachments, entities, followups, interpretations } from '../db/schema.js';
 import { entityRow, exportAllowed, redactableEntities } from '../entities/store.js';
 import { meaningFor } from '../packs/meaning.js';
@@ -139,8 +140,7 @@ function relatedFilterSql(r: Reading) {
     parts.push(
       sql`EXISTS (SELECT 1 FROM reading_tags t WHERE t.reading_id = r.id AND t.name IN ${r.tags})`,
     );
-  for (const m of r.mentions)
-    parts.push(sql`EXISTS (SELECT 1 FROM json_each(r.mentions) j WHERE j.value = ${m})`);
+  for (const m of r.mentions) parts.push(jsonArrayHas(sql`r.mentions`, m));
   return parts.length ? sql`(${sql.join(parts, sql` OR `)})` : undefined;
 }
 
@@ -161,7 +161,7 @@ async function blockedEntities(app: AppContext, userId: string): Promise<string[
 /** On `r` = readings: the reading names none of `ids` as querent, reader or mention. */
 function namesNone(ids: readonly string[]) {
   if (!ids.length) return undefined;
-  return sql`NOT (r.querent_key IN ${ids} OR coalesce(json_extract(r.reader, '$.id'), '') IN ${ids}
+  return sql`NOT (r.querent_key IN ${ids} OR coalesce(${jsonAt(sql`r.reader`, 'id')}, '') IN ${ids}
     OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id IN ${ids}))`;
 }
 

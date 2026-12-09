@@ -14,6 +14,7 @@ import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
+import { jsonAt } from '../db/fragments.js';
 import { readings } from '../db/schema.js';
 import { matchingRowids, type SnippetView, snippet } from '../search/fts.js';
 import { castSearchText } from './method-context.js';
@@ -61,7 +62,7 @@ const many = <T>(v: T[] | undefined) => (v?.length ? v : undefined);
 
 /** On `r` = readings: the entity is the querent, the reader or mentioned. */
 export const involves = (entityId: string): SQL =>
-  sql`(r.querent_key = ${entityId} OR json_extract(r.reader, '$.id') = ${entityId} OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId}))`;
+  sql`(r.querent_key = ${entityId} OR ${jsonAt(sql`r.reader`, 'id')} = ${entityId} OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId}))`;
 
 /**
  * WHERE conditions for a filter, on `r` = readings. Usable by lists, history bundles and stats.
