@@ -53,7 +53,13 @@ before/after comparison on a quiet machine, not on these three runs.
 ## Tracks (agents) and handoff files
 
 ADR numbers reserved: 0138 architecture (facade, table switch, transactions), 0139 PG schema generator, 0140 search fold and PG
-search contract, 0141 async-misuse guard, 0142 PG tooling, 0143 PG migration runner.
+search contract, 0141 async-misuse guard, 0142 PG tooling, 0143 PG migration runner, 0144 db-access guard, 0145 dump format,
+0146 backend switch.
+
+Model policy for every agent (owner, 2026-12-09, after the usage limit was hit once): Sonnet plus the `advisor` tool by default,
+Opus or Fable only for difficult work (design, concurrency or security-sensitive code, independent review), Haiku for
+collection; after a limit, resume a few agents at a time. Guards in `pnpm check` and their handoffs: `m11-async-guard.md`,
+`m11-guards.md`, `m11-db-access-guard.md`.
 
 | Track | What | State | Commits and files |
 |---|---|---|---|
@@ -62,12 +68,15 @@ search contract, 0141 async-misuse guard, 0142 PG tooling, 0143 PG migration run
 | E | search fold (`foldForSearch`) and the PG search contract | done | 311b750, 73f2520, d95390e, 1e7bb78, 70c01fa; ADR-0140, `m11-search-fold.md`. Differential test against FTS5: 554 documents, 2,739 queries, the fold misses no row FTS5 rightly finds; on PostgreSQL 19 LIKE on the folded doc returns exactly the fold's rows. Call sites of FTS in the server are listed in ADR-0140 decision 12 |
 | B | async `Db` facade, SQLite driver, contract, then the PostgreSQL driver | done | 6b98d4a (facade, SQLite), 4fdd65f (`db/pg.ts`, `openPgDb`); ADR-0138, `m11-contracts.md` (code wins over the document). SQLite overhead under 0.1 microsecond per statement; PostgreSQL about 110 microseconds per statement with or without the facade. Same builder code proved on both backends (81 focused tests on PostgreSQL 19). `openPgDb` neither migrates nor takes the server lock: boot does (tracks I and N). All statements are serialised on PostgreSQL too (one connection busy at a time, today's single-writer behaviour kept on purpose; reads bypassing the gate is a later optimisation); `row()` reads the whole result there, so a query that can match many rows needs `.limit(1)`; raw SQL differs between backends (contract 9.2: untyped parameters, alias case, booleans, LIKE, collation) |
 | D | local PG 19 tooling on kiri (`pnpm pg:*`), compose override | done | b221024, ac05c71, e38290a; ADR-0142, `m11-pg-tooling.md`. Every database is created with the builtin `C.UTF-8` locale (byte order); `pg_trgm` makes trigrams of Chinese there; `pnpm pg:reset` drops every agent's databases; in compose the app connects as a superuser (M11.4 documents restricted roles) |
-| G | the sync-to-async conversion in a scratch clone | codemod run, hand fixes and typecheck in progress | one patch when done |
+| G | the sync-to-async conversion in a scratch clone (branch `m11-async`) | in progress; stopped once by the usage limit, resumed 2026-12-09 09:17 | Stage 1 patch plus `m11-conversion.md`, then the check-then-write audit (Stage 3) |
 | H | database settings in `config.ts` | done | f26d3b0. `Config.database`, `storageSummary()`, log redaction of passwords; older secrets (`sessionSecret`, `setupToken`, `devPassphrase`, `fieldKey`) are still not in `REDACT_PATHS` (M11.4) |
 | I | PG migration runner, lock keys, shipping `drizzle-pg/` | done | 55ad6c1, 5eb0b52; ADR-0143, `m11-pg-migrate.md`. `migratePg(conn)` on one client under `MIGRATE_LOCK_KEY` (distinct from `SERVER_LOCK_KEY`, which will refuse a second server), each migration atomic with its journal row, errors carry tag and SQLSTATE only. For the boot wiring: a least-privilege role cannot run it even when nothing is pending (PostgreSQL 19 checks CREATE before `IF NOT EXISTS`), so boot reads the journal with a SELECT first and runs it only when something is pending; waiting for the lock has no time limit (boot must log and bound it); a newer-than-code database is accepted, as on SQLite |
-| J | `scripts/check-db-access.mjs` (the guard that keeps data access behind the facade) | in progress | |
+| J | `scripts/check-db-access.mjs` (the guard that keeps data access behind the facade) | done; NOT in `pnpm check` yet (it goes there with the conversion patch) | 4bbf793, f1c4bab, 6f85150; ADR-0144, `m11-db-access-guard.md`. Rules D0 to D11, `// db-access-ok:` and `// sqlite-only:` escapes, an `ADAPTERS` list. On the unconverted tree: 1,446 findings in 537 files (D1 1,067, D4 211, D3 77, D6 46, D2 30). The conversion is accepted only at zero, except D6/D7 which are resolved by the facade or a `// sqlite-only:` marker. Cost: see the ADR |
 | K | retarget the portability, user-scope and mutation guards for two schemas and the facade shapes | done | ff1b1e7; `m11-guards.md`. User-scope guard checks `schema`, `schema.sqlite`, `schema.pg`, `backend` imports and throws when no user table is found; mutation proof reports a stale anchor as STALE (never SURVIVED); new gated portability patterns `pg-driver-import` and `ilike`. To do at the rename of `schema.ts`: move the one `schema-default-sql` baseline entry to `schema.sqlite.ts`. To do with the conversion patch: re-anchor the `interpretation-accept` mutation (its anchor ends in `.get()?.i;`). To do once the db-access guard is gated: delete the informational `sync-call` and `sync-transaction` patterns and their test. `db/pg.ts` may need adding to the SQLite-adapter regex if it imports types from `drizzle-orm/sqlite-core` |
-| L | `apps/server/src/dbtool/`: dump format, copy engine, verify (library of `seshatctl db`) | in progress | |
+| L | `apps/server/src/dbtool/`: dump format, copy engine, verify (library of `seshatctl db`) | paused by the usage limit with stages 1 to 3 written and uncommitted (typecheck clean; 18 of 20 focused tests pass, the 2 failures are 20 s timeouts of the all-tables round trip); to be finished by a fresh Sonnet agent from the working tree | ADR-0145 (draft), `apps/server/src/dbtool/**` |
+| N1 | the backend switch: `schema.sqlite.ts` (hand-written) plus a generated switch `schema.ts` plus `db/backend.ts` | taken over by N1b (Sonnet) after the usage limit; holds the schema lock | ADR-0146 when done |
+| P | PostgreSQL 19 facts document | resumed (Sonnet) | `m11-pg19-facts.md` |
+| c3 | collector: raw SQL and SQLite-only code inventory, check-then-write flows | resumed (Sonnet, Haiku groups) | scratchpad note only; its section (h) feeds G's audit |
 
 ## Owner-only items (cannot be done by an agent)
 
