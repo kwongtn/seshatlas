@@ -242,6 +242,8 @@ describe('Exec typing on real chains', () => {
   it('tx takes the options of ADR-0149, and a lock is one of the closed list', () => {
     expectTypeOf<Parameters<Db['tx']>[1]>().toEqualTypeOf<TxOptions | undefined>();
     expectTypeOf<TxOptions['lock']>().toEqualTypeOf<TxLock | readonly TxLock[] | undefined>();
+    // a purge's caller must read whether the log was emptied (a reader can hold it back): a `void` would hide it
+    expectTypeOf<ReturnType<Db['checkpoint']>>().toEqualTypeOf<Promise<boolean>>();
     const options = (d: Db) => {
       void d.tx(async () => 1, { readOnly: true });
       void d.tx(async () => 1, { lock: ['admins', 'setup'] });
