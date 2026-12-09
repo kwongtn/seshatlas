@@ -235,3 +235,59 @@ for (const [what, meanwhile] of [
     const left = await sessionsOf(bea.userId);
     expect(left).toHaveLength(what === 'is disabled' ? 0 : 1); // only Bea's own, rotated by her change
   });
+
+/** Runs `meanwhile` once, right after the next transaction commits and before its caller goes on. */
+function afterNextTx(meanwhile: () => Promise<unknown>) {
+  const fired = { yes: false };
+  const realTx = s.ctx.db.tx.bind(s.ctx.db);
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+    const out = await realTx(fn);
+    fired.yes = true;
+    await meanwhile();
+    return out;
+  });
+  return fired;
+}
+const idOf = async (key: string) =>
+  (await s.ctx.db.rows(s.ctx.db.select().from(users))).find((u) => u.username_key === key)?.id;
+
+it('invite accept: an account disabled as soon as it exists keeps no session from the accept', async () => {
+  const inv = await s.client.ok<{ token: string }>(
+    s.client.post('/api/people/invites', { role: 'member' }),
+    201,
+  );
+  const invitee = await fresh();
+  const fired = afterNextTx(async () =>
+    s.client.ok(s.client.patch(`/api/people/${await idOf('newcomer')}`, { status: 'disabled' })),
+  );
+  const res = await invitee.post('/api/invites/accept', {
+    token: inv.token,
+    username: 'newcomer',
+    display_name: 'Newcomer',
+    passphrase: OTHER,
+  });
+  expect(fired.yes).toBe(true);
+  expect(res.status).toBe(201); // serial order: the accept, then the disable that ends its session
+  const id = (await idOf('newcomer')) as string;
+  await s.client.ok(s.client.patch(`/api/people/${id}`, { status: 'active' }));
+  expect(await sessionsOf(id)).toHaveLength(0);
+  expect(await state(invitee)).toBe('logged_out');
+});
+
+it('reset accept: an account disabled right after the reset commits keeps no session from it', async () => {
+  const cyra = await s.addUser({ name: 'Cyra', passphrase: BEA });
+  const link = await s.client.ok<{ token: string }>(
+    s.client.post(`/api/people/${cyra.userId}/reset-link`, { passphrase: PASSPHRASE }),
+    201,
+  );
+  const holder = await fresh();
+  const fired = afterNextTx(async () =>
+    s.client.ok(s.client.patch(`/api/people/${cyra.userId}`, { status: 'disabled' })),
+  );
+  const res = await holder.post('/api/reset/accept', { token: link.token, passphrase: NEWER });
+  expect(fired.yes).toBe(true);
+  expect(res.status).toBe(200);
+  await s.client.ok(s.client.patch(`/api/people/${cyra.userId}`, { status: 'active' }));
+  expect(await sessionsOf(cyra.userId)).toHaveLength(0);
+  expect(await state(holder)).toBe('logged_out');
+});

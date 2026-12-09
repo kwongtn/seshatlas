@@ -212,10 +212,11 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
       [row.created_by, 'invite.accepted', { invite: row.id, account: id }],
     ] as const)
       await writeAudit(tx, app, { userId, action, targetId: id, details });
+    // In the transaction: a disable that lands after it also ends this session.
+    await endSession(req, tx); // rotate: whatever cookie the browser held dies
+    await startSession(req, id, tx);
   });
   app.throttle.succeed(keys, false);
-  await endSession(req); // rotate: whatever cookie the browser held dies
-  await startSession(req, id);
   app.log.info({ user: id }, 'invitation accepted');
   return id;
 }

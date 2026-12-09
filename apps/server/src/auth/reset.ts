@@ -82,10 +82,11 @@ export async function acceptReset(req: Req, body: AcceptResetBody): Promise<stri
       targetId: id,
       details: { by: row.created_by, link: row.id },
     });
+    // In the transaction: a disable that lands after it also ends this session.
+    await endSession(req, tx);
+    await startSession(req, id, tx);
   });
   app.throttle.succeed(keys, false);
-  await endSession(req);
-  await startSession(req, id);
   app.log.info({ user: id }, 'passphrase reset with a link');
   return id;
 }
