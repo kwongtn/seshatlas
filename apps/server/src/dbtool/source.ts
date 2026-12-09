@@ -1,0 +1,189 @@
+// Where rows come from (ADR-0145): a database, read by keyset pagination in key order, or a dump file, read line by line.
+// Both hand out checked, neutral rows in batches and refuse rows that do not come in strictly rising byte order of the key.
+import { createReadStream } from 'node:fs';
+import { join } from 'node:path';
+import { StringDecoder } from 'node:string_decoder';
+import { type SQL, type SQLChunk, sql } from 'drizzle-orm';
+import { isDbError } from '../db/exec.js';
+import type { Reader } from './backend.js';
+import { compareKeys, Digest, keyOf } from './checksum.js';
+import type { TableSpec } from './columns.js';
+import {
+  type Backend,
+  DbToolError,
+  decodeLine,
+  decodeRow,
+  encodeLine,
+  type Manifest,
+  type Row,
+  toParam,
+} from './format.js';
+
+export const DEFAULT_BATCH = 500;
+
+export interface BatchOptions {
+  /** Continue after this key (resume). */
+  after?: Row | undefined;
+  size?: number | undefined;
+  /** Rows already read before `after`, so that row ordinals in messages stay true. */
+  ordinal?: number | undefined;
+  /** Collect problems instead of throwing at the first (the fitness scan). */
+  report?: ((problem: string) => void) | undefined;
+}
+
+export interface RowSource {
+  readonly backend: Backend | 'dump';
+  batches(spec: TableSpec, opts?: BatchOptions): AsyncGenerator<Row[]>;
+}
+
+function orderCheck(spec: TableSpec, report: ((p: string) => void) | undefined) {
+  let prev: Row | undefined;
+  return (row: Row, ordinal: number) => {
+    const key = keyOf(spec, row);
+    if (prev && compareKeys(prev, key) >= 0) {
+      const msg = `${spec.name}: row ${ordinal} does not come after the row before it in byte order of the key (${spec.key.join(', ')}); the database does not sort text by bytes, or the dump is out of order`;
+      if (!report) throw new DbToolError('KEY_ORDER', msg);
+      report(msg);
+    }
+    prev = key;
+  };
+}
+
+const list = (parts: SQLChunk[]) => sql.join(parts, sql`, `);
+
+/**
+ * PostgreSQL's driver (db/pg.ts) refuses a bigint beyond 2^53 for the whole result, naming nothing. When that happens the
+ * batch is read again with its integers as text, so the row can be named (and refused) like any other unfit value.
+ */
+const INT8_RANGE = 'INT8_RANGE';
+const asText = (name: string) => `${name}__t`;
+
+/** Reads a table in key order, `WHERE key > last ORDER BY key LIMIT n`; composite keys compare as row values. */
+export async function* dbBatches(
+  db: Reader,
+  spec: TableSpec,
+  opts: BatchOptions = {},
+): AsyncGenerator<Row[]> {
+  const size = opts.size ?? DEFAULT_BATCH;
+  const select = (text: boolean) =>
+    list(
+      spec.columns.map((c) =>
+        text && c.kind === 'int'
+          ? sql`CAST(${sql.identifier(c.name)} AS text) AS ${sql.identifier(asText(c.name))}`
+          : sql.identifier(c.name),
+      ),
+    );
+  const keyCols = spec.key.map((k) => sql.identifier(k));
+  const keyKinds = spec.key.map((k) => spec.columns.find((c) => c.name === k)?.kind ?? 'text');
+  const keyExpr: SQLChunk =
+    keyCols.length === 1 ? (keyCols[0] as SQLChunk) : sql`(${list(keyCols)})`;
+  const check = orderCheck(spec, opts.report);
+  let after = opts.after;
+  let ordinal = opts.ordinal ?? 0;
+  for (;;) {
+    const bound = after?.map((v, i) => sql`${toParam(db.kind, keyKinds[i] ?? 'text', v)}`);
+    const where = bound
+      ? sql` WHERE ${keyExpr} > ${bound.length === 1 ? (bound[0] as SQL) : sql`(${list(bound)})`}`
+      : sql``;
+    const read = (text: boolean) =>
+      db.rawRows<Record<string, unknown>>(
+        sql`SELECT ${select(text)} FROM ${sql.identifier(spec.name)}${where} ORDER BY ${list(keyCols)} LIMIT ${size}`,
+      );
+    let raw: Record<string, unknown>[];
+    try {
+      raw = await read(false);
+    } catch (e) {
+      if (db.kind !== 'pg' || !isDbError(e) || e.code !== INT8_RANGE) throw e;
+      raw = (await read(true)).map((r) => {
+        for (const c of spec.columns)
+          if (c.kind === 'int')
+            r[c.name] = r[asText(c.name)] === null ? null : Number(r[asText(c.name)]);
+        return r;
+      });
+    }
+    const rows = raw.map((r) => {
+      const row = decodeRow(spec, r, db.kind, ++ordinal, opts.report);
+      check(row, ordinal);
+      return row;
+    });
+    if (rows.length) yield rows;
+    if (raw.length < size) return;
+    after = keyOf(spec, rows[rows.length - 1] as Row);
+    if (after.includes(null)) {
+      // an unfit key (collected, not thrown): the next page cannot be asked for
+      opts.report?.(
+        `${spec.name}: the scan of this table stops after row ${ordinal}, whose key is unfit`,
+      );
+      return;
+    }
+  }
+}
+
+/**
+ * Every line of a text file, split on "\n" only. Not `readline`: it also splits on U+2028 and U+2029, which JSON.stringify
+ * leaves as they are inside a string, so a canonical line holding one would be cut in two.
+ */
+async function* lines(file: string): AsyncGenerator<string> {
+  const decoder = new StringDecoder('utf8');
+  let rest = '';
+  for await (const chunk of createReadStream(file)) {
+    rest += decoder.write(chunk as Buffer);
+    let from = 0;
+    for (let i = rest.indexOf('\n'); i >= 0; i = rest.indexOf('\n', from)) {
+      yield rest.slice(from, i);
+      from = i + 1;
+    }
+    rest = rest.slice(from);
+  }
+  rest += decoder.end();
+  if (rest) yield rest;
+}
+
+/** Reads a table's dump file; rows at or before `after` are skipped. */
+export async function* dumpBatches(
+  dir: string,
+  manifest: Manifest,
+  spec: TableSpec,
+  opts: BatchOptions = {},
+): AsyncGenerator<Row[]> {
+  const entry = manifest.tables.find((t) => t.name === spec.name);
+  if (!entry) throw new DbToolError('DUMP', `the dump has no ${spec.name} table`);
+  const size = opts.size ?? DEFAULT_BATCH;
+  const check = orderCheck(spec, opts.report);
+  let batch: Row[] = [];
+  let n = 0;
+  for await (const line of lines(join(dir, entry.file))) {
+    n++;
+    const row = decodeLine(spec, line, `${entry.file} line ${n}`, n);
+    check(row, n);
+    if (opts.after && compareKeys(keyOf(spec, row), opts.after) <= 0) continue;
+    batch.push(row);
+    if (batch.length === size) {
+      yield batch;
+      batch = [];
+    }
+  }
+  if (batch.length) yield batch;
+}
+
+export const dbSource = (db: Reader): RowSource => ({
+  backend: db.kind,
+  batches: (spec, opts) => dbBatches(db, spec, opts),
+});
+
+export const dumpSource = (dir: string, manifest: Manifest): RowSource => ({
+  backend: 'dump',
+  batches: (spec, opts) => dumpBatches(dir, manifest, spec, opts),
+});
+
+/** Row count and table checksum of one table, read in full from a source. */
+export async function digestOf(
+  source: RowSource,
+  spec: TableSpec,
+  size = DEFAULT_BATCH,
+): Promise<{ rows: number; checksum: string }> {
+  const digest = new Digest();
+  for await (const batch of source.batches(spec, { size }))
+    for (const r of batch) digest.add(encodeLine(r));
+  return { rows: digest.rows, checksum: digest.hex() };
+}

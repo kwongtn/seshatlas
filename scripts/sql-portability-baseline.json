@@ -25,6 +25,11 @@
       "file": "apps/server/src/search/fts.ts",
       "patterns": ["fts-match", "fts-table", "rowid", "like"],
       "reason": "The FTS5 search adapter (ADR-0008): MATCH, bm25, rowid and the LIKE fallback for 1-2 character tokens. M11 adds a Postgres twin behind the same functions."
+    },
+    {
+      "file": "apps/server/src/dbtool/backend.ts",
+      "patterns": ["fts-table", "sqlite-internal"],
+      "reason": "The dump and copy tool reads the LIVE catalog to check a database against the schema hash (sqlite_master for the table list and to skip FTS5 virtual tables and their shadow tables, which are derived data) and sqlite_sequence for the identity check. Its PostgreSQL twin is information_schema and pg_sequence_last_value in the same file (ADR-0145)."
     }
   ],
   "entries": [
