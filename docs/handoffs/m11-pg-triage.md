@@ -1,6 +1,6 @@
 # M11 PostgreSQL triage: what fails when the portable server suite runs on PostgreSQL 19
 
-T3-N3, 2026-12-10. This is the work list of M11.2 (search and raw SQL). Every number below comes from the three runs of section 1; the commands to repeat them are in section 9. Product SQL is NOT fixed here: the brief of N3 left it to M11.2. What N3 could fix on the test side is fixed (section 8).
+T3-N3, 2026-12-10. This is the work list of M11.2 (search and raw SQL). Every number below comes from the three runs of section 1; the commands to repeat them are in section 9. Product SQL is NOT fixed here: the brief of N3 left it to M11.2. What N3 could fix on the test side is fixed (section 6).
 
 ## 1. The runs
 
@@ -129,7 +129,7 @@ search/fts.ts:79  await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${
 search/fts.ts:83  await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${seq}`);
 ```
 
-**`GROUP BY`**: `search/routes.ts:36` to `:58` (`tagCounts`: selects `tags.name`, `tags.color`, `tags.description` and `count(...)` and ends in `.groupBy(tags.name)`; the primary key is `(user_id, name)`).
+**`GROUP BY`**: `search/routes.ts:38` (`tagCounts`: selects `tags.name`, `tags.color`, `tags.description` and `count(...)`; the `.groupBy(tags.name)` is at `:57`; the primary key is `(user_id, name)`).
 
 Not in the list because it is not a failure today: the write side of the index (`readings/store.ts`, `entities/store.ts`, `entities/purge.ts`, `search/fts.ts`) runs on PostgreSQL only because the harness creates the two stand-in tables.
 
@@ -857,18 +857,20 @@ Everything here is in `apps/server/src` test code and was fixed by N3; none of i
 
 ## 7. Per-file database cost
 
-Measured with temporary timers inside `testServer()` (not committed), in an earlier whole run of the project (commit `2afbeac`); the machine was shared, so read them as orders of magnitude.
+Measured on this commit with a temporary test file (not committed, deleted again) that called `startRun`, `openScratch` and `testServer()` four to five times each, alone, `--maxWorkers=1`, on a quiet machine (load average about 2), twice on PostgreSQL and once on SQLite. Read them as orders of magnitude.
 
 | step | cost |
 |---|---|
-| once per run: create the template (`CREATE DATABASE ... TEMPLATE template0`, builtin `C.UTF-8`), `migratePg`, the two stand-in tables, wait until no session is left on it | 150 to 250 ms |
-| per `testServer()`: `CREATE DATABASE <copy> TEMPLATE <template>` and open the pool (two connections) | 47 to 77 ms |
-| per `testServer()`: close the pool | about 0 ms |
-| per `testServer()`: `DROP DATABASE ... WITH (FORCE)` | about 26 ms |
-| per `testServer()`: `installBuiltins` (the packs) into the new database | 0.9 to 1.5 s on PostgreSQL, about 0.92 s on SQLite |
-| all of `testServer()` | about 1.6 s on PostgreSQL, about 0.95 s on SQLite |
+| once per run: create the template (`CREATE DATABASE ... TEMPLATE template0`, builtin `C.UTF-8`), `migratePg`, the two stand-in tables, wait until no session is left on it | 58 to 97 ms (8 runs) |
+| per `testServer()`: `CREATE DATABASE <copy> TEMPLATE <template>` and open the pool (two connections) | 14 to 38 ms (most 14 to 20) |
+| per `testServer()`: close the pool | 0 ms |
+| per `testServer()`: `DROP DATABASE ... WITH (FORCE)` | 7 to 14 ms |
+| all of `testServer()` (the copy and open above, `createContext`, `installBuiltins` (the packs), accounts, setup) | 0.82 to 1.23 s on PostgreSQL (the first server in a process is often the slowest), 0.65 to 0.78 s on SQLite |
+| `close()` of a server (the drop above and the temp directory) | 21 to 31 ms on PostgreSQL, 14 to 18 ms on SQLite |
 
-So the database itself costs about 100 ms of every server (create, open, drop); the other half second is the same work as on SQLite done over a socket (the packs are written with many small statements). 243 test files call `testServer()`, some several times (`oauth/review-k.test.ts` 22 call sites, `mirror/import.test.ts` 15).
+So the database lifecycle costs about 20 to 50 ms of every server (copy and open before the test, drop after it). A server takes about 0.25 s longer to build on PostgreSQL than on SQLite (medians 0.91 s against 0.66 s); the copy and open are 14 to 38 ms of that and I did not split the rest (the packs are written with many small statements, over a socket here). 243 of the 322 test files call `testServer()`, some in many places (`mirror/import.test.ts` in 15).
+
+The first measurements, on a loaded machine (load average about 5, one test file, timers inside `testServer()`), were two to three times higher for the database steps: copy and open 47 to 77 ms, drop 26 ms, a whole server 0.93 to 1.57 s. In the whole runs the load was 3 to 51 (see the notes of N3, Found 7), so expect the larger numbers there.
 
 ## 8. What to do first
 
@@ -876,7 +878,7 @@ In order of tests unblocked (as is, with the three functions):
 
 1. **The JSON family, one helper**: 287 tests as is. Port `json_extract` (12 lines), `json_each` (5), `instr` (1). After it the run is the third column of section 1 without the probe file.
 2. **The purge statement** (`entities/purge.ts:614`): 23 tests that the probe leaves red, from one statement.
-3. **The tag query** (`search/routes.ts:58`, group by the primary key): 5 tests (two of them cross-user).
+3. **The tag query** (`search/routes.ts:57`, group by the primary key): 5 tests (two of them cross-user).
 4. **Search**: 41 tests (12 of them are the cross-user tests, which fail in an aborted transaction); delete `SEARCH_STAND_IN` in `test/pg-scratch.ts` when the real tables exist (`IF NOT EXISTS` makes it a no-op meanwhile).
 5. Run `corepack pnpm test:pg` again after each port; then delete `pg-probe-shims.sql` and the `SESHATLAS_TEST_PG_TEMPLATE_SQL` hook once the first column needs neither.
 6. Then look at the 94 `sqlite-only` files (section 2) and decide which get a PostgreSQL twin; and add `test:pg` to `check` when it is green.
