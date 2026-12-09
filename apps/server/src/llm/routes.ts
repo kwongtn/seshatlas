@@ -14,7 +14,7 @@ import {
   resolveHorizon,
   shortId,
 } from '@seshatlas/core';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNull } from 'drizzle-orm';
 import {
   auditEvents,
   exportRecords,
@@ -24,7 +24,7 @@ import {
 } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
-import { uid } from '../http/util.js';
+import { notFound, uid } from '../http/util.js';
 import { loadReading, reindexReading } from '../readings/store.js';
 import {
   acceptedInterpretations,
@@ -325,25 +325,34 @@ export const llmHandlers = {
     const { app } = req;
     const p = await ownPrediction(req, params.id);
     const reading = await liveReading(req, p.reading_id);
-    const horizon = body.horizon ? resolveHorizon(body.horizon, anchorOf(reading)) : p.horizon;
+    const horizon = body.horizon ? resolveHorizon(body.horizon, anchorOf(reading)) : undefined;
     const check_in_at =
       body.check_in_at !== undefined
         ? body.check_in_at
-        : body.horizon
+        : horizon
           ? defaultCheckInAt(horizon, anchorOf(reading))
-          : p.check_in_at;
-    const next = {
-      ...p,
+          : undefined;
+    // Only the fields the body carries (H-H4b-09): the row read above is stale by now, and writing it back would undo a status
+    // or a text another request committed since. The row the UPDATE returns is the answer.
+    const set = {
       ...(body.text !== undefined ? { text: body.text } : {}),
       ...(body.confidence !== undefined ? { confidence: body.confidence } : {}),
       ...(body.status !== undefined ? { status: body.status } : {}),
-      horizon,
-      check_in_at,
-      check_in_ms: check_in_at === null ? null : epochMs(check_in_at),
+      ...(horizon ? { horizon } : {}),
+      ...(check_in_at !== undefined
+        ? { check_in_at, check_in_ms: check_in_at === null ? null : epochMs(check_in_at) }
+        : {}),
       updated_at: await reqNow(req),
     };
-    await app.db.exec(app.db.update(predictions).set(next).where(eq(predictions.id, p.id)));
-    return predictionView(next);
+    const row = await app.db.row(
+      app.db
+        .update(predictions)
+        .set(set)
+        .where(and(eq(predictions.id, p.id), isNull(predictions.deleted_at)))
+        .returning(),
+    );
+    if (!row) throw notFound('Prediction');
+    return predictionView(row);
   },
 
   'POST /api/readings/:id/followups': async ({ params, body }, req) => {
@@ -391,8 +400,9 @@ export const llmHandlers = {
     const { app } = req;
     const f = await ownFollowUp(req, params.id);
     const now = await reqNow(req);
-    const next = {
-      ...f,
+    // Only the fields the body carries, on the row as it is when the UPDATE runs (H-H4b-08): the row read above is stale by now,
+    // and writing it back would undo a change or a trash another request committed since (a trashed follow-up answers 404).
+    const set = {
       ...(body.recorded_at !== undefined
         ? { recorded_at: body.recorded_at, recorded_ms: epochMs(body.recorded_at) }
         : {}),
@@ -401,12 +411,24 @@ export const llmHandlers = {
       ...(body.rating !== undefined ? { rating: body.rating } : {}),
       updated_at: now,
     };
-    const prediction = await app.db.tx(async (tx) => {
-      await tx.exec(tx.update(followups).set(next).where(eq(followups.id, f.id)));
-      return f.prediction_id ? await syncPredictionStatus(tx, f.prediction_id, now) : null;
+    const { row, prediction } = await app.db.tx(async (tx) => {
+      const row = await tx.row(
+        tx
+          .update(followups)
+          .set(set)
+          .where(and(eq(followups.id, f.id), isNull(followups.deleted_at)))
+          .returning(),
+      );
+      if (!row) throw notFound('Follow-up');
+      return {
+        row,
+        prediction: row.prediction_id
+          ? await syncPredictionStatus(tx, row.prediction_id, now)
+          : null,
+      };
     });
     return {
-      followup: followupView(next),
+      followup: followupView(row),
       prediction: prediction ? predictionView(prediction) : null,
     };
   },
