@@ -443,16 +443,18 @@ export async function createCase(
   };
   checkSize(row);
   await app.db.tx(async (tx) => {
+    // The person was checked above, but a purge may have committed since: check again where the row is written (a foreign key error is a 500).
+    refused('REFERENCE_INVALID', await entityProblems(tx, userId, body.entity_id));
     // scope: row is built above with user_id: userId
     await tx.exec(tx.insert(cases).values(row));
-  });
-  await audit(app, {
-    userId,
-    actor: 'user',
-    action: 'rectify.case.create',
-    target_type: 'rectification_case',
-    target_id: row.id,
-    details: {},
+    await audit(app, {
+      userId,
+      actor: 'user',
+      action: 'rectify.case.create',
+      target_type: 'rectification_case',
+      target_id: row.id,
+      details: {},
+    });
   });
   return caseView(app, row);
 }
@@ -483,6 +485,8 @@ export async function patchCase(
   refused('REFERENCE_INVALID', await entityProblems(app.db, userId, body.entity_id));
   if (body.settings) refused('VALIDATION_FAILED', rangeProblems(body.settings));
   const out = await app.db.tx(async (tx) => {
+    // The person was checked above, but a purge may have committed since: check again where the row is written (a foreign key error is a 500).
+    refused('REFERENCE_INVALID', await entityProblems(tx, userId, body.entity_id));
     const cur = await caseRow(tx, id);
     if (!cur || cur.user_id !== userId || cur.deleted_at !== null) throw notFound('Case');
     const row = await ensureUpgradeRevision(app, tx, cur);

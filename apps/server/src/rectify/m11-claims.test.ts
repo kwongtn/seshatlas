@@ -2,9 +2,10 @@
 // quotas of a server search are checked again just before the job starts, with no await in between (derive.ts). z1-review.test.ts
 // holds the concurrency limit for two requests; this file holds the daily limit, which is decided by `used + running`, and the
 // trash, restore and purge of one case (H-H5-03, H-H5-07). Every hook asserts that it fired: without that a test proves nothing.
-import { type CaseView, type DeriveResponse, shortId } from '@seshatlas/core';
+import { type CaseView, type DeriveResponse, newId, shortId } from '@seshatlas/core';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Db } from '../db/exec.js';
 import {
   auditEvents,
   rectificationCaseRevisions,
@@ -92,16 +93,58 @@ describe('the daily limit of server searches under parallel starts (H-H5-02)', (
 
 // ---- trash, restore and purge of one case ------------------------------------------------------------------------------------
 
-/** Status and finding of an answer: `200`, `404 NOT_FOUND`, `422 CASE_NOT_DELETED`. */
+/** Status, problem code and first finding of an answer: `200`, `404 NOT_FOUND`, `422 VALIDATION_FAILED CASE_NOT_DELETED`. */
 async function answer(res: Response): Promise<string> {
   if (res.ok) return String(res.status);
   const body = (await res.json()) as { code: string; errors?: { code: string }[] };
-  return `${res.status} ${body.errors?.[0]?.code ?? body.code}`;
+  return [res.status, body.code, body.errors?.[0]?.code].filter(Boolean).join(' ');
 }
 
 const hops = async (n: number) => {
   for (let i = 0; i < n; i++) await Promise.resolve();
 };
+
+/**
+ * Runs `during` to completion once, just before the first transaction that `go` opens or, for code that has no transaction there,
+ * just before its first UPDATE of a case row: a competing request commits exactly where the old code had already read its checks.
+ * Both points are outside any transaction, so the request can be awaited. It asserts that it fired.
+ */
+async function beforeWrite<T>(
+  db: Db,
+  during: () => Promise<unknown>,
+  go: () => Promise<T>,
+): Promise<T> {
+  const root = db as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
+  const real = { tx: root.tx, exec: root.exec };
+  let fired = false;
+  // own properties shadow the methods of the prototype: removing them puts the real ones back
+  const release = () => {
+    delete root.tx;
+    delete root.exec;
+  };
+  const fire = async () => {
+    if (fired) return;
+    fired = true;
+    release();
+    await during();
+  };
+  root.tx = async (fn) => {
+    await fire();
+    return await real.tx?.call(root, fn);
+  };
+  root.exec = async (q) => {
+    if ((q as { toSQL(): { sql: string } }).toSQL().sql.startsWith('update "rectification_cases"'))
+      await fire();
+    return await real.exec?.call(root, q);
+  };
+  try {
+    const out = await go();
+    expect(fired).toBe(true);
+    return out;
+  } finally {
+    release();
+  }
+}
 
 describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
   let s: TestServer;
@@ -171,7 +214,7 @@ describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
   /** The two results of running a restore and a purge of one trashed case one after the other (the old synchronous code). */
   const RESTORE_THEN_PURGE = {
     restore: '200',
-    purge: '422 CASE_NOT_DELETED',
+    purge: '422 VALIDATION_FAILED CASE_NOT_DELETED',
     case: 'live',
     versions: 1,
     tombstones: 0,
@@ -189,46 +232,6 @@ describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
     restores: 0,
     purges: 1,
   };
-
-  /**
-   * Runs `during` to completion once, just before the first transaction that `go` opens or, for code that has no transaction there,
-   * just before its first UPDATE of a case row: a competing request commits exactly where the old code had already read its checks.
-   * Both points are outside any transaction, so the request can be awaited. It asserts that it fired.
-   */
-  async function beforeWrite<T>(during: () => Promise<unknown>, go: () => Promise<T>): Promise<T> {
-    const root = db() as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
-    const real = { tx: root.tx, exec: root.exec };
-    let fired = false;
-    // own properties shadow the methods of the prototype: removing them puts the real ones back
-    const release = () => {
-      delete root.tx;
-      delete root.exec;
-    };
-    const fire = async () => {
-      if (fired) return;
-      fired = true;
-      release();
-      await during();
-    };
-    root.tx = async (fn) => {
-      await fire();
-      return await real.tx?.call(root, fn);
-    };
-    root.exec = async (q) => {
-      if (
-        (q as { toSQL(): { sql: string } }).toSQL().sql.startsWith('update "rectification_cases"')
-      )
-        await fire();
-      return await real.exec?.call(root, q);
-    };
-    try {
-      const out = await go();
-      expect(fired).toBe(true);
-      return out;
-    } finally {
-      release();
-    }
-  }
 
   it('E-2a: two trashes of one case started together audit it once and agree on the time', async () => {
     const id = await make('trashed twice');
@@ -253,6 +256,7 @@ describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
     const id = await trashed('purge meets restore');
     let restored: Response | undefined;
     const purged = await beforeWrite(
+      db(),
       async () => {
         restored = await restore(id);
       },
@@ -269,6 +273,7 @@ describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
     const id = await trashed('restore meets purge');
     let purged: Response | undefined;
     const restored = await beforeWrite(
+      db(),
       async () => {
         purged = await purge(id);
       },
@@ -312,3 +317,88 @@ const isOneOf = (got: unknown, allowed: unknown[]) =>
       return false;
     }
   });
+
+describe('the person of a case, purged between the check and the write (H-H5-13)', () => {
+  let s: TestServer;
+  let c: TestClient;
+  beforeAll(async () => {
+    s = await testServer();
+    servers.push(s);
+    c = s.client;
+    await c.setup();
+  }, 60_000);
+
+  const db = () => s.ctx.db;
+  /** A person in the trash: a case may still be linked to one, and only a trashed person can be purged. */
+  const trashedPerson = async (name: string) => {
+    const { id } = await c.ok<{ id: string }>(
+      c.post('/api/entities', { type: 'person', name }),
+      201,
+    );
+    await c.ok(c.delete(`/api/entities/${id}`));
+    return id;
+  };
+  const purgePerson = (id: string) =>
+    c.post(`/api/entities/${id}/purge`, {
+      confirm: shortId(id),
+      replace_with: 'placeholder',
+      scrub: { mentions: false, plain_names: false },
+    });
+  const titled = async (title: string) =>
+    await db().rows(
+      db()
+        .select({ id: rectificationCases.id, entity_id: rectificationCases.entity_id })
+        .from(rectificationCases)
+        .where(eq(rectificationCases.title, title)),
+    );
+  const REFUSED = '422 REFERENCE_INVALID ENTITY_UNKNOWN';
+
+  it('E-6: a case created for a trashed person who is purged before the case is written is refused, and nothing is written', async () => {
+    const person = await trashedPerson('Cora Create');
+    let purged: Response | undefined;
+    const res = await beforeWrite(
+      db(),
+      async () => {
+        purged = await purgePerson(person);
+      },
+      () => c.post(BASE, { title: 'Created for a purged person', entity_id: person }),
+    );
+    expect({ purge: await answer(purged as Response), create: await answer(res) }).toEqual({
+      purge: '200',
+      create: REFUSED,
+    });
+    expect(await titled('Created for a purged person')).toEqual([]);
+  });
+
+  it('E-6: a case moved to a trashed person who is purged before the update is written is refused, and keeps its person', async () => {
+    const person = await trashedPerson('Pia Patch');
+    const { id } = await c.ok<CaseView>(c.post(BASE, { title: 'Moved to a purged person' }), 201);
+    let purged: Response | undefined;
+    const res = await beforeWrite(
+      db(),
+      async () => {
+        purged = await purgePerson(person);
+      },
+      () => c.patch(`${BASE}/${id}`, { entity_id: person }),
+    );
+    expect({ purge: await answer(purged as Response), patch: await answer(res) }).toEqual({
+      purge: '200',
+      patch: REFUSED,
+    });
+    expect(await titled('Moved to a purged person')).toEqual([{ id, entity_id: null }]);
+  });
+
+  it('a body with an unknown person and a range outside the span still reports the person first', async () => {
+    const settings = { range: { from: '1800-01-01', to: '1800-01-31', entered_as: 'solar' } };
+    const body = {
+      title: 'Two faults',
+      entity_id: newId(),
+      settings,
+    };
+    expect(await answer(await c.post(BASE, body))).toBe(REFUSED);
+    const { id } = await c.ok<CaseView>(c.post(BASE, { title: 'Two faults, patched' }), 201);
+    expect(
+      await answer(await c.patch(`${BASE}/${id}`, { entity_id: body.entity_id, settings })),
+    ).toBe(REFUSED);
+  });
+});
