@@ -219,36 +219,38 @@ export const entityHandlers = {
     await setStoryDeleted(req, params.id, false),
 
   'PUT /api/entities/:id/links': async ({ params, body }, req) => {
-    const row = await liveRow(req, params.id);
     const seen = new Set<string>();
     const links = body.links.filter((l) => {
       const k = `${l.entity_id}\0${l.relation}`;
       return !seen.has(k) && seen.add(k);
     });
-    const missing = new Set(
-      await missingEntities(
-        req.app.db,
-        uid(req),
-        links.map((l) => l.entity_id),
-      ),
-    );
-    const bad = body.links.flatMap((l, i) =>
-      l.entity_id === row.id
-        ? [{ code: 'LINK_SELF', detail: 'An entity cannot link to itself', i }]
-        : missing.has(l.entity_id)
-          ? [{ code: 'ENTITY_UNKNOWN', detail: 'No such entity, or it is in the trash', i }]
-          : [],
-    );
-    if (bad.length)
-      throw new AppError('REFERENCE_INVALID', {
-        errors: bad.map(({ code, detail, i }) => ({
-          code,
-          detail,
-          pointer: `/body/links/${i}/entity_id`,
-        })),
-      });
     const now = await reqNow(req);
-    await req.app.db.tx(async (tx) => {
+    // The person, the targets and the writes are one transaction: a purge between a check and the insert would turn the
+    // 404 or the 422 into a foreign key 500 (H-H4a-11).
+    const row = await req.app.db.tx(async (tx) => {
+      const row = await ownEntity(req, params.id, true, tx);
+      const missing = new Set(
+        await missingEntities(
+          tx,
+          uid(req),
+          links.map((l) => l.entity_id),
+        ),
+      );
+      const bad = body.links.flatMap((l, i) =>
+        l.entity_id === row.id
+          ? [{ code: 'LINK_SELF', detail: 'An entity cannot link to itself', i }]
+          : missing.has(l.entity_id)
+            ? [{ code: 'ENTITY_UNKNOWN', detail: 'No such entity, or it is in the trash', i }]
+            : [],
+      );
+      if (bad.length)
+        throw new AppError('REFERENCE_INVALID', {
+          errors: bad.map(({ code, detail, i }) => ({
+            code,
+            detail,
+            pointer: `/body/links/${i}/entity_id`,
+          })),
+        });
       await tx.exec(tx.delete(entityLinks).where(eq(entityLinks.entity_id, row.id)));
       if (links.length)
         await tx.exec(
@@ -262,36 +264,39 @@ export const entityHandlers = {
             })),
           ),
         );
-      // scope: by id of the row liveRow(req, id) returned
+      // scope: by id of the row ownEntity returned
       await tx.exec(tx.update(entities).set({ updated_at: now }).where(eq(entities.id, row.id)));
+      return row;
     });
     return await entityView(req.app.db, await reloaded(req, row.id), req.app.config.fieldKey);
   },
 
   'POST /api/entities/:id/consent': async ({ params, body }, req) => {
-    const row = await liveRow(req, params.id);
-    // SPEC §13: a client's floor is pseudonymize; the bundle gate enforces it, so never store less.
-    if (row.is_client && body.redaction_min === 'none')
-      throw new AppError('VALIDATION_FAILED', {
-        errors: [
-          {
-            code: 'REDACTION_MIN_TOO_LOW',
-            pointer: '/body/redaction_min',
-            detail: 'A client needs at least the pseudonymize profile.',
-          },
-        ],
-      });
-    const text = await citedText(req, row, body);
-    const now = await reqNow(req);
-    const recorded_at = body.recorded_at ?? now;
-    // The gate reads `entities.consent` (EntityConsent has no text fields): the text and channel live on the record.
-    const consent = {
-      llm_export: body.llm_export,
-      ...(body.redaction_min ? { redaction_min: body.redaction_min } : {}),
-      recorded_at,
-      ...(body.note ? { note: body.note } : {}),
-    };
-    await req.app.db.tx(async (tx) => {
+    // One transaction from the person to the history row (H-H4a-13): a purge in between is a 404 and not a foreign key 500, and
+    // the stamps are taken after the gate, so `entities.consent` (what the gate reads) is always the newest history row.
+    const row = await req.app.db.tx(async (tx) => {
+      const row = await ownEntity(req, params.id, true, tx);
+      // SPEC §13: a client's floor is pseudonymize; the bundle gate enforces it, so never store less.
+      if (row.is_client && body.redaction_min === 'none')
+        throw new AppError('VALIDATION_FAILED', {
+          errors: [
+            {
+              code: 'REDACTION_MIN_TOO_LOW',
+              pointer: '/body/redaction_min',
+              detail: 'A client needs at least the pseudonymize profile.',
+            },
+          ],
+        });
+      const text = await citedText(req, row, body);
+      const now = await reqNow(req);
+      const recorded_at = body.recorded_at ?? now;
+      // The gate reads `entities.consent` (EntityConsent has no text fields): the text and channel live on the record.
+      const consent = {
+        llm_export: body.llm_export,
+        ...(body.redaction_min ? { redaction_min: body.redaction_min } : {}),
+        recorded_at,
+        ...(body.note ? { note: body.note } : {}),
+      };
       await tx.exec(
         tx.insert(consentRecords).values({
           id: newId(),
@@ -306,10 +311,11 @@ export const entityHandlers = {
           created_at: now,
         }),
       );
-      // scope: by id of the row liveRow(req, id) returned
+      // scope: by id of the row ownEntity returned
       await tx.exec(
         tx.update(entities).set({ consent, updated_at: now }).where(eq(entities.id, row.id)),
       );
+      return row;
     });
     return await consentState(req.app.db, await reloaded(req, row.id));
   },

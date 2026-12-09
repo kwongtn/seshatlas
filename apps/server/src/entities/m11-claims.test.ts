@@ -7,6 +7,7 @@ import { access, mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import {
   CaseSettings,
+  type EntityDetail,
   type EntityStoryView,
   type EntityView,
   newId,
@@ -109,6 +110,12 @@ async function before<T>(during: () => Promise<unknown>, go: () => Promise<T>): 
     holder.tx = original;
   }
 }
+
+/** A trashed and purged person, as the `during` of `before`. */
+const gone = (id: string) => async () => {
+  await trash(id);
+  await c.ok(purge(id));
+};
 
 describe('entity purge (H-H4a-01, H-H5-09)', () => {
   for (const purgeFirst of [true, false])
@@ -320,12 +327,6 @@ describe('stories (H-H4a-03, H-H4a-12, H-H4a-14)', () => {
     );
   const stored = async (id: string) =>
     await db().row(db().select().from(entityStories).where(eq(entityStories.id, id)));
-  /** A trashed and purged person, as `during` of `before`. */
-  const gone = (id: string) => async () => {
-    await trash(id);
-    await c.ok(purge(id));
-  };
-
   it('a text edit and a tags edit of one story, started together, both survive', async () => {
     const e = await person('Story Sue');
     const st = await story(e.id);
@@ -377,5 +378,52 @@ describe('stories (H-H4a-03, H-H4a-12, H-H4a-14)', () => {
       c.post(`/api/entities/${e.id}/stories`, { date: '2026-01-01', text: 'late', tags: [] }),
     );
     expect(await answer(res)).toBe('404 NOT_FOUND');
+  });
+});
+
+describe('links and consent (H-H4a-11, H-H4a-13)', () => {
+  const link = (from: string, to: string) =>
+    c.put(`/api/entities/${from}/links`, { links: [{ entity_id: to, relation: 'friend' }] });
+
+  it('links to a target purged after the check answer 422 REFERENCE_INVALID, not 500', async () => {
+    const a = await person('Link Lee');
+    const t = await person('Target Tam');
+    const res = await before(gone(t.id), () => link(a.id, t.id));
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { code: string; errors: { code: string }[] };
+    expect([body.code, body.errors.map((e) => e.code)]).toEqual([
+      'REFERENCE_INVALID',
+      ['ENTITY_UNKNOWN'],
+    ]);
+  });
+
+  it('links of a person purged after the check answer 404, not 500', async () => {
+    const a = await person('Link Lou');
+    const t = await person('Target Tia');
+    const res = await before(gone(a.id), () => link(a.id, t.id));
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+  });
+
+  it('a consent for a person purged after the check answers 404, not 500', async () => {
+    const e = await person('Consent Cal');
+    const res = await before(gone(e.id), () =>
+      c.post(`/api/entities/${e.id}/consent`, { llm_export: true }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+  });
+
+  it('a grant held back while a refusal commits leaves the stored consent and the newest history row in agreement', async () => {
+    const e = await person('Consent Cy');
+    const held = await before(
+      async () => {
+        s.advance(60_000);
+        await c.ok(c.post(`/api/entities/${e.id}/consent`, { llm_export: false }), 201);
+      },
+      () => c.post(`/api/entities/${e.id}/consent`, { llm_export: true }),
+    );
+    expect(await answer(held)).toBe('201');
+    const { consent } = await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`));
+    expect(consent.history).toHaveLength(2);
+    expect(consent.status).toBe(consent.history[0]?.llm_export ? 'granted' : 'refused');
   });
 });
