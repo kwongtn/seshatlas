@@ -10,7 +10,7 @@ import { filledTables } from './fitness.js';
 import { DbToolError, encodeLine, type Row, toParam } from './format.js';
 import { copyOrder } from './order.js';
 import { assertSchema, schemaHash } from './schema-hash.js';
-import { DEFAULT_BATCH, dbSource, type RowSource } from './source.js';
+import { batchSize, DEFAULT_BATCH, dbSource, type RowSource } from './source.js';
 import { type SampleCheck, type VerifyReport, verify } from './verify.js';
 
 export interface Progress {
@@ -129,7 +129,7 @@ export async function load(
   tables: readonly TableSpec[],
   opts: LoadOptions = {},
 ): Promise<boolean> {
-  const size = opts.batch ?? DEFAULT_BATCH;
+  const size = batchSize(opts.batch);
   const progress = await readProgress(target);
   const meta = JSON.stringify({ schema_hash: schemaHash(), keep_sessions: !!opts.keepSessions });
   const run = progress.get(META);

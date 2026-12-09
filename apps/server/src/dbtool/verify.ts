@@ -8,7 +8,7 @@ import { type Reader, sequenceProblems } from './backend.js';
 import type { TableSpec } from './columns.js';
 import { DbToolError } from './format.js';
 import { catalogLines, schemaDiff, schemaLines } from './schema-hash.js';
-import { DEFAULT_BATCH, dbSource, digestOf, type RowSource } from './source.js';
+import { batchSize, dbSource, digestOf, type RowSource } from './source.js';
 
 /** Where the app-level sampled round trips plug in later (plan 3.2 step 5): problems found, empty when equal. */
 export type SampleCheck = (source: Db, target: Db) => Promise<string[]>;
@@ -59,7 +59,9 @@ export async function verify(
     sourceDb?: Db | undefined;
   },
 ): Promise<VerifyReport> {
-  const size = opts.batch ?? DEFAULT_BATCH;
+  const size = batchSize(opts.batch);
+  // `every` over no tables is true: a caller that lost its table list must not be told the target is fine
+  if (!opts.tables.length) throw new RangeError('dbtool: verify needs at least one table');
   const tables: TableCheck[] = [];
   for (const spec of opts.tables) {
     const s = await digest(source, spec, size);

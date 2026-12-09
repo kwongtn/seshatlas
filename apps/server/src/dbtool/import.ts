@@ -26,6 +26,10 @@ export async function checkDump(dir: string, opts: { keepSessions?: boolean } = 
         'DUMP',
         `the dump has no ${spec.name} table${spec.name === 'sessions' ? ' (it was made without the sessions)' : ''}`,
       );
+    // The files are the tool's own names: an edited manifest could otherwise trade the files of two tables that have the same
+    // column kinds, and verify (which reads the same files) would pass
+    if (entry.file !== `${spec.name}.ndjson`)
+      throw new DbToolError('DUMP', `the manifest gives ${spec.name} a file that is not its own`);
     if (
       entry.columns.join() !== spec.columns.map((c) => c.name).join() ||
       entry.key.join() !== spec.key.join()

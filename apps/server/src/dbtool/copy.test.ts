@@ -276,6 +276,16 @@ describe('copy', () => {
     }
   });
 
+  // Review R-dbtool N7: batch 0 read LIMIT 0 and died on a TypeError after the progress table existed
+  it('refuses a batch that is not a positive integer before it creates anything in the target', async () => {
+    const src = await filled(2);
+    for (const batch of [0, -1, 1.5, Number.NaN]) {
+      const dst = await fresh();
+      await expect(copy(src, dst, { batch })).rejects.toThrow(RangeError);
+      expect(await hasTable(dst, PROGRESS_TABLE)).toBe(false);
+    }
+  });
+
   it('refuses a target that holds rows, and creates nothing in it (not even the progress table)', async () => {
     const src = await filled(2);
     const dst = await filled(1);

@@ -9,10 +9,11 @@ import type { Db } from '../db/exec.js';
 import { openSqliteDb, sqliteClient } from '../db/sqlite.js';
 import { seedReadings } from '../perf/seed.js';
 import { testServer } from '../test/harness.js';
+import { hasTable, PROGRESS_TABLE } from './backend.js';
 import { TABLES } from './columns.js';
 import { exportDump } from './export.js';
 import { fillAllTables, readOnly } from './fixtures-dbtool.js';
-import { formatReport, importDump } from './index.js';
+import { checkDump, formatReport, importDump } from './index.js';
 
 const MARKER = 'SECRET-MARKER';
 const open: Db[] = [];
@@ -214,6 +215,48 @@ describe('SQLite -> dump -> SQLite', () => {
     });
     const n = await dst.rawRow<{ n: number }>(sql`SELECT count(*) AS n FROM tags`);
     expect(Number(n?.n)).toBe(3);
+  });
+
+  // Review R-dbtool N4: two tables with the same column kinds could trade files in an edited manifest, and verify compares
+  // against the same files, so it would pass
+  it("refuses a manifest whose file is not the table's own, also when the sha256 was swapped along with it", async () => {
+    const src = await fresh();
+    await fillAllTables(src, 2);
+    const dir = join(await scratch(), 'dump');
+    await exportDump(src, dir);
+    const file = join(dir, 'manifest.json');
+    const m = JSON.parse(await readFile(file, 'utf8')) as {
+      tables: { name: string; file: string; sha256: string }[];
+    };
+    const [a, b] = ['reading_tags', 'reading_mentions'].map((n) =>
+      m.tables.find((x) => x.name === n),
+    ) as [(typeof m.tables)[number], (typeof m.tables)[number]];
+    [a.file, b.file] = [b.file, a.file];
+    [a.sha256, b.sha256] = [b.sha256, a.sha256];
+    await writeFile(file, JSON.stringify(m));
+    await expect(checkDump(dir)).rejects.toMatchObject({
+      code: 'DUMP',
+      message: expect.stringMatching(
+        /^the manifest gives reading_(tags|mentions) a file that is not its own$/,
+      ),
+    });
+    await expect(importDump(dir, await fresh())).rejects.toMatchObject({ code: 'DUMP' });
+  });
+
+  // Review R-dbtool N7: a batch that is not a positive integer is refused before anything is written or read
+  it('refuses a batch that is not a positive integer, at export and at import, before anything exists', async () => {
+    const src = await fresh();
+    await fillAllTables(src, 2);
+    const base = await scratch();
+    const dir = join(base, 'dump');
+    await exportDump(src, dir);
+    for (const batch of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(exportDump(src, join(base, 'other'), { batch })).rejects.toThrow(RangeError);
+      expect(await readdir(base)).toEqual(['dump']);
+      const dst = await fresh();
+      await expect(importDump(dir, dst, { batch })).rejects.toThrow(RangeError);
+      expect(await hasTable(dst, PROGRESS_TABLE)).toBe(false);
+    }
   });
 
   it('names every schema table in the manifest, copied or excluded', async () => {

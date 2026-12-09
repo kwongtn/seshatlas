@@ -1,7 +1,7 @@
 // Where rows come from (ADR-0145): a database, read by keyset pagination in key order, or a dump file, read line by line.
 // Both hand out checked, neutral rows in batches and refuse rows that do not come in strictly rising byte order of the key.
 import { createReadStream } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 import { type SQL, type SQLChunk, sql } from 'drizzle-orm';
 import { isDbError } from '../db/exec.js';
@@ -20,6 +20,18 @@ import {
 } from './format.js';
 
 export const DEFAULT_BATCH = 500;
+
+/**
+ * The page size of a read: the default, or the positive integer asked for. Anything else is the caller's mistake (a `LIMIT 0`
+ * read nothing and died on a TypeError after the target had been touched), so it is a RangeError, not a `DbToolError`:
+ * verify turns those into a table's problem. Checked at the top of every entry point, before anything is read or written.
+ */
+export function batchSize(size: number | undefined): number {
+  if (size === undefined) return DEFAULT_BATCH;
+  if (!Number.isSafeInteger(size) || size < 1)
+    throw new RangeError('dbtool: batch must be a positive integer');
+  return size;
+}
 
 export interface BatchOptions {
   /** Continue after this key (resume). */
@@ -64,7 +76,7 @@ export async function* dbBatches(
   spec: TableSpec,
   opts: BatchOptions = {},
 ): AsyncGenerator<Row[]> {
-  const size = opts.size ?? DEFAULT_BATCH;
+  const size = batchSize(opts.size);
   const select = (text: boolean) =>
     list(
       spec.columns.map((c) =>
@@ -121,23 +133,43 @@ export async function* dbBatches(
 }
 
 /**
- * Every line of a text file, split on "\n" only. Not `readline`: it also splits on U+2028 and U+2029, which JSON.stringify
- * leaves as they are inside a string, so a canonical line holding one would be cut in two.
+ * The longest line `lines` reads, in characters. One canonical line is one row: the largest text a row holds is a few MB, so
+ * this is far above any real dump, and below what would exhaust the memory of the process on a crafted one.
  */
-async function* lines(file: string): AsyncGenerator<string> {
+export const MAX_LINE = 64 * 1024 * 1024;
+
+/**
+ * Every line of a text file, split on "\n" only. Not `readline`: it also splits on U+2028 and U+2029, which JSON.stringify
+ * leaves as they are inside a string, so a canonical line holding one would be cut in two. Only the newly read text is
+ * searched for the newline, and the start of an unfinished line is kept as pieces, so a long line costs its length once,
+ * not once per chunk; a line over `max` characters is refused while it is still being read.
+ */
+export async function* lines(file: string, max = MAX_LINE): AsyncGenerator<string> {
   const decoder = new StringDecoder('utf8');
-  let rest = '';
+  let held: string[] = [];
+  let heldLength = 0;
+  const tooLong = () =>
+    new DbToolError('DUMP', `${basename(file)} has a line longer than ${max} characters`);
   for await (const chunk of createReadStream(file)) {
-    rest += decoder.write(chunk as Buffer);
+    const text = decoder.write(chunk as Buffer);
     let from = 0;
-    for (let i = rest.indexOf('\n'); i >= 0; i = rest.indexOf('\n', from)) {
-      yield rest.slice(from, i);
+    for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', from)) {
+      const line = held.length ? held.join('') + text.slice(from, i) : text.slice(from, i);
+      held = [];
+      heldLength = 0;
+      if (line.length > max) throw tooLong();
+      yield line;
       from = i + 1;
     }
-    rest = rest.slice(from);
+    const tail = text.slice(from);
+    if (tail) {
+      held.push(tail);
+      heldLength += tail.length;
+      if (heldLength > max) throw tooLong();
+    }
   }
-  rest += decoder.end();
-  if (rest) yield rest;
+  const last = held.join('') + decoder.end();
+  if (last) yield last;
 }
 
 /** Reads a table's dump file; rows at or before `after` are skipped. */
@@ -149,7 +181,7 @@ export async function* dumpBatches(
 ): AsyncGenerator<Row[]> {
   const entry = manifest.tables.find((t) => t.name === spec.name);
   if (!entry) throw new DbToolError('DUMP', `the dump has no ${spec.name} table`);
-  const size = opts.size ?? DEFAULT_BATCH;
+  const size = batchSize(opts.size);
   const check = orderCheck(spec, opts.report);
   let batch: Row[] = [];
   let n = 0;

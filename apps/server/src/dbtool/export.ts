@@ -16,7 +16,7 @@ import {
 } from './format.js';
 import { copyOrder, DERIVED, SESSIONS } from './order.js';
 import { assertSchema, schemaHash } from './schema-hash.js';
-import { DEFAULT_BATCH, dbBatches } from './source.js';
+import { batchSize, dbBatches } from './source.js';
 
 export interface ExportOptions {
   keepSessions?: boolean;
@@ -40,6 +40,7 @@ export async function exportDump(
   dir: string,
   opts: ExportOptions = {},
 ): Promise<Manifest> {
+  const size = batchSize(opts.batch);
   await assertSchema(db, 'source');
   await assertTextOrder(db, 'source');
   const integrity = await db.integrityCheck();
@@ -55,7 +56,7 @@ export async function exportDump(
     const max = identities.map((): number | null => null);
     const out = await open(join(dir, file), 'wx', 0o600);
     try {
-      for await (const batch of dbBatches(db, spec, { size: opts.batch ?? DEFAULT_BATCH })) {
+      for await (const batch of dbBatches(db, spec, { size })) {
         let text = '';
         for (const row of batch) {
           const line = encodeLine(row);

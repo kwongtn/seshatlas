@@ -1,7 +1,7 @@
 // Where rows come from (ADR-0145 decisions 6, 7, 8): key order checked on every read, a PostgreSQL bigint beyond 2^53
 // named by table and row, and a dump file read from the key a resume continues after. Stub readers stand in for the
 // PostgreSQL side; the real one is in pg.verify.test.ts (the bigint) and pg.copy.test.ts (the key order).
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type SQL, sql } from 'drizzle-orm';
@@ -14,7 +14,7 @@ import { TABLES, type TableSpec } from './columns.js';
 import { exportDump } from './export.js';
 import { fillAllTables } from './fixtures-dbtool.js';
 import { type Row, readManifest } from './format.js';
-import { dbBatches, dumpBatches } from './source.js';
+import { dbBatches, dumpBatches, lines } from './source.js';
 
 const MARKER = 'SECRET-MARKER';
 const pg = new PgDialect();
@@ -161,6 +161,42 @@ describe('a key that holds NULL (review R-dbtool S1)', () => {
     } finally {
       await db.close();
     }
+  });
+});
+
+describe('lines of a dump file (review R-dbtool N8)', () => {
+  let dir: string | undefined;
+  afterEach(async () => {
+    if (dir) await rm(dir, { recursive: true, force: true });
+    dir = undefined;
+  });
+  const fileWith = async (content: string) => {
+    dir = await mkdtemp(join(tmpdir(), 'seshatlas-dbtool-'));
+    const file = join(dir, 'some.ndjson');
+    await writeFile(file, content);
+    return file;
+  };
+  const all = async (g: AsyncGenerator<string>) => {
+    const out: string[] = [];
+    for await (const l of g) out.push(l);
+    return out;
+  };
+
+  it('returns a line that is far longer than a read chunk intact, and splits on \\n only', async () => {
+    const long = `${'a'.repeat(300_000)}\u{2028}${'b'.repeat(200_000)}`;
+    const file = await fileWith(`${long}\nshort\r\n\nlast`);
+    expect(await all(lines(file))).toEqual([long, 'short\r', '', 'last']);
+  });
+
+  it('refuses a line over the limit while it is still being read, naming the file and showing none of it', async () => {
+    const file = await fileWith(`ok\n${'secret-'.repeat(1000)}\nafter\n`);
+    const seen: string[] = [];
+    const err = await (async () => {
+      for await (const l of lines(file, 1000)) seen.push(l);
+    })().catch((e: Error) => e);
+    expect(err).toMatchObject({ code: 'DUMP', message: expect.stringContaining('some.ndjson') });
+    expect((err as Error).message).not.toContain('secret');
+    expect(seen).toEqual(['ok']);
   });
 });
 

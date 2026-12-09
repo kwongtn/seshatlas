@@ -153,6 +153,18 @@ describe('verify', () => {
     expect(tags?.problem).toMatch(/^target: .*holds 4 rows.* 2/);
   });
 
+  // Review R-dbtool N12 and N7: an `every` over no tables is true, and a batch of 0 reads nothing
+  it('refuses to verify no tables, and a batch that is not a positive integer, instead of returning ok', async () => {
+    const { src, dst } = await copied();
+    await expect(verify(dbSource(src), dst, { tables: [], sourceDb: src })).rejects.toThrow(
+      RangeError,
+    );
+    for (const batch of [0, -1, 1.5])
+      await expect(
+        verify(dbSource(src), dst, { tables: copyOrder(), batch, sourceDb: src }),
+      ).rejects.toThrow(RangeError);
+  });
+
   it('says which side could not be read, without a value', async () => {
     const { src, dst, raw } = await copied();
     raw.prepare('UPDATE users SET username = ? WHERE rowid = 1').run(`x\0${MARKER}`);
