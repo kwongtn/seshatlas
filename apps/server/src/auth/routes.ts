@@ -187,16 +187,31 @@ export const authHandlers = {
     const ok = user?.passphrase_hash
       ? await verifyPassphrase(user.passphrase_hash, body.passphrase)
       : await verifyDummy(body.passphrase);
-    if (!user || !ok) {
+    // The verify used the hash read above. A change, reset or disable that landed during it revoked every session, so the new one
+    // is opened only while that hash and the status are still stored; otherwise the answer is the one a wrong passphrase gets.
+    const opened =
+      !!user &&
+      ok &&
+      (await app.db.tx(async (tx) => {
+        const stored = await tx.row(
+          tx
+            .select({ hash: users.passphrase_hash, status: users.status })
+            .from(users)
+            .where(eq(users.id, user.id)),
+        );
+        if (stored?.hash !== user.passphrase_hash || stored.status !== 'active') return false;
+        await tx.exec(
+          tx.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)),
+        );
+        await endSession(req, tx); // rotate: the old cookie dies with the old session
+        await startSession(req, user.id, tx);
+        return true;
+      }));
+    if (!opened) {
       app.log.warn('login failed');
       throw new AppError('AUTH_FAILED');
     }
     app.throttle.succeed(keys, false);
-    await app.db.exec(
-      app.db.update(users).set({ last_login_ms: app.clock() }).where(eq(users.id, user.id)),
-    );
-    await endSession(req); // rotate: the old cookie dies with the old session
-    await startSession(req, user.id);
     return await sessionInfo(req);
   },
 

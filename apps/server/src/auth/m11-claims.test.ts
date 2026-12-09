@@ -204,3 +204,34 @@ it('R8: a reset link whose maker is disabled while the new passphrase hashes is 
   expect((await (await fresh()).login(NEWER, 'cyra')).status).toBe(401);
   expect((await (await fresh()).login(BEA, 'cyra')).status).toBe(200);
 });
+
+for (const [what, meanwhile] of [
+  [
+    'changes the passphrase',
+    async (bea: TestClient) =>
+      await bea.ok(bea.post('/api/session/passphrase', { current: BEA, passphrase: NEWER })),
+  ],
+  [
+    'is disabled',
+    async (bea: TestClient) =>
+      await s.client.ok(s.client.patch(`/api/people/${bea.userId}`, { status: 'disabled' })),
+  ],
+] as const)
+  it(`R11: a login verified against the old passphrase while the account ${what} opens no session`, async () => {
+    const bea = await s.addUser({ name: 'Bea', passphrase: BEA });
+    const intruder = await fresh();
+    const held = hold('verify'); // the login's verify passed against the hash it read
+    const loggingIn = intruder.post('/api/login', { username: 'bea', passphrase: BEA });
+    await held.arrived;
+    await meanwhile(bea);
+    held.release();
+    const res = await loggingIn;
+    expect(held.g.fired).toBe(true);
+    // Serial order: the change (or the disable) came first, so the old passphrase is refused like any wrong one.
+    expect(res.status).toBe(401);
+    expect(await code(res)).toBe('AUTH_FAILED');
+    await s.client.ok(s.client.patch(`/api/people/${bea.userId}`, { status: 'active' }));
+    expect(await state(intruder)).toBe('logged_out');
+    const left = await sessionsOf(bea.userId);
+    expect(left).toHaveLength(what === 'is disabled' ? 0 : 1); // only Bea's own, rotated by her change
+  });
