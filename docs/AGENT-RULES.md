@@ -42,11 +42,11 @@ own finished area. The exact safe procedure (several agents share one working tr
   another agent's work in progress, ignore that and say so in your report.
 - Database schema changes (Drizzle) go through a lock, because two concurrent `drizzle-kit generate` runs corrupt
   the numbering: `mkdir apps/server/drizzle/.lock` (it fails if someone holds it: wait 30 s and retry), then edit
-  `apps/server/src/db/schema.ts`, run `drizzle-kit generate`, check the new migration file, run the server tests,
+  `apps/server/src/db/schema.sqlite.ts` (the hand-written schema), run `drizzle-kit generate`, check the new migration file, run the server tests,
   and `rmdir apps/server/drizzle/.lock` (also if something fails). Never edit an existing migration.
   Since M11 (ADR-0139) the same change, under the same `.lock`, also regenerates `apps/server/src/db/schema.pg.ts` (generated
-  from `schema.ts`, never edited by hand) and writes the matching PostgreSQL migration in `apps/server/drizzle-pg` with the
-  same tag suffix: `corepack pnpm db:generate --have-lock --name <what>` does all three while you hold the lock
+  from `schema.sqlite.ts`, never edited by hand) and the backend switch `apps/server/src/db/schema.ts` (ADR-0146, also generated), and writes the matching PostgreSQL migration in `apps/server/drizzle-pg` with the
+  same tag suffix: `corepack pnpm db:generate --have-lock --name <what>` does all of it while you hold the lock
   (`corepack pnpm db:generate` alone takes and releases the lock itself). `corepack pnpm check` fails when they drift.
 - UI strings: add them to both `en` and `zh-CN` catalogs. Web tests live beside the code; browser tests in `e2e/tests`.
 
@@ -58,12 +58,12 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
   times, JSON as text parsed in TypeScript, `onConflict*` instead of `INSERT OR`, explicit `NULLS FIRST/LAST`, folding in
   TypeScript instead of `COLLATE` or case-insensitive `LIKE`. No `json_extract`/`json_each`, `rowid`, `strftime`/`datetime`,
   `PRAGMA`, `GLOB`, FTS5 SQL, virtual tables, triggers, views or generated columns.
-- SQLite-only constructs are allowed only inside the named adapters (`db/open.ts` PRAGMA setup and driver, `db/schema.ts`,
+- SQLite-only constructs are allowed only inside the named adapters (`db/open.ts` PRAGMA setup and driver, `db/schema.sqlite.ts`,
   `search/fts.ts` for FTS). Any other use needs an entry in `scripts/sql-portability-baseline.json` with a `reason` (why, and
   what replaces it in M11). The guard prints the exact line to add; a reviewer reads a new entry like a security exception.
   When you remove a use, lower its `max`. Never raise a `max` just to turn the build green.
 - A schema change keeps `corepack pnpm check` green including the guard, and a new table or column uses only the column kinds
-  in `schema.ts` today (`text`, `integer`, `real`, `bool()`, `json()`). New data access is `async` and goes through the
+  in `schema.sqlite.ts` today (`text`, `integer`, `real`, `bool()`, `json()`). New data access is `async` and goes through the
   aggregate's repository module where one exists (stage 1 of `docs/ideas/m11-postgres.md` section 5.5).
 - Postgres storage (driver, `schema.pg.ts`, `seshatctl db migrate`) is built in M11, which the owner started on 2026-12-09
   (decision 31). The only supported PostgreSQL version is 19.

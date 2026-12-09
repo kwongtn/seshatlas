@@ -18,8 +18,8 @@ import { getTableConfig, type PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { getTableConfig as liteConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import pg from 'pg';
 import { migrationsDir } from '../src/db/open.js';
-import * as liteSchema from '../src/db/schema.js';
 import * as pgSchema from '../src/db/schema.pg.js';
+import * as liteSchema from '../src/db/schema.sqlite.js';
 
 export const PG_MIGRATIONS = join(dirname(fileURLToPath(import.meta.url)), '../drizzle-pg');
 
@@ -64,7 +64,7 @@ function expectedType(sqliteType: string, columnType: string | undefined): strin
   if (t === 'real' && columnType === 'SQLiteReal') return 'double precision';
   if (t === 'text' && (columnType === 'SQLiteText' || columnType === 'SQLiteTextJson'))
     return 'text';
-  return `${t} (schema.ts says ${columnType ?? 'nothing'})`;
+  return `${t} (schema.sqlite.ts says ${columnType ?? 'nothing'})`;
 }
 
 /** A SQLite database built by the real SQLite migrations, read back from its catalog. FTS5 tables are left out. */

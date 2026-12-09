@@ -20,8 +20,8 @@ import {
   uniqueViolationOn,
 } from './exec.js';
 import { mapPgError, openPgDb } from './pg.js';
-import * as lite from './schema.js';
 import * as pgTables from './schema.pg.js';
+import * as lite from './schema.sqlite.js';
 import { openSqliteDb, sqliteClient } from './sqlite.js';
 
 // Opt out of the project-wide SESHATLAS_TX_* (vitest.config.ts): these tests await timers inside bodies on purpose.

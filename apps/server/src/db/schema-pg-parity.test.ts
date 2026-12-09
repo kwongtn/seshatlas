@@ -5,8 +5,8 @@ import { type Column, getTableColumns, getTableName, is, SQL, StringChunk } from
 import { PgTable, getTableConfig as pgConfig } from 'drizzle-orm/pg-core';
 import { getTableConfig as liteConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { describe, expect, it } from 'vitest';
-import * as lite from './schema.js';
 import * as pg from './schema.pg.js';
+import * as lite from './schema.sqlite.js';
 
 /** SQLite column class to PostgreSQL column class and SQL type: the mapping rules of ADR-0139. */
 const MAPPING: Record<string, [string, string]> = {

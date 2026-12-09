@@ -17,7 +17,7 @@
       "reason": "Type-only imports: the static types of the Db facade stay SQLite on both backends (m11-status decision 4, ADR-0138), so the builder entry points are typed from Drizzle's SQLite database type. Nothing is imported at run time."
     },
     {
-      "file": "apps/server/src/db/schema.ts",
+      "file": "apps/server/src/db/schema.sqlite.ts",
       "patterns": ["driver-import", "autoincrement"],
       "reason": "The Drizzle SQLite schema is the source of truth; the Postgres schema is generated from it (m11 doc section 5.1). autoIncrement is only used on the two integer seq keys."
     },
@@ -25,6 +25,11 @@
       "file": "apps/server/src/search/fts.ts",
       "patterns": ["fts-match", "fts-table", "rowid", "like"],
       "reason": "The FTS5 search adapter (ADR-0008): MATCH, bm25, rowid and the LIKE fallback for 1-2 character tokens. M11 adds a Postgres twin behind the same functions."
+    },
+    {
+      "file": "apps/server/src/dbtool/backend.ts",
+      "patterns": ["fts-table", "sqlite-internal"],
+      "reason": "The dump and copy tool reads the LIVE catalog to check a database against the schema hash (sqlite_master for the table list and to skip FTS5 virtual tables and their shadow tables, which are derived data) and sqlite_sequence for the identity check. Its PostgreSQL twin is information_schema and pg_sequence_last_value in the same file (ADR-0145)."
     }
   ],
   "entries": [
@@ -32,7 +37,7 @@
       "file": "apps/server/drizzle/0000_init.sql",
       "pattern": "autoincrement",
       "max": 1,
-      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.ts, where it becomes an identity column."
+      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.sqlite.ts, where it becomes an identity column."
     },
     {
       "file": "apps/server/drizzle/0001_fts.sql",
@@ -44,7 +49,7 @@
       "file": "apps/server/drizzle/0002_entities.sql",
       "pattern": "autoincrement",
       "max": 1,
-      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.ts, where it becomes an identity column."
+      "reason": "Applied migration (never edited): AUTOINCREMENT on the integer seq key. The Postgres baseline is generated from schema.sqlite.ts, where it becomes an identity column."
     },
     {
       "file": "apps/server/drizzle/0003_entities_fts.sql",
@@ -59,7 +64,7 @@
       "reason": "Applied migration (never edited): hand-written FTS5 DDL. Not replayed on Postgres; the baseline creates plain search tables instead (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/db/schema.ts",
+      "file": "apps/server/src/db/schema.sqlite.ts",
       "pattern": "schema-default-sql",
       "max": 1,
       "reason": "One constant text default ('[]' for a JSON-as-text column). The Postgres generator maps it; no function call is involved."

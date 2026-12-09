@@ -11,6 +11,7 @@
       "!schemas/*.json",
       "!**/*.generated.ts",
       "!**/schema.pg.ts",
+      "!apps/server/src/db/schema.ts",
       "!**/*.md",
       "!**/*.yaml",
       "!**/*.yml",

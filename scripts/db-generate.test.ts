@@ -1,12 +1,13 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs without types
-import { BASELINE, driftProblems, pairingProblems } from './db-generate.mjs';
+import { BASELINE, driftProblems, pairingProblems, schemaProblems } from './db-generate.mjs';
 
-const PG_OUT = fileURLToPath(new URL('../apps/server/drizzle-pg', import.meta.url));
+const REPO = fileURLToPath(new URL('..', import.meta.url));
+const PG_OUT = join(REPO, 'apps/server/drizzle-pg');
 const tmp = mkdtempSync(join(tmpdir(), 'db-generate-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
@@ -68,4 +69,68 @@ describe('db-generate drift probe (drizzle-kit against a temporary copy)', () =>
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/would write a new PostgreSQL migration:\n.*CREATE TABLE "tags"/s);
   }, 120_000);
+});
+
+describe('db-generate generated schema files (schema.pg.ts and the backend switch schema.ts)', () => {
+  const dir = 'apps/server/src/db';
+  /** A repository of three files: copies of the committed schema.sqlite.ts, schema.pg.ts and schema.ts. */
+  const copy = () => {
+    const root = mkdtempSync(join(tmp, 'root-'));
+    mkdirSync(join(root, dir), { recursive: true });
+    for (const name of ['schema.sqlite.ts', 'schema.pg.ts', 'schema.ts'])
+      cpSync(join(REPO, dir, name), join(root, dir, name));
+    return root;
+  };
+  const append = (root: string, name: string, text: string) =>
+    writeFileSync(join(root, dir, name), readFileSync(join(root, dir, name), 'utf8') + text);
+
+  it('are in step in the committed repository and in a copy of it', () => {
+    expect(schemaProblems()).toEqual([]);
+    expect(schemaProblems(copy())).toEqual([]);
+  });
+
+  it('name the switch when it is edited by hand', () => {
+    const root = copy();
+    append(root, 'schema.ts', '// edited by hand\n');
+    expect(schemaProblems(root)).toEqual([
+      `${dir}/schema.ts is stale (run: corepack pnpm schemas:pg --check for the diff)`,
+    ]);
+  });
+
+  it('name the PostgreSQL twin when it is edited by hand', () => {
+    const root = copy();
+    append(root, 'schema.pg.ts', '// edited by hand\n');
+    expect(schemaProblems(root)).toEqual([
+      `${dir}/schema.pg.ts is stale (run: corepack pnpm schemas:pg --check for the diff)`,
+    ]);
+  });
+
+  it('name both when a table is added to schema.sqlite.ts without regenerating', () => {
+    const root = copy();
+    append(
+      root,
+      'schema.sqlite.ts',
+      "\nexport const extras = sqliteTable('extras', { id: text('id').primaryKey() });\n",
+    );
+    expect(schemaProblems(root).map((p) => p.split(' ')[0])).toEqual([
+      `${dir}/schema.pg.ts`,
+      `${dir}/schema.ts`,
+    ]);
+  });
+
+  it('name an export the switch cannot classify', () => {
+    const root = copy();
+    append(root, 'schema.sqlite.ts', '\nexport const ALIAS = users;\n');
+    const problems: string[] = schemaProblems(root);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(
+      /schema\.sqlite\.ts cannot be generated:\n.*export ALIAS is neither/s,
+    );
+  });
+
+  it('name a missing generated file', () => {
+    const root = copy();
+    rmSync(join(root, dir, 'schema.ts'));
+    expect(schemaProblems(root)).toHaveLength(1);
+  });
 });

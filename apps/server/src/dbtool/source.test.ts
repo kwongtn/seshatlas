@@ -1,0 +1,149 @@
+// Where rows come from (ADR-0145 decisions 6, 7, 8): key order checked on every read, a PostgreSQL bigint beyond 2^53
+// named by table and row, and a dump file read from the key a resume continues after. Stub readers stand in for the
+// PostgreSQL side; the real one is in pg.roundtrip.test.ts.
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import { afterEach, describe, expect, it } from 'vitest';
+import { type Db, DbError } from '../db/exec.js';
+import { openSqliteDb } from '../db/sqlite.js';
+import type { Reader } from './backend.js';
+import { TABLES, type TableSpec } from './columns.js';
+import { exportDump } from './export.js';
+import { fillAllTables } from './fixtures-dbtool.js';
+import { type Row, readManifest } from './format.js';
+import { dbBatches, dumpBatches } from './source.js';
+
+const MARKER = 'SECRET-MARKER';
+const pg = new PgDialect();
+const text = (q: SQL) => pg.sqlToQuery(q).sql;
+
+const table = (kind: 'text' | 'int'): TableSpec => ({
+  name: 't',
+  columns: [
+    { name: 'id', kind: 'text', notNull: true, pk: 1, identity: false },
+    { name: 'n', kind, notNull: true, pk: 0, identity: false },
+  ],
+  key: ['id'],
+  parents: [],
+  selfReference: false,
+});
+const drain = async (g: AsyncGenerator<Row[]>) => {
+  const all: Row[][] = [];
+  for await (const batch of g) all.push(batch);
+  return all;
+};
+const reader = (rawRows: (q: SQL) => Promise<unknown[]>): Reader => ({
+  kind: 'pg',
+  rawRows: rawRows as Reader['rawRows'],
+  rawRow: async () => undefined,
+});
+
+describe('key order', () => {
+  it('stops a read whose rows are not in byte order of the key, naming the row and not the key', async () => {
+    // what a database with a linguistic collation hands over: "b" before "a"
+    const out = reader(async () => [
+      { id: `b-${MARKER}`, n: 'x' },
+      { id: `a-${MARKER}`, n: 'x' },
+    ]);
+    const err = await drain(dbBatches(out, table('text'))).catch((e: Error) => e);
+    expect(err).toMatchObject({ code: 'KEY_ORDER' });
+    expect((err as Error).message).toMatch(/^t: row 2 does not come after the row before it/);
+    expect((err as Error).message).not.toContain(MARKER);
+  });
+
+  it('collects the problem instead of stopping when the caller only reports (the fitness scan)', async () => {
+    const found: string[] = [];
+    const out = reader(async () => [
+      { id: 'b', n: 'x' },
+      { id: 'a', n: 'x' },
+    ]);
+    await drain(dbBatches(out, table('text'), { report: (p) => found.push(p) }));
+    expect(found).toHaveLength(1);
+  });
+});
+
+describe('a PostgreSQL bigint beyond 2^53', () => {
+  const refused = (code: string) =>
+    new DbError({ kind: 'other', code, backend: 'pg', message: 'refused' });
+
+  it('is named by table and row, without the value, after the driver refused the whole result', async () => {
+    const queries: string[] = [];
+    const out = reader(async (q) => {
+      queries.push(text(q));
+      if (!text(q).includes('__t')) throw refused('INT8_RANGE');
+      return [
+        { id: 'a', n__t: '41' },
+        { id: 'b', n__t: '9007199254740993' },
+      ];
+    });
+    const err = await drain(dbBatches(out, table('int'))).catch((e: Error) => e);
+    expect(err).toMatchObject({ code: 'UNFIT' });
+    expect((err as Error).message).toMatch(/^t row 2 in key order \(id b\): n is not an integer/);
+    expect((err as Error).message).not.toMatch(/9007199254740/);
+    // the second read casts the integers to text under another name, and still orders by the column itself
+    expect(queries).toHaveLength(2);
+    expect(queries[1]).toContain('CAST("n" AS text) AS "n__t"');
+    expect(queries[1]).toContain('ORDER BY "id"');
+  });
+
+  it('reads a batch with safe values normally after the second look, and lets other errors through', async () => {
+    const out = reader(async (q) => {
+      if (!text(q).includes('__t')) throw refused('INT8_RANGE');
+      return [{ id: 'a', n__t: '41' }];
+    });
+    expect(await drain(dbBatches(out, table('int')))).toEqual([[['a', 41]]]);
+    const broken = reader(async () => {
+      throw refused('08006');
+    });
+    await expect(drain(dbBatches(broken, table('int')))).rejects.toMatchObject({ code: '08006' });
+  });
+
+  it('stops a collecting scan at a row whose key is unfit, because the next page cannot be asked for', async () => {
+    const found: string[] = [];
+    const out = reader(async () => [
+      { id: 'a', n: 1 },
+      { id: `b\0${MARKER}`, n: 2 },
+    ]);
+    const batches = await drain(
+      dbBatches(out, table('int'), { size: 2, report: (p) => found.push(p) }),
+    );
+    expect(batches).toHaveLength(1);
+    expect(found.join('\n')).toMatch(/t row 2 in key order .*: id holds a NUL/);
+    expect(found.join('\n')).toMatch(
+      /the scan of this table stops after row 2, whose key is unfit/,
+    );
+    expect(found.join('\n')).not.toContain(MARKER);
+  });
+});
+
+describe('a dump file', () => {
+  let dir: string | undefined;
+  let db: Db | undefined;
+  afterEach(async () => {
+    await db?.close();
+    if (dir) await rm(dir, { recursive: true, force: true });
+    dir = db = undefined;
+  });
+
+  it('is read from the key a resume continues after, in batches of the size asked for', async () => {
+    db = await openSqliteDb(':memory:');
+    await fillAllTables(db, 5);
+    dir = join(await mkdtemp(join(tmpdir(), 'seshatlas-dbtool-')), 'dump');
+    await exportDump(db, dir);
+    const manifest = await readManifest(join(dir, 'manifest.json'));
+    const spec = TABLES.find((t) => t.name === 'tags') as TableSpec;
+    const all = (await drain(dumpBatches(dir, manifest, spec))).flat();
+    expect(all).toHaveLength(5);
+    const rest = await drain(
+      dumpBatches(dir, manifest, spec, {
+        after: [all[1]?.[0] as string, all[1]?.[1] as string],
+        size: 2,
+      }),
+    );
+    expect(rest.map((b) => b.length)).toEqual([2, 1]);
+    expect(rest.flat()).toEqual(all.slice(2));
+  });
+});
