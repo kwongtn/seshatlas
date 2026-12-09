@@ -77,6 +77,9 @@ Focused runs at the last code commit:
   (c3-raw-sql, `scripts/sql-portability-baseline.json`). My preview test shares that failure on the `server-pg` project until it is ported;
   the 19 other failures of `entities/` and `professional/` claims files on PostgreSQL have the same cause.
 - `readings/purge.ts` has no preview, so there was nothing to convert there.
+- Read-only candidates: every `db.tx` of `apps/server/src` was listed, block bodies and the expression or function-reference forms
+  (`readings/store.ts:227` reindexes, `mcp/ctx.ts:172` `atomically` is `add_interpretation`'s write, `dbtool/copy.ts` loads a target):
+  none is a pure read besides the three converted. The scanner of the first pass missed the expression bodies; the second grep did not.
 - The subject export still has no per-person concurrency cap (backlog 1c, not part of this task).
 
 ## Not checked

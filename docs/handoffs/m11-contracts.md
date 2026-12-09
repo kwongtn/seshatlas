@@ -156,7 +156,8 @@ initialisers, template spans and conditions need none (Biome formats `!(await x)
   frame's own gate keeps sibling savepoints, and a statement beside a savepoint, apart. `Gate` is a FIFO mutex with a
   synchronous fast path: a release hands the gate straight to the oldest waiter (no barging).
 - **Frames live in `AsyncLocalStorage`** (one store per database). `tx` takes the gate, runs `BEGIN IMMEDIATE` (not
-  deferred: a deferred transaction fails with `SQLITE_BUSY` when it upgrades to a write lock), runs the body inside
+  deferred: a deferred transaction fails with `SQLITE_BUSY` when it upgrades to a write lock; a `readOnly` one is deferred with
+  `query_only`, section 4.5), runs the body inside
   `store.run(frame)`, then `COMMIT`s, or `ROLLBACK`s and rethrows. A call resolves its frame as: the innermost live frame
   of the calling async context, else the frame its handle was made for, else the root.
 - **Finishing.** If the rollback itself fails (SQLite has already ended the transaction on a full disk; the connection is
