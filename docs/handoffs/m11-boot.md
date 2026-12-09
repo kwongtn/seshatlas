@@ -15,7 +15,7 @@ the agent: [m11-notes/t3-N2.md](m11-notes/t3-N2.md).
 | `apps/server/src/log.ts` | the `err` serializer (a `SyntaxError` by its type, a thrown non-Error by its `typeof`) and the four extra secrets |
 | `apps/server/src/config.ts` | one fix: a database name with a literal `@` is refused (an unencoded `/` in a password ends up there) |
 | `apps/server/src/lib.ts` | unchanged: `openDataDir` reaches the opener through `createContext` (the guards, never the server lock, never the marker) |
-| `apps/server/src/test/no-scheduler.mjs`, `open-data-dir.ts`, `pg-cluster.ts` | test support: the scheduler stub, seshatctl's way in as a process, scratch databases (named with `SESHATLAS_TEST_DB_PREFIX`) on the shared container or on the container of the test's own (`Cluster`, `outageCluster`) |
+| `apps/server/src/test/open-data-dir.ts`, `pg-cluster.ts` | test support: seshatctl's way in as a process, scratch databases (named with `SESHATLAS_TEST_DB_PREFIX`) on the shared container or on the container of the test's own (`Cluster`, `outageCluster`) |
 | `scripts/check-sql-portability.mjs` (+ its test) | `boot-pg` joins the PostgreSQL adapters (the one entry the brief allowed) |
 
 ## Run the tests
@@ -79,9 +79,8 @@ The files carry no `sqlite-only` marker (they run in the `server-pg` project too
   claims question of ADR-0147, not a lock question. The per-command table (what each seshatctl command needs on PostgreSQL, and which may run
   beside a server) is [m11-cli-matrix.md](m11-cli-matrix.md) (T3-N2b). One more guard, from the review: a newer seshatctl that finds a migration
   pending while a server holds the lock refuses ("stop the server first"), so "export and list are fine" now holds without the build caveat.
-- **The scheduler.** `Scheduler.start()` reads the audit log with `json_extract` (`jobs/run.ts:220`): on PostgreSQL the server stops at
-  "function json_extract(text, unknown) does not exist" right after the packs and the ephemeris. Everything before it is proved; the process tests
-  stub `Scheduler.start` with `test/no-scheduler.mjs` on PostgreSQL. Delete the stub when that statement is portable.
+- **The scheduler.** `Scheduler.start()` used to stop the server on PostgreSQL (`json_extract` in `jobs/run.ts`); M11.2 ported that statement
+  (`7f0f62b`) and the process tests now start the real scheduler on both backends (`8001b3d` deleted the preload stub).
 - **The compose file** (`deploy/docker-compose.postgres.yml`): `restart: unless-stopped` restarts a refusal (exit 78) too, with the message in
   `docker compose logs` each time. The app waits for PostgreSQL by itself (60 s) besides the healthcheck.
 - **Pooler.** The one-server lock is a session advisory lock: use a direct connection or a session-mode pooler, never transaction mode.

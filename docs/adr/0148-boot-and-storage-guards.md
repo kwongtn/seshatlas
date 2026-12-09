@@ -146,8 +146,6 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
   follow-up of T3-N2b).
 - A database name with a literal `@` in it is refused by `config.ts`: a password with an unencoded `/` makes `URL` read part of it as
   the port and the database name, and the opening line and the messages then printed it.
-- While `jobs/run.ts` still uses `json_extract`, the server cannot finish its start on PostgreSQL (`Scheduler.start()`); the
-  process tests stub the scheduler with a preload.
 
 ## Not done here
 A transaction lock primitive for cross-process claims is ADR-0149 (`db.tx(fn, { lock })`); `seshatctl db ...` (migrate, dump, restore) is
