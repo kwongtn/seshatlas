@@ -197,6 +197,25 @@ describe('SQLite -> dump -> SQLite', () => {
     expect((err as Error).message).not.toContain(MARKER);
   });
 
+  // Review R-dbtool B1: an import is the same engine, so a restart of a finished one is refused the same way.
+  it('refuses a restart of a finished import, and keeps what the app wrote into it since', async () => {
+    const src = await fresh();
+    await fillAllTables(src, 2);
+    const dir = join(await scratch(), 'dump');
+    await exportDump(src, dir);
+    const dst = await fresh();
+    expect((await importDump(dir, dst)).report.ok).toBe(true);
+    await dst.rawExec(
+      sql`INSERT INTO tags (user_id, name) SELECT user_id, CAST(${'tag the app wrote'} AS text) FROM tags LIMIT 1`,
+    );
+    await expect(importDump(dir, dst, { mode: 'restart' })).rejects.toMatchObject({
+      code: 'NOT_EMPTY',
+      message: expect.stringContaining('finished'),
+    });
+    const n = await dst.rawRow<{ n: number }>(sql`SELECT count(*) AS n FROM tags`);
+    expect(Number(n?.n)).toBe(3);
+  });
+
   it('names every schema table in the manifest, copied or excluded', async () => {
     const m = await exportDump(await fresh(), join(await scratch(), 'empty'));
     const named = [...m.tables.map((t) => t.name), ...Object.keys(m.excluded)].sort();

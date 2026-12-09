@@ -176,6 +176,66 @@ describe.skipIf(!pgUrl)('the copy engine with PostgreSQL (SESHATLAS_TEST_DATABAS
     expect(await count(dst, stranger)).toBe(1);
   }, 120_000);
 
+  // Review R-dbtool B1 (also proved on SQLite in copy.test.ts): the app writes into a finished target from then on
+  it('refuses a restart of a finished copy, and a run with other options, and keeps what the app wrote', async () => {
+    const src = await filled(3);
+    const dst = await pgdb();
+    expect((await copy(src, dst)).report.ok).toBe(true);
+    await dst.rawExec(
+      sql`INSERT INTO tags (user_id, name) SELECT user_id, CAST(${'tag the app wrote'} AS text) FROM tags LIMIT 1`,
+    );
+    await dst.rawExec(sql`UPDATE tags SET description = ${'description the app wrote'}`);
+    const before = await steps(dst);
+    for (const opts of [
+      { mode: 'restart' as const },
+      { keepSessions: true },
+      { keepSessions: true, mode: 'restart' as const },
+    ]) {
+      const err = await copy(src, dst, opts).catch((e: unknown) => e);
+      expect(err).toMatchObject({
+        code: 'NOT_EMPTY',
+        message: expect.stringContaining('finished'),
+      });
+      expect(shown(err)).not.toMatch(/restart|the app wrote/i);
+    }
+    expect(await count(dst, 'tags')).toBe(4);
+    const edited = await one<{ n: number }>(
+      dst,
+      sql`SELECT count(*) AS n FROM tags WHERE description = ${'description the app wrote'}`,
+    );
+    expect(Number(edited.n)).toBe(4);
+    expect(await steps(dst)).toEqual(before);
+    // an import is the same engine
+    const d = await mkdtemp(join(tmpdir(), 'seshatlas-dbtool-'));
+    dirs.push(d);
+    await exportDump(src, join(d, 'dump'));
+    await expect(importDump(join(d, 'dump'), dst, { mode: 'restart' })).rejects.toMatchObject({
+      code: 'NOT_EMPTY',
+    });
+    expect(await count(dst, 'tags')).toBe(4);
+  }, 120_000);
+
+  it('restart refuses, and deletes nothing, when a table the run loaded holds other rows than it counted', async () => {
+    for (const change of [
+      sql`INSERT INTO tags (user_id, name) SELECT user_id, CAST(${'tag somebody wrote'} AS text) FROM tags LIMIT 1`,
+      sql`DELETE FROM tags WHERE name = (SELECT min(name) FROM tags)`,
+    ]) {
+      const src = await filled(3);
+      const dst = await pgdb();
+      await expect(
+        copy(src, dst, { onProgress: killWhen((p) => p.table === order.at(-1) && !p.done) }),
+      ).rejects.toBe(killed);
+      await dst.rawExec(change);
+      const before = await steps(dst);
+      const users = await count(dst, 'users');
+      const err = await copy(src, dst, { mode: 'restart' }).catch((e: unknown) => e);
+      expect(err).toMatchObject({ code: 'NOT_EMPTY', message: expect.stringContaining('tags') });
+      expect(shown(err)).not.toContain('somebody wrote');
+      expect(await count(dst, 'users')).toBe(users);
+      expect(await steps(dst)).toEqual(before);
+    }
+  }, 120_000);
+
   it('refuses a target that holds rows and creates nothing in it, not even the progress table', async () => {
     const src = await filled(2);
     const dst = await pgdb();

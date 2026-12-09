@@ -206,6 +206,76 @@ describe('copy', () => {
     expect(await count(dst, stranger)).toBe(1);
   });
 
+  // Review R-dbtool B1: the progress table stays in the migrated database for good, and the app writes into the target
+  // from the day it is finished. A restart must never empty that.
+  it('refuses a restart of a finished copy, and keeps what the app wrote into it since', async () => {
+    const src = await filled(3);
+    const dst = await fresh();
+    expect((await copy(src, dst)).report.ok).toBe(true);
+    // the app at work: a new row, and every row edited
+    await dst.rawExec(
+      sql`INSERT INTO tags (user_id, name) SELECT user_id, CAST(${'tag the app wrote'} AS text) FROM tags LIMIT 1`,
+    );
+    await dst.rawExec(sql`UPDATE tags SET description = ${'description the app wrote'}`);
+    const before = await steps(dst);
+    const err = await copy(src, dst, { mode: 'restart' }).catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: 'NOT_EMPTY', message: expect.stringContaining('finished') });
+    expect((err as Error).message).not.toMatch(/restart/i);
+    expect((err as Error).message).not.toContain('the app wrote');
+    expect(await count(dst, 'tags')).toBe(4);
+    expect(await count(dst, 'users')).toBe(3);
+    const edited = await dst.rawRow<{ n: number }>(
+      sql`SELECT count(*) AS n FROM tags WHERE description = ${'description the app wrote'}`,
+    );
+    expect(Number(edited?.n)).toBe(4);
+    expect(await steps(dst)).toEqual(before);
+  });
+
+  it('does not tell a finished copy to restart, run again with other options or with a restart', async () => {
+    const src = await filled(2);
+    const dst = await fresh();
+    await copy(src, dst);
+    const before = await steps(dst);
+    for (const opts of [{ keepSessions: true }, { keepSessions: true, mode: 'restart' as const }]) {
+      const err = await copy(src, dst, opts).catch((e: unknown) => e);
+      expect(err).toMatchObject({
+        code: 'NOT_EMPTY',
+        message: expect.stringContaining('finished'),
+      });
+      expect((err as Error).message).not.toMatch(/restart/i);
+    }
+    expect(await count(dst, 'sessions')).toBe(0);
+    expect(await steps(dst)).toEqual(before);
+  });
+
+  it('restart refuses, and deletes nothing, when a table the run loaded holds other rows than it counted', async () => {
+    expect(order.indexOf('tags')).toBeLessThan(order.length - 1);
+    for (const change of [
+      sql`INSERT INTO tags (user_id, name) SELECT user_id, CAST(${'tag somebody wrote'} AS text) FROM tags LIMIT 1`,
+      sql`DELETE FROM tags WHERE name = (SELECT min(name) FROM tags)`,
+    ]) {
+      const src = await filled(3);
+      const dst = await fresh();
+      const killed = new Error('killed by the test');
+      // every table before the last is finished when the run dies in the last one
+      await expect(
+        copy(src, dst, {
+          onProgress: (p) => {
+            if (p.table === order.at(-1) && !p.done) throw killed;
+          },
+        }),
+      ).rejects.toBe(killed);
+      await dst.rawExec(change);
+      const before = await steps(dst);
+      const users = await count(dst, 'users');
+      const err = await copy(src, dst, { mode: 'restart' }).catch((e: unknown) => e);
+      expect(err).toMatchObject({ code: 'NOT_EMPTY', message: expect.stringContaining('tags') });
+      expect((err as Error).message).not.toContain('somebody wrote');
+      expect(await count(dst, 'users')).toBe(users);
+      expect(await steps(dst)).toEqual(before);
+    }
+  });
+
   it('refuses a target that holds rows, and creates nothing in it (not even the progress table)', async () => {
     const src = await filled(2);
     const dst = await filled(1);

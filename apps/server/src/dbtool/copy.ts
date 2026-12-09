@@ -25,8 +25,10 @@ export interface LoadOptions {
   keepSessions?: boolean;
   batch?: number;
   /**
-   * `resume` continues an interrupted run after its last committed batch; `restart` deletes what an earlier run of the
-   * tool loaded (only when its progress table is there) and starts again. Without either an interrupted run is refused.
+   * `resume` continues an interrupted run after its last committed batch; `restart` deletes what an earlier, unfinished run
+   * of the tool loaded and starts again, only while every table it names still holds exactly the rows it counted. Without
+   * either an interrupted run is refused. A finished copy is never emptied: the target may hold newer work, so another copy
+   * goes into an empty database.
    */
   mode?: 'resume' | 'restart';
   /** Counts only, never a value. Throwing from it stops the copy (the batch already committed stays). */
@@ -131,13 +133,35 @@ export async function load(
   const progress = await readProgress(target);
   const meta = JSON.stringify({ schema_hash: schemaHash(), keep_sessions: !!opts.keepSessions });
   const run = progress.get(META);
+  if (run?.state === 'done') {
+    // The progress table stays in a migrated database as the record of the run, and the app writes into the target from the
+    // day the copy is finished: this tool never empties it. The same options (and version) only verify again.
+    const same = JSON.stringify(run.lastKey) === meta;
+    if (same && opts.mode !== 'restart') return false;
+    throw new DbToolError(
+      'NOT_EMPTY',
+      `the target holds a finished copy${same ? '' : ' made by another version of the tool or with other options'}, and may hold newer work than the copy: it is not emptied; to copy again use an empty database (empty it by hand)`,
+    );
+  }
   if (progress.size && opts.mode === 'restart') {
-    // Only the tables an earlier run of this tool named, children first. If anything else in the target holds rows the
-    // transaction is rolled back and nothing is deleted: a restart never empties what the tool did not load.
+    // An unfinished run: no app has been pointed at the target yet. Only the tables it named are emptied, children first,
+    // and each must still hold exactly the rows it counted (a batch and its progress row commit together), else somebody
+    // wrote into it. If anything else in the target holds rows too, the transaction is rolled back and nothing is deleted.
     const loaded = copyOrder({ keepSessions: true })
       .filter((t) => progress.has(t.name))
       .reverse();
     await target.tx(async (tx) => {
+      for (const t of loaded) {
+        const counted = (progress.get(t.name) as Step).rows;
+        const held = await tx.rawRow<{ n: number | string }>(
+          sql`SELECT count(*) AS n FROM ${sql.identifier(t.name)}`,
+        );
+        if (Number(held?.n) !== counted)
+          throw new DbToolError(
+            'NOT_EMPTY',
+            `${t.name} holds ${Number(held?.n)} rows, not the ${counted} an earlier run loaded: something else wrote into this target, so it is not emptied`,
+          );
+      }
       for (const t of loaded) await tx.rawExec(sql`DELETE FROM ${sql.identifier(t.name)}`);
       await tx.rawExec(sql`DELETE FROM ${P}`);
       const filled = await filledTables(tx);
@@ -148,9 +172,8 @@ export async function load(
     if (!run || JSON.stringify(run.lastKey) !== meta)
       throw new DbToolError(
         'INTERRUPTED',
-        'the target holds a copy made by another version of the tool or with other options; restart it',
+        'the target holds an unfinished copy made by another version of the tool or with other options; restart it',
       );
-    if (run.state === 'done') return false;
     if (opts.mode !== 'resume')
       throw new DbToolError(
         'INTERRUPTED',
