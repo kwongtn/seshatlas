@@ -94,7 +94,7 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
   the production watchdog (`txSlowMs`, 500 ms) would probably report a slow transaction for a diary of about 500 readings on PostgreSQL. Everything else waits for the render (as it did in the synchronous days); on SQLite the
   transaction is `BEGIN IMMEDIATE`, so a second process (`seshatctl`) writing meanwhile waits for it as well.
 - Green: both tests (`flow4-green.log`); regression: the 53 test files that export a mirror or read the account export (list in `mirror-users.txt`): 53 files, 563 tests, exit 0, no `TX_YIELDED`
-  (`flow4-regress.log`, 217 s); final focused run of the two directories (`apps/server/src/rectify/`, `apps/server/src/mirror/`, after all four fixes): 28 files, 239 tests, exit 0 (`final-areas.log`).
+  (`flow4-regress.log`, 217 s); final focused run of the two directories (`apps/server/src/rectify/`, `apps/server/src/mirror/`, after all four fixes): 28 files, 239 tests, exit 0 (`final-areas.log`); and again after the control and the ownership test were added: 28 files, 241 tests, exit 0 (`final-areas2.log`).
 
 ## Found, not fixed
 1. The render holds the gate for N x 4 statements because `renderJournal` calls `toReading` per reading (`mirror/export.ts:273`, `readings/store.ts:59`: placements, tags, attachments, context snapshots). Grouped selects (like
