@@ -413,13 +413,16 @@ describe('the files of a commit', () => {
   async function failing(go: () => Promise<Response>, before: () => unknown = () => undefined) {
     const db = s.ctx.db;
     const original = db.tx.bind(db);
-    (db as unknown as { tx: unknown }).tx = async (fn: (tx: Exec) => Promise<unknown>) => {
+    (db as unknown as { tx: unknown }).tx = async (
+      fn: (tx: Exec) => Promise<unknown>,
+      opts?: Parameters<typeof original>[1],
+    ) => {
       (db as unknown as { tx: unknown }).tx = original;
       await before();
       return await original(async (tx) => {
         await fn(tx);
         throw new Error('boom');
-      });
+      }, opts);
     };
     try {
       return await go();

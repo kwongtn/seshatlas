@@ -83,11 +83,11 @@ async function before<T>(during: () => Promise<unknown>, go: () => Promise<T>): 
   const original = s.ctx.db.tx.bind(s.ctx.db);
   let fired = false;
   const holder = s.ctx.db as unknown as { tx: unknown };
-  holder.tx = async (fn: never) => {
+  holder.tx = async (fn: never, opts?: never) => {
     holder.tx = original;
     fired = true;
     await during();
-    return await original(fn);
+    return await original(fn, opts);
   };
   try {
     const out = await go();

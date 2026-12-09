@@ -327,11 +327,11 @@ describe('POST /api/readings/:id/followups (the checks run inside the transactio
     const original = db().tx.bind(db());
     let fired = false;
     const holder = db() as unknown as { tx: unknown };
-    holder.tx = async (fn: never) => {
+    holder.tx = async (fn: never, opts?: never) => {
       holder.tx = original;
       fired = true;
       await during();
-      return await original(fn);
+      return await original(fn, opts);
     };
     try {
       const out = await go();

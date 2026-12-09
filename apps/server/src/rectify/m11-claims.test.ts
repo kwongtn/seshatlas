@@ -154,9 +154,9 @@ async function beforeWrite<T>(
     release();
     await during();
   };
-  root.tx = async (fn) => {
+  root.tx = async (fn, opts) => {
     await fire();
-    return await real.tx?.call(root, fn);
+    return await real.tx?.call(root, fn, opts);
   };
   root.exec = async (q) => {
     if ((q as { toSQL(): { sql: string } }).toSQL().sql.startsWith('update "rectification_cases"'))

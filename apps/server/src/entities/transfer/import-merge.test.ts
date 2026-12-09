@@ -764,10 +764,13 @@ describe('the account changes while the import runs', () => {
   async function racing<T>(during: () => unknown, go: () => Promise<T>): Promise<T> {
     const db = s.ctx.db;
     const original = db.tx.bind(db);
-    (db as unknown as { tx: unknown }).tx = async (fn: (tx: Exec) => Promise<unknown>) => {
+    (db as unknown as { tx: unknown }).tx = async (
+      fn: (tx: Exec) => Promise<unknown>,
+      opts?: Parameters<typeof original>[1],
+    ) => {
       (db as unknown as { tx: unknown }).tx = original;
       await during();
-      return await original(fn);
+      return await original(fn, opts);
     };
     try {
       return await go();
