@@ -168,7 +168,11 @@ Green: `jobs/` 7 files, 36 tests passed (scheduler.test.ts, instance-jobs.test.t
   owner just granted shows `pending` once more; the app already has the permission, so the dialog is stale but harmless. Proposed: carry the
   principal's `verifiedAt` into `recordPermissionRequest` and skip when the row's `decided_ms` is newer.
 - `exchangeCode` issues from the client snapshot of `authenticateClient` (`x.client.status`, `x.client.scopes`), not a re-read inside the final tx (the
-  refresh grant was fixed that way in Tier 1, 151b98a). A revoke in the window yields a 200 and a dead token (`verifyBearer` refuses it) plus an
+  refresh grant was fixed that way in Tier 1, 151b98a). [Corrected by the orchestrator after review R3 N3: a revoke in the window is already refused,
+  because `revokeClientTokens` sets `revoked_ms` on every grant of the client and the issue transaction re-reads the grant with `tx` and throws on it
+  (`oauth/store.ts` ~458-461): the answer is 400 `invalid_grant` with no token and no `oauth.token_issued` row, where serial order gives 401
+  `invalid_client`; only the code differs. What the snapshot still lets through is a scope set narrowed in the window: the token is capped by the live
+  scopes on every call, but the `oauth.token_issued` row lists the snapshot's scopes.] The original wording follows: a revoke in the window yields a 200 and a dead token (`verifyBearer` refuses it) plus an
   `oauth.token_issued` row; serial order says `invalid_client`. LOW, response and one audit row only; proposed fix: read the client with `tx` in the issue
   transaction, `invalid_client` when it is not `approved`, `intersect(row.scopes, client.scopes)` from that row.
 - N1 (root-handle helpers inside tx bodies, `oauth/api.ts` PUT /api/mcp/enabled and the deny route): left as it is, as the brief says. They join the

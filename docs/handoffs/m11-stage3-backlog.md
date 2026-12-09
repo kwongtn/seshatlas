@@ -5,6 +5,7 @@ directory group, the claim-flow review, the fix notes and the static inventory c
 Why it exists: the conversion made every statement an `await`, so a read followed by a dependent write that used to run in one synchronous
 stretch can now interleave with another request. On SQLite most of these stay dormant over real HTTP (the awaits resolve in microtasks);
 on PostgreSQL every statement yields, so they are live. They must be closed before PostgreSQL is offered (M11.1 exit).
+Updated 2026-12-09 after Tier 2: sections 2 and 3 below are closed (the table in 1b says where); what is still open is 1c and section 4 (Tier 3).
 
 ## 1. Fixed in Tier 1 (on the conversion branch; every fix has a red-first same-tick test in an `m11-claims.test.ts` beside the code)
 
@@ -21,14 +22,71 @@ on PostgreSQL every statement yields, so they are live. They must be closed befo
 | C-5 pack install after COMMIT | a failure after the COMMIT no longer removes the pack files | 85a5b1e |
 | A F4 `runMirror` | active accounts read once | 31bb337 |
 
-## 2. Open, pre-existing on BOTH backends (reachable on SQLite; found by the claim-flow review, not caused by the conversion)
+## 1b. Fixed in Tier 2 (2026-12-09, landed on main by fast-forward of the scratch branch `m11-t2`; every fix has a parallel-claim test, red on the old code first, in an `m11-claims.test.ts` beside the code)
+
+Notes of each fixer: `m11-notes/t2-<id>.md`; independent reviews (Opus, read-only): `R1` (auth, attachments), `R2` (entities, transfer, reports, rectify, mirror), `R3` (readings, llm, settings, oauth), all with 0 blockers; the findings that were fixes (R1 S1, R1 N1, R2 S1, R2 N2) are in the table. The agent briefs are `m11-notes/briefs/T2-*.md`.
+
+| Flow (ids) | Fix | Commit |
+|---|---|---|
+| R12 passphrase change against a reset or a second change (H-H1-09) | one tx: the request's own session row, `UPDATE ... WHERE passphrase_hash = <verified>`, revoke, end, start, audit; argon2 stays outside | ed8fb1b |
+| R4, R8 invite and reset accept against a maker who lost authority (H-H1-07) | one rule `makerHolds`, used by `openLink` and inside `claimLink` (the accept transaction) | 10d268f |
+| R11 login against a concurrent change, reset or disable (H-H1-08) | the session opens only while the verified hash and status still stand; refusal is the wrong-passphrase answer | 0b36334 |
+| invite and reset accept start their session inside the claiming tx | no window for a disable between the commit and the session | 2a84f69 |
+| F6 (H-H1-15), F7 (H-H1-11), F8 (H-H1-12, H-H1-16) | step-up, reset-link target and CLI decide on the row read inside the tx | 91556ef, ac457ba, 0fb7a0e |
+| R1 S1: an administrator demoted or disabled during their own step-up still completed the request | `assertStillAdmin` (dispatch's check) is the first statement of the invite, role, reset-link and admin purge transactions | ce7fa2d |
+| entity purge (H-H4a-01, E-5 H-H5-09) | checks, plan and writes in one tx; the entity DELETE is a claim; files from `RETURNING` | 2759364 |
+| `patchEntity` (H-H4a-02), stories (H-H4a-03), links and consent (H-H4a-11, -12, -13), trash and restore (H-H4a-14) | re-read or claim inside the tx; consent stamps taken inside it | 8a9c825, 1ac1b0a, 343f9c1, 050bd24 |
+| R2 S1: an entity purge with scrub rewrote other accounts' link notes and its preview counted them (P7) | the link-note select and its UPDATE require both ends to be the caller's entries | 3561699 |
+| entity transfer import (H-H4a-07) | `planHolds` in the commit tx; a plan that no longer holds answers the existing 422 `TRANSFER_BLOCKED` ("check again"); the story state is read in a fixed order | 6c5a5ad, fffb9f2 |
+| session report (H-H3-10), report delete (H-H3-11), subject export (H-H3-07) | built and inserted in one tx; conditional delete; the export's DB half in one tx | d40d405, 20bb785, f19ea97 |
+| snapshots of a reading purged meanwhile; `chartsAsOf` epoch (F3, F4, F6) | alive check in the tx; epoch read before the first await; the entity path was already closed by 1524f64 | 1181844, 547f87c |
+| R27 attachment quota and live check (H-H4a-04, -08) | reading and quota re-checked inside the insert tx; a refused upload's file removed only if no row holds it | 0cbec96 |
+| R1 N1 (T14): the refused upload's answer waited for the file cleanup | the cleanup no longer holds the answer | 3612442 |
+| personal prompts edit (H-H3-03) | read, change, size check, upsert and audit in one tx | af0d465 |
+| rectify case trash, restore, purge (H-H5-03, H-H5-07) | conditional UPDATE per direction, purge is a claim, audit only for the winner | 6ef1b88 |
+| case person check (H-H5-13), summary settle (H-H5-08) | checked and written in one tx | 15ff3ff, d15b7c1 |
+| mirror render (H-H5-06) | one read-only `db.tx` for the whole render (measured 160 ms for 300 readings, 417 ms for 1,000 on SQLite) | c565402 |
+| user-scope mutations for the case claims | `case-trash-claim`, `case-trash-owner`, `case-purge-owner`, all caught | be4ee9f, f254b6b |
+| predictions and follow-ups PATCH (H-H4b-08, -09) | write only the fields sent, on a live row, `RETURNING` | 5c15ad6 |
+| follow-up and interpretation trash and restore (H-H4b-06, -07) | claim plus the status sync or reindex in one tx | bc597a3 |
+| reading purge (H-H4b-01), `rederivePlacements` (H-H4b-11) | re-check, plan and delete in one tx; the SELECT inside the tx | 9ad47a4, b4e0cc8 |
+| `patchReading` (H-H4b-02, found by the fixer; review C had called it sound) | the tx reloads the reading: a trash is a 404 (it was silently undone), a moved revision a 409, a non-core edit that landed meanwhile a retry from a fresh read (3 tries, then 409) | eeee24b |
+| `POST /api/readings/:id/followups` | the live checks are the first statements of the tx | c8415e6 |
+| `saveInstance` (H-H1-05) | the conflict branch writes only the keys the caller named (it could undo "MCP off") | 1e50621 |
+| PUT /api/settings against PATCH charts (H-H1-06) | one tx each | e5fed50 |
+| connected apps PATCH, revoke, DELETE (H-H2-07, -08, -09); oauth H-H2-03 (revoked half), -04, -05, -06 | the `own` read inside the tx; requests that meet a deleted or revoked app answer what serial order gives | 89ce2e4, 0c435d7, 23aa184 |
+| `Scheduler.start()` and `stop()` (A F3) | a generation counter | 0c7ec13 |
+
+Decisions of the wave are in [ADR-0147](../adr/0147-claims-after-async-conversion.md).
+
+## 1c. Open after Tier 2 (found by the fixers and reviewers, none is a blocker; the owner decides the first group)
+
+Owner's call:
+- Entity import: a plan that no longer holds is refused with the existing 422 `TRANSFER_BLOCKED` (also when a merge target changed in a way the merge would not write from, because `planHolds` compares the whole row and state). The alternative is to recompute the merge in the tx and answer 200. B2 and the orchestrator recommend keeping the refusal. ADR-0117 decision 15 could name this case (not edited: an accepted ADR).
+- `patchReading`: four or more overlapping non-core patches in one tick answer 409 for the later ones (retry cap 3); the third-try 409 carries no `detail`.
+- The mirror render holds the SQLite write lock for the whole render: a second process that writes during a render longer than the 5 s busy timeout (about 12,000 readings) fails with `SQLITE_BUSY`. A read-only or snapshot transaction option in the facade removes it (Tier 3). Also: `GET /api/entities/:id/subject-export` has no per-person concurrency cap (`exportMe` has one).
+
+Low, not fixed (reason and proposed fix in the notes):
+- `Scheduler`: `stop(); start()` while a tick is in flight leaves two timer chains (`arm()` should re-arm only when the epoch is unchanged); production starts once and stops at shutdown (R3 N1).
+- OAuth: the granted half of H-H2-03 (a late record can re-open a request the owner just granted; needs the principal's verification time from `mcp/**`); `exchangeCode` issues from the pre-transaction client snapshot, so a scope narrowed in the window is audited with the snapshot's scopes (a revoke in the window is already refused with 400 `invalid_grant`, R3 N3: the sentence in `t2-A.md` says otherwise and is wrong).
+- Read-backs after a commit answer 500 or 404 when a trash and a purge both land in the gap: the reading PATCH (R3 N5), the entity purge's `reloaded()` (B1), the connected-apps read-back.
+- `canonical` of a placement is not in the compared view of `patchReading`, so a patch prepared before a deck replace can write a stale derived `canonical` (R3 N4; derived cache).
+- `chartsAsOf` epoch: narrowed, not closed; the caller should take the epoch before its row read (R2 N1). The LLM bundle builds its stranger-redaction set after its texts (R2 N4, suspected; the window includes the chart computation).
+- Interpretation PATCH and `POST .../predictions` answers are built from a stale read; `deleteReadingRows` ends with a DELETE whose `changes` is not read (a second writer on PostgreSQL); `people/purge.ts` could take its photo list from the new return value of `deleteReadingRows`; `purgeReading` and the entity purge now hold the gate for their plan (C1 items 3 to 7).
+- Pack install: `PackRegistry` stale window between COMMIT and the end of `reload()` (C-10, serial-equivalent; on PostgreSQL swap in the rows the tx produced); the `.trash` directories after a post-COMMIT failure.
+- `tombstones` has no unique index (a double purge now answers 404 through the claim; an index needs the schema lock).
+- Guard blind spot: `check-user-scope.mjs` cannot see tables without a `user_id` column (`entity_links`); a statement on such a table needs a `// scope:` comment and a cross-user test. A cross-user recipe for "purge with scrub while another account holds a link note" could live in `test/cross-user/mu6-attacks.test.ts` (B1's test is in `entities/m11-claims.test.ts`).
+- Serial-order deviations in login, throttle and step-up bookkeeping (R1 N2 to N4; see ADR-0147 decision 5).
+- `mcp/privacy.test.ts` has a flake that is not from M11: its `/1990|female|transfer/` regex can match a random id.
+
+## 2. (Closed in Tier 2, see 1b) Pre-existing on BOTH backends (reachable on SQLite; found by the claim-flow review, not caused by the conversion)
 - Invite accept (H-H1-07, claims R4, PROVED): the maker's authority is checked before argon2 and never inside the claim, so a link from an administrator disabled mid-accept still creates an administrator.
 - Reset accept (claims R8): same shape for reset links.
 - Login against a concurrent passphrase change or reset (H-H1-08, claims R11, PROVED): a session from the old passphrase survives the revocation.
 - Passphrase change against a reset link (H-H1-09, claims R12, PROVED): the intruder's passphrase replaces the reset one and the owner is logged out.
 - Attachment quota (H-H4a-04 and -08, claims R27): N uploads in flight overshoot the cap by up to N-1 photos; the code comment says "one".
 
-## 3. Open, dormant on SQLite, live on PostgreSQL (each review group's headlines; details and proof tests in `m11-notes/review-<group>.md`)
+## 3. (Closed in Tier 2 except what 1c lists) Dormant on SQLite, live on PostgreSQL (each review group's headlines; details and proof tests in `m11-notes/review-<group>.md`)
 ### Group A (oauth, mcp, jobs, settings)
 - F1. C3, MEDIUM, proved by test. `saveInstance` loses a concurrent write, and can undo "MCP off"
 - F2. C3, LOW to MEDIUM, proved by test. PUT /api/settings and PATCH /api/settings/charts overwrite each other
@@ -97,4 +155,6 @@ Items already fixed in section 1 appear again in these headlines (B F2 = F F4 = 
 - `atomically(ctx, body)` is not pinned to one call site by P10 (fix review N3); the registration test does not exercise H-H2-10 on its own (N5); the derive daily-limit test asserts `running() === 2` while real jobs run and may flake (N6).
 
 ## 5. How to continue
-Each remaining flow becomes one SQL statement or sits in one `db.tx`, with a parallel-claim test (method: `m11-notes/` has the Stage 3 brief text in `docs/handoffs/m11-conversion.md` section 11 and the fixers' notes as worked examples). Groups B, C, E, F are mostly independent directories, so they can be fixed one directory per agent.
+Tier 3 (`m11-status.md`, "Paused after Tier 2") takes section 4 and the owner's-call group of 1c. A new check-then-write flow follows ADR-0147: one conditional
+statement or one `db.tx` whose first statements re-read what decides the write, a parallel-claim test beside the code that fails on the unfixed code first, and the
+answers of serial order. The method and the worked examples are in `m11-notes/` (`briefs/T2-common.md`, `t2-<id>.md`, `stage3-{W,X,Y,Z}.md`).
