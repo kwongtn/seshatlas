@@ -1,8 +1,8 @@
 # ADR-0145: The portable dump, the copy engine and the verify of `seshatctl db` (dbtool)
 
 Status: accepted, 2026-12-09 (M11.3, decision 31); built and proved on SQLite at both ends (stages 1 to 3: 49 focused
-tests); the PostgreSQL ends (stage 4) are written against the same interfaces but not yet proved, see "Open points" and
-`docs/handoffs/m11-dbtool.md` (PAUSED 2026-12-09). Plan: `docs/ideas/m11-postgres.md` 3.2 and 3.3 (the pathway), stale on
+tests) and, since 2026-12-10 (Tier 3), against PostgreSQL 19 (stage 4: 31 more tests, every table checksum equal on the
+SQLite to PostgreSQL to SQLite round trip), see "Open points" and `docs/handoffs/m11-dbtool.md`. Plan: `docs/ideas/m11-postgres.md` 3.2 and 3.3 (the pathway), stale on
 PostgreSQL versions, `json` columns and integer types; decisions in force: `docs/handoffs/m11-status.md`. The code is
 `apps/server/src/dbtool/`. The CLI (`seshatctl db export|import|migrate|verify`) is a later step and only calls this library.
 

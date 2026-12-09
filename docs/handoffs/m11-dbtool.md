@@ -108,8 +108,7 @@ files takes under 1.5 s. No artificial load was generated.
 2. An independent review (Opus) of `copy.ts` (resume, restart, progress atomicity), `source.ts` and `verify.ts`, the integrity-critical parts; the
    PostgreSQL tests are what it starts from.
 3. The items under "What I did not verify".
-4. ADR-0145's Status line still says "not yet proved" and "PAUSED": it was outside what T3-L4 could edit (only "Open points"), so the owner or the
-   orchestrator updates it.
+4. (Done by the orchestrator, 2026-12-10: ADR-0145's Status line now says it is proved on PostgreSQL 19.)
 
 ## Open points for the CLI agent (`seshatctl db ...`)
 
