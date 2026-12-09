@@ -4,8 +4,8 @@
 // `context_snapshots_owner` turns B's insert into a 500. The fix is one transaction around the write (and, for an entity, around
 // the check that it still exists).
 import { and, eq } from 'drizzle-orm';
-import { afterAll, beforeAll, expect, it } from 'vitest';
-import { contextSnapshots } from '../db/schema.js';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import { contextSnapshots, entities, readings } from '../db/schema.js';
 import { type TestServer, testServer, threeCard } from '../test/harness.js';
 
 const BIRTH = {
@@ -65,4 +65,70 @@ it('H-H4a-06: context reads of one reading with no stored snapshots, started tog
   const stored = await providersOf('reading', id);
   expect(stored.length).toBeGreaterThan(0);
   expect(new Set(stored).size).toBe(stored.length);
+});
+
+// A purge that commits between the compute and the write: the owner is gone, and nothing may be written for it (no foreign
+// key: `owner_id` is polymorphic, so the rows would stay for good, with the birth data or the reading's time and place).
+const short = (id: string) => id.slice(0, 8).toLowerCase();
+/** Runs `before` once, at the first `db.tx` of the request under test (before it takes the gate), then lets the real one go on. */
+function atFirstTx(before: () => Promise<void>) {
+  const real = s.ctx.db.tx.bind(s.ctx.db);
+  let fired = false;
+  const spy = vi.spyOn(s.ctx.db, 'tx').mockImplementation(async (fn) => {
+    if (!fired) {
+      fired = true;
+      await before();
+    }
+    return real(fn);
+  });
+  return { fired: () => fired, restore: () => spy.mockRestore() };
+}
+
+it('H-H4a-06: a person purged just before the chart snapshots are written gets none', async () => {
+  const c = s.client;
+  const e = await c.ok<{ id: string }>(
+    c.post('/api/entities', { type: 'person', name: 'Purge Pat', birth: BIRTH }),
+    201,
+  );
+  await c.ok(c.delete(`/api/entities/${e.id}`));
+  await wipe('entity', e.id);
+  let purged = 0;
+  const hook = atFirstTx(async () => {
+    purged = (
+      await c.post(`/api/entities/${e.id}/purge`, {
+        confirm: short(e.id),
+        replace_with: 'anonymous',
+        scrub: { mentions: false, plain_names: false },
+      })
+    ).status;
+  });
+  await c.get(`/api/entities/${e.id}`);
+  hook.restore();
+  expect(hook.fired()).toBe(true);
+  expect(purged).toBe(200);
+  expect(
+    await s.ctx.db.rows(s.ctx.db.select().from(entities).where(eq(entities.id, e.id))),
+  ).toEqual([]);
+  expect(await providersOf('entity', e.id)).toEqual([]);
+});
+
+it('H-H5-05: a reading purged just before its context snapshots are written gets none', async () => {
+  const c = s.client;
+  const made = await c.ok<{ reading: { id: string } }>(c.post('/api/readings', threeCard()), 201);
+  const id = made.reading.id;
+  await wipe('reading', id);
+  await c.ok(c.delete(`/api/readings/${id}`)); // the context route reads a trashed reading too
+  let purged = 0;
+  const hook = atFirstTx(async () => {
+    purged = (await c.post(`/api/readings/${id}/purge`, { confirm: short(id) })).status;
+  });
+  const res = await c.get(`/api/readings/${id}/context`);
+  hook.restore();
+  expect(hook.fired()).toBe(true);
+  expect(purged).toBe(200);
+  expect(res.status).toBe(200); // as if the read came first
+  expect(await s.ctx.db.rows(s.ctx.db.select().from(readings).where(eq(readings.id, id)))).toEqual(
+    [],
+  );
+  expect(await providersOf('reading', id)).toEqual([]);
 });

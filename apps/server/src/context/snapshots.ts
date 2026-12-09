@@ -16,7 +16,7 @@ import {
 import { and, eq, inArray } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/exec.js';
-import { contextSnapshots } from '../db/schema.js';
+import { contextSnapshots, entities, readings } from '../db/schema.js';
 import { settingsDoc } from '../settings/store.js';
 import { serverNow } from '../time.js';
 import { chartOptionsFor, skyOptions } from './chart-options.js';
@@ -183,7 +183,15 @@ export async function ensureSnapshots(
 ): Promise<ContextSnapshot[]> {
   const stored = await storedSnapshots(app, app.db, owner);
   const fresh = await freshSnapshots(app, input, opts, stored, force, undefined, now);
-  // One transaction: the DELETE and the INSERT of two requests that computed together must not interleave.
-  if (fresh.changed) await app.db.tx(async (tx) => writeSnapshots(tx, owner, fresh.snapshots));
+  // One transaction: the DELETE and the INSERT of two requests that computed together must not interleave, and an owner
+  // purged since it was read (no foreign key: `owner_id` is polymorphic) must not get its snapshots written back.
+  if (fresh.changed)
+    await app.db.tx(async (tx) => {
+      // scope: by id: purge-race check of the owner the caller just computed snapshots for
+      const alive = await (owner.type === 'reading'
+        ? tx.row(tx.select({ id: readings.id }).from(readings).where(eq(readings.id, owner.id)))
+        : tx.row(tx.select({ id: entities.id }).from(entities).where(eq(entities.id, owner.id))));
+      if (alive) await writeSnapshots(tx, owner, fresh.snapshots);
+    });
   return fresh.snapshots;
 }
