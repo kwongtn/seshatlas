@@ -249,7 +249,7 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     expect(existsSync(join(dir, MARKER_FILE))).toBe(false);
   }, 90_000);
 
-  it('seshatctl opens the database beside a running server without taking its lock, and writes the marker', async () => {
+  it('seshatctl opens the database beside a running server without taking its lock, and writes no marker', async () => {
     folder();
     const name = await cluster.create();
     const server = start(against(name));
@@ -258,7 +258,7 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     const opened = await seshatctl(elsewhere, against(name));
     expect(opened.code).toBe(0);
     expect(JSON.parse(opened.stdout)).toEqual({ ok: true, kind: 'pg' });
-    expect(readFileSync(join(elsewhere, MARKER_FILE), 'utf8')).toBe('postgres\n');
+    expect(existsSync(join(elsewhere, MARKER_FILE))).toBe(false); // only the server marks a folder
     expect(await cluster.holders(name)).toHaveLength(1); // still only the server's
     expect((await server.get('/readyz')).status).toBe(200);
   }, 120_000);

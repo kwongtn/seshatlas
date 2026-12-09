@@ -560,13 +560,23 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(JSON.stringify(lines)).not.toContain(d.password as string);
   });
 
-  it('starts again on a migrated database without migrating, and without a marker it writes one', async () => {
+  it('starts again on a migrated database without migrating, and the server writes the marker when it is missing', async () => {
     const d = await migrated();
     const { log, lines } = capture();
-    const db = await openPostgres(d, paths(), log);
+    const db = await openPostgres(d, paths(), log, { server: true });
     await db.close();
     expect(lines.some((l) => l.applied !== undefined)).toBe(false);
     expect(readMarker(dir)).toBe('postgres');
+  });
+
+  it('writes no marker when it is not the server: seshatctl with a stray URL must not turn a SQLite folder away', async () => {
+    const d = await migrated();
+    const { log } = capture();
+    const db = await openPostgres(d, paths(), log);
+    await db.ping();
+    await db.close();
+    expect(readdirSync(dir)).toEqual([]);
+    expect(readMarker(dir)).toBeUndefined();
   });
 
   it('keeps the lock on a database that ends idle sessions after 2 s (idle_session_timeout)', async () => {
@@ -728,10 +738,10 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(wrong.message).not.toContain('not-the-password');
   });
 
-  it('leaves the marker as the only file the boot writes in the data folder', async () => {
+  it('leaves the marker as the only file the server boot writes in the data folder', async () => {
     const d = await migrated();
     const { log } = capture();
-    const db = await openPostgres(d, paths(), log);
+    const db = await openPostgres(d, paths(), log, { server: true });
     await db.close();
     expect(readdirSync(dir)).toEqual([MARKER_FILE]);
     expect(readFileSync(join(dir, MARKER_FILE), 'utf8')).toBe('postgres\n');

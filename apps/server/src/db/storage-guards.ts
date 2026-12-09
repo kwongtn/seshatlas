@@ -8,7 +8,8 @@ import { join } from 'node:path';
 export interface StorageOptions {
   /**
    * This process is the server. On PostgreSQL it takes the one-server lock and keeps it until `db.close()`, so a second
-   * server on the same database is refused. seshatctl leaves it off: it may run beside a server.
+   * server on the same database is refused, and it writes the storage marker. seshatctl leaves it off: it may run beside
+   * a server, and a URL it picked up from its shell must not mark the data folder it was pointed at.
    */
   server?: boolean;
   /**
@@ -20,7 +21,7 @@ export interface StorageOptions {
   waitMs?: number;
 }
 
-/** The file in the data folder that remembers a folder was used with PostgreSQL (written at the first successful start there). */
+/** The file in the data folder that remembers a folder was used with PostgreSQL (written by the server at its first successful start there, never by seshatctl). */
 export const MARKER_FILE = '.storage-backend';
 
 /** A refusal to start on this storage. The process entry exits 78 (EX_CONFIG), like a configuration error. */
@@ -55,9 +56,10 @@ export function writeMarker(dataDir: string): void {
  * journal that looks like data loss, and it would hide the real one.
  */
 export function assertNotLeftOnPostgres(dataDir: string): void {
+  const file = join(dataDir, MARKER_FILE);
   if (readMarker(dataDir) === 'postgres')
     throw new StorageGuardError(
-      `This data folder was last used with PostgreSQL, but SESHATLAS_DATABASE_URL is not set, so Seshatlas would start on an empty SQLite journal: set the URL again, or move the data back to SQLite before starting.`,
+      `This data folder was last used with PostgreSQL (the file ${file} says so), but SESHATLAS_DATABASE_URL is not set, so Seshatlas would start on an empty SQLite journal: set the URL again, or move the data back to SQLite before starting. If this folder never held a diary on PostgreSQL, delete ${file} and start again.`,
     );
 }
 

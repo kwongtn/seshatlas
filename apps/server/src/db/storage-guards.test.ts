@@ -47,7 +47,7 @@ describe('guard (b): no URL, but the folder was last used with PostgreSQL', () =
     expect(() => assertNotLeftOnPostgres(dir)).not.toThrow();
   });
 
-  it('refuses a marked folder with a message that names the way out and holds no path', () => {
+  it('refuses a marked folder with a message that names the marker file and says it may be deleted', () => {
     writeMarker(dir);
     const e = (() => {
       try {
@@ -60,7 +60,8 @@ describe('guard (b): no URL, but the folder was last used with PostgreSQL', () =
     const text = (e as Error).message;
     expect(text).toContain('last used with PostgreSQL');
     expect(text).toContain('SESHATLAS_DATABASE_URL');
-    expect(text).not.toContain(dir);
+    // the way out when the folder never held a diary on PostgreSQL (a stray URL, a start that failed after the marker)
+    expect(text).toContain(`delete ${join(dir, MARKER_FILE)}`);
   });
 });
 

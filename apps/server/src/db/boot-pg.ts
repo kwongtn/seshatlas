@@ -1,5 +1,5 @@
 // The PostgreSQL half of the boot (ADR-0148). In order: wait until the server answers; take the one-server lock (the
-// server only); the guards that need the database; migrate; open the pool; write the storage marker. It talks to
+// server only); the guards that need the database; migrate; open the pool; write the storage marker (the server only). It talks to
 // PostgreSQL through `pg` and refuses with errors that are safe to print: a SQLSTATE or socket code and a fixed hint,
 // never the server's message (it can quote a value), the SQL or the connection string.
 //
@@ -478,11 +478,14 @@ export async function openPostgres(
           }
         }
         const db = await openPgDb({ ...runtime, max: d.poolMax });
-        try {
-          writeMarker(paths.data);
-        } catch (e) {
-          await db.close().catch(() => {});
-          throw e;
+        // Only the server marks a folder as PostgreSQL's: seshatctl run with a stray URL in its shell must not turn a SQLite folder away
+        if (o.server) {
+          try {
+            writeMarker(paths.data);
+          } catch (e) {
+            await db.close().catch(() => {});
+            throw e;
+          }
         }
         if (lock) {
           const held = lock;
