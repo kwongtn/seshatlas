@@ -509,19 +509,30 @@ export async function createEntity(
   return id;
 }
 
-export async function patchEntity(app: AppContext, row: EntityRow, body: PatchBody): Promise<void> {
-  const now = await userNow(app, row.user_id);
-  // The facts after this write: a patch that leaves property alone still has to fit a new type.
-  checkProperty(body.type ?? row.type, body.property === undefined ? row.property : body.property);
+/** `seen` is the row as the caller read it: only its id and owner are used, every decision is taken from the row read in the transaction. */
+export async function patchEntity(
+  app: AppContext,
+  seen: EntityRow,
+  body: PatchBody,
+): Promise<void> {
+  const now = await userNow(app, seen.user_id);
   const birth = body.birth === undefined ? undefined : body.birth && storedBirth(body.birth);
-  const client = nextClient(
-    row.client,
-    body.client,
-    body.is_client ?? row.is_client,
-    body.is_client === false,
-    app.config.fieldKey,
-  );
   await app.db.tx(async (tx) => {
+    // Another request may have changed or trashed the entity since the caller read it (H-H4a-02): decide from the row as it is now.
+    const row = await entityRow(tx, seen.id);
+    if (!row || row.deleted_at !== null) throw notFound('Entity');
+    // The facts after this write: a patch that leaves property alone still has to fit a new type.
+    checkProperty(
+      body.type ?? row.type,
+      body.property === undefined ? row.property : body.property,
+    );
+    const client = nextClient(
+      row.client,
+      body.client,
+      body.is_client ?? row.is_client,
+      body.is_client === false,
+      app.config.fieldKey,
+    );
     const aliases = body.aliases ?? (await aliasesOf(tx, [row.id])).get(row.id) ?? [];
     const name = body.name ?? row.name;
     const own = [

@@ -235,3 +235,77 @@ describe('entity purge (H-H4a-01, H-H5-09)', () => {
     expect(kept?.notes).not.toContain('Hook Hana');
   });
 });
+
+describe('patchEntity decides from the row inside its transaction (H-H4a-02)', () => {
+  const stored = async (id: string) =>
+    await db().row(db().select().from(entities).where(eq(entities.id, id)));
+
+  it('a pseudonym patch and a name patch to the same word: one wins, the other is refused, the two never end equal', async () => {
+    const e = await person('Old Ola');
+    const both = await Promise.all([
+      c.patch(`/api/entities/${e.id}`, { pseudonym: 'Zed Zane' }),
+      c.patch(`/api/entities/${e.id}`, { name: 'Zed Zane' }),
+    ]);
+    expect((await Promise.all(both.map(answer))).sort()).toEqual(['200', '422 VALIDATION_FAILED']);
+    const row = await stored(e.id);
+    expect(row?.name).not.toBe(row?.pseudonym);
+  });
+
+  it('two patches of different client keys both survive', async () => {
+    const e = await person('Cli Cleo', { is_client: true });
+    const both = await Promise.all([
+      c.patch(`/api/entities/${e.id}`, { client: { intake_notes: 'first key' } }),
+      c.patch(`/api/entities/${e.id}`, { client: { referral_source: 'second key' } }),
+    ]);
+    expect(await Promise.all(both.map(answer))).toEqual(['200', '200']);
+    expect((await stored(e.id))?.client).toMatchObject({
+      intake_notes: 'first key',
+      referral_source: 'second key',
+    });
+  });
+
+  it('a type change and a property patch never leave a person with property facts', async () => {
+    const e = await c.ok<EntityView>(
+      c.post('/api/entities', {
+        type: 'property',
+        name: 'Hollowmere Villa',
+        property: { period: 8 },
+      }),
+      201,
+    );
+    const both = await Promise.all([
+      c.patch(`/api/entities/${e.id}`, { type: 'person', property: null }),
+      c.patch(`/api/entities/${e.id}`, { property: { period: 9 } }),
+    ]);
+    const [a, b] = await Promise.all(both.map(answer));
+    expect(a).toBe('200');
+    expect(['200', '422 PROPERTY_NOT_ALLOWED']).toContain(b);
+    const row = await stored(e.id);
+    expect([row?.type, row?.property]).toEqual(['person', null]);
+  });
+
+  it('a patch of a person who was trashed meanwhile answers 404 and edits nothing', async () => {
+    const e = await person('Trashed Tia');
+    const res = await before(
+      async () => {
+        await trash(e.id);
+      },
+      () => c.patch(`/api/entities/${e.id}`, { summary: 'late words' }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+    expect((await stored(e.id))?.summary).toBe('');
+  });
+
+  it('a patch of a person who was purged meanwhile answers 404', async () => {
+    const e = await person('Purged Pat');
+    const res = await before(
+      async () => {
+        await trash(e.id);
+        await c.ok(purge(e.id));
+      },
+      () => c.patch(`/api/entities/${e.id}`, { summary: 'late words' }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+    expect(await stored(e.id)).toBeUndefined();
+  });
+});
