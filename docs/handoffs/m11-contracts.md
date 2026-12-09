@@ -29,7 +29,7 @@ interface Exec extends Builders {
   rawRows<T = unknown>(q: SQL): Promise<T[]>;                  // replaces db.all(sql`...`)
   rawRow<T = unknown>(q: SQL): Promise<T | undefined>;         // replaces db.get(sql`...`)
   rawExec(q: SQL): Promise<{ changes: number }>;               // replaces db.run(sql`...`)
-  tx<T>(fn: (tx: Exec) => Promise<T>): Promise<T>;             // replaces .transaction(...)
+  tx<T>(fn: (tx: Exec) => Promise<T>, opts?: TxOptions): Promise<T>; // replaces .transaction(...); options: section 4.5
 }
 
 interface Db extends Exec {
@@ -185,6 +185,24 @@ SQLite: another request gets in only where the handler awaits real I/O, or when 
 On PostgreSQL every statement yields. So the SQLite suite does not prove the absence of check-then-write races; the audit
 (c3 section h), the parallel-claim tests (N claimers started in one tick) and the PostgreSQL test project do.
 
+### 4.5 The options of `tx` (ADR-0149)
+
+`TxOptions = { readOnly?: boolean; lock?: TxLock | readonly TxLock[] }`, `TxLock = 'setup' | 'admins'` (the closed list `TX_LOCKS`,
+`db/exec.ts`; its order is the one order in which names are taken).
+
+- **`readOnly: true`**: one snapshot that takes no write lock. SQLite: `query_only` plus a deferred `BEGIN` (another process can write
+  meanwhile, WAL); PostgreSQL: `REPEATABLE READ READ ONLY`. A write is `misuse` `TX_READ_ONLY` and dooms the transaction. Nested `tx`
+  inherits it; `readOnly: false` inside is refused; `true` inside a write transaction is ignored. In-process writers still queue
+  behind it (one gate, one connection). Use it for a body that provably never writes (the mirror render, the subject export, the
+  purge preview).
+- **`lock`**: named locks taken right after `BEGIN` (`SAVEPOINT` when nested), before the body, in the order of `TX_LOCKS`, once each,
+  released by the end of the transaction. PostgreSQL: `pg_advisory_xact_lock`; write transactions are `READ COMMITTED` explicitly, so
+  the check that is the first statement after the lock sees every commit before the grant. SQLite: nothing (`BEGIN IMMEDIATE` is the
+  file's lock). Use it on the outermost transaction of a flow whose check and write must not interleave with another PROCESS
+  (`SETUP_LOCKED`, `ADMINS_LOCKED` in `auth/accounts.ts`); a flow that does not take it has no guarantee across processes. A lock on a
+  read-only transaction is `misuse` `TX_LOCK_READONLY`. A lock taken in a savepoint goes with it if it is rolled back to.
+- Waiting for a lock holds the process's gate and one connection; there is no `lock_timeout`. A test spy on `db.tx` must forward `opts`.
+
 ## 5. Errors (`DbError`)
 
 - Every failure of a statement, `BEGIN` or `COMMIT` passes through one mapper per backend and comes out as `DbError`:
@@ -199,7 +217,8 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
 - **`unavailable`** is a PostgreSQL outage (the route answers `503 STORAGE_UNAVAILABLE`); SQLite never yields it.
   `isRetryable(e)` is `busy` or `unavailable`.
 - **`misuse`** is the facade refusing a use against its rules: `TX_FINISHED`, `TX_ABORTED`, `TX_UNFINISHED`, `TX_YIELDED`,
-  `TX_HELD_TOO_LONG`, `IN_TX`, `DB_CLOSED`. A bug in the caller, never the data: answer 500 and log it.
+  `TX_HELD_TOO_LONG`, `IN_TX`, `DB_CLOSED`, and since ADR-0149 `TX_READ_ONLY` (a write in a read-only transaction; it dooms the
+  transaction) and `TX_LOCK_READONLY`. A bug in the caller, never the data: answer 500 and log it.
 - **What is not a database error passes through untouched**: an `AppError` thrown in a body, a `TypeError`, a JSON parse
   error from a column codec.
 - **The two sites that inspect SQLite errors today** get the neutral predicates (section 3, rows 23 and 24). The predicates
@@ -266,7 +285,7 @@ the forecast the SQLite commit carried; 9.1 lists what the proof corrected.
 | open | `openPgDb(config: pg.PoolConfig, opts: TxWatch)`: one `pg.Pool` (boot passes host, port, database, user, password, ssl and `max` from `config.database`); `connectionTimeoutMillis` is 5000 unless given, so an unreachable host cannot hold the gate; resolves after one `ping`, and an unreachable server rejects with `unavailable`. **It does not migrate and takes no server lock**: boot calls `migratePg` first and holds `SERVER_LOCK_KEY` itself (ADR-0143) |
 | builders | **one** Drizzle instance for the whole database, made with a stand-in client. Each query is sent to the session of the statement that runs it (the pool, or the transaction's client), so a builder runs where its statement belongs whichever handle built it, also one built before the transaction began |
 | root statement | runs on the pool through the root gate, held for the statement: one statement at a time outside transactions, as on SQLite (today's single-writer behaviour, kept on purpose; letting reads bypass the gate is a later optimisation). So one connection is in use at a time, whatever `max` is |
-| `tx` | root gate, `pool.connect()`, `BEGIN`, the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (the client is destroyed when `BEGIN` or `ROLLBACK` failed). The client carries an `error` listener while it is checked out: without one, a backend that dies between two statements ends the process |
+| `tx` | root gate, `pool.connect()`, `BEGIN ISOLATION LEVEL READ COMMITTED` (`REPEATABLE READ READ ONLY` for `readOnly`; the named locks of `opts.lock` follow as `SELECT pg_advisory_xact_lock($1)`, ADR-0149), the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (the client is destroyed when `BEGIN` or `ROLLBACK` failed). The client carries an `error` listener while it is checked out: without one, a backend that dies between two statements ends the process |
 | nested `tx` | `SAVEPOINT sN`, `RELEASE SAVEPOINT sN`, or `ROLLBACK TO SAVEPOINT sN; RELEASE SAVEPOINT sN` in one round trip |
 | statement in a body | the frame's gate is held for the statement, so one client never has two queries in flight (`Promise.all` in a body is serialised; `pg` 9 removes its own queue) |
 | `rows`, `row`, `exec` | `q.execute()`; `row` is `rows[0]` (**the whole result is read: add `.limit(1)` where more than one row can match**); `changes` is `rowCount ?? 0`, or the number of rows of a `returning()` |

@@ -1,0 +1,85 @@
+# ADR-0149: Transaction options: `readOnly` and the named locks `setup` and `admins`
+
+Status: accepted, 2026-12-10 (M11 Tier 3, agent T3-F). Builds on [ADR-0138](0138-db-facade.md) (the `Db` facade), [ADR-0143](0143-pg-migration-runner.md)
+(the advisory-lock keys), [ADR-0147](0147-claims-after-async-conversion.md) (claims) and [ADR-0148](0148-boot-and-storage-guards.md) (the
+one-server lock). Contract: [m11-contracts.md](../handoffs/m11-contracts.md) sections 2, 4.5 and 5.
+
+## Context
+The facade's gate orders the statements of ONE process. Two things it cannot do:
+- **A long read takes the writer's place.** On SQLite every transaction is `BEGIN IMMEDIATE`, so a mirror render holds the write lock
+  of the file and a second process (`seshatctl`) that writes meanwhile waits `busy_timeout` and fails with `SQLITE_BUSY` (backlog 1c).
+  On PostgreSQL (READ COMMITTED) a read made of many statements is not one snapshot against another process.
+- **Check-then-write across processes.** On PostgreSQL two processes (the server and `seshatctl`) can each pass a check ("is the
+  instance empty", "is there another administrator") before either writes. SQLite is safe: `BEGIN IMMEDIATE` is the file's write
+  lock. The owner decided on 2026-12-09 that this is closed by **a transaction lock in the facade**, not by making the CLI refuse
+  while a server runs and not by a unique "claimed" row per flow.
+
+## Decisions
+1. **`tx(fn, opts?: TxOptions)`**, `TxOptions = { readOnly?: boolean; lock?: TxLock | readonly TxLock[] }`, `TxLock = 'setup' | 'admins'`
+   (the closed list `TX_LOCKS` in `db/exec.ts`; an unknown name is a plain `Error` before any SQL). Everything else about `tx` is
+   unchanged: the gate, the watchdog (`TX_HELD_TOO_LONG`, strict `TX_YIELDED`), the doom rule, `DbError` (no query, no parameters).
+2. **`readOnly`: one snapshot that takes no write lock.**
+   - SQLite: `PRAGMA query_only = ON`, then a deferred `BEGIN`. In WAL mode another process can write while this one reads one
+     snapshot. `query_only` goes back OFF on every way out (commit, rollback, a failed `BEGIN`); `COMMIT` and `ROLLBACK TO` work under it
+     (measured). A write fails with `SQLITE_READONLY`, which is mapped while a read-only transaction is open.
+   - PostgreSQL: `BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY`. A write is SQLSTATE `25006` (a server that is itself read-only, a
+     standby, gives the same code and the same answer: 500, as it did).
+   - Both: a write is `DbError` kind `misuse`, code `TX_READ_ONLY`, and **dooms the transaction** like any failed statement (the one
+     `misuse` that does; the facade's own refusals do not). To tolerate it, run the write in a nested `tx`.
+   - A nested `tx` inherits read-only. `readOnly: false` inside a read-only transaction is refused (`TX_READ_ONLY`, before any SQL, the
+     parent is not doomed). `readOnly: true` inside a write transaction is **ignored**: a savepoint cannot be downgraded, so the
+     transaction stays what it was (the account export, if it were ever called inside a write transaction, would render in it).
+   - **In-process writers still queue behind it**: one gate and one connection per database, so every other request of this server
+     waits for a read-only transaction exactly as it waited for the old one. What changes is the OTHER process.
+3. **`lock`: named locks that make a check-then-write exact across processes.**
+   - PostgreSQL: right after `BEGIN` (after the `SAVEPOINT` for a nested `tx`) and before `fn`, `SELECT pg_advisory_xact_lock($1)` for
+     each name, in the order of `TX_LOCKS` whatever order the caller wrote, once each. One global order means two processes that
+     take two names cannot deadlock. The lock is released by the end of the transaction, never by the caller. It is taken inside the body's
+     scope, so the watchdog covers the wait and a failure rolls back and frees the gate as for any other statement.
+   - **Why it closes the race.** A write transaction is `BEGIN ISOLATION LEVEL READ COMMITTED` (said explicitly, so a server whose default
+     is another level cannot change it; tested by setting the database default to REPEATABLE READ). Each statement then sees every commit
+     that finished before it started, so a check that is the first statement after the lock sees what the previous holder committed.
+   - SQLite: nothing to take. `BEGIN IMMEDIATE` holds the file's write lock from the first statement, so another process's
+     transaction cannot begin until this one ends (tested with two handles on one file).
+   - **A lock on a read-only transaction is `misuse` (`TX_LOCK_READONLY`)**, written there or inherited. PostgreSQL would accept it, but
+     the snapshot of a REPEATABLE READ transaction is taken by its first statement, which is the lock call itself, before the wait: after
+     the wait it does not see what the previous holder committed (measured). The lock would look like a guarantee and be none.
+   - **Nested.** A lock taken by a nested `tx` is held to the end of the outermost transaction when the savepoint is released, and goes
+     with the savepoint when it is rolled back to (measured on PostgreSQL 19: the brief's "held until the outermost ends" is true only
+     for the first case).
+   - **Waiting holds the process's gate** and one connection (the transaction has begun). Other requests of that process wait too: the
+     price of a lock that is held for the length of one short transaction. No `lock_timeout` is set; a server that set one would get
+     SQLSTATE `55P03`, already mapped to `busy` and answered 503 (see Not done).
+4. **The lock table.** The key of a name is its 8 ASCII bytes as a big-endian int64 (the scheme of `SERVER_LOCK_KEY` and `MIGRATE_LOCK_KEY`),
+   in `db/pg-locks.ts` (`TX_LOCK_KEYS`); a test pins the text, the decimal value and `pg_locks`' halves, and that all keys are distinct.
+
+   | name | text | key | `classid` / `objid` in `pg_locks` | taken by | the check, as the first statement after the lock |
+   |---|---|---|---|---|---|
+   | `setup` | `SeshSetp` | 6009336169708745840 | 1399157608 / 1399157872 | `createUser` (`POST /api/setup`): `SETUP_LOCKED`; `mirror/import.ts` `writeRows` when there is no `--as` | `hasPassphrase` (setup), `assertEmpty` (import) |
+   | `admins` | `SeshAdmn` | 6009336169406688622 | 1399157608 / 1097100654 | `PATCH /api/people/:id`, `disableAccount` (CLI), `purgeAccount` (so also `deleteAccount`, `DELETE /api/me`, `DELETE /api/people/:id`): `ADMINS_LOCKED` | `assertStillAdmin`, `assertNotLastAdmin` |
+
+   The constants `SETUP_LOCKED` and `ADMINS_LOCKED` are in `auth/accounts.ts` beside the checks they belong to. Adding a name needs a row
+   here, a key in `pg-locks.ts`, and its place at the end of `TX_LOCKS`.
+5. **The read-only sites**: `renderMirror` (so also `exportMirror`: the route, `seshatctl` and the scheduled export; and `accountFiles`, the account export),
+   `subjectExport` (its database half), `previewPurge` of entities (which ran as separate statements; it is now one transaction).
+   `readings/purge.ts` has no preview. Each site's body was checked for writes (none, transitively) and each has a test that a write on
+   its transaction is refused as `TX_READ_ONLY`.
+
+## What is proved, and how
+- `db/mutex.test.ts` (fake driver): lock order, once each, after `BEGIN`/`SAVEPOINT` and before the body, failure rolls back and frees
+  the gate, the option rules. `db/tx-options.test.ts` (real SQLite and PostgreSQL 19): read-only refusal on both and a usable
+  connection afterwards, one snapshot, the SQLite cross-process proof (a long read-only transaction leaves the file to a second handle,
+  a plain one makes it wait and fail), the lost update without the lock and the serial result with it, release by commit and rollback, the
+  order read from `pg_locks` (and that a caller's opposite orders do not deadlock), the nested rule, a lock that times out, READ COMMITTED
+  whatever the database default. Mutation: acquiring in the caller's order fails three tests.
+- The call sites: `m11-claims.test.ts` of `mirror/`, `professional/`, `entities/` (probe on the transaction, and for the render a second
+  process that writes during it), `people/` (three flows, two processes, each flow held before its first write), `mirror/` (setup against
+  import). Each failed on the old code; removing the lock from any one site fails its test.
+
+## Not done, and what a reader must not assume
+- **A lock that is not taken is not a guarantee.** The list above is the list of flows that apply the rule today. A new flow that applies
+  `assertNotLastAdmin` or claims the first account must open its transaction with the constant; nothing enforces it.
+- **The `SESHATLAS_MAX_USERS` cap** (`assertRoom`: accepting an invitation, enabling an account, `import --as`) is a count of the same
+  shape. Across two processes it can be exceeded by one. It needs a third name (`room`), which this ADR does not add.
+- No `lock_timeout`: a flow stuck behind a lock waits until the holder ends (a holder is a short transaction under the watchdog).
+- On PostgreSQL `renderMirror` etc. read one snapshot of the database; the files and photos copied afterwards are not part of it.

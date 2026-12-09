@@ -114,7 +114,7 @@ interface Plan {
   cases: CasePurgePlan;
 }
 
-/** `db` is the transaction that applies the plan (purge), or the database (the preview, an estimate). */
+/** `db` is the transaction that applies the plan (purge), or the read-only one of the preview (ADR-0149): the plan only reads. */
 async function plan(
   db: Exec,
   req: Req,

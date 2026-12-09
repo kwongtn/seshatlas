@@ -17,7 +17,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
-import type { Changes, Db, Exec } from './exec.js';
+import type { Changes, Db, Exec, TxLock, TxOptions } from './exec.js';
 import {
   type consentRecords,
   entityStories,
@@ -237,5 +237,19 @@ describe('Exec typing on real chains', () => {
       void db.rawRows(db.select().from(users));
     };
     expect(leftovers).toBeTypeOf('function');
+  });
+
+  it('tx takes the options of ADR-0149, and a lock is one of the closed list', () => {
+    expectTypeOf<Parameters<Db['tx']>[1]>().toEqualTypeOf<TxOptions | undefined>();
+    expectTypeOf<TxOptions['lock']>().toEqualTypeOf<TxLock | readonly TxLock[] | undefined>();
+    const options = (d: Db) => {
+      void d.tx(async () => 1, { readOnly: true });
+      void d.tx(async () => 1, { lock: ['admins', 'setup'] });
+      // @ts-expect-error a lock name is one of the closed list (TX_LOCKS)
+      void d.tx(async () => 1, { lock: 'nope' });
+      // @ts-expect-error an option that does not exist
+      void d.tx(async () => 1, { isolation: 'serializable' });
+    };
+    expect(options).toBeTypeOf('function'); // never called: only type-checked
   });
 });
