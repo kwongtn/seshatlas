@@ -24,6 +24,10 @@ import * as lite from './schema.js';
 import * as pgTables from './schema.pg.js';
 import { openSqliteDb, sqliteClient } from './sqlite.js';
 
+// The facade's own tests set their hooks explicitly; the project-wide SESHATLAS_TX_* (vitest.config.ts) is for app tests.
+delete process.env.SESHATLAS_TX_STRICT;
+delete process.env.SESHATLAS_TX_FAIL_MS;
+
 const url = process.env.SESHATLAS_TEST_DATABASE_URL;
 
 /** The static types stay SQLite's; on PostgreSQL the same names hold the generated pg-core tables. */

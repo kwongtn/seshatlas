@@ -102,16 +102,35 @@ Mutation proof (`/private/tmp/claude-501/s/361461587217/scratchpad/m11/teeth.sh`
 a second `.exec(` 2 failed; a `rawExec` write, an `.update(`, and `'accepted'` inside the insert 1 failed each; restored
 3 passed.
 
-## 7. Guards
+## 7. Guards (clone after merging main 223d191)
 
-PENDING
+- `node scripts/check-db-access.mjs`: `db access guard ok: 526 files, 1 escape(s), 98 sqlite-only marker(s)`; every rule,
+  D0 to D11, at zero (the baseline before the conversion was 1446 findings). The one escape is
+  `search/fold.diff.test.ts`, whose ADR-0140 differential test imports `pg` for its own scratch database (open point 3
+  of `m11-db-access-guard.md`). Markers: 95 `// sqlite-only: raw SQLite handle (sqliteClient)` written by the codemod
+  where a test used `$client`, 3 `// sqlite-only: opens the backup's db.sqlite with better-sqlite3`. A pattern scan of
+  the 98 files: 44 use something only SQLite has (`sqlite_master`, PRAGMA, `rowid`, FTS tables, `new Database(`,
+  migrations, triggers, WAL); **54 use the raw handle only for plain reads and writes of ordinary tables** and can move to
+  the facade (`rawRow` with portable SQL) when the PostgreSQL test project needs them. List:
+  `/private/tmp/claude-501/s/361461587217/scratchpad/m11/sqlite-only-class.txt`.
+- `node scripts/check-async-misuse.mjs`: ok, 530 files, 0 escapes.
+- `node scripts/check-user-scope.mjs`: 301 statements checked, 123 annotated.
+- `node scripts/check-sql-portability.mjs`: ok. Eleven entries of `scripts/sql-portability-baseline.json` were deleted
+  because the conversion removed the uses (`raw-handle` in `main.ts`, `lib.ts`, `backup/backup.ts`, `readings/purge.ts`,
+  `entities/purge.ts`, `rectify/case-trash.ts`; `pragma` in the three purges; `raw-statement` and `vacuum` in
+  `backup/backup.ts`). Its informational `sync-call` (23 in 7 files) is `db/sqlite.ts` plus `app.packs.all()`, the
+  registry's own synchronous accessor.
+- Typecheck of every package (`corepack pnpm -r --if-present typecheck`): 8 of 8; server and CLI again after the last
+  merge, 0 errors. Biome: clean on every changed file (run per file, never over `*.md`/`*.yaml`).
 
 ## 8. User-scope mutations
 
 Biome's re-indentation moved six anchors of `scripts/mutation-user-scope.mjs` (`interpretation-accept`,
 `permission-requests`, `connected-apps-list`, `sessions-list`, `mirror-readings`, `mirror-attachments`); they were
 re-anchored to the formatted text with the same meaning (`interpretation-accept` still drops
-`eq(readings.user_id, userId)` from the pending-queue lookup). PENDING
+`eq(readings.user_id, userId)` from the pending-queue lookup). `corepack pnpm mutation:user-scope` (all 16): baseline
+green with 419 tests, **16 of 16 caught**, exit 0; `interpretation-accept` is caught by 4 tests including
+`POST /api/interpretations/:id/accept`. Log: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/mutation.log`.
 
 ## 9. Where an await now sits between statements that ran in one synchronous stretch
 
@@ -124,8 +143,36 @@ production functions, outside any `tx` body, whose own body awaits two or more s
 inside a `tx` (`writeRows`, `insertReading`, `writeEntities`, `writeAliases`) shows up although it is safe there, and a
 handler that calls a read helper and then a write helper does not show up; `c3-hall.txt` covers those.
 
-PENDING
+Read, then write (the shape of a check-then-write race):
+- `auth/reset.ts` `issueReset` (R33 W40); `auth/routes.ts:203` handler (R209 W215 W224); `auth/session.ts`
+  `readSession` (R48 W65 W70)
+- `entities/store.ts` `allocatePseudonym` (R347 W358): the pseudonym counter
+- `llm/records.ts` `syncPredictionStatus` (R85 R88 W97); `llm/routes.ts:164` handler (R198, then a `tx` at 245)
+- `mcp/tools-readings.ts` `addInterpretation` (R478 R509 W525)
+- `oauth/permissions.ts` `noteRequested` (R50 W60); `oauth/store.ts` `verifyBearer` (R625 R637 R646 W655)
+- `readings/store.ts` `rederivePlacements` (R648, then a `tx` at 661), `reindexMethodReadings` (R682, `tx` at 690)
+- `rectify/store.ts` `writeRevision` (R268 W280 W291 R292 R298)
+
+Several writes in a row (another request can now see the state between them):
+- `auth/sessions.ts:23` handler (W28 R37); `entities/store.ts` `reindexEntity` (W281 R283), `writeAliases` (W437 W439)
+- `llm/routes.ts` `softDelete` (W75 W78); `oauth/clients.ts` `sweepClients` (W98 W99 W101 W104)
+- `oauth/permissions.ts` `liveRows` (W205 R208); `oauth/store.ts` `revokeGrant` (W342 W349), `revokeClientTokens`
+  (W365 W372); `people/revoke.ts` `revokeAccess` (W18 W20 W22 W30)
+- `readings/purge.ts` `deleteReadingRows` (W84 W88 W92); `rectify/purge.ts` `applyCasePurge` (W108 W110);
+  `rectify/mirror.ts` `writeCases` (W265 W288)
+- helpers that their callers may already run inside a `tx`: `mirror/import.ts` `writeEntities`, `insertReading`;
+  `readings/store.ts` `writeRows`; `entities/transfer/commit.ts` `writeAliases`, `writeEntities`
+
+The flows the coordinator named for the audit (setup claim, auth-code redemption, refresh rotation, invite and reset
+use, quota, max users, pseudonym counters, pending interpretation accept and reject) mostly run through helpers, so most
+are not in this direct list; they are in `c3-hall.txt`.
 
 ## 10. Survivors of the sync idioms
 
-PENDING
+The db-access guard is type-aware and reports none. A plain grep for `.get()`, `.all()`, `.run()`, `.values()`,
+`.transaction(`, `$client` and `.prepare(` outside `apps/server/src/db/` still matches, and every match is one of these:
+- the 98 files marked `// sqlite-only:` (section 7), which keep `sqliteClient(db)` and synchronous better-sqlite3 calls;
+- `app.packs.all()` and the registry's own `this.all()` (the synchronous snapshot accessor, section 3);
+- `.values()` of a `Map` or `Set`, and `cookies.values()` in the harness;
+- regular-expression text in `mcp/architecture.test.ts` and in the guards;
+- `apps/server/scripts/pg-parity.ts`, main's raw better-sqlite3 parity script, outside the guard's scope.
