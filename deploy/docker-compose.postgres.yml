@@ -7,9 +7,12 @@
 # in deploy/.env. Like secrets/session_secret, the file must be readable by uid 1000 inside the seshatlas container once the app reads it
 # (on Linux, if your user is not uid 1000: `sudo chown 1000 secrets/database_password`); the postgres container reads it as root.
 #
-# NOT WIRED YET. SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE are the names plan section 6.3 gives; the server config
-# that reads them is M11.1 and does not exist. Until it does, the app ignores both, keeps running on SQLite in the seshatlas-data
-# volume, and this file only starts a PostgreSQL that nothing uses. Do not move a diary to it yet.
+# READ, NOT USABLE YET. The server reads SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE (ADR-0148): at start it waits up to
+# 60 s for PostgreSQL, takes the one-server lock, migrates, and refuses (exit 78, with the reason in `docker compose logs seshatlas`) to
+# start on an empty database beside a db.sqlite that holds data, a second server, or a data folder that last used PostgreSQL once the URL
+# is removed. While PostgreSQL is down every request answers 503 with Retry-After and the server recovers by itself. The SQL of the
+# application is still being ported (M11.2): until that lands the server does not finish its start on PostgreSQL, and `seshatctl db
+# migrate` does not exist yet. Do not move a diary to it yet.
 #
 # What it gives: one PostgreSQL 19 on an internal network (no published port, no route out), its data in the postgres-data volume,
 # the password in a secret file, and the app started only once PostgreSQL answers. The app connects as the bootstrap role `seshatlas`,
@@ -55,7 +58,8 @@ services:
 
   seshatlas:
     environment:
-      # NOT READ YET (M11.1, see the top of this file). The password is never part of the URL: it comes from the secret file.
+      # Read at start (ADR-0148; see the top of this file for what is still missing). The password is never part of the URL: it comes
+      # from the secret file.
       SESHATLAS_DATABASE_URL: postgres://seshatlas@postgres:5432/seshatlas
       SESHATLAS_DATABASE_PASSWORD_FILE: /run/secrets/database_password
       # The `database` network is internal (no route out) and holds only these two containers, so TLS is switched off for this one

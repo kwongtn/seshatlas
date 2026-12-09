@@ -67,7 +67,8 @@ const RETRY_AFTER_S = { busy: 1, unavailable: 5 } as const;
 /**
  * A database that is busy or cannot be reached: 503 with Retry-After, in one wire form for every route. The code is
  * SERVICE_UNAVAILABLE (any route may return it) and the finding says which part, so a client can tell a storage outage
- * from a server that is still starting. A request answered like this changed nothing, so it may be sent again.
+ * from a server that is still starting. A transaction is atomic, so the request wrote all or nothing; only a connection lost
+ * at the instant of COMMIT leaves the outcome unknown (ADR-0148).
  */
 export function storageUnavailable(kind: keyof typeof RETRY_AFTER_S): AppError {
   const e = new AppError('SERVICE_UNAVAILABLE', {

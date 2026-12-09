@@ -32,6 +32,9 @@ type Env = Readonly<Record<string, string | undefined>>;
  * use needs no production secrets: configuration is read in development mode (test stays test), and
  * without a configured session secret a throwaway one is used, since nothing offline signs a cookie
  * or a feed token; this also keeps the CLI from writing a session-secret file into the data dir.
+ * The database is the one the environment names (SQLite in `dataDir`, or PostgreSQL when SESHATLAS_DATABASE_URL is set), opened
+ * through the same guards as the server's start (ADR-0148: the storage marker, an empty PostgreSQL next to a SQLite journal)
+ * but without the one-server lock: seshatctl may run beside a server.
  */
 export async function openDataDir(dataDir: string, env: Env = process.env): Promise<AppContext> {
   const config = loadConfig({
