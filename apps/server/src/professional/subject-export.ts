@@ -103,151 +103,192 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
   const { app } = req;
   const db = app.db;
   const userId = uid(req);
-  const row = await ownEntity(req, id); // 404 for a foreign or missing id, before anything else is said
-  if (!row.is_client) throw new AppError('NOT_A_CLIENT');
+  // One snapshot (H-H3-07): the people who keep their name, the people who do not, and every text that names them are read in one
+  // transaction, so a person created or linked while the export is built is in both or in neither, and the counts agree. The
+  // files are read after it. The transaction holds the write gate while the journal is rendered (every row of the account is
+  // loaded, then the client's readings are rendered), so a large diary stalls other requests for that long.
+  const {
+    row,
+    aliases,
+    links,
+    stories,
+    consents,
+    photos,
+    reportRows,
+    texts,
+    aliasesBy,
+    kept,
+    others,
+    journal,
+    timeline,
+  } = await db.tx(async (tx) => {
+    const row = await ownEntity(req, id, false, tx); // 404 for a foreign or missing id, before anything else is said
+    if (!row.is_client) throw new AppError('NOT_A_CLIENT');
 
-  // ---- the client's own rows ----
-  const aliases = (await aliasesOf(db, [row.id])).get(row.id) ?? [];
-  const links = await db.rows(
-    db
-      .select()
-      .from(entityLinks)
-      .where(eq(entityLinks.entity_id, row.id))
-      .orderBy(asc(entityLinks.position)),
-  );
-  const stories = await db.rows(
-    db
-      .select()
-      .from(entityStories)
-      .where(eq(entityStories.entity_id, row.id))
-      .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id)),
-  );
-  const consents = await db.rows(
-    db
-      .select()
-      .from(consentRecords)
-      .where(eq(consentRecords.entity_id, row.id))
-      .orderBy(asc(consentRecords.created_at), asc(consentRecords.id)),
-  );
-  const photos = await db.rows(
-    db
-      .select()
-      .from(attachments)
-      .where(
-        and(
-          eq(attachments.user_id, userId),
-          eq(attachments.owner_type, 'entity'),
-          eq(attachments.owner_id, row.id),
-        ),
-      )
-      .orderBy(asc(attachments.created_at), asc(attachments.id)),
-  );
-  const reportRows = await db.rows(
-    db
-      .select()
-      .from(reports)
-      .where(
-        and(eq(reports.user_id, userId), eq(reports.entity_id, row.id), isNull(reports.deleted_at)),
-      )
-      .orderBy(asc(reports.created_at), asc(reports.id)),
-  );
-  const cited = [
-    ...new Set(consents.flatMap((c) => (c.text_version === null ? [] : [c.text_version]))),
-  ];
-  const texts = cited.length
-    ? await db.rows(
-        db
-          .select()
-          .from(consentTexts)
-          .where(and(eq(consentTexts.user_id, userId), inArray(consentTexts.version, cited)))
-          .orderBy(asc(consentTexts.version)),
-      )
-    : [];
-
-  // ---- who keeps their name: the client and the people linked to it ----
-  const linked = new Set([
-    ...links.map((l) => l.target_id),
-    ...(
-      await db.rows(
-        db
-          .select({ id: entityLinks.entity_id })
-          .from(entityLinks)
-          .where(eq(entityLinks.target_id, row.id)),
-      )
-    ).map((l) => l.id),
-  ]);
-  const people = await db.rows(
-    db
-      .select({
-        id: entities.id,
-        type: entities.type,
-        name: entities.name,
-        pseudonym: entities.pseudonym,
-        relationship: entities.relationship,
-        spellings: entities.spellings,
-      })
-      .from(entities)
-      .where(eq(entities.user_id, userId)),
-  );
-  const aliasesBy = await aliasesOf(
-    db,
-    people.map((p) => p.id),
-  );
-  const keeps = (id: string) => id === row.id || linked.has(id);
-  const kept = people.filter((p) => keeps(p.id));
-  const others = people.filter((p) => !keeps(p.id));
-
-  // ---- the readings: live ones with the client as querent or mention ----
-  const asQuerent = new Set(
-    (
-      await db.rows(
-        db
-          .select({ id: readings.id })
-          .from(readings)
-          .where(
-            and(
-              eq(readings.user_id, userId),
-              isNull(readings.deleted_at),
-              eq(readings.querent_key, row.id),
-            ),
+    // ---- the client's own rows ----
+    const aliases = (await aliasesOf(tx, [row.id])).get(row.id) ?? [];
+    const links = await tx.rows(
+      tx
+        .select()
+        .from(entityLinks)
+        .where(eq(entityLinks.entity_id, row.id))
+        .orderBy(asc(entityLinks.position)),
+    );
+    const stories = await tx.rows(
+      tx
+        .select()
+        .from(entityStories)
+        .where(eq(entityStories.entity_id, row.id))
+        .orderBy(asc(entityStories.date), asc(entityStories.created_at), asc(entityStories.id)),
+    );
+    const consents = await tx.rows(
+      tx
+        .select()
+        .from(consentRecords)
+        .where(eq(consentRecords.entity_id, row.id))
+        .orderBy(asc(consentRecords.created_at), asc(consentRecords.id)),
+    );
+    const photos = await tx.rows(
+      tx
+        .select()
+        .from(attachments)
+        .where(
+          and(
+            eq(attachments.user_id, userId),
+            eq(attachments.owner_type, 'entity'),
+            eq(attachments.owner_id, row.id),
           ),
-      )
-    ).map((r) => r.id),
-  );
-  const mine = new Set([
-    ...asQuerent,
-    ...(
-      await db.rows(
-        db
-          .select({ id: readingMentions.reading_id })
-          .from(readingMentions)
-          .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
-          .where(
-            and(
-              eq(readings.user_id, userId),
-              isNull(readings.deleted_at),
-              eq(readingMentions.entity_id, row.id),
-            ),
+        )
+        .orderBy(asc(attachments.created_at), asc(attachments.id)),
+    );
+    const reportRows = await tx.rows(
+      tx
+        .select()
+        .from(reports)
+        .where(
+          and(
+            eq(reports.user_id, userId),
+            eq(reports.entity_id, row.id),
+            isNull(reports.deleted_at),
           ),
-      )
-    ).map((r) => r.id),
-  ]);
-  // The `Querent: [[entities/…]]` line of a reading file names people by path: others get their pseudonym's.
-  const paths = new Map([
-    ...entityPaths(kept),
-    ...others.map(
-      (p) => [p.id, `entities/${slugOf(null, p.pseudonym) || `entity-${shortId(p.id)}`}`] as const,
-    ),
-  ]);
-  // A reading that only mentions the client (its querent is someone else, maybe another client) keeps its text, with
-  // other people's names replaced, but not its `session` block (fee, booking reference, summary) or its photos (G3).
-  const journal = await renderJournal(
-    app,
-    userId,
-    paths,
-    (readingId) => mine.has(readingId),
-    (readingId) => !asQuerent.has(readingId),
-  );
+        )
+        .orderBy(asc(reports.created_at), asc(reports.id)),
+    );
+    const cited = [
+      ...new Set(consents.flatMap((c) => (c.text_version === null ? [] : [c.text_version]))),
+    ];
+    const texts = cited.length
+      ? await tx.rows(
+          tx
+            .select()
+            .from(consentTexts)
+            .where(and(eq(consentTexts.user_id, userId), inArray(consentTexts.version, cited)))
+            .orderBy(asc(consentTexts.version)),
+        )
+      : [];
+
+    // ---- who keeps their name: the client and the people linked to it ----
+    const linked = new Set([
+      ...links.map((l) => l.target_id),
+      ...(
+        await tx.rows(
+          tx
+            .select({ id: entityLinks.entity_id })
+            .from(entityLinks)
+            .where(eq(entityLinks.target_id, row.id)),
+        )
+      ).map((l) => l.id),
+    ]);
+    const people = await tx.rows(
+      tx
+        .select({
+          id: entities.id,
+          type: entities.type,
+          name: entities.name,
+          pseudonym: entities.pseudonym,
+          relationship: entities.relationship,
+          spellings: entities.spellings,
+        })
+        .from(entities)
+        .where(eq(entities.user_id, userId)),
+    );
+    const aliasesBy = await aliasesOf(
+      tx,
+      people.map((p) => p.id),
+    );
+    const keeps = (id: string) => id === row.id || linked.has(id);
+    const kept = people.filter((p) => keeps(p.id));
+    const others = people.filter((p) => !keeps(p.id));
+
+    // ---- the readings: live ones with the client as querent or mention ----
+    const asQuerent = new Set(
+      (
+        await tx.rows(
+          tx
+            .select({ id: readings.id })
+            .from(readings)
+            .where(
+              and(
+                eq(readings.user_id, userId),
+                isNull(readings.deleted_at),
+                eq(readings.querent_key, row.id),
+              ),
+            ),
+        )
+      ).map((r) => r.id),
+    );
+    const mine = new Set([
+      ...asQuerent,
+      ...(
+        await tx.rows(
+          tx
+            .select({ id: readingMentions.reading_id })
+            .from(readingMentions)
+            .innerJoin(readings, eq(readings.id, readingMentions.reading_id))
+            .where(
+              and(
+                eq(readings.user_id, userId),
+                isNull(readings.deleted_at),
+                eq(readingMentions.entity_id, row.id),
+              ),
+            ),
+        )
+      ).map((r) => r.id),
+    ]);
+    // The `Querent: [[entities/…]]` line of a reading file names people by path: others get their pseudonym's.
+    const paths = new Map([
+      ...entityPaths(kept),
+      ...others.map(
+        (p) =>
+          [p.id, `entities/${slugOf(null, p.pseudonym) || `entity-${shortId(p.id)}`}`] as const,
+      ),
+    ]);
+    // A reading that only mentions the client (its querent is someone else, maybe another client) keeps its text, with
+    // other people's names replaced, but not its `session` block (fee, booking reference, summary) or its photos (G3).
+    const journal = await renderJournal(
+      app,
+      userId,
+      paths,
+      (readingId) => mine.has(readingId),
+      (readingId) => !asQuerent.has(readingId),
+    );
+    const timeline = await clientTimeline(app, userId, row.id);
+    return {
+      row,
+      aliases,
+      links,
+      stories,
+      consents,
+      photos,
+      reportRows,
+      texts,
+      aliasesBy,
+      kept,
+      others,
+      journal,
+      timeline,
+    };
+  });
   const readingFiles = [...journal.files.values()].map((text) => ({ text, ...frontOf(text) }));
 
   // ---- the client document ----
@@ -388,7 +429,6 @@ export async function subjectExport(req: Req, id: string): Promise<Response> {
     else missing++;
   }
   const attachmentCount = copies.size - missing;
-  const timeline = await clientTimeline(app, userId, row.id);
   put('audit.csv', auditCsv(timeline));
   const info = aboutInfo(app);
   put(
