@@ -158,6 +158,31 @@ export const MUTATIONS = [
     replace: '.where(eq(cases.id, id))',
     catches: ['GET /api/rectify/cases/:id'],
   },
+  // M11 Tier 2 (T2-E): case trash, restore and purge are claims that no longer go through ownCase, so their own user clauses are anchored here.
+  {
+    id: 'case-trash-claim',
+    what: 'the trash and restore claim (a conditional UPDATE) forgets the owner',
+    file: `${SERVER}rectify/case-trash.ts`,
+    find: '            eq(cases.user_id, userId),\n            trashed ? isNull(cases.deleted_at) : isNotNull(cases.deleted_at),',
+    replace: '            trashed ? isNull(cases.deleted_at) : isNotNull(cases.deleted_at),',
+    catches: ['DELETE /api/rectify/cases/:id', 'POST /api/rectify/cases/:id/restore'],
+  },
+  {
+    id: 'case-trash-owner',
+    what: 'the trash and restore answer for a case already in that state stops comparing the owner',
+    file: `${SERVER}rectify/case-trash.ts`,
+    find: "    const row = await caseRow(tx, id);\n    if (!row || row.user_id !== userId) throw notFound('Case');",
+    replace: "    const row = await caseRow(tx, id);\n    if (!row) throw notFound('Case');",
+    catches: ['DELETE /api/rectify/cases/:id', 'POST /api/rectify/cases/:id/restore'],
+  },
+  {
+    id: 'case-purge-owner',
+    what: 'the case purge reads the case by id alone',
+    file: `${SERVER}rectify/case-trash.ts`,
+    find: "      const row = await caseRow(tx, params.id);\n      if (!row || row.user_id !== userId) throw notFound('Case');",
+    replace: "      const row = await caseRow(tx, params.id);\n      if (!row) throw notFound('Case');",
+    catches: ['POST /api/rectify/cases/:id/purge'],
+  },
 ];
 
 function run(env, outFile) {
