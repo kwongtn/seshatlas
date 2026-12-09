@@ -90,15 +90,21 @@ ADR-0148, `m11-boot.md`).
    on PostgreSQL. A third lock (`room`) would close it; the matrix lists it under note 1.
 7. **A PostgreSQL deployment whose server has never started has a folder that most seshatctl commands refuse** (no marker yet). By design (N2).
    The message names the marker and says that a server leaves it once it has run on PostgreSQL; it does not say what to do about it.
-8. **Other agents' uncommitted work in the clone** (left alone): `apps/server/src/db/sqlite.test.ts` (modified) and `scripts/docker-pg-smoke.mjs`
-   (untracked). During the work `check-db-access` once reported D8 findings in `apps/server/src/readings/purge.test.ts` (T3-C's work in progress); a
-   later run was green.
-9. **Stale lines in files I may not edit**, for the coordinator:
+8. **N8 has no SQLite counterpart, and nothing guards the built-in packs on either backend** (the advisor's catch before the handback). Opening applies
+   the checkout's migrations on SQLite with no check that a server has the file open, and `installBuiltins` (every open) writes the built-in rows
+   that a different build changed or added (`installPackFiles` with `source: 'builtin'` refreshes a changed built-in and adds a new one), which a running server never sees: its
+   registry loads at boot (`context.ts:95`) and reloads only after installs made in its own process. So "beside a server" in the matrix means a
+   server of the same build, and the matrix says so first. A guard would be a build stamp compared at open; not built.
+9. **Other agents' uncommitted work in the clone** (left alone), at the time of the last check: modified `apps/server/src/db/facade.ts`,
+   `apps/server/src/db/sqlite.test.ts`, `apps/server/src/readings/purge.ts`; untracked `scripts/docker-pg-smoke.mjs`. During the work
+   `check-db-access` once reported D8 findings in `apps/server/src/readings/purge.test.ts` (T3-C's work in progress); a later run was green.
+10. **Stale lines in files I may not edit**, for the coordinator:
    - ADR-0148, the limits: the bullet "The MCP endpoint and the OAuth endpoints catch their own errors and answer 500 during an outage, not 503"
      is no longer true (`da3a4222`). The same sentence is in `m11-boot.md` ("the follow-up of T3-N2b").
    - `m11-boot.md`: the bullet about `data.ts:20` and `users.ts:28` (done: `6c9749a0`, and the check is "`db.sqlite` or the marker", not "the
      configuration names PostgreSQL", on purpose: a stray URL must not decide); the paragraph "Commands that must not run beside a server" can
-     point at the verdict of the matrix (section 4: `delete` and `import` stay, `disable`, `enable` and `reset` do not need it).
+     point at the verdict of the matrix (section 4: `delete` and `import` stay, `disable`, `enable` and `reset` do not need it). The sentence
+     "so 'export and list are fine' now holds without the build caveat" is true on PostgreSQL only, and only for the schema (item 8).
    - `docs/DEPLOY.md` "When nobody can log in" is SQLite-only (the matrix, section 5).
    - `lib.ts` ("Stop the server before an import") stays right. The `users.ts` header ("Stop the server first, or restart it afterwards") is right
      for `delete` and broader than needed for `disable`, `enable` and `reset` (only `reset` leaves anything in the server's memory, the login throttle).

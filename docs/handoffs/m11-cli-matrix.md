@@ -9,8 +9,13 @@ added, removed or renamed.
 ## In short
 - On PostgreSQL every command that exists works, except `backup` (refused: the dump that replaces `VACUUM INTO` is M11.3, not built).
   `seshatctl db migrate|dump|restore` do not exist yet; the message of guard (a) names `db migrate`.
-- **Safe beside a running server, on both backends:** `pack validate`, `backup decrypt`, `users list`, `export mirror`, `users export`, `mcp token`,
-  `users disable`, `users reset`. `users enable` too, with one caveat on PostgreSQL (the account cap can end one over).
+- **A precondition for everything "beside a server" below: seshatctl is the same build as the server** (`docs/DEPLOY.md`: "a checkout of the same
+  version as the image"). Nothing enforces it on SQLite: opening applies the checkout's migrations to the file the server has open. On PostgreSQL
+  N8 refuses only when a migration is pending and a server holds the lock, so it catches schema drift and nothing else. On either backend, a
+  different build's `installBuiltins` (it runs on every open) writes the built-in pack rows that its bundle changed or added, and the running
+  server's pack registry is a snapshot that never reloads them.
+- **Safe beside a running server of the same build, on both backends:** `pack validate`, `backup decrypt`, `users list`, `export mirror`,
+  `users export`, `mcp token`, `users disable`, `users reset`. `users enable` too, with one caveat on PostgreSQL (the account cap can end one over).
 - **Stop the server first:** `users delete` and `import mirror` (both modes). `import mirror --as` is safe beside a server only when it reports
   `0 installed` packs.
 - N2's claim ("`import mirror` and `users disable|enable|reset|delete` must not run beside a server") is **right for `delete` and `import`, too
@@ -33,15 +38,18 @@ added, removed or renamed.
   has a folder with neither file: `import mirror` works there (it writes no marker); the others refuse until the server has started once.
 - **The guards of ADR-0148 run as for the server**, without the one-server lock and without writing the marker (section 3). A refusal is
   `seshatctl: <message>` on stderr and **exit 2** (the server uses 78 for the same guards).
-- **Opening is not read-only**, for any command that opens a data folder: pending migrations are applied (not while a server holds the lock: N8),
-  the built-in packs are installed and nameless accounts are named (`installBuiltins`, `bootAccounts`), as at the server's start. These writes are
-  idempotent; two opens at once are the claims question of ADR-0147, not a lock question.
+- **Opening is not read-only**, for any command that opens a data folder: pending migrations are applied, the built-in packs are installed and
+  nameless accounts are named (`installBuiltins`, `bootAccounts`), as at the server's start. On PostgreSQL the migration is refused while a
+  server holds the one-server lock (N8); **SQLite has no such check**, so a newer seshatctl migrates a journal that a running server has open.
+  Of the same build, the pack and account writes are idempotent (nothing to write), and two opens at once are the claims question of ADR-0147,
+  not a lock question; of another build, `installBuiltins` writes rows (see "In short").
 - **PostgreSQL that does not answer:** the command waits up to 60 s, one JSON `warn` line per 2 s on stderr, then
   `seshatctl: PostgreSQL at <host>:<port> did not answer within 60 s (<code>): is it running, and are the host and port right?` (exit 2; measured
   59 s against a closed port; the password is in no line).
 
 ## 2. The matrix
-"Beside a server" = the server runs on the same database and folder while the command runs. "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
+"Beside a server" = a server of the same build runs on the same database and folder while the command runs (see "In short" for what a different
+build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 
 | Command | SQLite | PostgreSQL | Beside a server |
 |---|---|---|---|
