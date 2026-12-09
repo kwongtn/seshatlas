@@ -56,13 +56,16 @@ const named = (e: unknown, key: string, hops = 0): string | undefined =>
  * The `err` serializer (plan S11, ADR-0148). A `DbError` is safe by construction (its message names identifiers, never a
  * value) and keeps its message and stack. An error from a driver (Drizzle, `pg`, better-sqlite3) is reduced to its code and
  * the names of the table, column and constraint, wherever they sit in its `cause` chain: its message, stack and `cause`
- * hold the statement and the bound values, so none of them is written. Any other error keeps message and stack, and its
- * `cause` goes through this same function.
+ * hold the statement and the bound values, so none of them is written. A SyntaxError keeps its type only: V8 quotes the
+ * text that failed to parse (a stored settings row, a regular expression) in its message and stack. A thrown value that is
+ * not an Error logs its type only: it can be anything, such as a driver's error object carried as a plain value. Any other
+ * error keeps message and stack, and its `cause` goes through this same function.
  */
 export const errSerializer = (err: unknown): unknown => serialize(err, 0);
 
 function serialize(err: unknown, depth: number): unknown {
-  if (!(err instanceof Error)) return err;
+  if (!(err instanceof Error)) return { type: err === null ? 'null' : typeof err };
+  if (err instanceof SyntaxError) return { type: 'SyntaxError' };
   const e = err as Err;
   if (e.name === 'DbError')
     return compact({

@@ -146,9 +146,57 @@ describe('the err serializer', () => {
     expect(JSON.stringify(out)).not.toContain(MARK);
   });
 
-  it('leaves what is not an error alone, and an ordinary error with its message and stack', () => {
-    expect(errSerializer('a string')).toBe('a string');
-    expect(errSerializer(undefined)).toBeUndefined();
+  it('logs only the type of a thrown value that is not an error, whatever it holds', () => {
+    const { log, lines, text } = capture();
+    const carried = {
+      detail: `Key (username_key)=(${MARK})`,
+      query: `select ${MARK}`,
+      code: '23505',
+    };
+    log.error({ err: carried }, 'an object');
+    log.error({ err: `text ${MARK}` }, 'a string');
+    log.error({ err: null }, 'null');
+    log.error({ err: [MARK] }, 'an array');
+    expect(lines).toHaveLength(4);
+    expect(text()).not.toContain(MARK);
+    expect(lines.map((l) => JSON.parse(l).err)).toEqual([
+      { type: 'object' },
+      { type: 'string' },
+      { type: 'null' },
+      { type: 'object' },
+    ]);
+    expect(errSerializer(undefined)).toEqual({ type: 'undefined' });
+    expect(errSerializer(42)).toEqual({ type: 'number' });
+  });
+
+  it('keeps the type of a SyntaxError and nothing else: V8 quotes the text that failed to parse', () => {
+    const syntax = (() => {
+      try {
+        JSON.parse(`{"a": ${MARK}}`);
+      } catch (e) {
+        return e as Error;
+      }
+      throw new Error('expected a SyntaxError');
+    })();
+    // the premise: the engine quotes the text (cut short) in the message, and the stack starts with the message
+    expect(syntax.message).toContain(MARK.slice(0, 6));
+    expect(syntax.stack).toContain(MARK.slice(0, 6));
+    const wrapped = new Error('a settings row is damaged', { cause: syntax });
+    const { log, lines, text } = capture();
+    log.error({ err: syntax }, 'direct');
+    log.error({ err: wrapped }, 'as a cause');
+    log.error({ error: new SyntaxError(`Invalid regular expression: /${MARK}/`) }, 'another key');
+    expect(lines).toHaveLength(3);
+    expect(text()).not.toContain(MARK.slice(0, 6));
+    expect(JSON.parse(lines[0] as string).err).toEqual({ type: 'SyntaxError' });
+    expect(JSON.parse(lines[1] as string).err).toMatchObject({
+      message: 'a settings row is damaged',
+      cause: { type: 'SyntaxError' },
+    });
+    expect(JSON.parse(lines[2] as string).error).toEqual({ type: 'SyntaxError' });
+  });
+
+  it('keeps an ordinary error with its message and stack', () => {
     const e = Object.assign(new Error('disk full'), { code: 'ENOSPC' });
     expect(errSerializer(e)).toMatchObject({
       type: 'Error',
