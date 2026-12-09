@@ -24,7 +24,7 @@ Updated 2026-12-09 after Tier 2: sections 2 and 3 below are closed (the table in
 
 ## 1b. Fixed in Tier 2 (2026-12-09, landed on main by fast-forward of the scratch branch `m11-t2`; every fix has a parallel-claim test, red on the old code first, in an `m11-claims.test.ts` beside the code)
 
-Notes of each fixer: `m11-notes/t2-<id>.md`; independent reviews (Opus, read-only): `R1` (auth, attachments), `R2` (entities, transfer, reports, rectify, mirror), `R3` (readings, llm, settings, oauth), all with 0 blockers; the findings that were fixes (R1 S1, R1 N1, R2 S1, R2 N2) are in the table. The agent briefs are `m11-notes/briefs/T2-*.md`.
+Notes of each fixer: `m11-notes/t2-<id>.md`; independent reviews (Opus, read-only): `m11-notes/review-t2-R1.md` (auth, attachments), `review-t2-R2.md` (entities, transfer, reports, rectify, mirror), `review-t2-R3.md` (readings, llm, settings, oauth), all with 0 blockers; the findings that were fixes (R1 S1, R1 N1, R2 S1, R2 N2) are in the table. The agent briefs are `m11-notes/briefs/T2-*.md`. Paths under `/private/tmp/.../scratchpad` that these notes and briefs name (proof tests, red and green logs, the reviewers' throwaway copies) were session scratch space and are not kept: the committed `m11-claims.test.ts` files are the standing proof (each was written red on the old code first).
 
 | Flow (ids) | Fix | Commit |
 |---|---|---|
