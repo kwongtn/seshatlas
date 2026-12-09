@@ -116,6 +116,16 @@ export interface TxWatch {
   txStrict?: boolean | undefined;
 }
 
+/** Test hooks (docs/handoffs/m11-contracts.md section 4.3): an explicit option wins over the environment. */
+export function watchFromEnv(opts: TxWatch): TxWatch {
+  const failMs = Number(process.env.SESHATLAS_TX_FAIL_MS);
+  return {
+    ...opts,
+    txFailMs: opts.txFailMs ?? (failMs > 0 ? failMs : undefined),
+    txStrict: opts.txStrict ?? process.env.SESHATLAS_TX_STRICT === '1',
+  };
+}
+
 export class TxScope<S> {
   /** Serialises transactions, and root statements against them. */
   readonly root = new Gate();
@@ -152,9 +162,13 @@ export class TxScope<S> {
     return frame?.live ? frame : undefined;
   }
 
-  /** Again after a wait at a gate: the frame may have finished and the database may have closed meanwhile. */
+  /**
+   * Again after a wait at a gate: the frame may have finished and the database may have closed meanwhile. A frame
+   * in which a statement failed takes nothing more: PostgreSQL refuses there (`25P02`), so both backends do.
+   */
   check(frame: Frame<S> | undefined): void {
     if (frame ? !frame.live : this.closed) throw frame ? this.finished() : this.closedError();
+    if (frame?.failed) throw this.aborted();
   }
 
   /** Stops context tracking once the database is closed. */
@@ -230,7 +244,9 @@ export class TxScope<S> {
         // under a finished parent the savepoint is gone, and the connection may already serve someone else
         else if (parent.live) await this.ops.rollbackTo(frame.session, frame.depth);
       } catch {
-        // the first error is the one to report; the transaction is gone either way
+        // The first error is the one to report. A transaction is gone either way; a savepoint that could not be
+        // rolled back is still in its parent, which therefore must not commit.
+        if (parent) parent.failed = true;
       }
     gate.release();
     if (site && this.slowMs && ms >= this.slowMs)
@@ -242,12 +258,7 @@ export class TxScope<S> {
   /** Why a body that returned normally may still not commit. */
   private refusal(frame: Frame<S>, ms: number): DbError | undefined {
     const { kind } = this.ops;
-    if (frame.failed)
-      return misuse(
-        kind,
-        'TX_ABORTED',
-        'A statement failed inside this transaction and the error was swallowed. PostgreSQL cannot continue such a transaction: let the error propagate, or run the statement that may fail in a nested tx.',
-      );
+    if (frame.failed) return this.aborted();
     if (frame.gate.held)
       return misuse(
         kind,
@@ -270,6 +281,14 @@ export class TxScope<S> {
       this.ops.kind,
       'TX_HELD_TOO_LONG',
       `A transaction was held longer than ${limit} ms. A transaction body may await database statements only.`,
+    );
+  }
+
+  private aborted(): DbError {
+    return misuse(
+      this.ops.kind,
+      'TX_ABORTED',
+      'A statement failed inside this transaction and the error was swallowed. PostgreSQL cannot continue such a transaction: let the error propagate, or run the statement that may fail in a nested tx.',
     );
   }
 

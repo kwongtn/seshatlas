@@ -190,16 +190,20 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
        general only the latest and greatest version of everything we add is supported, where possible. This answers plan
        question 2 (it said 16, 17 and 18) and drops the two-version CI matrix.
     b. The container runtime is **kiri** (the `docker` CLI on the `kiri` context), not OrbStack.
-    c. Token count is not a concern; accuracy and speed are. Sub-agents nest to any depth and any model may be chosen for
-       the job (section "Sub-agents and models"). The owner may be asked anything that is genuinely unsure.
+    c. Accuracy and speed matter. Sub-agents nest to any depth; the model follows section "Sub-agents and models" (Sonnet
+       with the advisor by default, Opus only for difficult work: the owner's later word of 2026-12-09, after the usage
+       limit was hit). The owner may be asked anything that is genuinely unsure.
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models
-Token count is not a concern; accuracy and speed are (owner, 2026-12-09). Pick the model for the difficulty of the job:
-**Haiku 5.5** for data collection (search, reading, inventories, running commands), **Sonnet 5.5** for ordinary code and
-consolidation, **Opus 5.5 or Fable 5.2** for design, concurrency- or security-sensitive code, codemods and independent
-review. Sub-agents may spawn sub-agents of their own, to any depth; give each these rules and `AGENTS.md`, section
-"Subagents". This replaces the 2026-11-01 rule to use the cheapest model that can do the job.
+Accuracy and speed matter, and so does the usage limit (owner, 2026-12-09, the same day the limit was hit with Opus agents
+running in parallel). **Default to Sonnet 5.5 and have the sub-agent use the `advisor` tool** (a stronger reviewer model:
+before substantive work, when stuck, before declaring done). **Opus 5.5 or Fable 5.2 only for difficult work:** design,
+concurrency- or security-sensitive code, and independent review of someone else's work. **Haiku 5.5** for data
+collection (search, reading, inventories, running commands). Sub-agents may spawn sub-agents of their own, to any depth;
+give each these rules and `AGENTS.md`, section "Subagents". After a usage limit, resume interrupted agents a few at a
+time. This replaces the 2026-11-01 rule (cheapest model) and the first 2026-12-09 rule (any model by difficulty, tokens
+no concern).
 
 ## Done means
 Tests for the behaviour (unit/integration, plus a browser test for UI flows), `corepack pnpm check` green for your

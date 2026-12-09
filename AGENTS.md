@@ -15,11 +15,13 @@ Seshatlas: a local-first divination diary and context engine. It never draws and
   (sweeping many files, long logs, full test output) to a subagent and keep only its conclusion.
 - **Subagents may call subagents of their own, and those may call theirs, to any depth.** Pass each child the same
   rules: this file and `docs/AGENT-RULES.md`.
-- **Token count is not a concern; accuracy and speed are.** Choose the model for the difficulty of the job, not its
-  price: Haiku for collection (searching, reading, inventories, fetching sources, running commands and summarising
-  output; a collector reports facts with their source, file and line or URL, and makes no decisions), Sonnet for
-  ordinary code and consolidation, Opus or Fable for design, concurrency or security-sensitive code, codemods and
-  independent review. If a usage limit is hit anyway, resume fewer agents at a time rather than lowering the model.
+- **Accuracy and speed matter, and the usage limit is real** (owner, 2026-12-09; it was hit once with Opus agents running
+  in parallel). **Default every subagent to Sonnet, and tell it to use the `advisor` tool** (the stronger reviewer model:
+  call it before substantive work, when stuck, and before declaring done). **Use Opus or Fable only for difficult
+  work:** design, concurrency or security-sensitive code, and independent review of someone else's work. Haiku for
+  collection (searching, reading, inventories, fetching sources, running commands and summarising output; a collector
+  reports facts with their source, file and line or URL, and makes no decisions). Run only as many agents at once as
+  the work needs. If a usage limit is hit anyway, resume the interrupted agents after it resets, a few at a time.
 - **Ask the owner when something is genuinely unsure.** Put the question in chat (`AskUserQuestion`) with context and
   a recommended answer, and keep the unblocked work running meanwhile. Do not ask what a default already settles.
 - Give each subagent a self-contained brief: the goal, the files to read, what is already ruled out, and the shape of
