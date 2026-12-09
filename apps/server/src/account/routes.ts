@@ -3,7 +3,6 @@
 // administrator cannot (LAST_ADMIN), and the session ends with it.
 import { AppError, foldUsername } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
-import { assertNotLastAdmin } from '../auth/accounts.js';
 import { endSession } from '../auth/session.js';
 import { users } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
@@ -21,8 +20,7 @@ export const accountHandlers = {
     if (!mine?.key || foldUsername(body.confirm) !== mine.key)
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase); // throttled like every passphrase check
-    await assertNotLastAdmin(app.db, id); // no await between this check and the transaction in purgeAccount
-    await purgeAccount(app, id);
+    await purgeAccount(app, id); // refuses LAST_ADMIN inside its transaction
     await endSession(req); // the rows are gone; this clears the cookie
     req.c.header('clear-site-data', '"cache"'); // photos may sit in the browser's cache (as a logout)
     return { id };

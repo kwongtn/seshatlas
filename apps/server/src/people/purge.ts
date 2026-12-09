@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { AppError } from '@seshatlas/core';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import { removeUnreferencedFiles } from '../attachments/files.js';
+import { assertNotLastAdmin } from '../auth/accounts.js';
 import { resetTarget } from '../auth/invites.js';
 import { clearChartCache } from '../context/charts.js';
 import { deleteSnapshots } from '../context/snapshots.js';
@@ -70,24 +71,29 @@ async function removeMirrorOf(app: AppContext, id: string, folder: string): Prom
 export async function purgeAccount(
   app: AppContext,
   userId: string,
-  o: { by?: string } = {},
+  o: { by?: string; requireDisabled?: boolean } = {},
 ): Promise<AccountPurged> {
-  const account = await app.db.row(app.db.select().from(users).where(eq(users.id, userId)));
-  if (!account) throw new AppError('NOT_FOUND', { detail: 'Account not found' });
-  // What nothing can be read from once the rows are gone: the files to look at afterwards and the mirror folder.
-  const files = new Map(
-    (
-      await app.db.rows(
-        app.db
-          .select({ sha: attachments.sha256, ext: attachments.ext })
-          .from(attachments)
-          .where(eq(attachments.user_id, userId)),
-      )
-    ).map((f) => [`${f.sha}.${f.ext}`, f]),
-  );
-  const folder = mirrorFolderOf({ id: account.id, username: account.username });
-
-  const purged = await app.db.tx(async (tx): Promise<AccountPurged> => {
+  // The checks and the reads are the first statements of the transaction: another request can change the account, the
+  // administrators or the photos at any await before it (c3 H-H1-01 to -04, -10).
+  const { account, files, purged } = await app.db.tx(async (tx) => {
+    const account = await tx.row(tx.select().from(users).where(eq(users.id, userId)));
+    if (!account) throw new AppError('NOT_FOUND', { detail: 'Account not found' });
+    if (o.requireDisabled && account.status !== 'disabled')
+      throw new AppError('VALIDATION_FAILED', {
+        detail: 'Disable the account before removing it.',
+      });
+    await assertNotLastAdmin(tx, userId);
+    // What nothing can be read from once the rows are gone: the files to look at afterwards.
+    const files = new Map(
+      (
+        await tx.rows(
+          tx
+            .select({ sha: attachments.sha256, ext: attachments.ext })
+            .from(attachments)
+            .where(eq(attachments.user_id, userId)),
+        )
+      ).map((f) => [`${f.sha}.${f.ext}`, f]),
+    );
     const n = async (t: typeof reports | typeof rectificationCases | typeof oauthClients) =>
       (await tx.row(tx.select({ n: count() }).from(t).where(eq(t.user_id, userId))))?.n ?? 0;
     const mine = await tx.rows(tx.select().from(readings).where(eq(readings.user_id, userId)));
@@ -157,10 +163,11 @@ export async function purgeAccount(
         targetId: userId,
         details: { ...counts },
       });
-    return counts;
+    return { account, files, purged: counts };
   });
 
   await removeUnreferencedFiles(app, [...files.values()]);
+  const folder = mirrorFolderOf({ id: account.id, username: account.username });
   // After any export already writing this folder (it swaps its finished tree in last): else the person's journal would come back.
   await inQueue(() => removeMirrorOf(app, account.id, folder));
   clearChartCache(); // computed charts kept in memory hold birth data (ADR-0047)

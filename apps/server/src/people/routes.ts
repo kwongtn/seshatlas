@@ -214,8 +214,8 @@ export const peopleHandlers = {
     if (foldUsername(body.confirm) !== target.username_key)
       throw new AppError('PURGE_CONFIRMATION_MISMATCH');
     await stepUp(req, body.passphrase);
-    await assertNotLastAdmin(app.db, target.id);
-    await purgeAccount(app, target.id, { by: uid(req) });
+    // re-checked inside the purge transaction: the account may have been enabled during the step-up
+    await purgeAccount(app, target.id, { by: uid(req), requireDisabled: true });
     return { id: target.id };
   },
 } satisfies Partial<Handlers>;

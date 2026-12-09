@@ -1,0 +1,139 @@
+// M11.0 check-then-write races on removing an account (c3 H-H1-01, -02, -03, -04, -10). Before M11 the last-admin check, the
+// purge's reads and its transaction ran in one synchronous stretch; now every statement is an await, so two requests that resume
+// in the same tick interleave statement by statement (on SQLite; on PostgreSQL any await suffices). The step-up is held at a
+// barrier so the held requests resume together, as two requests whose argon2 ends at once would.
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { ReadingDetail } from '@seshatlas/core';
+import sharp from 'sharp';
+import { afterEach, expect, it, vi } from 'vitest';
+import { users } from '../db/schema.js';
+import { PASSPHRASE, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { deleteAccount } from './cli.js';
+import { purgeAccount } from './purge.js';
+
+const hold = vi.hoisted(() => ({
+  n: 0,
+  waiting: 0,
+  gate: Promise.resolve(),
+  open: () => {},
+  arrived: Promise.resolve(),
+  reached: () => {},
+}));
+vi.mock('./step-up.js', async (original) => {
+  const real = await original<typeof import('./step-up.js')>();
+  return {
+    stepUp: async (...a: Parameters<typeof real.stepUp>) => {
+      await real.stepUp(...a);
+      if (hold.n === 0) return;
+      if (++hold.waiting === hold.n) {
+        hold.n = 0;
+        hold.reached();
+      }
+      await hold.gate;
+    },
+  };
+});
+/** The next `n` step-ups wait after the passphrase check until `hold.open()`; `hold.arrived` resolves when all `n` wait. */
+function arm(n: number) {
+  hold.n = n;
+  hold.waiting = 0;
+  hold.gate = new Promise((done) => {
+    hold.open = done;
+  });
+  hold.arrived = new Promise((done) => {
+    hold.reached = done;
+  });
+}
+
+let s: TestServer;
+afterEach(async () => {
+  hold.n = 0;
+  hold.open();
+  await s?.close();
+});
+const boot = async () => {
+  s = await testServer({ SESHATLAS_MAX_USERS: '5' });
+  await s.client.setup('Ada');
+};
+const activeAdmins = async () =>
+  (await s.ctx.db.rows(s.ctx.db.select().from(users))).filter(
+    (u) => u.role === 'admin' && u.status === 'active',
+  );
+const code = async (r: Response) => ((await r.json()) as { code: string }).code;
+
+it('H-H1-01: the last two administrators delete themselves at once: one goes, one is refused', async () => {
+  await boot();
+  const bea = await s.addUser({ name: 'Bea', role: 'admin' });
+  arm(2);
+  const both = Promise.all([
+    s.client.request('DELETE', '/api/me', { json: { passphrase: PASSPHRASE, confirm: 'ada' } }),
+    bea.request('DELETE', '/api/me', { json: { passphrase: PASSPHRASE, confirm: 'bea' } }),
+  ]);
+  await hold.arrived;
+  hold.open();
+  const [ra, rb] = await both;
+  expect([ra.status, rb.status].sort()).toEqual([200, 409]);
+  expect(await code(ra.status === 409 ? ra : rb)).toBe('LAST_ADMIN');
+  expect(await activeAdmins()).toHaveLength(1);
+});
+
+it('H-H1-10/-02: an account re-enabled while its removal waits on the step-up is not removed', async () => {
+  await boot();
+  const tia = await s.addUser({ name: 'Tia', role: 'admin', status: 'disabled' });
+  arm(1);
+  const removing = s.client.request('DELETE', `/api/people/${tia.userId}`, {
+    json: { passphrase: PASSPHRASE, confirm: 'tia' },
+  });
+  await hold.arrived; // past the 'disabled' precondition and the passphrase
+  await s.client.ok(s.client.patch(`/api/people/${tia.userId}`, { status: 'active' }));
+  hold.open();
+  const res = await removing;
+  expect(res.status).toBe(422);
+  expect(await code(res)).toBe('VALIDATION_FAILED');
+  const left = await s.ctx.db.rows(s.ctx.db.select().from(users));
+  expect(left.find((u) => u.id === tia.userId)?.status).toBe('active');
+});
+
+it('H-H1-03: two operator deletes of the last two administrators at once: one is refused', async () => {
+  await boot();
+  await s.addUser({ name: 'Bea', role: 'admin' });
+  const settled = await Promise.allSettled([
+    deleteAccount(s.ctx, 'ada', 'ada'),
+    deleteAccount(s.ctx, 'bea', 'bea'),
+  ]);
+  expect(settled.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+  const refused = settled.find((r) => r.status === 'rejected');
+  expect(refused?.reason).toMatchObject({ code: 'LAST_ADMIN' });
+  expect(await activeAdmins()).toHaveLength(1);
+});
+
+it('H-H1-04: a photo uploaded just before the purge transaction is removed with the account', async () => {
+  await boot();
+  const bea = await s.addUser({ name: 'Bea' });
+  const reading = await bea.ok<ReadingDetail>(bea.post('/api/readings', threeCard()), 201);
+  const png = await sharp({
+    create: { width: 40, height: 30, channels: 3, background: { r: 10, g: 200, b: 90 } },
+  })
+    .png()
+    .toBuffer();
+  const form = new FormData();
+  form.set('file', new File([png as Uint8Array<ArrayBuffer>], 'photo.png', { type: 'image/png' }));
+  let sha = '';
+  const realTx = s.ctx.db.tx.bind(s.ctx.db);
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+    // the upload commits between whatever the purge read before its transaction and the transaction itself
+    sha = (
+      await bea.ok<{ sha256: string }>(
+        bea.request('POST', `/api/readings/${reading.reading.id}/attachments`, { form }),
+        201,
+      )
+    ).sha256;
+    return realTx(fn);
+  });
+  const purged = await purgeAccount(s.ctx, bea.userId);
+  expect(sha).not.toBe('');
+  expect(purged.attachments).toBe(1);
+  const files = await readdir(join(s.dir, 'attachments'), { recursive: true });
+  expect(files.filter((f) => f.includes(sha))).toEqual([]);
+});

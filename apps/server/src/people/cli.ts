@@ -134,6 +134,5 @@ export async function deleteAccount(
 ): Promise<void> {
   const a = await named(app, username);
   if (foldUsername(confirm) !== a.username_key) throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-  await assertNotLastAdmin(app.db, a.id);
-  await purgeAccount(app, a.id);
+  await purgeAccount(app, a.id); // refuses LAST_ADMIN inside its transaction
 }

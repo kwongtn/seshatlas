@@ -15,6 +15,7 @@ beforeAll(async () => {
   await s.client.setup('Ada');
   ada = (sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string }).id;
   bea = (await s.addUser({ name: 'Bea' })).userId;
+  await s.addUser({ name: 'Cy', role: 'admin' }); // Ada is not the last administrator, so she can be removed
 }, 60_000);
 afterAll(() => s.close());
 
