@@ -31,8 +31,14 @@ import {
   StorageUnavailableError,
 } from './storage-guards.js';
 
-const failure = (code: string | undefined, message = 'driver text with SECRET-VALUE'): Error =>
-  Object.assign(new Error(message), code ? { code } : {});
+/** A SQLSTATE comes from the server as a `pg.DatabaseError`; a socket or TLS code, or no code, is a plain Error, as `pg` raises it. */
+const failure = (code: string | undefined, message = 'driver text with SECRET-VALUE'): Error => {
+  const e =
+    code && /^[0-9A-Z]{5}$/.test(code)
+      ? new pg.DatabaseError(message, 0, 'error')
+      : new Error(message);
+  return code ? Object.assign(e, { code }) : e;
+};
 
 /** A logger that keeps its lines as objects. */
 const capture = () => {
@@ -65,7 +71,13 @@ describe('which failures wait for PostgreSQL', () => {
     'EAI_AGAIN',
     '57P01',
     '57P03',
+    '57P04',
+    '57P05',
+    '53000',
+    '53100',
+    '53200',
     '53300',
+    '53400',
     '08006',
   ])('waits on %s', (code) => expect(isTransient(failure(code))).toBe(true));
 
@@ -74,10 +86,23 @@ describe('which failures wait for PostgreSQL', () => {
     (code) => expect(isTransient(failure(code))).toBe(false),
   );
 
-  it('waits on a connection that ended or timed out without a code, not on a bug', () => {
-    expect(isTransient(failure(undefined, 'Connection terminated unexpectedly'))).toBe(true);
-    expect(isTransient(failure(undefined, 'timeout expired'))).toBe(true);
+  it.each([
+    'Connection terminated unexpectedly',
+    'Connection terminated',
+    'timeout expired',
+    'Query read timeout',
+    'Client has encountered a connection error and is not queryable',
+  ])('waits on the driver text %j, which has no code', (text) =>
+    expect(isTransient(failure(undefined, text))).toBe(true),
+  );
+
+  it('does not wait on a bug whose text holds a word the driver uses', () => {
     expect(isTransient(new TypeError('x is not a function'))).toBe(false);
+    expect(
+      isTransient(new TypeError("Cannot read properties of undefined (reading 'ended')")),
+    ).toBe(false);
+    expect(isTransient(new Error('the job timeout was set to a string'))).toBe(false);
+    expect(isTransient(new Error('migration terminated by the check'))).toBe(false);
   });
 });
 
@@ -200,6 +225,32 @@ describe('waiting for PostgreSQL at boot', () => {
     expect(refused).toBeInstanceOf(StorageUnavailableError);
     expect(refused.message).toMatch(/did not answer within/);
     expect(lines.length).toBeGreaterThan(1); // it tried again; it did not end the start at the first refusal
+  });
+
+  it('does not call a file error or a bug a connection failure, and does not wait on it', async () => {
+    const { log, lines } = capture();
+    for (const [code, syscall] of [
+      ['EACCES', 'open'],
+      ['ENOSPC', 'write'],
+      ['ERR_MODULE_NOT_FOUND', undefined],
+    ] as const) {
+      const bug = Object.assign(new Error('a message with SECRET-VALUE in it'), { code, syscall });
+      const attempt = vi.fn().mockRejectedValue(bug);
+      await expect(waitForPg(attempt, where, log, { windowMs: 1000, stepMs: 5 })).rejects.toBe(bug);
+      expect(attempt).toHaveBeenCalledTimes(1);
+    }
+    expect(lines).toHaveLength(0);
+  });
+
+  it('names the TLS settings for a server that refuses the handshake without a code', async () => {
+    const { log } = capture();
+    const refused = await waitForPg(
+      () => Promise.reject(new Error('The server does not support SSL connections')),
+      where,
+      log,
+    ).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageUnavailableError);
+    expect(refused.message).toContain('SESHATLAS_DATABASE_SSL');
   });
 
   it('names the TLS settings for a certificate failure', async () => {
@@ -590,6 +641,21 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     await db.close();
     expect(readdirSync(dir)).toEqual([]);
     expect(readMarker(dir)).toBeUndefined();
+  });
+
+  it('names the data folder when the marker cannot be written, and gives the pool and the lock back', async () => {
+    const d = await migrated();
+    const { log } = capture();
+    const nowhere = join(dir, 'missing'); // a folder that is not there: the write fails with ENOENT
+    const refused = await openPostgres(d, { data: nowhere, db: join(nowhere, 'db.sqlite') }, log, {
+      server: true,
+    }).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageUnavailableError);
+    expect(refused.message).toContain(nowhere);
+    expect(refused.message).toContain(MARKER_FILE);
+    expect(refused.message).toContain('ENOENT');
+    expect(refused.message).not.toContain('PostgreSQL at'); // it is not the connection's failure
+    expect(await holders(d)).toEqual([]);
   });
 
   it('keeps the lock on a database that ends idle sessions after 2 s (idle_session_timeout)', async () => {

@@ -19,6 +19,7 @@ import { openPgDb } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
 import {
   assertNoUnmigratedSqlite,
+  MARKER_FILE,
   StorageGuardError,
   type StorageOptions,
   StorageUnavailableError,
@@ -35,17 +36,37 @@ const codeOf = (e: unknown): string | undefined => {
   return typeof code === 'string' && /^[A-Z0-9_]{1,40}$/.test(code) ? code : undefined;
 };
 
-// Reaching PostgreSQL failed in a way that waiting can mend: it is starting up or restarting (57P01 to 57P03), full of
-// connections (53300), a connection exception (08...), or the network has not answered yet.
+// Reaching PostgreSQL failed in a way that waiting can mend: it is starting up, restarting or ended our session (57P01 to
+// 57P05), it is out of connections, memory or disk (class 53), a connection exception (08...), or the network has not answered yet.
 const TRANSIENT =
-  /^(?:ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN|EPIPE|57P0[123]|53300|08[0-9A-Z]{3})$/;
+  /^(?:ECONNREFUSED|ECONNRESET|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN|EPIPE|57P0[1-5]|53[0-9A-Z]{3}|08[0-9A-Z]{3})$/;
+
+// What `pg` itself says, with no code, of a connection that did not come up or went away (pg/lib/client.js). Any other
+// codeless error is a bug, which waiting does not mend: a loose word such as "ended" in a TypeError must not match.
+const DRIVER_OUTAGE =
+  /^(?:timeout expired|Connection terminated(?: unexpectedly)?|Query read timeout|Client has encountered a connection error and is not queryable)$/;
+
+const TLS_CODE = /CERT|TLS|SSL|SIGNATURE|ISSUER/;
+// `pg` words a server that refuses the TLS handshake without a code (pg/lib/connection.js)
+const TLS_TEXT =
+  /^(?:The server does not support SSL connections|There was an error establishing an SSL connection)$/;
+
+const messageOf = (e: unknown): string => String((e as { message?: unknown } | null)?.message);
 
 /** True for an outage (wait and try again); false for a refusal that waiting cannot mend (login, database name, TLS). */
 export function isTransient(e: unknown): boolean {
   const code = codeOf(e);
-  if (code !== undefined) return TRANSIENT.test(code);
-  // `pg` reports a connect timeout and a connection that ended under it without a code
-  return /timeout|terminated|ended/i.test(String((e as { message?: unknown } | null)?.message));
+  return code !== undefined ? TRANSIENT.test(code) : DRIVER_OUTAGE.test(messageOf(e));
+}
+
+/**
+ * A failure of the driver or of the connection it made: an error the server sent (`pg.DatabaseError`, SQLSTATE), an outage,
+ * a TLS refusal. A code alone does not make one: `EACCES` of a file, `ERR_MODULE_NOT_FOUND` of a bug are not the connection's.
+ */
+function isDriverError(e: unknown): boolean {
+  if (e instanceof pg.DatabaseError || isTransient(e)) return true;
+  const code = codeOf(e);
+  return code !== undefined ? TLS_CODE.test(code) : TLS_TEXT.test(messageOf(e));
 }
 
 function hintFor(e: unknown): string {
@@ -54,10 +75,7 @@ function hintFor(e: unknown): string {
     return 'the login was refused: check the user and the password (SESHATLAS_DATABASE_URL, and SESHATLAS_DATABASE_MIGRATE_URL if it is set)';
   if (code === '3D000')
     return 'the database does not exist: create it, or fix the name in SESHATLAS_DATABASE_URL';
-  if (
-    /CERT|TLS|SSL|SIGNATURE|ISSUER/.test(code ?? '') ||
-    /SSL/i.test(String((e as Error | null)?.message))
-  )
+  if (code !== undefined ? TLS_CODE.test(code) : TLS_TEXT.test(messageOf(e)))
     return 'the TLS handshake failed: check SESHATLAS_DATABASE_SSL and SESHATLAS_DATABASE_CA_FILE';
   return 'the connection failed';
 }
@@ -75,14 +93,13 @@ const isOurs = (e: unknown): boolean =>
 
 /**
  * What a failed boot throws: our own errors as they are, a failed migration as an unavailable storage with its message,
- * a driver error (it has a code, or is a lost connection) as a refusal that names the code only, and anything else (a
- * missing migrations folder, a bug) as it is: it holds no value.
+ * a driver error (the server's, a lost connection, a TLS refusal) as a refusal that names the code only, and anything else
+ * (a missing migrations folder, a file error, a bug) as it is: it holds no value.
  */
 function safe(where: string, e: unknown): unknown {
   // its message is the migration, the code and a fixed hint: safe to print as it is
   if (e instanceof MigrationError) return new StorageUnavailableError(e.message);
-  const driver = codeOf(e) !== undefined || isTransient(e);
-  return isOurs(e) || !driver ? e : refusal(where, e);
+  return isOurs(e) || !isDriverError(e) ? e : refusal(where, e);
 }
 
 /** The login in the form `pg` takes it; `as: 'migrate'` is the migration role when the deployment has one. */
@@ -484,7 +501,10 @@ export async function openPostgres(
             writeMarker(paths.data);
           } catch (e) {
             await db.close().catch(() => {});
-            throw e;
+            // a file error is not the connection's: say which folder, not "PostgreSQL could not be used"
+            throw new StorageUnavailableError(
+              `Seshatlas could not save ${MARKER_FILE} in the data folder ${paths.data}${codeOf(e) ? ` (${codeOf(e)})` : ''}: check who owns the folder and that the disk has room, then start again.`,
+            );
           }
         }
         if (lock) {
