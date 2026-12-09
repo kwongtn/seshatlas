@@ -390,7 +390,7 @@ describe('reading round trip', () => {
     expect(minimal[0]?.prompt_ref).toBeNull();
     const audits = await sql<{ actor: string; details: string }>(
       srv,
-      "SELECT actor, details FROM audit_events WHERE action = 'mcp.tool_call' ORDER BY rowid",
+      "SELECT actor, details FROM audit_events WHERE action = 'mcp.tool_call' ORDER BY id",
     );
     expect(audits.length).toBeGreaterThan(0);
     for (const a of audits) expect(a.actor).toBe(`mcp:${clientId}`);
@@ -741,7 +741,7 @@ describe('prompts', () => {
     const last = (
       await sql<{ prompt_ref: string; variant: string }>(
         srv,
-        'SELECT * FROM export_records ORDER BY rowid DESC LIMIT 1',
+        'SELECT * FROM export_records ORDER BY id DESC LIMIT 1',
       )
     )[0];
     expect(last?.variant).toBe('minimal');

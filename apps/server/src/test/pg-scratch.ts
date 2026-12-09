@@ -6,6 +6,7 @@
 // Names: `<prefix><pid>_<time36>_...` where pid and time36 identify the RUN (the process that started the global
 // setup). A run that died (kill, crash, ^C) leaves its databases behind; the next run drops those whose pid is gone
 // and touches nothing else, so two runs on one server never meet. Never put a connection URL in a message here.
+import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import pg from 'pg'; // db-access-ok: test infrastructure that creates and drops its own scratch databases
 import type { Db } from '../db/exec.js';
@@ -48,6 +49,7 @@ export function prefixFromEnv(env: Record<string, string | undefined> = process.
  * `relation "readings_fts" does not exist` and hides every other failure. Everything that SEARCHES (MATCH, bm25) still
  * fails: that is M11.2's work, counted in docs/handoffs/m11-pg-triage.md. IF NOT EXISTS: a migration that creates the
  * real tables makes this a no-op, then delete it. SESHATLAS_TEST_PG_NO_STAND_IN=1 leaves it out (to see the product as is).
+ * SESHATLAS_TEST_PG_TEMPLATE_SQL=<file> runs one more SQL file in the template (pg-probe-shims.sql: the probe of the triage).
  */
 const SEARCH_STAND_IN = [
   'CREATE TABLE IF NOT EXISTS readings_fts (rowid bigint PRIMARY KEY, question text, context_notes text, tags text, cards text, interpretations text, entities text)',
@@ -114,12 +116,15 @@ export async function startRun(url: string, prefix: string): Promise<PgRun> {
       `CREATE DATABASE ${quote(run.template)} TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8'`,
     );
     await migratePg({ connectionString: urlFor(url, run.template) });
-    if (!process.env.SESHATLAS_TEST_PG_NO_STAND_IN) {
+    const templateSql = process.env.SESHATLAS_TEST_PG_TEMPLATE_SQL;
+    if (!process.env.SESHATLAS_TEST_PG_NO_STAND_IN || templateSql) {
       const inTemplate = new pg.Client({ connectionString: urlFor(url, run.template) }); // db-access-ok: DDL in the template
       inTemplate.on('error', () => {});
       await inTemplate.connect();
       try {
-        for (const ddl of SEARCH_STAND_IN) await inTemplate.query(ddl);
+        if (!process.env.SESHATLAS_TEST_PG_NO_STAND_IN)
+          for (const ddl of SEARCH_STAND_IN) await inTemplate.query(ddl);
+        if (templateSql) await inTemplate.query(readFileSync(templateSql, 'utf8'));
       } finally {
         await inTemplate.end().catch(() => {});
       }
