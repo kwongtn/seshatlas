@@ -460,6 +460,9 @@ export async function withScratchDatabase<T>(
     const scratch = new URL(url);
     scratch.pathname = `/${name}`;
     const pool = new pg.Pool({ connectionString: scratch.toString(), max: 2 });
+    // DROP ... WITH (FORCE) can end a client that pool.end() is still closing: that FATAL (57P01) is expected here, and an event
+    // nobody listens to would fail the whole run even when every test passed
+    pool.on('error', () => {});
     try {
       return await fn(pool);
     } finally {
