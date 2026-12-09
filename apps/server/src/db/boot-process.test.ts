@@ -121,11 +121,7 @@ function start(env: Record<string, string> = {}, dataDir = dir): Server {
   return server;
 }
 async function killAll(): Promise<void> {
-  for (const s of running.splice(0))
-    if (!s.result) {
-      s.stop('SIGKILL');
-      await s.exited;
-    }
+  for (const s of running.splice(0)) if (!s.result) await s.stop('SIGKILL');
 }
 afterEach(async () => {
   await killAll();
