@@ -209,6 +209,12 @@ function pgLogin(name: string, raw: string, problems: string[]): DatabaseLogin |
   const port = u.port ? Number(u.port) : 5432;
   if (port === 0) return bad('the port must be 1 to 65535');
   if (!/^\/[^/]+$/.test(u.pathname)) return bad('needs a database name (postgres://host/name)');
+  // A "/" in a password that is not percent-encoded ends the authority early, and the rest of the password, up to the "@",
+  // is read as the database name (and a digit-first one as the port). A name with a literal "@" is that, not a name.
+  if (u.pathname.includes('@'))
+    return bad(
+      'the database name holds an @: a / or @ in the user or the password must be percent-encoded (%2F, %40)',
+    );
   try {
     return {
       host,

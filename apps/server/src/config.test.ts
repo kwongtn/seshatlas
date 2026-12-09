@@ -274,6 +274,8 @@ describe('SESHATLAS_DATABASE_* (M11)', () => {
     [`postgres://app:${ENCODED}@db.example.com`, 'needs a database name'],
     [`postgres://app:${ENCODED}@db.example.com/`, 'needs a database name'],
     [`postgres://app:${ENCODED}@db.example.com/a/b`, 'needs a database name'],
+    // a password that starts with digits and holds an unencoded "/": read as port 2024 and the database name "M4RK@host"
+    ['postgres://app:2024/M4RKER@db.example.com', 'the database name holds an @'],
     ['postgres://app:M4RKER%zz@db.example.com/d', 'not valid percent-encoding'],
   ])('refuses %s, naming the variable and not the value', (url, why) => {
     const e = refusal({ SESHATLAS_DATABASE_URL: url });
@@ -287,6 +289,13 @@ describe('SESHATLAS_DATABASE_* (M11)', () => {
     });
     expect(m.message).toContain('SESHATLAS_DATABASE_MIGRATE_URL: ');
     expect(leaks(m)).toEqual([]);
+  });
+
+  it('still accepts a percent-encoded @ in the user, the password and the database name', () => {
+    const c = load({
+      SESHATLAS_DATABASE_URL: 'postgres://a%40b:p%40ss@db.example.com:6543/my%40diary',
+    });
+    expect(c.database).toMatchObject({ user: 'a@b', password: 'p@ss', database: 'my@diary' });
   });
 
   it('refuses a password given both in the URL and on its own', () => {
