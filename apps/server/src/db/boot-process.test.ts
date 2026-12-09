@@ -1,9 +1,9 @@
 // The server process, started for real (ADR-0148): `node --import tsx src/main.ts` in a scrubbed environment, so what is
 // tested is main.ts's wiring of the opener, the guards, the exit codes, /readyz and the shutdown, which the unit tests
 // cannot reach. SQLite always. PostgreSQL when SESHATLAS_TEST_DATABASE_URL is set (the shared test container; nothing
-// here stops it). The outage cases when SESHATLAS_TEST_OUTAGE_CONTAINER names a container of this test's own (it is
-// stopped and started: never name one that anybody else uses; docs/handoffs/m11-boot.md). Its login and port are read from
-// the container (`docker inspect`, `docker port`).
+// here stops it or ends a backend on it). The destructive cases, which stop and start PostgreSQL or end the backend that
+// holds the lock, run only when SESHATLAS_TEST_OUTAGE_CONTAINER names a container of this test's own (never name one that
+// anybody else uses; docs/handoffs/m11-boot.md). Its login and port are read from the container (test/pg-cluster.ts).
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { Cluster, outageCluster } from '../test/pg-cluster.js';
 import { SERVER_LOCK_KEY } from './pg-locks.js';
 import { MARKER_FILE, writeMarker } from './storage-guards.js';
 
@@ -162,7 +163,7 @@ describe('on SQLite', () => {
     folder();
     writeMarker(dir);
     const server = start();
-    expect((await server.exited).code).toBe(78);
+    expect((await server.exited).code, server.stderr).toBe(78);
     expect(server.stderr).toMatch(/last used with PostgreSQL/);
     expect(server.has(/^listening$/)).toBe(0);
     expect(existsSync(join(dir, 'db.sqlite'))).toBe(false);
@@ -182,57 +183,10 @@ describe('on SQLite', () => {
   it('keeps exit 78 and the message for a configuration error', async () => {
     folder();
     const server = start({ SESHATLAS_PORT: 'not-a-port' });
-    expect((await server.exited).code).toBe(78);
+    expect((await server.exited).code, server.stderr).toBe(78);
     expect(server.stderr).toContain('SESHATLAS_PORT');
   }, 90_000);
 });
-
-/** Scratch databases on one server, each on a session of its own: nothing here keeps a connection between calls. */
-class Cluster {
-  private readonly names: string[] = [];
-  constructor(readonly url: string) {}
-
-  urlOf(name: string, password?: string): string {
-    const u = new URL(this.url);
-    u.pathname = `/${name}`;
-    if (password !== undefined) u.password = password;
-    return u.toString();
-  }
-
-  async ask(name: string, text: string, values?: unknown[]): Promise<Record<string, unknown>[]> {
-    const client = new pg.Client({ connectionString: this.urlOf(name) });
-    client.on('error', () => {});
-    await client.connect();
-    try {
-      return (await client.query(text, values)).rows as Record<string, unknown>[];
-    } finally {
-      await client.end().catch(() => {});
-    }
-  }
-
-  async create(): Promise<string> {
-    const name = `seshatlas_proc_${process.pid}_${Date.now().toString(36)}_${this.names.length}`;
-    await this.ask('postgres', `CREATE DATABASE "${name}" TEMPLATE template0`);
-    this.names.push(name);
-    return name;
-  }
-
-  /** The backends that hold the one-server lock in `name`. */
-  async holders(name: string): Promise<number[]> {
-    const rows = await this.ask(
-      name,
-      `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND objsubid = 1 AND granted
-         AND database = (SELECT oid FROM pg_database WHERE datname = $1) AND classid = $2 AND objid = $3`,
-      [name, Number(SERVER_LOCK_KEY >> 32n), Number(SERVER_LOCK_KEY & 0xffffffffn)],
-    );
-    return rows.map((r) => Number(r.pid));
-  }
-
-  async dropAll(): Promise<void> {
-    for (const name of this.names.splice(0))
-      await this.ask('postgres', `DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`).catch(() => {});
-  }
-}
 
 const shared = process.env.SESHATLAS_TEST_DATABASE_URL;
 
@@ -262,7 +216,7 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     });
     // the folder now says PostgreSQL: the same folder without the URL does not start on an empty SQLite journal
     const forgotten = start();
-    expect((await forgotten.exited).code).toBe(78);
+    expect((await forgotten.exited).code, forgotten.stderr).toBe(78);
     expect(forgotten.stderr).toMatch(/last used with PostgreSQL/);
     expect(existsSync(join(dir, 'db.sqlite'))).toBe(false);
   }, 120_000);
@@ -273,7 +227,7 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     const first = start(against(name));
     await first.listening();
     const second = start(against(name), folder());
-    expect((await second.exited).code).toBe(78);
+    expect((await second.exited).code, second.stderr).toBe(78);
     expect(second.stderr).toMatch(/already running on this PostgreSQL database/);
     expect(second.has(/^listening$/)).toBe(0);
     expect((await first.get('/readyz')).status).toBe(200);
@@ -285,7 +239,7 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     writeFileSync(join(dir, 'db.sqlite'), 'a journal with a diary in it');
     const name = await cluster.create();
     const server = start(against(name));
-    expect((await server.exited).code).toBe(78);
+    expect((await server.exited).code, server.stderr).toBe(78);
     expect(server.stderr).toContain('seshatctl db migrate');
     const [seen] = await cluster.ask(
       name,
@@ -324,66 +278,20 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     const name = await cluster.create();
     const server = start({ SESHATLAS_DATABASE_URL: cluster.urlOf(name, 'not-the-password') });
     const t0 = Date.now();
-    expect((await server.exited).code).toBe(1);
+    expect((await server.exited).code, server.stderr).toBe(1);
     expect(Date.now() - t0).toBeLessThan(40_000);
     expect(server.stderr).toContain('28P01');
     expect(server.stderr).not.toContain('not-the-password');
     expect(server.has(/not reachable yet/)).toBe(0);
   }, 90_000);
-
-  it('takes the lock again when its backend is ended, keeps answering, and still refuses a second server', async () => {
-    folder();
-    const name = await cluster.create();
-    const first = start(against(name));
-    await first.listening();
-    const [before] = await cluster.holders(name);
-    await cluster.ask(name, 'SELECT pg_terminate_backend($1)', [before]);
-    await vi.waitFor(
-      async () => {
-        const now = await cluster.holders(name);
-        expect(now).toHaveLength(1);
-        expect(now[0]).not.toBe(before);
-      },
-      { timeout: 15_000, interval: 200 },
-    );
-    expect(first.has(/^the one-server lock is held again$/)).toBe(1);
-    expect((await first.get('/readyz')).status).toBe(200);
-    const second = start(against(name), folder());
-    expect((await second.exited).code).toBe(78);
-    expect(first.result).toBeUndefined();
-  }, 120_000);
-
-  it('exits 1 when another server takes the lock in the gap', async () => {
-    folder();
-    const name = await cluster.create();
-    const server = start(against(name));
-    await server.listening();
-    const [before] = await cluster.holders(name);
-    const thief = new pg.Client({ connectionString: cluster.urlOf(name) });
-    await thief.connect();
-    try {
-      await cluster.ask(name, 'SELECT pg_terminate_backend($1)', [before]);
-      await vi.waitFor(
-        async () => {
-          const got = await thief.query('SELECT pg_try_advisory_lock($1) AS ok', [SERVER_LOCK_KEY]);
-          expect(got.rows[0]?.ok).toBe(true);
-        },
-        { timeout: 5000, interval: 10 },
-      );
-      expect((await server.exited).code).toBe(1);
-      expect(server.has(/^the one-server lock was lost$/)).toBe(1);
-      expect(server.has(/^shutting down$/)).toBe(1);
-    } finally {
-      await thief.end();
-    }
-  }, 120_000);
 });
 
 const outage = process.env.SESHATLAS_TEST_OUTAGE_CONTAINER;
 
-describe.skipIf(!outage)('while PostgreSQL stops and starts', () => {
+describe.skipIf(!outage)('in a PostgreSQL container of its own', () => {
   let cluster = new Cluster('postgres://x@localhost/postgres');
   const docker = (...args: string[]) => run('docker', args);
+  const against = (name: string) => ({ SESHATLAS_DATABASE_URL: cluster.urlOf(name) });
 
   /** Waits until PostgreSQL answers on the container's port again. */
   async function answering(timeoutMs = 60_000): Promise<void> {
@@ -393,25 +301,7 @@ describe.skipIf(!outage)('while PostgreSQL stops and starts', () => {
     });
   }
   beforeAll(async () => {
-    const { stdout: running } = await docker(
-      'inspect',
-      '-f',
-      '{{.State.Running}}',
-      outage as string,
-    );
-    if (running.trim() !== 'true') throw new Error(`the container ${outage} is not running`);
-    const { stdout: env } = await docker('inspect', '-f', '{{json .Config.Env}}', outage as string);
-    const login = new Map(
-      (JSON.parse(env) as string[]).map((line) => [
-        line.split('=')[0],
-        line.slice(line.indexOf('=') + 1),
-      ]),
-    );
-    const { stdout: ports } = await docker('port', outage as string, '5432/tcp');
-    const port = /:(\d+)$/m.exec(ports)?.[1];
-    cluster = new Cluster(
-      `postgres://${login.get('POSTGRES_USER')}:${login.get('POSTGRES_PASSWORD')}@127.0.0.1:${port}/postgres`,
-    );
+    cluster = await outageCluster(outage as string);
     await answering();
   });
   afterEach(async () => {
@@ -457,7 +347,7 @@ describe.skipIf(!outage)('while PostgreSQL stops and starts', () => {
     });
     expect(server.has(/^the one-server lock is held again$/)).toBe(1);
     const second = start({ SESHATLAS_DATABASE_URL: cluster.urlOf(name) }, folder());
-    expect((await second.exited).code).toBe(78);
+    expect((await second.exited).code, second.stderr).toBe(78);
     expect(await server.stop()).toEqual({ code: 0, signal: null });
   }, 240_000);
 
@@ -467,11 +357,58 @@ describe.skipIf(!outage)('while PostgreSQL stops and starts', () => {
     await docker('stop', '-t', '5', outage as string);
     const server = start({ SESHATLAS_DATABASE_URL: cluster.urlOf(name) });
     const t0 = Date.now();
-    expect((await server.exited).code).toBe(1);
+    expect((await server.exited).code, server.stderr).toBe(1);
     expect(Date.now() - t0).toBeGreaterThan(55_000);
     expect(server.has(/not reachable yet/)).toBeGreaterThan(10);
     expect(server.stderr).toMatch(/did not answer within 60 s/);
     expect(server.stderr).not.toContain('seshatlas-test');
     expect(existsSync(join(dir, MARKER_FILE))).toBe(false);
   }, 240_000);
+
+  it('takes the lock again when its backend is ended, keeps answering, and still refuses a second server', async () => {
+    folder();
+    const name = await cluster.create();
+    const first = start(against(name));
+    await first.listening();
+    const [before] = await cluster.holders(name);
+    await cluster.ask(name, 'SELECT pg_terminate_backend($1)', [before]);
+    await vi.waitFor(
+      async () => {
+        const now = await cluster.holders(name);
+        expect(now).toHaveLength(1);
+        expect(now[0]).not.toBe(before);
+      },
+      { timeout: 15_000, interval: 200 },
+    );
+    expect(first.has(/^the one-server lock is held again$/)).toBe(1);
+    expect((await first.get('/readyz')).status).toBe(200);
+    const second = start(against(name), folder());
+    expect((await second.exited).code, second.stderr).toBe(78);
+    expect(first.result).toBeUndefined();
+  }, 120_000);
+
+  it('exits 1 when another server takes the lock in the gap', async () => {
+    folder();
+    const name = await cluster.create();
+    const server = start(against(name));
+    await server.listening();
+    const [before] = await cluster.holders(name);
+    const thief = new pg.Client({ connectionString: cluster.urlOf(name) });
+    await thief.connect();
+    try {
+      await cluster.ask(name, 'SELECT pg_terminate_backend($1)', [before]);
+      await vi.waitFor(
+        async () => {
+          const got = await thief.query('SELECT pg_try_advisory_lock($1) AS ok', [SERVER_LOCK_KEY]);
+          expect(got.rows[0]?.ok).toBe(true);
+        },
+        { timeout: 5000, interval: 10 },
+      );
+      expect((await server.exited).code, server.stderr).toBe(1);
+      expect(server.has(/^the one-server lock was lost$/)).toBe(1);
+      expect(server.has(/^shutting down$/)).toBe(1);
+    } finally {
+      await thief.end();
+    }
+  }, 120_000);
 });

@@ -114,15 +114,16 @@ export interface WaitOptions {
 }
 
 /**
- * Runs `attempt` until it succeeds. An outage is retried every `stepMs` for `windowMs` (a line in the log per attempt);
- * a refusal that waiting cannot mend (wrong password, no such database, TLS) fails at once.
+ * Runs `attempt` until it succeeds and returns what it returned. An outage is retried every `stepMs` for `windowMs` (a line
+ * in the log per attempt); a refusal that waiting cannot mend (wrong password, no such database, TLS) and any error of our
+ * own fail at once, as `safe` words them.
  */
-export async function waitForPg(
-  attempt: () => Promise<void>,
+export async function waitForPg<T = void>(
+  attempt: () => Promise<T>,
   where: string,
   log: Logger,
   o: WaitOptions = {},
-): Promise<void> {
+): Promise<T> {
   const windowMs = o.windowMs ?? WAIT_MS;
   const stepMs = o.stepMs ?? STEP_MS;
   const deadline = Date.now() + windowMs;
@@ -130,7 +131,7 @@ export async function waitForPg(
     try {
       return await attempt();
     } catch (e) {
-      if (!isTransient(e)) throw refusal(where, e);
+      if (isOurs(e) || !isTransient(e)) throw safe(where, e);
       const code = codeOf(e);
       if (Date.now() + stepMs > deadline)
         throw new StorageUnavailableError(
@@ -342,7 +343,8 @@ async function waitForMigrations(
 /**
  * The PostgreSQL database `d` names, ready to use: reachable, locked to this server (when `o.server`), checked, migrated.
  * Every failure is a StorageGuardError (refused, exit 78), a StorageUnavailableError (exit 1) or a DbError, each safe to
- * print. The lock is released when anything after it fails.
+ * print. The lock is released when anything after it fails. The whole start is inside the wait of guard (d): a PostgreSQL that
+ * goes away, or has no connection to give, between two of its steps is waited for too, and the start begins again.
  */
 export async function openPostgres(
   d: DatabaseConfig,
@@ -357,48 +359,55 @@ export async function openPostgres(
   const runtime = clientConfig(d);
   const migrator = clientConfig(d, 'migrate', 'seshatlas-migrate');
   log.info({ storage: storageSummary({ database: d }) }, 'opening PostgreSQL');
-  await waitForPg(() => connectOnce(runtime), where, log, { windowMs });
-  let lock: ServerLock | undefined;
-  try {
-    if (o.server) {
-      lock = new ServerLock({
-        make: () =>
-          new pg.Client({ ...clientConfig(d, 'runtime', 'seshatlas-lock'), keepAlive: true }),
-        log,
-        onLost: o.onLockLost ?? ((why) => log.error({ why }, 'the one-server lock was lost')),
-      });
-      if (!(await lock.acquire()))
-        throw new StorageGuardError(
-          'Another Seshatlas server is already running on this PostgreSQL database (it holds the one-server lock): stop it first, or give this server a database of its own.',
-        );
-    }
-    const seen = await inspect(migrator);
-    assertNoUnmigratedSqlite(paths.db, seen.empty); // before anything is written to the database
-    if (seen.pending) {
-      await waitForMigrations(migrator, where, log, windowMs);
-      if ((await inspect(migrator)).pending) {
-        const { applied } = await migratePg(migrator); // someone else may have finished while we waited
-        log.info({ applied }, 'applied the PostgreSQL migrations');
+  return waitForPg(
+    async () => {
+      await connectOnce(runtime);
+      let lock: ServerLock | undefined;
+      try {
+        if (o.server) {
+          lock = new ServerLock({
+            make: () =>
+              new pg.Client({ ...clientConfig(d, 'runtime', 'seshatlas-lock'), keepAlive: true }),
+            log,
+            onLost: o.onLockLost ?? ((why) => log.error({ why }, 'the one-server lock was lost')),
+          });
+          if (!(await lock.acquire()))
+            throw new StorageGuardError(
+              'Another Seshatlas server is already running on this PostgreSQL database (it holds the one-server lock): stop it first, or give this server a database of its own.',
+            );
+        }
+        const seen = await inspect(migrator);
+        assertNoUnmigratedSqlite(paths.db, seen.empty); // before anything is written to the database
+        if (seen.pending) {
+          await waitForMigrations(migrator, where, log, windowMs);
+          if ((await inspect(migrator)).pending) {
+            const { applied } = await migratePg(migrator); // someone else may have finished while we waited
+            log.info({ applied }, 'applied the PostgreSQL migrations');
+          }
+        }
+        const db = await openPgDb({ ...runtime, max: d.poolMax });
+        try {
+          writeMarker(paths.data);
+        } catch (e) {
+          await db.close().catch(() => {});
+          throw e;
+        }
+        if (lock) {
+          const held = lock;
+          const close = db.close.bind(db);
+          db.close = async () => {
+            await close(); // the pool first, then the lock: nothing is served without it
+            await held.release();
+          };
+        }
+        return db;
+      } catch (e) {
+        await lock?.release();
+        throw e;
       }
-    }
-    const db = await openPgDb({ ...runtime, max: d.poolMax });
-    try {
-      writeMarker(paths.data);
-    } catch (e) {
-      await db.close().catch(() => {});
-      throw e;
-    }
-    if (lock) {
-      const held = lock;
-      const close = db.close.bind(db);
-      db.close = async () => {
-        await close(); // the pool first, then the lock: nothing is served without it
-        await held.release();
-      };
-    }
-    return db;
-  } catch (e) {
-    await lock?.release();
-    throw safe(where, e);
-  }
+    },
+    where,
+    log,
+    { windowMs },
+  );
 }

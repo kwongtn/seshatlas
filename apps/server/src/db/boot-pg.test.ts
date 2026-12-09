@@ -1,6 +1,7 @@
 // The PostgreSQL half of the boot (ADR-0148). The first half needs no database: the retry, the refusals and the lock's
 // re-take loop run against fakes. The second half runs when SESHATLAS_TEST_DATABASE_URL is set (the shared test container,
-// `corepack pnpm --silent pg:url`): every case gets a scratch database of its own and none of them stops the server.
+// `corepack pnpm --silent pg:url`): every case gets a scratch database of its own, and none of them stops the server or
+// ends a backend. The cases that end the lock's backend are in boot-pg-lock.test.ts, in a container of their own.
 import { EventEmitter } from 'node:events';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -140,6 +141,21 @@ describe('waiting for PostgreSQL at boot', () => {
     expect(refused.message).toContain('28P01');
     expect(refused.message).toContain('check the user and the password');
     expect(refused.message).not.toContain('SECRET-VALUE');
+  });
+
+  it('hands back what the attempt returned, and lets an error of our own through as it is', async () => {
+    const { log, lines } = capture();
+    const attempt = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(failure('53300'))
+      .mockResolvedValueOnce('opened');
+    expect(await waitForPg(attempt, where, log, { windowMs: 1000, stepMs: 5 })).toBe('opened');
+    expect(lines[0]).toMatchObject({ attempt: 1, code: '53300' });
+    // its message holds a word the driver's own timeouts use: still not an outage
+    const ours = new StorageGuardError('the connection ended up in the wrong place and timeout');
+    const again = vi.fn().mockRejectedValue(ours);
+    await expect(waitForPg(again, where, log, { windowMs: 1000, stepMs: 5 })).rejects.toBe(ours);
+    expect(again).toHaveBeenCalledTimes(1);
   });
 
   it('names the TLS settings for a certificate failure', async () => {
@@ -327,16 +343,6 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
   async function isFree(d: DatabaseConfig, key = SERVER_LOCK_KEY) {
     return (await ask(d.database, 'SELECT pg_try_advisory_lock($1) AS ok', [key]))[0]?.ok === true;
   }
-  /** The backends that hold `key` in `d`. */
-  const holders = async (d: DatabaseConfig, key = SERVER_LOCK_KEY) =>
-    (
-      await ask(
-        d.database,
-        `SELECT pid FROM pg_locks WHERE locktype = 'advisory' AND objsubid = 1 AND granted
-           AND database = (SELECT oid FROM pg_database WHERE datname = $1) AND classid = $2 AND objid = $3`,
-        [d.database, Number(key >> 32n), Number(key & 0xffffffffn)],
-      )
-    ).map((r) => Number(r.pid));
   /** A login that may read and write every table but create none; `journal` says whether it may read the journal. */
   async function role(d: DatabaseConfig, journal: boolean): Promise<DatabaseConfig> {
     const name = `seshatlas_boot_${process.pid}_${seq++}_${journal ? 'j' : 'n'}`;
@@ -421,6 +427,30 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(lines.some((l) => l.applied !== undefined)).toBe(false);
     expect(await rows()).toBe(before);
   });
+
+  it('guard (d): waits when PostgreSQL has no connection to give in the middle of the start, then starts', async () => {
+    const d = await migrated();
+    const limited = await role(d, true);
+    await admin.query(`ALTER ROLE "${limited.user}" CONNECTION LIMIT 2`);
+    // one slot is taken: the probe fits, the lock fits, and the question about the journal is refused with 53300
+    const holder = new pg.Client(clientConfig(limited));
+    holder.on('error', () => {});
+    await holder.connect();
+    const { log, lines } = capture();
+    const opened = openPostgres(limited, paths(), log, { server: true, waitMs: 20_000 });
+    opened.catch(() => {}); // a failure is reported where it is awaited
+    await vi.waitFor(() => expect(lines.some((l) => l.code === '53300')).toBe(true), {
+      timeout: 10_000,
+      interval: 50,
+    });
+    expect(await isFree(d)).toBe(true); // the lock of the failed start was given back
+    await holder.end();
+    const db = await opened;
+    await db.ping();
+    expect(await isFree(d)).toBe(false);
+    await db.close();
+    expect(await isFree(d)).toBe(true);
+  }, 40_000);
 
   it('refuses a second server on the same database, lets seshatctl in, and frees the lock at close', async () => {
     const d = await migrated();
@@ -522,53 +552,6 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(wrong.message).toContain('28P01');
     expect(wrong.message).not.toContain('not-the-password');
   });
-
-  it('takes the lock again when the server ends its connection, and still refuses a second server', async () => {
-    const d = await migrated();
-    const lostFor = vi.fn();
-    const { log } = capture();
-    const db = await openPostgres(d, paths(), log, { server: true, onLockLost: lostFor });
-    const [before] = await holders(d);
-    await ask(d.database, 'SELECT pg_terminate_backend($1)', [before]);
-    await vi.waitFor(
-      async () => {
-        const [now] = await holders(d);
-        expect(now).toBeDefined();
-        expect(now).not.toBe(before);
-      },
-      { timeout: 10_000, interval: 100 },
-    );
-    expect(lostFor).not.toHaveBeenCalled();
-    await expect(openPostgres(d, paths(), log, { server: true })).rejects.toThrow(
-      StorageGuardError,
-    );
-    await db.ping(); // the pool never noticed
-    await db.close();
-    expect(await holders(d)).toEqual([]);
-  }, 30_000);
-
-  it('tells the process to stop when another server took the lock in the gap', async () => {
-    const d = await migrated();
-    const lostFor = vi.fn();
-    const { log } = capture();
-    const db = await openPostgres(d, paths(), log, { server: true, onLockLost: lostFor });
-    const [before] = await holders(d);
-    const thief = new pg.Client({ connectionString: urlOf(d.database) });
-    await thief.connect();
-    await ask(d.database, 'SELECT pg_terminate_backend($1)', [before]);
-    // the server waits a second before it asks again: the thief asks at once and keeps asking
-    await vi.waitFor(
-      async () => {
-        const got = await thief.query('SELECT pg_try_advisory_lock($1) AS ok', [SERVER_LOCK_KEY]);
-        expect(got.rows[0]?.ok).toBe(true);
-      },
-      { timeout: 5000, interval: 10 },
-    );
-    await vi.waitFor(() => expect(lostFor).toHaveBeenCalledTimes(1), { timeout: 10_000 });
-    expect(lostFor.mock.calls[0]?.[0]).toMatch(/another server/);
-    await db.close();
-    await thief.end();
-  }, 30_000);
 
   it('leaves the marker as the only file the boot writes in the data folder', async () => {
     const d = await migrated();
