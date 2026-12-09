@@ -1,6 +1,7 @@
 // The one reading write path (docs/IMPLEMENTATION.md §5.3): entity references and `@` mentions ->
 // adapter check -> derive orientation -> context snapshots computed -> reading, placements, tags,
 // mentions, Revision, snapshots and FTS row in one transaction.
+import { isDeepStrictEqual } from 'node:util';
 import {
   AppError,
   appErrorFromZod,
@@ -41,6 +42,7 @@ import {
 } from '../db/schema.js';
 import { parseMentions } from '../entities/mentions.js';
 import { mentionTargets, missingEntities } from '../entities/store.js';
+import { notFound } from '../http/util.js';
 import { serverNow, userNow } from '../time.js';
 import { checkReading, type DerivedPlacement, derivePlacement } from './adapter.js';
 import { castSearchText, methodPackToStore } from './method-context.js';
@@ -575,6 +577,18 @@ export async function createReading(
   });
 }
 
+/**
+ * Thrown by `patchReading` when the stored reading is not the one the patch was merged on, though its revision is the same (a
+ * second patch of other fields, a photo, new snapshots): the patch is not wrong, its starting point is stale. The route reloads
+ * and merges again, so both edits survive as they would have run one after the other (H-H4b-02). Not an API error.
+ */
+export class ReadingChanged extends Error {
+  constructor() {
+    super('The reading changed while the patch was prepared');
+    this.name = 'ReadingChanged';
+  }
+}
+
 export async function patchReading(
   app: AppContext,
   current: Reading,
@@ -623,9 +637,13 @@ export async function patchReading(
   );
   const now = await serverNow(app, draft.tz);
   await app.db.tx(async (tx) => {
-    // Re-check inside the transaction: a concurrent PATCH may have won.
-    const row = await readingRow(tx, current.id);
-    if (!row || row.revision !== current.revision) throw new AppError('REVISION_CONFLICT');
+    // Re-check inside the transaction against what the patch was merged on (H-H4b-02): the whole stored reading, not its
+    // revision alone, because a patch of non-core fields leaves the revision where it was and writeRows rewrites every field.
+    const stored = await loadReading(tx, current.id);
+    // Trashed or purged since the route looked: the answer a patch of a trashed reading gives.
+    if (!stored || stored.deleted_at !== null) throw notFound('Reading');
+    if (stored.revision !== current.revision) throw new AppError('REVISION_CONFLICT');
+    if (!isDeepStrictEqual(stored, current)) throw new ReadingChanged();
     const revision = changed ? current.revision + 1 : current.revision;
     await writeRows(
       tx,

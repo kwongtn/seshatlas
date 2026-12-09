@@ -10,7 +10,7 @@ import { localeChain } from '../settings/store.js';
 import { reqNow } from '../time.js';
 import { listReadings } from './list.js';
 import { purgeReading } from './purge.js';
-import { createReading, loadReading, patchReading, readingRow } from './store.js';
+import { createReading, loadReading, patchReading, ReadingChanged, readingRow } from './store.js';
 import { readingDetail, readingSummaries } from './views.js';
 
 const chain = async (req: Req) => await localeChain(req.app, uid(req));
@@ -66,9 +66,20 @@ export const readingHandlers = {
 
   'PATCH /api/readings/:id': async ({ params, body }, req) => {
     await ownReading(req, params.id, true);
-    const current = await loadReading(req.app.db, params.id);
-    if (!current) throw notFound('Reading');
-    await patchReading(req.app, current, uid(req), body);
+    // A write that lands between the load and the transaction (a patch of other fields, a photo) makes patchReading throw
+    // ReadingChanged: load again and merge on top of it, as if this patch had run after it (H-H4b-02). Three tries, then the
+    // conflict (the safe failure) for a reading that other writes keep moving.
+    for (let attempt = 1; ; attempt++) {
+      const current = await loadReading(req.app.db, params.id);
+      if (!current || current.deleted_at !== null) throw notFound('Reading');
+      try {
+        await patchReading(req.app, current, uid(req), body);
+        break;
+      } catch (e) {
+        if (!(e instanceof ReadingChanged)) throw e;
+        if (attempt === 3) throw new AppError('REVISION_CONFLICT');
+      }
+    }
     const after = await loadReading(req.app.db, params.id);
     if (!after) throw new AppError('INTERNAL');
     return await readingDetail(req.app, after, await chain(req), uid(req));

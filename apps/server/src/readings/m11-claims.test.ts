@@ -142,22 +142,33 @@ async function expectIntact(id: string, word: string) {
 }
 
 /**
- * Runs `during` to completion just before the first transaction that `go` opens, so a write lands exactly where the old code had
- * already read its checks and its plan. It asserts that it fired: without that the test proves nothing.
+ * Runs `during` to completion just before the first transaction that `go` opens (before each of the first `times`), so a write
+ * lands exactly where the old code had already read its checks and its plan. It asserts that it fired: without that the test
+ * proves nothing.
  */
-async function before<T>(during: () => Promise<unknown>, go: () => Promise<T>): Promise<T> {
+async function before<T>(
+  during: (n: number) => Promise<unknown>,
+  go: () => Promise<T>,
+  times = 1,
+): Promise<T> {
   const original = db().tx.bind(db());
-  let fired = false;
+  let fired = 0;
   const holder = db() as unknown as { tx: unknown };
-  holder.tx = async (fn: never) => {
+  const hooked = async (fn: never) => {
+    fired++;
+    // the request that `during` runs is not hooked; the next transaction of `go` is, until `times` are used
     holder.tx = original;
-    fired = true;
-    await during();
+    try {
+      await during(fired);
+    } finally {
+      holder.tx = fired < times ? hooked : original;
+    }
     return await original(fn);
   };
+  holder.tx = hooked;
   try {
     const out = await go();
-    expect(fired).toBe(true);
+    expect(fired).toBe(times);
     return out;
   } finally {
     holder.tx = original;
@@ -290,5 +301,209 @@ describe('rederivePlacements (H-H4b-11, C-8)', () => {
         .where(eq(placements.id, first?.id ?? '')),
     );
     expect(now).toEqual({ rotation: 180, key: 'reversed' });
+  });
+});
+
+describe('PATCH /api/readings/:id (H-H4b-02)', () => {
+  const create = async (label: string) =>
+    (
+      await c.ok<ReadingDetail>(
+        c.post('/api/readings', threeCard({ question: `patch claims ${label}` })),
+        201,
+      )
+    ).reading.id;
+  const send = (id: string, body: object) =>
+    c.patch(`/api/readings/${id}`, { expected_revision: 1, ...body });
+  const stored = async (id: string) =>
+    (await c.ok<ReadingDetail>(c.get(`/api/readings/${id}`))).reading;
+  const OLD_TAGS = ['work', 'lighthouse'];
+
+  it('two non-core patches started together both land', async () => {
+    const id = await create('two');
+    const [a, b] = await Promise.all([
+      send(id, { tags: ['patched-a'] }),
+      send(id, { context_notes: 'patched notes' }),
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(await stored(id)).toMatchObject({
+      tags: ['patched-a'],
+      context_notes: 'patched notes',
+      revision: 1,
+    });
+  });
+
+  it('three non-core patches started together all land', async () => {
+    const id = await create('three');
+    const answers = await Promise.all([
+      send(id, { tags: ['three-a'] }),
+      send(id, { context_notes: 'three notes' }),
+      send(id, { privacy: 'shareable' }),
+    ]);
+    expect(answers.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(await stored(id)).toMatchObject({
+      tags: ['three-a'],
+      context_notes: 'three notes',
+      privacy: 'shareable',
+      revision: 1,
+    });
+  });
+
+  it('more patches than retries: every 200 is stored, every other answer is a revision conflict that stored nothing', async () => {
+    const id = await create('five');
+    const answers = await Promise.all([
+      send(id, { tags: ['five-a'] }),
+      send(id, { context_notes: 'five notes' }),
+      send(id, { privacy: 'client' }),
+      send(id, { question_category: 'work' }),
+      send(id, { status: 'incomplete' }),
+    ]);
+    const r = await stored(id);
+    const landed = [
+      r.tags.join() === 'five-a',
+      r.context_notes === 'five notes',
+      r.privacy === 'client',
+      r.question_category === 'work',
+      r.status === 'incomplete',
+    ];
+    for (const [i, res] of answers.entries())
+      expect(await answer(res), `patch ${i}`).toBe(landed[i] ? '200' : '409 REVISION_CONFLICT');
+    expect(landed.filter(Boolean).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('two core patches started together: one 200, one 409 revision conflict, one new revision', async () => {
+    const id = await create('core');
+    const [a, b] = await Promise.all([
+      send(id, { question: 'First question?' }),
+      send(id, { question: 'Second question?' }),
+    ]);
+    expect((await Promise.all([a, b].map(answer))).sort()).toEqual([
+      '200',
+      '409 REVISION_CONFLICT',
+    ]);
+    const r = await stored(id);
+    expect(r.revision).toBe(2);
+    expect(r.question).toBe(a.status === 200 ? 'First question?' : 'Second question?');
+    expect(await c.ok<unknown[]>(c.get(`/api/readings/${id}/revisions`))).toHaveLength(2);
+  });
+
+  it('a core patch and a non-core patch started together end as one serial order', async () => {
+    const id = await create('mixed');
+    const [core, tags] = await Promise.all([
+      send(id, { question: 'Changed core?' }),
+      send(id, { tags: ['mixed-b'] }),
+    ]);
+    // Core first: the tag patch is a conflict (its revision is old). Tag patch first: the core patch lands on top of it.
+    expect(core.status).toBe(200);
+    expect([200, 409]).toContain(tags.status);
+    const r = await stored(id);
+    expect(r).toMatchObject({ question: 'Changed core?', revision: 2 });
+    expect(r.tags).toEqual(tags.status === 200 ? ['mixed-b'] : OLD_TAGS);
+  });
+
+  it('a patch and a trash started together leave the reading trashed', async () => {
+    const id = await create('trash');
+    const [patched, deleted] = await Promise.all([
+      send(id, { tags: ['trash-a'] }),
+      c.delete(`/api/readings/${id}`),
+    ]);
+    expect(deleted.status).toBe(200);
+    const r = await stored(id);
+    expect(r.deleted_at).not.toBeNull();
+    // Patch first: both answer 200 and the trash is last. Trash first: the patch finds it trashed (404) and changes nothing.
+    if (patched.status === 200) expect(r.tags).toEqual(['trash-a']);
+    else {
+      expect(await answer(patched)).toBe('404 NOT_FOUND');
+      expect(r.tags).toEqual(OLD_TAGS);
+    }
+  });
+
+  it('a trash that lands after the patch was prepared makes it the 404 a trashed reading gives', async () => {
+    const id = await create('trash gap');
+    const res = await before(
+      async () => {
+        await trash(id);
+      },
+      () => send(id, { tags: ['gap-a'] }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+    const r = await stored(id);
+    expect(r.deleted_at).not.toBeNull();
+    expect(r.tags).toEqual(OLD_TAGS);
+  });
+
+  it('a purge that lands after the patch was prepared makes it the same 404', async () => {
+    const id = await create('purge gap');
+    const res = await before(
+      async () => {
+        await trash(id);
+        await c.ok(purge(id));
+      },
+      () => send(id, { tags: ['gap-b'] }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+    expect(await readingOf(id)).toBeUndefined();
+  });
+
+  it('a core patch that lands after the patch was prepared is a revision conflict, as before', async () => {
+    const id = await create('core gap');
+    const res = await before(
+      async () => {
+        await c.ok(send(id, { question: 'Gap core?' }));
+      },
+      () => send(id, { tags: ['gap-c'] }),
+    );
+    expect(await answer(res)).toBe('409 REVISION_CONFLICT');
+    expect(await stored(id)).toMatchObject({ question: 'Gap core?', revision: 2, tags: OLD_TAGS });
+  });
+
+  it('a photo that lands after the patch was prepared is no conflict: the patch is merged on top of it', async () => {
+    const id = await create('photo gap');
+    const res = await before(
+      async () => {
+        await upload(id, 'teal');
+      },
+      () => send(id, { tags: ['photo-a'] }),
+    );
+    expect(await answer(res)).toBe('200');
+    expect(await stored(id)).toMatchObject({ tags: ['photo-a'], revision: 1 });
+    expect(await photosOf(id)).toHaveLength(1);
+  });
+
+  for (const moves of [2, 3])
+    it(`a reading that other patches move ${moves} times while this one is prepared: ${moves === 2 ? 'the third try lands it' : 'a revision conflict, nothing of it stored'}`, async () => {
+      const id = await create(`moves ${moves}`);
+      const res = await before(
+        async (n) => {
+          await c.ok(send(id, { tags: [`move-${n}`] }));
+        },
+        () => send(id, { context_notes: 'third try notes' }),
+        moves,
+      );
+      const r = await stored(id);
+      expect(r.tags).toEqual([`move-${moves}`]);
+      expect(r.revision).toBe(1);
+      if (moves === 2) {
+        expect(await answer(res)).toBe('200');
+        expect(r.context_notes).toBe('third try notes');
+      } else {
+        expect(await answer(res)).toBe('409 REVISION_CONFLICT');
+        expect(r.context_notes).toBe('Team is tired. 团队很累。');
+      }
+    });
+
+  it('a patch that lands after another was prepared is merged on top of it', async () => {
+    const id = await create('merge gap');
+    const res = await before(
+      async () => {
+        await c.ok(send(id, { tags: ['merge-a'] }));
+      },
+      () => send(id, { context_notes: 'merge notes' }),
+    );
+    expect(await answer(res)).toBe('200');
+    expect(await stored(id)).toMatchObject({
+      tags: ['merge-a'],
+      context_notes: 'merge notes',
+      revision: 1,
+    });
   });
 });
