@@ -10,6 +10,7 @@ import { sessionHandlers } from './auth/sessions.js';
 import { chartStyleHandlers } from './context/chart-style-routes.js';
 import { contextHandlers } from './context/routes.js';
 import type { AppContext } from './context.js';
+import { isRetryable } from './db/exec.js';
 import { diagramHandlers } from './diagrams/routes.js';
 import { entityHandlers } from './entities/routes.js';
 import { transferImportHandlers } from './entities/transfer/import-routes.js';
@@ -17,7 +18,7 @@ import { transferExportHandlers } from './entities/transfer/routes.js';
 import { ephemerisHandlers } from './ephemeris/status.js';
 import { glyphHandlers } from './glyphs/routes.js';
 import { guideHandlers } from './guides/routes.js';
-import { createDispatcher, problemResponse, toProblem } from './http/dispatch.js';
+import { createDispatcher, loggedPath, problemResponse, toProblem } from './http/dispatch.js';
 import type { Handlers } from './http/handlers.js';
 import { requestFacts } from './http/request.js';
 import { applySecurityHeaders } from './http/security.js';
@@ -93,8 +94,7 @@ export function createApp(app: AppContext): Hono {
     app.log[path === '/healthz' || path === '/readyz' ? 'debug' : 'info'](
       {
         method: c.req.method,
-        // a person's glyph set id is the name of a folder of theirs: P7, it is not logged
-        path: path.startsWith('/api/glyph-sets/') ? '/api/glyph-sets/:set/:key' : path,
+        path: loggedPath(path),
         status: c.res.status,
         ms: Math.round(performance.now() - started),
       },
@@ -109,6 +109,7 @@ export function createApp(app: AppContext): Hono {
       if (app.packs.ofKind('deck').length === 0) throw new Error('no decks installed');
       return c.json({ status: 'ready' });
     } catch (e) {
+      if (isRetryable(e)) return toProblem(app, c, e); // the database is down: the boundary answers, with Retry-After
       app.log.warn({ err: e }, 'not ready');
       return c.json({ status: 'not_ready' }, 503);
     }

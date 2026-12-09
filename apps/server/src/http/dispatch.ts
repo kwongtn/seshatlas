@@ -16,6 +16,7 @@ import {
 import type { Context } from 'hono';
 import { readSession } from '../auth/session.js';
 import type { AppContext } from '../context.js';
+import { type DbError, dbErrorOf, isRetryable } from '../db/exec.js';
 import { takeImportSlot } from '../entities/transfer/slot.js';
 import { readJson, readMultipart } from './body.js';
 import type { Handlers } from './handlers.js';
@@ -56,7 +57,48 @@ export function problemResponse(e: AppError, extra: Record<string, string> = {})
   });
 }
 
-/** Unknown errors become INTERNAL with no detail; the log keeps the stack (never the body). */
+/** The path of a request as a log line may show it: a person's glyph set id is the name of a folder of theirs (P7). */
+export const loggedPath = (path: string): string =>
+  path.startsWith('/api/glyph-sets/') ? '/api/glyph-sets/:set/:key' : path;
+
+/** Seconds a client should wait: contention clears at once, an outage takes a while. */
+const RETRY_AFTER_S = { busy: 1, unavailable: 5 } as const;
+
+/**
+ * A database that is busy or cannot be reached: 503 with Retry-After, in one wire form for every route. The code is
+ * SERVICE_UNAVAILABLE (any route may return it) and the finding says which part, so a client can tell a storage outage
+ * from a server that is still starting. A request answered like this changed nothing, so it may be sent again.
+ */
+export function storageUnavailable(kind: keyof typeof RETRY_AFTER_S): AppError {
+  const e = new AppError('SERVICE_UNAVAILABLE', {
+    errors: [
+      {
+        code: 'STORAGE_UNAVAILABLE',
+        detail: 'The database is busy or cannot be reached. Try again in a moment.',
+      },
+    ],
+  }) as AppError & { retryAfterS?: number };
+  e.retryAfterS = RETRY_AFTER_S[kind];
+  return e;
+}
+
+const storageWarned = new WeakMap<AppContext, number>();
+/** One line in five seconds for the whole outage, not one per request (each request has its own `request` line). */
+function warnStorage(app: AppContext, c: Context, stored: DbError): void {
+  const now = app.clock();
+  if (now - (storageWarned.get(app) ?? Number.NEGATIVE_INFINITY) < 5000) return;
+  storageWarned.set(app, now);
+  app.log.warn(
+    { err: stored, method: c.req.method },
+    'the database is busy or cannot be reached; answering 503',
+  );
+}
+
+/**
+ * The one error boundary of the server. An AppError is its own answer. A database that is busy or unreachable is a 503
+ * (storageUnavailable); a facade misuse (`DbError` of kind misuse) is a bug and a constraint violation that no handler
+ * caught is one too: both are INTERNAL with no detail, and the log keeps the error (never the body).
+ */
 export function toProblem(app: AppContext, c: Context, error: unknown): Response {
   if (isAppError(error)) {
     const extra: Record<string, string> = {};
@@ -64,8 +106,13 @@ export function toProblem(app: AppContext, c: Context, error: unknown): Response
     if (retry !== undefined) extra['retry-after'] = String(retry);
     return problemResponse(error, extra);
   }
+  const stored = dbErrorOf(error);
+  if (stored && isRetryable(stored)) {
+    warnStorage(app, c, stored);
+    return toProblem(app, c, storageUnavailable(stored.kind === 'busy' ? 'busy' : 'unavailable'));
+  }
   app.log.error(
-    { err: error, method: c.req.method, path: new URL(c.req.url).pathname },
+    { err: error, method: c.req.method, path: loggedPath(new URL(c.req.url).pathname) },
     'unhandled',
   );
   return problemResponse(new AppError('INTERNAL'));
