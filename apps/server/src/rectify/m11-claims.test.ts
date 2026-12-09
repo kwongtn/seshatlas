@@ -1,9 +1,17 @@
 // M11 parallel claims in rectify/: since the async conversion another request can run at every await, so the per-person
 // quotas of a server search are checked again just before the job starts, with no await in between (derive.ts). z1-review.test.ts
-// holds the concurrency limit for two requests; this file holds the daily limit, which is decided by `used + running`.
-import type { CaseView, DeriveResponse } from '@seshatlas/core';
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { type TestServer, testServer } from '../test/harness.js';
+// holds the concurrency limit for two requests; this file holds the daily limit, which is decided by `used + running`, and the
+// trash, restore and purge of one case (H-H5-03, H-H5-07). Every hook asserts that it fired: without that a test proves nothing.
+import { type CaseView, type DeriveResponse, shortId } from '@seshatlas/core';
+import { and, eq } from 'drizzle-orm';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  auditEvents,
+  rectificationCaseRevisions,
+  rectificationCases,
+  tombstones,
+} from '../db/schema.js';
+import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { jobsOf } from './jobs.js';
 
 const h = vi.hoisted(() => ({ fake: null as number | null }));
@@ -81,3 +89,226 @@ describe('the daily limit of server searches under parallel starts (H-H5-02)', (
     expect(jobsOf(s.ctx).running()).toBe(0);
   }, 60_000);
 });
+
+// ---- trash, restore and purge of one case ------------------------------------------------------------------------------------
+
+/** Status and finding of an answer: `200`, `404 NOT_FOUND`, `422 CASE_NOT_DELETED`. */
+async function answer(res: Response): Promise<string> {
+  if (res.ok) return String(res.status);
+  const body = (await res.json()) as { code: string; errors?: { code: string }[] };
+  return `${res.status} ${body.errors?.[0]?.code ?? body.code}`;
+}
+
+const hops = async (n: number) => {
+  for (let i = 0; i < n; i++) await Promise.resolve();
+};
+
+describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
+  let s: TestServer;
+  let c: TestClient;
+  beforeAll(async () => {
+    s = await testServer();
+    servers.push(s);
+    c = s.client;
+    await c.setup();
+  }, 60_000);
+
+  const db = () => s.ctx.db;
+  const make = async (title: string) => (await c.ok<CaseView>(c.post(BASE, { title }), 201)).id;
+  /** A case in the trash that holds one saved version. */
+  const trashed = async (title: string) => {
+    const id = await make(title);
+    await c.ok(c.post(`${BASE}/${id}/revisions`, {}), 201);
+    await c.ok(c.delete(`${BASE}/${id}`));
+    return id;
+  };
+  const trash = (id: string) => c.delete(`${BASE}/${id}`);
+  const restore = (id: string) => c.post(`${BASE}/${id}/restore`, {});
+  const purge = (id: string) => c.post(`${BASE}/${id}/purge`, { confirm: shortId(id) });
+  const auditsOf = async (action: string, id: string) =>
+    (
+      await db().rows(
+        db()
+          .select({ id: auditEvents.id })
+          .from(auditEvents)
+          .where(and(eq(auditEvents.action, action), eq(auditEvents.target_id, id))),
+      )
+    ).length;
+  /** What the database holds for one case: its state, its saved versions, its tombstones and the audit rows of the three actions. */
+  async function state(id: string) {
+    const row = await db().row(
+      db()
+        .select({ deleted_at: rectificationCases.deleted_at })
+        .from(rectificationCases)
+        .where(eq(rectificationCases.id, id)),
+    );
+    return {
+      case: row === undefined ? 'gone' : row.deleted_at === null ? 'live' : 'trashed',
+      versions: (
+        await db().rows(
+          db()
+            .select({ id: rectificationCaseRevisions.id })
+            .from(rectificationCaseRevisions)
+            .where(eq(rectificationCaseRevisions.case_id, id)),
+        )
+      ).length,
+      tombstones: (
+        await db().rows(
+          db()
+            .select({ id: tombstones.id })
+            .from(tombstones)
+            .where(
+              and(eq(tombstones.record_type, 'rectification_case'), eq(tombstones.record_id, id)),
+            ),
+        )
+      ).length,
+      trashes: await auditsOf('rectify.case.delete', id),
+      restores: await auditsOf('rectify.case.restore', id),
+      purges: await auditsOf('rectify.case.purge', id),
+    };
+  }
+
+  /** The two results of running a restore and a purge of one trashed case one after the other (the old synchronous code). */
+  const RESTORE_THEN_PURGE = {
+    restore: '200',
+    purge: '422 CASE_NOT_DELETED',
+    case: 'live',
+    versions: 1,
+    tombstones: 0,
+    trashes: 1,
+    restores: 1,
+    purges: 0,
+  };
+  const PURGE_THEN_RESTORE = {
+    restore: '404 NOT_FOUND',
+    purge: '200',
+    case: 'gone',
+    versions: 0,
+    tombstones: 1,
+    trashes: 1,
+    restores: 0,
+    purges: 1,
+  };
+
+  /**
+   * Runs `during` to completion once, just before the first transaction that `go` opens or, for code that has no transaction there,
+   * just before its first UPDATE of a case row: a competing request commits exactly where the old code had already read its checks.
+   * Both points are outside any transaction, so the request can be awaited. It asserts that it fired.
+   */
+  async function beforeWrite<T>(during: () => Promise<unknown>, go: () => Promise<T>): Promise<T> {
+    const root = db() as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>;
+    const real = { tx: root.tx, exec: root.exec };
+    let fired = false;
+    // own properties shadow the methods of the prototype: removing them puts the real ones back
+    const release = () => {
+      delete root.tx;
+      delete root.exec;
+    };
+    const fire = async () => {
+      if (fired) return;
+      fired = true;
+      release();
+      await during();
+    };
+    root.tx = async (fn) => {
+      await fire();
+      return await real.tx?.call(root, fn);
+    };
+    root.exec = async (q) => {
+      if (
+        (q as { toSQL(): { sql: string } }).toSQL().sql.startsWith('update "rectification_cases"')
+      )
+        await fire();
+      return await real.exec?.call(root, q);
+    };
+    try {
+      const out = await go();
+      expect(fired).toBe(true);
+      return out;
+    } finally {
+      release();
+    }
+  }
+
+  it('E-2a: two trashes of one case started together audit it once and agree on the time', async () => {
+    const id = await make('trashed twice');
+    const [x, y] = await Promise.all([trash(id), trash(id)]);
+    const [a, b] = [
+      (await x.json()) as { deleted_at: string },
+      (await y.json()) as { deleted_at: string },
+    ];
+    expect(a.deleted_at).toBeTruthy();
+    expect(b).toEqual(a);
+    expect(await state(id)).toMatchObject({ case: 'trashed', trashes: 1, restores: 0 });
+  });
+
+  it('E-2a: two restores of one trashed case started together audit it once', async () => {
+    const id = await trashed('restored twice');
+    const res = await Promise.all([restore(id), restore(id)]);
+    expect(await Promise.all(res.map(answer))).toEqual(['200', '200']);
+    expect(await state(id)).toMatchObject({ case: 'live', trashes: 1, restores: 1 });
+  });
+
+  it('E-1: a purge that saw the case trashed, while a restore commits first, is refused and the saved version stays', async () => {
+    const id = await trashed('purge meets restore');
+    let restored: Response | undefined;
+    const purged = await beforeWrite(
+      async () => {
+        restored = await restore(id);
+      },
+      () => purge(id),
+    );
+    expect({
+      restore: await answer(restored as Response),
+      purge: await answer(purged),
+      ...(await state(id)),
+    }).toEqual(RESTORE_THEN_PURGE);
+  });
+
+  it('E-2b: a restore that reaches the case after a purge answers 404 and audits nothing', async () => {
+    const id = await trashed('restore meets purge');
+    let purged: Response | undefined;
+    const restored = await beforeWrite(
+      async () => {
+        purged = await purge(id);
+      },
+      () => restore(id),
+    );
+    expect({
+      restore: await answer(restored),
+      purge: await answer(purged as Response),
+      ...(await state(id)),
+    }).toEqual(PURGE_THEN_RESTORE);
+  });
+
+  for (const first of ['purge', 'restore'] as const)
+    it(`a purge and a restore of one trashed case, ${first} first and the other n hops later, end as one serial order`, async () => {
+      const bad: unknown[] = [];
+      for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 24, 32]) {
+        const id = await trashed(`sweep ${first} ${n}`);
+        const [a, b] = first === 'purge' ? [purge, restore] : [restore, purge];
+        const pa = a(id);
+        await hops(n);
+        const pb = b(id);
+        const [ra, rb] = await Promise.all([pa, pb]);
+        const out = {
+          restore: await answer(first === 'restore' ? ra : rb),
+          purge: await answer(first === 'purge' ? ra : rb),
+          ...(await state(id)),
+        };
+        if (!isOneOf(out, [RESTORE_THEN_PURGE, PURGE_THEN_RESTORE])) bad.push({ n, out });
+      }
+      expect(bad).toEqual([]);
+    }, 60_000);
+});
+
+/** True when `got` equals one of the allowed outcomes. */
+const isOneOf = (got: unknown, allowed: unknown[]) =>
+  allowed.some((a) => {
+    try {
+      expect(got).toEqual(a);
+      return true;
+    } catch {
+      return false;
+    }
+  });
