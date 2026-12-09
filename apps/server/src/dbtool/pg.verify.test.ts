@@ -2,7 +2,7 @@
 // verify.test.ts made on a PostgreSQL target, a sequence shifted with `setval`, and a bigint beyond 2^53 that only a server
 // can hold (the driver refuses the whole result: the tool names table and row without the value). Skipped unless
 // SESHATLAS_TEST_DATABASE_URL is set. Rows are planted by key on leaf tables, never by rowid or ctid.
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspect } from 'node:util';
@@ -127,6 +127,23 @@ describe.skipIf(!pgUrl)(
       expect(t.tables.find((x) => x.table === 'tags')?.problem).toMatch(
         /^target: the table holds 5 rows but the read returned 2$/,
       );
+    }, 120_000);
+
+    // Review R-dbtool S1, the export side (also on SQLite in roundtrip.test.ts): the dump's manifest takes its rows from the
+    // reader that wrote the files, so only the database's own count can refuse a dump the reader cut short
+    it('refuses to export a table the reader cut short, from a PostgreSQL source, and writes no manifest', async () => {
+      const lt = await lite();
+      await fillAllTables(lt, 5);
+      const src = await pgdb();
+      expect((await copy(lt, src)).report.ok).toBe(true);
+      const dir = await folder();
+      await expect(exportDump(firstPageOnly(src), dir, { batch: 2 })).rejects.toMatchObject({
+        code: 'DUMP',
+        message: expect.stringMatching(/^\w+ holds 5 rows but the export wrote 2:/),
+      });
+      expect(await readdir(dir)).not.toContain('manifest.json');
+      const whole = await exportDump(src, await folder(), { batch: 2 });
+      expect(whole.tables.every((t) => t.rows === 5)).toBe(true);
     }, 120_000);
 
     it('notices one changed value in the target, and shows the table without the value', async () => {

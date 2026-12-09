@@ -21,6 +21,14 @@ import {
 
 export const DEFAULT_BATCH = 500;
 
+/** What the table holds, by the database's own count: it does not go through the readers that copy, export and the digests use. */
+export async function countRows(db: Reader, spec: TableSpec): Promise<number> {
+  const r = await db.rawRow<{ n: number | string }>(
+    sql`SELECT count(*) AS n FROM ${sql.identifier(spec.name)}`,
+  );
+  return Number(r?.n);
+}
+
 /**
  * The page size of a read: the default, or the positive integer asked for. Anything else is the caller's mistake (a `LIMIT 0`
  * read nothing and died on a TypeError after the target had been touched), so it is a RangeError, not a `DbToolError`:

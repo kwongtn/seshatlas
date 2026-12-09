@@ -16,7 +16,7 @@ import {
 } from './format.js';
 import { copyOrder, DERIVED, SESSIONS } from './order.js';
 import { assertSchema, schemaHash } from './schema-hash.js';
-import { batchSize, dbBatches } from './source.js';
+import { batchSize, countRows, dbBatches } from './source.js';
 
 export interface ExportOptions {
   keepSessions?: boolean;
@@ -73,6 +73,14 @@ export async function exportDump(
     } finally {
       await out.close();
     }
+    // The manifest's rows and checksum come from the reader that wrote the files, so a reader that dropped rows would give a
+    // short dump that agrees with its manifest: only the database's own count can refuse it (a source that changed meanwhile too).
+    const held = await countRows(db, spec);
+    if (held !== digest.rows)
+      throw new DbToolError(
+        'DUMP',
+        `${spec.name} holds ${held} rows but the export wrote ${digest.rows}: the source changed while it was read, or its reader dropped rows; the folder has no manifest, so it is not a dump`,
+      );
     const checksum = digest.hex();
     const sha256 = await fileSha256(join(dir, file));
     if (sha256 !== checksum)

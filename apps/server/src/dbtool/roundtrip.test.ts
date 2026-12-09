@@ -12,7 +12,7 @@ import { testServer } from '../test/harness.js';
 import { hasTable, PROGRESS_TABLE } from './backend.js';
 import { TABLES } from './columns.js';
 import { exportDump } from './export.js';
-import { fillAllTables, readOnly } from './fixtures-dbtool.js';
+import { fillAllTables, firstPageOnly, readOnly } from './fixtures-dbtool.js';
 import { checkDump, formatReport, importDump } from './index.js';
 
 const MARKER = 'SECRET-MARKER';
@@ -257,6 +257,23 @@ describe('SQLite -> dump -> SQLite', () => {
       await expect(importDump(dir, dst, { batch })).rejects.toThrow(RangeError);
       expect(await hasTable(dst, PROGRESS_TABLE)).toBe(false);
     }
+  });
+
+  // Review R-dbtool S1, the export side: a manifest's rows and checksum come from the reader that wrote the files, so a reader
+  // that stops after its first page gave a short dump that agrees with its own manifest and imports green. The database's own
+  // `SELECT count(*)` refuses it before the manifest exists (also on PostgreSQL, in pg.verify.test.ts).
+  it('refuses to export a table its reader cut short, naming it and no value, and writes no manifest', async () => {
+    const src = await fresh();
+    await fillAllTables(src, 5);
+    const dir = join(await scratch(), 'dump');
+    await expect(exportDump(firstPageOnly(src), dir, { batch: 2 })).rejects.toMatchObject({
+      code: 'DUMP',
+      message: expect.stringMatching(/^\w+ holds 5 rows but the export wrote 2:/),
+    });
+    expect(await readdir(dir)).not.toContain('manifest.json');
+    // the same database read whole is dumped in full
+    const whole = await exportDump(src, join(await scratch(), 'whole'), { batch: 2 });
+    expect(whole.tables.every((t) => t.rows === 5)).toBe(true);
   });
 
   it('names every schema table in the manifest, copied or excluded', async () => {

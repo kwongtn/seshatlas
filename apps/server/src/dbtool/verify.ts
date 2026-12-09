@@ -2,13 +2,12 @@
 // each table's row count asked of the database by `SELECT count(*)` (a path the readers are not on), the target's schema,
 // its own integrity and foreign-key checks, its identity sequences, and the caller's sampled round trips. Nothing is taken
 // from memory: both sides are read in full.
-import { sql } from 'drizzle-orm';
 import { type Db, isDbError } from '../db/exec.js';
 import { type Reader, sequenceProblems } from './backend.js';
 import type { TableSpec } from './columns.js';
 import { DbToolError } from './format.js';
 import { catalogLines, schemaDiff, schemaLines } from './schema-hash.js';
-import { batchSize, dbSource, digestOf, type RowSource } from './source.js';
+import { batchSize, countRows, dbSource, digestOf, type RowSource } from './source.js';
 
 /** Where the app-level sampled round trips plug in later (plan 3.2 step 5): problems found, empty when equal. */
 export type SampleCheck = (source: Db, target: Db) => Promise<string[]>;
@@ -40,14 +39,6 @@ async function digest(source: RowSource, spec: TableSpec, size: number) {
   }
 }
 
-/** What the table holds, by the database's own count: it does not go through the reader that the copy and the digests use. */
-async function held(db: Reader, spec: TableSpec): Promise<number> {
-  const r = await db.rawRow<{ n: number | string }>(
-    sql`SELECT count(*) AS n FROM ${sql.identifier(spec.name)}`,
-  );
-  return Number(r?.n);
-}
-
 export async function verify(
   source: RowSource,
   target: Db,
@@ -71,7 +62,7 @@ export async function verify(
     // A reader that drops rows the same way on both sides gives equal digests: the counts below do not go through it. A
     // dump has no database to count, the importing caller compares its manifest instead.
     const short = async (side: string, db: Reader | undefined, read: number | undefined) => {
-      const n = db && read !== undefined ? await held(db, spec) : read;
+      const n = db && read !== undefined ? await countRows(db, spec) : read;
       return n === read
         ? undefined
         : `${side}: the table holds ${n} rows but the read returned ${read}`;
