@@ -10,13 +10,13 @@ import { type SQL, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { Db } from '../db/exec.js';
 import { openSqliteDb } from '../db/sqlite.js';
-import { pgSchema } from './backend.js';
+import { pgSchema, sequenceProblems } from './backend.js';
 import { tableSpec } from './columns.js';
 import { copy } from './copy.js';
 import { exportDump } from './export.js';
 import { fitness, preflight } from './fitness.js';
 import { fillAllTables, firstPageOnly } from './fixtures-dbtool.js';
-import { pgScratch, pgUrl, rowAt } from './fixtures-pg.js';
+import { pgScratch, pgUrl, rowAt, type ScratchPg } from './fixtures-pg.js';
 import { copyOrder } from './order.js';
 import { dbSource } from './source.js';
 import { formatReport, type VerifyReport, verify } from './verify.js';
@@ -199,6 +199,39 @@ describe.skipIf(!pgUrl)(
         ),
       ]);
       expect(formatReport(r)).toMatch(/^FAILED {2}identity sequences: entities\.seq: /m);
+    }, 120_000);
+
+    // Review R-dbtool N3: a sequence is read as itself (`last_value` and `is_called`): a setval to the next free id is no
+    // problem, and a role that cannot read it fails as itself, not as "stands at 0"
+    it('accepts a sequence set to the next free id, and names the sequence a role cannot read', async () => {
+      const s = (await scratch.create()) as ScratchPg;
+      await fillAllTables(s.db, 3, pgSchema);
+      const specs = copyOrder();
+      for (const t of ['readings', 'entities']) {
+        const max = (
+          await one<{ m: number }>(s.db, sql`SELECT max(seq) AS m FROM ${sql.identifier(t)}`)
+        ).m;
+        await s.db.rawRow(
+          sql`SELECT setval(pg_get_serial_sequence(${t}, 'seq'), ${max + 1}, false)`,
+        );
+      }
+      expect(await sequenceProblems(s.db, specs)).toEqual([]);
+      await s.db.rawRow(sql`SELECT setval(pg_get_serial_sequence('readings', 'seq'), 1, false)`);
+      expect(await sequenceProblems(s.db, specs)).toEqual([
+        expect.stringMatching(
+          /^readings\.seq: the sequence stands at 0, below the largest value \d+$/,
+        ),
+      ]);
+      // a role that may only SELECT from the tables has no privilege on the sequences
+      const ro = await scratch.role('ro');
+      await s.db.rawExec(
+        sql`GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${sql.identifier(ro.user)}`,
+      );
+      const reader = await scratch.open(s.urlAs(ro));
+      expect(await sequenceProblems(reader, specs)).toEqual([
+        'entities.seq: cannot read the sequence (SQLSTATE 42501)',
+        'readings.seq: cannot read the sequence (SQLSTATE 42501)',
+      ]);
     }, 120_000);
 
     it('notices a schema that changed under the copy: an added column, a column of another type', async () => {

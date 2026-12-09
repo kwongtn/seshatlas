@@ -1,7 +1,7 @@
 // The few things the tool asks of each backend in its own SQL (ADR-0145): the live catalog, the identity sequences, the
 // text order. Everything else (reading rows, inserting them, the progress table) is portable SQL through the facade.
 import { sql } from 'drizzle-orm';
-import type { Exec } from '../db/exec.js';
+import { type Exec, isDbError } from '../db/exec.js';
 import * as pgSchema from '../db/schema.pg.js';
 // The SQLite schema module. The only import of it in dbtool: the tool never uses the backend switch (ADR-0145).
 import * as sqliteSchema from '../db/schema.sqlite.js';
@@ -139,6 +139,30 @@ export async function afterLoad(db: Exec, tables: readonly TableSpec[]): Promise
   }
 }
 
+/**
+ * The last value an identity sequence has handed out (0 when it has handed none). PostgreSQL: the sequence is read as
+ * itself, `last_value` and `is_called` (`setval(seq, n, false)` leaves `n` to be handed out next); it needs SELECT on the
+ * sequence, and a role without it fails with 42501, which the caller names. SQLite: its `sqlite_sequence` row.
+ */
+async function lastHandedOut(db: Reader, table: string, column: string): Promise<number> {
+  if (db.kind !== 'pg')
+    return Number(
+      (
+        await db.rawRow<{ v: number }>(
+          sql`SELECT seq AS v FROM sqlite_sequence WHERE name = ${table}`,
+        )
+      )?.v ?? 0,
+    );
+  const seq = await db.rawRow<{ schema: string; name: string }>(
+    sql`SELECT n.nspname AS schema, c.relname AS name FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = pg_get_serial_sequence(${table}, ${column})::regclass`,
+  );
+  if (!seq) return 0;
+  const now = await db.rawRow<{ last: number | string; called: boolean }>(
+    sql`SELECT last_value AS last, is_called AS called FROM ${sql.identifier(seq.schema)}.${sql.identifier(seq.name)}`,
+  );
+  return Number(now?.last) - (now?.called ? 0 : 1);
+}
+
 /** An identity sequence below the largest value of its column would hand out an id that is taken. */
 export async function sequenceProblems(
   db: Reader,
@@ -153,16 +177,14 @@ export async function sequenceProblems(
         )
       )?.m ?? 0,
     );
-    const seq = Number(
-      (db.kind === 'pg'
-        ? await db.rawRow<{ v: number | string | null }>(
-            sql`SELECT pg_sequence_last_value(pg_get_serial_sequence(${t.name}, ${c.name})::regclass) AS v`,
-          )
-        : await db.rawRow<{ v: number }>(
-            sql`SELECT seq AS v FROM sqlite_sequence WHERE name = ${t.name}`,
-          )
-      )?.v ?? 0,
-    );
+    let seq: number;
+    try {
+      seq = await lastHandedOut(db, t.name, c.name);
+    } catch (e) {
+      if (!isDbError(e)) throw e;
+      problems.push(`${t.name}.${c.name}: cannot read the sequence (SQLSTATE ${e.code})`);
+      continue;
+    }
     if (seq < max)
       problems.push(
         `${t.name}.${c.name}: the sequence stands at ${seq}, below the largest value ${max}`,
