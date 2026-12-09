@@ -15,6 +15,7 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { activeUserIds, hasAnyUser } from '../auth/accounts.js';
 import { backup, listBackups, pruneBackups } from '../backup/backup.js';
 import type { AppContext } from '../context.js';
+import { jsonAt } from '../db/fragments.js';
 import { auditEvents, users } from '../db/schema.js';
 import {
   exportMirror,
@@ -213,7 +214,7 @@ async function latest(app: AppContext, kind: JobKind, scheduledOnly: boolean, us
   const kinds = inArray(auditEvents.action, [ok, failed]);
   const wanted = [
     kinds,
-    ...(scheduledOnly ? [sql`json_extract(${auditEvents.details}, '$.trigger') = 'schedule'`] : []),
+    ...(scheduledOnly ? [sql`${jsonAt(auditEvents.details, 'trigger')} = 'schedule'`] : []),
     ...(userId === undefined ? [] : [eq(auditEvents.user_id, userId)]),
   ];
   // scope: the scheduler's slot lookup (no `userId`) reads the newest scheduled row of any account for its slot number only
