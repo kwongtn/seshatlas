@@ -7,6 +7,7 @@ import { access, mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import {
   CaseSettings,
+  type EntityStoryView,
   type EntityView,
   newId,
   RECTIFY_ENGINE_VERSION,
@@ -20,6 +21,7 @@ import {
   attachments,
   auditEvents,
   entities,
+  entityStories,
   readings,
   rectificationCases,
   tombstones,
@@ -307,5 +309,73 @@ describe('patchEntity decides from the row inside its transaction (H-H4a-02)', (
     );
     expect(await answer(res)).toBe('404 NOT_FOUND');
     expect(await stored(e.id)).toBeUndefined();
+  });
+});
+
+describe('stories (H-H4a-03, H-H4a-12, H-H4a-14)', () => {
+  const story = (entityId: string, text = 'old') =>
+    c.ok<EntityStoryView>(
+      c.post(`/api/entities/${entityId}/stories`, { date: '2026-01-01', text, tags: [] }),
+      201,
+    );
+  const stored = async (id: string) =>
+    await db().row(db().select().from(entityStories).where(eq(entityStories.id, id)));
+  /** A trashed and purged person, as `during` of `before`. */
+  const gone = (id: string) => async () => {
+    await trash(id);
+    await c.ok(purge(id));
+  };
+
+  it('a text edit and a tags edit of one story, started together, both survive', async () => {
+    const e = await person('Story Sue');
+    const st = await story(e.id);
+    const both = await Promise.all([
+      c.patch(`/api/stories/${st.id}`, { text: 'new text' }),
+      c.patch(`/api/stories/${st.id}`, { tags: ['kept'] }),
+    ]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+    const row = await stored(st.id);
+    expect([row?.text, row?.tags]).toEqual(['new text', ['kept']]);
+    // The edit that committed last answers with the story as it then was, both edits in it.
+    const seen = (await Promise.all(both.map((r) => r.json()))) as EntityStoryView[];
+    expect(seen.some((v) => v.text === 'new text' && v.tags.includes('kept'))).toBe(true);
+  });
+
+  it('two deletes of one story, started together, answer 200 then 404', async () => {
+    const e = await person('Story Stu');
+    const st = await story(e.id);
+    const both = await Promise.all([
+      c.delete(`/api/stories/${st.id}`),
+      c.delete(`/api/stories/${st.id}`),
+    ]);
+    expect((await Promise.all(both.map(answer))).sort()).toEqual(['200', '404 NOT_FOUND']);
+  });
+
+  it('an edit of a story that was deleted meanwhile answers 404 and edits nothing', async () => {
+    const e = await person('Story Sid');
+    const st = await story(e.id);
+    const res = await before(
+      async () => {
+        await c.ok(c.delete(`/api/stories/${st.id}`));
+      },
+      () => c.patch(`/api/stories/${st.id}`, { text: 'late' }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+    expect((await stored(st.id))?.text).toBe('old');
+  });
+
+  it('a delete of a story whose person was purged meanwhile answers 404', async () => {
+    const e = await person('Story Sam');
+    const st = await story(e.id);
+    const res = await before(gone(e.id), () => c.delete(`/api/stories/${st.id}`));
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+  });
+
+  it('a story added to a person purged after the check answers 404, not 500', async () => {
+    const e = await person('Story Sol');
+    const res = await before(gone(e.id), () =>
+      c.post(`/api/entities/${e.id}/stories`, { date: '2026-01-01', text: 'late', tags: [] }),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
   });
 });

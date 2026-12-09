@@ -1,7 +1,7 @@
 // Entities (SPEC §5.9, §9, M3): CRUD, stories, links, consent, derived charts, export and purge. Every
 // write is the person's own request (P10); no handler logs names or text.
 import { AppError, newId, type RecordConsent } from '@seshatlas/core';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { clearChartCache, ensureEntitySnapshots } from '../context/charts.js';
 import { copyEntityChart } from '../context/charts-copy.js';
 import { exportEntityChart } from '../context/charts-export.js';
@@ -84,9 +84,19 @@ async function setStoryDeleted(req: Req, id: string, deleted: boolean) {
   const now = await reqNow(req);
   const deleted_at = deleted ? now : null;
   await req.app.db.tx(async (tx) => {
-    await tx.exec(
-      tx.update(entityStories).set({ deleted_at, updated_at: now }).where(eq(entityStories.id, id)),
+    // The state ownStory saw is part of the claim: a second trash or restore, or a purge of the person, matches no row (H-H4a-14).
+    const hit = await tx.exec(
+      tx
+        .update(entityStories)
+        .set({ deleted_at, updated_at: now })
+        .where(
+          and(
+            eq(entityStories.id, id),
+            deleted ? isNull(entityStories.deleted_at) : isNotNull(entityStories.deleted_at),
+          ),
+        ),
     );
+    if (hit.changes !== 1) throw notFound('Story');
     await reindexEntity(tx, s.entity_id);
   });
   return { id, deleted_at };
@@ -160,7 +170,6 @@ export const entityHandlers = {
   'GET /api/entities/:id/export': ({ params }, req) => exportEntity(req, params.id),
 
   'POST /api/entities/:id/stories': async ({ params, body }, req) => {
-    await liveRow(req, params.id);
     const now = await reqNow(req);
     const row = {
       id: newId(),
@@ -173,6 +182,8 @@ export const entityHandlers = {
       deleted_at: null,
     };
     await req.app.db.tx(async (tx) => {
+      // The check and the insert are one transaction: a purge between them would turn this 404 into a foreign key error (H-H4a-12).
+      await ownEntity(req, params.id, true, tx);
       await tx.exec(tx.insert(entityStories).values(row));
       await reindexEntity(tx, params.id);
     });
@@ -182,21 +193,23 @@ export const entityHandlers = {
   'PATCH /api/stories/:id': async ({ params, body }, req) => {
     const s = await ownStory(req, params.id);
     const now = await reqNow(req);
-    const next = {
-      ...s,
-      date: body.date ?? s.date,
-      text: body.text ?? s.text,
-      tags: body.tags ?? s.tags,
-      updated_at: now,
-    };
-    await req.app.db.tx(async (tx) => {
-      await tx.exec(
+    const next = await req.app.db.tx(async (tx) => {
+      // Only the keys sent are written, and only to a story that is still live: two edits of different keys both stay (H-H4a-03).
+      const [row] = await tx.rows(
         tx
           .update(entityStories)
-          .set({ date: next.date, text: next.text, tags: next.tags, updated_at: now })
-          .where(eq(entityStories.id, s.id)),
+          .set({
+            ...(body.date !== undefined ? { date: body.date } : {}),
+            ...(body.text !== undefined ? { text: body.text } : {}),
+            ...(body.tags !== undefined ? { tags: body.tags } : {}),
+            updated_at: now,
+          })
+          .where(and(eq(entityStories.id, s.id), isNull(entityStories.deleted_at)))
+          .returning(),
       );
+      if (!row) throw notFound('Story');
       await reindexEntity(tx, s.entity_id);
+      return row;
     });
     return storyView(next);
   },
