@@ -1,5 +1,5 @@
 // sqlite-only: corrupts a copied SQLite target with raw statements and shifts sqlite_sequence; the PostgreSQL targets are
-// corrupted the same ways in pg.roundtrip.test.ts.
+// corrupted the same ways in pg.verify.test.ts.
 // Verify (ADR-0145 decision 14) must notice every kind of difference between the source and the target, by re-reading
 // both: a changed value, a missing row, an extra row, a shifted sequence, a broken foreign key, a changed schema. Each
 // planted corruption is made on a verified copy, and the report must name the table and never the value.

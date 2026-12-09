@@ -1,6 +1,6 @@
 // Where rows come from (ADR-0145 decisions 6, 7, 8): key order checked on every read, a PostgreSQL bigint beyond 2^53
 // named by table and row, and a dump file read from the key a resume continues after. Stub readers stand in for the
-// PostgreSQL side; the real one is in pg.roundtrip.test.ts.
+// PostgreSQL side; the real one is in pg.verify.test.ts (the bigint) and pg.copy.test.ts (the key order).
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

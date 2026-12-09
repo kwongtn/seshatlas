@@ -52,14 +52,19 @@ export async function liveColumns(db: Reader): Promise<LiveColumn[]> {
       FROM information_schema.columns c JOIN information_schema.tables t
         ON t.table_schema = c.table_schema AND t.table_name = c.table_name
       WHERE c.table_schema = current_schema() AND t.table_type = 'BASE TABLE'`);
+    // pg_catalog, not information_schema.table_constraints: that view shows a constraint only to a role that owns the
+    // table or holds a privilege other than SELECT on it, so a SELECT-only source role would see no primary keys at all
     const pks = await db.rawRows<{
       table_name: string;
       column_name: string;
       ordinal_position: number | string;
-    }>(sql`SELECT k.table_name, k.column_name, k.ordinal_position
-      FROM information_schema.table_constraints tc JOIN information_schema.key_column_usage k
-        ON k.constraint_schema = tc.constraint_schema AND k.constraint_name = tc.constraint_name
-      WHERE tc.table_schema = current_schema() AND tc.constraint_type = 'PRIMARY KEY'`);
+    }>(sql`SELECT c.relname AS table_name, a.attname AS column_name, k.ord AS ordinal_position
+      FROM pg_catalog.pg_constraint con
+        JOIN pg_catalog.pg_class c ON c.oid = con.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+        CROSS JOIN LATERAL unnest(con.conkey) WITH ORDINALITY AS k(attnum, ord)
+        JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum = k.attnum
+      WHERE con.contype = 'p' AND n.nspname = current_schema()`);
     const pk = new Map(
       pks.map((p) => [`${p.table_name}.${p.column_name}`, Number(p.ordinal_position)]),
     );

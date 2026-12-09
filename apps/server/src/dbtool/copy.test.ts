@@ -1,5 +1,5 @@
 // sqlite-only: plants raw values in a target and reads sqlite_sequence with sqliteClient; the PostgreSQL ends of the same
-// engine are proved in pg.roundtrip.test.ts.
+// engine are proved in pg.copy.test.ts and pg.roundtrip.test.ts.
 // The copy engine (ADR-0145 decision 12): batches, the progress table written in the same transaction as each batch,
 // resume, restart, a finished copy, the refusals, and the hooks. SQLite on both ends.
 import { sql } from 'drizzle-orm';
