@@ -10,6 +10,7 @@ import type { Db } from './db/exec.js';
 
 // An opened database that is no database: the step after the opener (loading the packs) cannot use it, and fails
 const opened = vi.hoisted(() => ({ close: vi.fn(async () => {}) }));
+// db-access-ok: the one test that replaces the opener, to make the step after it fail
 vi.mock('./db/open.js', async (original) => ({
   ...(await original<typeof import('./db/open.js')>()),
   openDb: vi.fn(async () => opened),
