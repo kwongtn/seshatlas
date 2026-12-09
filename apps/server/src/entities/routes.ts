@@ -52,9 +52,11 @@ async function setDeleted(req: Req, id: string, deleted: boolean) {
   const deleted_at = deleted ? now : null;
   await req.app.db.tx(async (tx) => {
     // scope: by id after ownEntity(req, id)
-    await tx.exec(
+    const hit = await tx.exec(
       tx.update(entities).set({ deleted_at, updated_at: now }).where(eq(entities.id, id)),
     );
+    // A purge that committed since ownEntity read the row leaves nothing to trash or restore: 404, as in serial order (H-H4a-14).
+    if (hit.changes !== 1) throw notFound('Entity');
     // A trashed entity's names leave reading search; a restored one's come back.
     await reindexReadingsOf(req.app, tx, id);
   });

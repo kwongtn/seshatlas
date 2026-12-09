@@ -48,9 +48,14 @@ export async function entityRow(db: Exec, id: string): Promise<EntityRow | undef
   return await db.row(db.select().from(entities).where(eq(entities.id, id)));
 }
 
-/** The caller's entity (trashed ones too unless `live`); NOT_FOUND otherwise. */
-export async function ownEntity(req: Req, id: string, live = false): Promise<EntityRow> {
-  const row = await entityRow(req.app.db, id);
+/** The caller's entity (trashed ones too unless `live`); NOT_FOUND otherwise. `db` is the transaction when the check belongs to one. */
+export async function ownEntity(
+  req: Req,
+  id: string,
+  live = false,
+  db: Exec = req.app.db,
+): Promise<EntityRow> {
+  const row = await entityRow(db, id);
   if (!row || row.user_id !== uid(req) || (live && row.deleted_at !== null))
     throw notFound('Entity');
   return row;

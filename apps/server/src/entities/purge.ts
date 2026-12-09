@@ -35,6 +35,7 @@ import { removeUnreferencedFiles } from '../attachments/files.js';
 import { hmac, sha256Hex } from '../auth/crypto.js';
 import { clearChartCache } from '../context/charts.js';
 import { deleteSnapshots } from '../context/snapshots.js';
+import type { Exec } from '../db/exec.js';
 import {
   attachments,
   auditEvents,
@@ -55,6 +56,7 @@ import {
   tombstones,
 } from '../db/schema.js';
 import type { Req } from '../http/request.js';
+import { notFound } from '../http/util.js';
 import { reindexReading } from '../readings/store.js';
 import { applyCasePurge, type CasePurgePlan, planCasePurge } from '../rectify/purge.js';
 import { reqNow } from '../time.js';
@@ -111,14 +113,15 @@ interface Plan {
   cases: CasePurgePlan;
 }
 
+/** `db` is the transaction that applies the plan (purge), or the database (the preview, an estimate). */
 async function plan(
+  db: Exec,
   req: Req,
   row: EntityRow,
   replace: PurgeReplacement,
   scrub: PurgeScrub,
 ): Promise<Plan> {
   const { app } = req;
-  const db = app.db;
   const id = row.id;
   const user = row.user_id;
   const replacement = replace === 'anonymous' ? 'anonymous' : placeholderFor(app.secret, id);
@@ -490,7 +493,7 @@ export async function previewPurge(
 ): Promise<EntityPurgePreview> {
   const row = await ownEntity(req, id);
   if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
-  const p = await plan(req, row, 'placeholder', scrub);
+  const p = await plan(req.app.db, req, row, 'placeholder', scrub);
   return {
     id: row.id,
     placeholder: placeholderFor(req.app.secret, row.id),
@@ -505,14 +508,17 @@ export async function purgeEntity(
   body: { confirm: string; replace_with: PurgeReplacement; scrub: PurgeScrub },
 ): Promise<EntityPurgeResult> {
   const { app } = req;
-  const row = await ownEntity(req, id);
-  if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
-  if (body.confirm.trim().toLowerCase() !== shortId(row.id))
-    throw new AppError('PURGE_CONFIRMATION_MISMATCH');
-  const p = await plan(req, row, body.replace_with, body.scrub);
-  const now = await reqNow(req);
-  const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, row.id));
-  await app.db.tx(async (tx) => {
+  // One transaction from the first check to the tombstone (H-H4a-01): what the plan read cannot change before it is applied, a
+  // second purge finds the entity gone (404) and a restore that committed first makes this one a refusal (409). Files and the
+  // checkpoint come after the commit.
+  const { row, p, files } = await app.db.tx(async (tx) => {
+    const row = await ownEntity(req, id, false, tx);
+    if (row.deleted_at === null) throw new AppError('ENTITY_NOT_DELETED');
+    if (body.confirm.trim().toLowerCase() !== shortId(row.id))
+      throw new AppError('PURGE_CONFIRMATION_MISMATCH');
+    const p = await plan(tx, req, row, body.replace_with, body.scrub);
+    const now = await reqNow(req);
+    const owned = and(eq(attachments.owner_type, 'entity'), eq(attachments.owner_id, row.id));
     // scope: by id; plan() selected these rows with user_id above
     for (const r of p.readings)
       await tx.exec(tx.update(readings).set(r.set).where(eq(readings.id, r.id)));
@@ -592,7 +598,12 @@ export async function purgeEntity(
     await deleteSnapshots(tx, { type: 'entity', id: row.id });
     clearChartCache(); // computed charts kept in memory hold the birth data too (ADR-0047)
     // scope: owner_id is the entity ownEntity returned for the caller
-    await tx.exec(tx.delete(attachments).where(owned));
+    const files = await tx.rows(
+      tx
+        .delete(attachments)
+        .where(owned)
+        .returning({ sha: attachments.sha256, ext: attachments.ext }),
+    );
     await tx.exec(
       tx
         .delete(reports)
@@ -602,9 +613,11 @@ export async function purgeEntity(
     await tx.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
     // scope: by id of the entity ownEntity returned for the caller
-    await tx.exec(
+    const gone = await tx.exec(
       tx.delete(entities).where(and(eq(entities.id, row.id), isNotNull(entities.deleted_at))),
     );
+    // The claim: the checks above ran in this transaction, so it holds in one process; it guards another writer (PostgreSQL).
+    if (gone.changes !== 1) throw notFound('Entity');
     for (const e of p.reindexEntities) await reindexEntity(tx, e);
     for (const readingId of p.reindexReadings) await reindexReading(app, tx, readingId);
     await tx.exec(
@@ -635,8 +648,9 @@ export async function purgeEntity(
         created_at: now,
       }),
     );
+    return { row, p, files };
   });
-  await removeUnreferencedFiles(app, p.files);
+  await removeUnreferencedFiles(app, files);
   // The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it.
   await app.db.checkpoint();
   return {
