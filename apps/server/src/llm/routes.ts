@@ -14,7 +14,8 @@ import {
   resolveHorizon,
   shortId,
 } from '@seshatlas/core';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { type AnyColumn, and, desc, eq, isNotNull, isNull } from 'drizzle-orm';
+import type { Exec } from '../db/exec.js';
 import {
   auditEvents,
   exportRecords,
@@ -63,19 +64,35 @@ const anchorOf = (r: { occurred_at: string; tz: string }) => ({
   tz: r.tz,
 });
 
+/**
+ * Trashes or restores one row as a claim: the state it must leave is in the WHERE, so a second request for the same row (a double
+ * click) updates nothing and answers 404, as `ownInterpretation` and `ownFollowUp` do in serial order.
+ */
 async function softDelete(
-  req: Req,
+  db: Exec,
   table: 'interpretations' | 'followups',
   id: string,
   deleted: boolean,
+  now: string,
 ) {
-  const now = await reqNow(req);
   const set = { deleted_at: deleted ? now : null, updated_at: now };
-  if (table === 'interpretations')
-    await req.app.db.exec(
-      req.app.db.update(interpretations).set(set).where(eq(interpretations.id, id)),
-    );
-  else await req.app.db.exec(req.app.db.update(followups).set(set).where(eq(followups.id, id)));
+  const from = (col: AnyColumn) => (deleted ? isNull(col) : isNotNull(col));
+  const hit =
+    table === 'interpretations'
+      ? await db.exec(
+          db
+            .update(interpretations)
+            .set(set)
+            .where(and(eq(interpretations.id, id), from(interpretations.deleted_at))),
+        )
+      : await db.exec(
+          db
+            .update(followups)
+            .set(set)
+            .where(and(eq(followups.id, id), from(followups.deleted_at))),
+        );
+  if (hit.changes !== 1)
+    throw notFound(table === 'interpretations' ? 'Interpretation' : 'Follow-up');
   return { id, deleted_at: set.deleted_at };
 }
 
@@ -279,18 +296,25 @@ export const llmHandlers = {
     return interpretationView(app, reading, { ...i, ...set });
   },
 
+  // The trash (or restore) and the search row are one transaction (H-H4b-04, H-H4b-05): they commit together or not at all.
   'DELETE /api/interpretations/:id': async ({ params }, req) => {
     const i = await ownInterpretation(req, params.id);
-    const out = await softDelete(req, 'interpretations', i.id, true);
-    await reindexReading(req.app, req.app.db, i.reading_id);
-    return out;
+    const now = await reqNow(req);
+    return await req.app.db.tx(async (tx) => {
+      const out = await softDelete(tx, 'interpretations', i.id, true, now);
+      await reindexReading(req.app, tx, i.reading_id);
+      return out;
+    });
   },
 
   'POST /api/interpretations/:id/restore': async ({ params }, req) => {
     const i = await ownInterpretation(req, params.id, 'trashed');
-    const out = await softDelete(req, 'interpretations', i.id, false);
-    await reindexReading(req.app, req.app.db, i.reading_id);
-    return out;
+    const now = await reqNow(req);
+    return await req.app.db.tx(async (tx) => {
+      const out = await softDelete(tx, 'interpretations', i.id, false, now);
+      await reindexReading(req.app, tx, i.reading_id);
+      return out;
+    });
   },
 
   'POST /api/interpretations/:id/predictions': async ({ params, body }, req) => {
@@ -433,18 +457,25 @@ export const llmHandlers = {
     };
   },
 
+  // The trash (or restore) and the prediction status that follows from it are one transaction (H-H4b-06, H-H4b-07).
   'DELETE /api/followups/:id': async ({ params }, req) => {
     const f = await ownFollowUp(req, params.id);
-    const out = await softDelete(req, 'followups', f.id, true);
-    if (f.prediction_id) await syncPredictionStatus(req.app.db, f.prediction_id, await reqNow(req));
-    return out;
+    const now = await reqNow(req);
+    return await req.app.db.tx(async (tx) => {
+      const out = await softDelete(tx, 'followups', f.id, true, now);
+      if (f.prediction_id) await syncPredictionStatus(tx, f.prediction_id, now);
+      return out;
+    });
   },
 
   'POST /api/followups/:id/restore': async ({ params }, req) => {
     const f = await ownFollowUp(req, params.id, 'trashed');
-    const out = await softDelete(req, 'followups', f.id, false);
-    if (f.prediction_id) await syncPredictionStatus(req.app.db, f.prediction_id, await reqNow(req));
-    return out;
+    const now = await reqNow(req);
+    return await req.app.db.tx(async (tx) => {
+      const out = await softDelete(tx, 'followups', f.id, false, now);
+      if (f.prediction_id) await syncPredictionStatus(tx, f.prediction_id, now);
+      return out;
+    });
   },
 
   'GET /api/open-loops': async ({ query }, req) => await openLoops(req, query),

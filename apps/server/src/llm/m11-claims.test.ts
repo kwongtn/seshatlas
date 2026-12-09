@@ -2,11 +2,13 @@
 // reads and its writes in one synchronous stretch. Now each statement is an await, so a request can run between a read and the
 // write that depends on it. These tests start the competing requests in one tick (`Promise.all`), or break the second step of a
 // pair on purpose (fault injection) to see whether the first step was committed alone, and assert the state, not only the statuses.
-import type { FollowUpResult, Prediction, ReadingDetail } from '@seshatlas/core';
+import type { FollowUpResult, Prediction, ReadingDetail, SearchResult } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { followups, predictions } from '../db/schema.js';
+import { followups, interpretations, predictions } from '../db/schema.js';
+import * as store from '../readings/store.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import * as records from './records.js';
 
 let s: TestServer;
 let c: TestClient;
@@ -23,6 +25,13 @@ const predictionRow = async (id: string) =>
   await db().row(db().select().from(predictions).where(eq(predictions.id, id)));
 const followupRow = async (id: string) =>
   await db().row(db().select().from(followups).where(eq(followups.id, id)));
+const interpretationRow = async (id: string) =>
+  await db().row(db().select().from(interpretations).where(eq(interpretations.id, id)));
+/** Ids of the readings the search finds for a word. */
+const hits = async (q: string) =>
+  (await c.ok<SearchResult>(c.get(`/api/search?q=${encodeURIComponent(q)}`))).readings.items.map(
+    (r) => r.id,
+  );
 
 /** Status and problem code of an answer: `200`, `404 NOT_FOUND`. */
 async function answer(res: Response): Promise<string> {
@@ -166,5 +175,139 @@ describe('PATCH /api/followups/:id (H-H4b-08, C-4)', () => {
     }
     // Either way the prediction has no live follow-up left.
     expect((await predictionRow(f.prediction))?.status).toBe('open');
+  });
+});
+
+describe('trash and restore of a follow-up (H-H4b-06, H-H4b-07, C-9)', () => {
+  it('two deletes started together answer 200 then 404, two restores the same', async () => {
+    const f = await fixture('followup twice');
+    const { followup } = await followUp(f.reading, f.prediction);
+    const sorted = async (rs: Response[]) => (await Promise.all(rs.map(answer))).sort();
+    expect(
+      await sorted(
+        await Promise.all([
+          c.delete(`/api/followups/${followup.id}`),
+          c.delete(`/api/followups/${followup.id}`),
+        ]),
+      ),
+    ).toEqual(['200', '404 NOT_FOUND']);
+    expect((await followupRow(followup.id))?.deleted_at).not.toBeNull();
+    expect((await predictionRow(f.prediction))?.status).toBe('open');
+    expect(
+      await sorted(
+        await Promise.all([
+          c.post(`/api/followups/${followup.id}/restore`),
+          c.post(`/api/followups/${followup.id}/restore`),
+        ]),
+      ),
+    ).toEqual(['200', '404 NOT_FOUND']);
+    expect((await followupRow(followup.id))?.deleted_at).toBeNull();
+    expect((await predictionRow(f.prediction))?.status).toBe('partly');
+  });
+
+  it('overlapping deletes and a withdrawal leave the status the serial order gives', async () => {
+    const f = await fixture('followup status');
+    const older = await followUp(f.reading, f.prediction, {
+      recorded_at: '2026-10-31T10:00:00+08:00',
+      outcome: 'happened',
+    });
+    const newer = await followUp(f.reading, f.prediction, {
+      recorded_at: '2026-10-31T11:00:00+08:00',
+      outcome: 'did_not',
+    });
+    expect((await predictionRow(f.prediction))?.status).toBe('missed');
+    const [a, b] = await Promise.all([
+      c.delete(`/api/followups/${newer.followup.id}`),
+      c.delete(`/api/followups/${older.followup.id}`),
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect((await predictionRow(f.prediction))?.status).toBe('open'); // no live follow-up left
+    const [r, w] = await Promise.all([
+      c.post(`/api/followups/${older.followup.id}/restore`),
+      c.patch(`/api/predictions/${f.prediction}`, { status: 'withdrawn' }),
+    ]);
+    expect([r.status, w.status]).toEqual([200, 200]);
+    expect((await predictionRow(f.prediction))?.status).toBe('withdrawn'); // the person's choice wins in both orders
+  });
+
+  it('a failed status sync leaves the follow-up as it was: the trash and the sync are one transaction', async () => {
+    const f = await fixture('followup fault');
+    const { followup } = await followUp(f.reading, f.prediction);
+    const fail = () =>
+      vi.spyOn(records, 'syncPredictionStatus').mockRejectedValueOnce(new Error('injected'));
+    let spy = fail();
+    const trashed = await c.delete(`/api/followups/${followup.id}`);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(trashed.status).toBe(500);
+    expect((await followupRow(followup.id))?.deleted_at).toBeNull();
+    expect((await predictionRow(f.prediction))?.status).toBe('partly');
+    spy.mockRestore();
+    await c.ok(c.delete(`/api/followups/${followup.id}`));
+    spy = fail();
+    const restored = await c.post(`/api/followups/${followup.id}/restore`);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(restored.status).toBe(500);
+    expect((await followupRow(followup.id))?.deleted_at).not.toBeNull();
+    expect((await predictionRow(f.prediction))?.status).toBe('open');
+  });
+});
+
+describe('trash and restore of an interpretation (H-H4b-04, H-H4b-05)', () => {
+  const manual = async (reading: string, word: string) =>
+    (
+      await c.ok<{ interpretation: { id: string } }>(
+        c.post(`/api/readings/${reading}/interpretations`, {
+          channel: 'manual',
+          body_markdown: `${word} is in this body`,
+        }),
+        201,
+      )
+    ).interpretation.id;
+
+  it('two deletes started together answer 200 then 404, two restores the same, and the search row follows', async () => {
+    const f = await fixture('interp twice');
+    const id = await manual(f.reading, 'zibbleflox');
+    expect(await hits('zibbleflox')).toEqual([f.reading]);
+    const sorted = async (rs: Response[]) => (await Promise.all(rs.map(answer))).sort();
+    expect(
+      await sorted(
+        await Promise.all([
+          c.delete(`/api/interpretations/${id}`),
+          c.delete(`/api/interpretations/${id}`),
+        ]),
+      ),
+    ).toEqual(['200', '404 NOT_FOUND']);
+    expect(await hits('zibbleflox')).toEqual([]);
+    expect(
+      await sorted(
+        await Promise.all([
+          c.post(`/api/interpretations/${id}/restore`),
+          c.post(`/api/interpretations/${id}/restore`),
+        ]),
+      ),
+    ).toEqual(['200', '404 NOT_FOUND']);
+    expect(await hits('zibbleflox')).toEqual([f.reading]);
+  });
+
+  it('a failed reindex leaves the interpretation as it was: the trash and the search row are one transaction', async () => {
+    const f = await fixture('interp fault');
+    const id = await manual(f.reading, 'quibblemoss');
+    const fail = () =>
+      vi.spyOn(store, 'reindexReading').mockRejectedValueOnce(new Error('injected'));
+    let spy = fail();
+    const trashed = await c.delete(`/api/interpretations/${id}`);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(trashed.status).toBe(500);
+    expect((await interpretationRow(id))?.deleted_at).toBeNull();
+    expect(await hits('quibblemoss')).toEqual([f.reading]); // still live, so still indexed
+    spy.mockRestore();
+    await c.ok(c.delete(`/api/interpretations/${id}`));
+    expect(await hits('quibblemoss')).toEqual([]);
+    spy = fail();
+    const restored = await c.post(`/api/interpretations/${id}/restore`);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(restored.status).toBe(500);
+    expect((await interpretationRow(id))?.deleted_at).not.toBeNull();
+    expect(await hits('quibblemoss')).toEqual([]); // still trashed, so still not indexed
   });
 });
