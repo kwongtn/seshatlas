@@ -1,8 +1,9 @@
 // The server process, started for real (ADR-0148): `node --import tsx src/main.ts` in a scrubbed environment, so what is
 // tested is main.ts's wiring of the opener, the guards, the exit codes, /readyz and the shutdown, which the unit tests
 // cannot reach. SQLite always. PostgreSQL when SESHATLAS_TEST_DATABASE_URL is set (the shared test container; nothing
-// here stops it). The outage cases when SESHATLAS_TEST_OUTAGE_CONTAINER and SESHATLAS_TEST_OUTAGE_URL name a container of
-// this test's own (it is stopped and started: never name one that anybody else uses; docs/handoffs/m11-boot.md).
+// here stops it). The outage cases when SESHATLAS_TEST_OUTAGE_CONTAINER names a container of this test's own (it is
+// stopped and started: never name one that anybody else uses; docs/handoffs/m11-boot.md). Its login and port are read from
+// the container (`docker inspect`, `docker port`).
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -379,10 +380,9 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
 });
 
 const outage = process.env.SESHATLAS_TEST_OUTAGE_CONTAINER;
-const outageUrl = process.env.SESHATLAS_TEST_OUTAGE_URL;
 
-describe.skipIf(!outage || !outageUrl)('while PostgreSQL stops and starts', () => {
-  const cluster = new Cluster(outageUrl ?? 'postgres://x@localhost/postgres');
+describe.skipIf(!outage)('while PostgreSQL stops and starts', () => {
+  let cluster = new Cluster('postgres://x@localhost/postgres');
   const docker = (...args: string[]) => run('docker', args);
 
   /** Waits until PostgreSQL answers on the container's port again. */
@@ -393,8 +393,26 @@ describe.skipIf(!outage || !outageUrl)('while PostgreSQL stops and starts', () =
     });
   }
   beforeAll(async () => {
-    const { stdout } = await docker('inspect', '-f', '{{.State.Running}}', outage as string);
-    if (stdout.trim() !== 'true') throw new Error(`the container ${outage} is not running`);
+    const { stdout: running } = await docker(
+      'inspect',
+      '-f',
+      '{{.State.Running}}',
+      outage as string,
+    );
+    if (running.trim() !== 'true') throw new Error(`the container ${outage} is not running`);
+    const { stdout: env } = await docker('inspect', '-f', '{{json .Config.Env}}', outage as string);
+    const login = new Map(
+      (JSON.parse(env) as string[]).map((line) => [
+        line.split('=')[0],
+        line.slice(line.indexOf('=') + 1),
+      ]),
+    );
+    const { stdout: ports } = await docker('port', outage as string, '5432/tcp');
+    const port = /:(\d+)$/m.exec(ports)?.[1];
+    cluster = new Cluster(
+      `postgres://${login.get('POSTGRES_USER')}:${login.get('POSTGRES_PASSWORD')}@127.0.0.1:${port}/postgres`,
+    );
+    await answering();
   });
   afterEach(async () => {
     await killAll();
