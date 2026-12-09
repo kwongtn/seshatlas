@@ -487,12 +487,16 @@ export async function ensureEntitySnapshots(
   const src = await chartSource(app, userId);
   const stored = await storedSnapshots(app, app.db, owner, ENTITY_IDS(app, src));
   const fresh = await entitySnapshots(app, src, row, stored, force);
-  // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots.
-  // scope: by id: purge-race check of the entity the caller just computed charts for
-  const alive = await app.db.row(
-    app.db.select({ id: entities.id }).from(entities).where(eq(entities.id, row.id)),
-  );
-  if (fresh.changed && alive) await writeSnapshots(app.db, owner, fresh.snapshots);
+  // The computation awaited: an entity purged meanwhile must not get its birth data written back as snapshots, and two
+  // requests that computed together must not interleave their DELETE and INSERT (unique index): one transaction.
+  if (fresh.changed)
+    await app.db.tx(async (tx) => {
+      // scope: by id: purge-race check of the entity the caller just computed charts for
+      const alive = await tx.row(
+        tx.select({ id: entities.id }).from(entities).where(eq(entities.id, row.id)),
+      );
+      if (alive) await writeSnapshots(tx, owner, fresh.snapshots);
+    });
   return fresh;
 }
 

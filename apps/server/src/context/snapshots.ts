@@ -183,6 +183,7 @@ export async function ensureSnapshots(
 ): Promise<ContextSnapshot[]> {
   const stored = await storedSnapshots(app, app.db, owner);
   const fresh = await freshSnapshots(app, input, opts, stored, force, undefined, now);
-  if (fresh.changed) await writeSnapshots(app.db, owner, fresh.snapshots);
+  // One transaction: the DELETE and the INSERT of two requests that computed together must not interleave.
+  if (fresh.changed) await app.db.tx(async (tx) => writeSnapshots(tx, owner, fresh.snapshots));
   return fresh.snapshots;
 }
