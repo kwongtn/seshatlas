@@ -4,6 +4,22 @@
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** What the process entry tells the opener about the process (db/open.ts). */
+export interface StorageOptions {
+  /**
+   * This process is the server. On PostgreSQL it takes the one-server lock and keeps it until `db.close()`, so a second
+   * server on the same database is refused. seshatctl leaves it off: it may run beside a server.
+   */
+  server?: boolean;
+  /**
+   * The server lock was lost for good: another server holds it now, or it could not be taken again. The process should
+   * stop (main.ts exits 1). Called at most once; without it the loss is only logged.
+   */
+  onLockLost?: (why: string) => void;
+  /** How long to wait for PostgreSQL to answer at boot, and for a migration in progress elsewhere, in milliseconds (default 60 000). */
+  waitMs?: number;
+}
+
 /** The file in the data folder that remembers a folder was used with PostgreSQL (written at the first successful start there). */
 export const MARKER_FILE = '.storage-backend';
 

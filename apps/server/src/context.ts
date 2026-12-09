@@ -8,6 +8,7 @@ import { DEFAULT_THROTTLE, LoginThrottle, type ThrottlePolicy } from './auth/thr
 import type { Config } from './config.js';
 import type { Db } from './db/exec.js';
 import { openDb, privateDir } from './db/open.js';
+import type { StorageOptions } from './db/storage-guards.js';
 import { createLogger, type Logger } from './log.js';
 import { PackRegistry } from './packs/registry.js';
 
@@ -76,6 +77,8 @@ export interface ContextOverrides {
   dbFile?: string;
   /** An already opened database (tests on PostgreSQL pass theirs); it replaces `dbFile` and the data dir database. */
   db?: Db;
+  /** What the process entry tells the opener: the server passes `{ server: true, onLockLost }`, seshatctl nothing. */
+  storage?: StorageOptions;
 }
 
 export async function createContext(config: Config, o: ContextOverrides = {}): Promise<AppContext> {
@@ -85,7 +88,8 @@ export async function createContext(config: Config, o: ContextOverrides = {}): P
     privateDir(dir);
   const log = o.log ?? createLogger(config.logLevel); // before the database: the opener logs what it waits for
   const db =
-    o.db ?? (o.dbFile !== undefined ? await openDb(o.dbFile) : await openDb(config, paths, log));
+    o.db ??
+    (o.dbFile !== undefined ? await openDb(o.dbFile) : await openDb(config, paths, log, o.storage));
   const packs = new PackRegistry(db);
   await packs.load();
   return {

@@ -18,7 +18,7 @@ const TEST_SUPPORT = /(?:\.test\.ts|\/testing\.ts|\/fixtures-[\w-]+\.ts|\/test\/
 const SQLITE_SCHEMA = /^apps\/server\/src\/db\/schema(?:\.sqlite)?\.ts$/;
 // The PostgreSQL adapters (m11-contracts.md sections 9 and 10, ADR-0139, ADR-0143); files that do not exist yet cost nothing.
 const PG_ADAPTERS =
-  /^apps\/server\/src\/(?:db\/(?:pg|migrate-pg|pg-locks|pg-codecs|schema\.pg)\.ts|dbtool\/)/;
+  /^apps\/server\/src\/(?:db\/(?:pg|migrate-pg|boot-pg|pg-locks|pg-codecs|schema\.pg)\.ts|dbtool\/)/;
 // dbtool/ (M11.3 dump and copy) reads both dialects' table configs, so it may import either dialect module.
 const SQLITE_ADAPTERS = /^apps\/server\/src\/(?:db\/schema(?:\.sqlite)?\.ts|dbtool\/)/;
 
@@ -48,7 +48,7 @@ export const PATTERNS = [
     adapters: PG_ADAPTERS,
     sample: "import pg from 'pg';",
     why: 'a PostgreSQL driver or dialect import outside the PostgreSQL adapters ties that file to one backend',
-    fix: 'take the database from app.db (the Db facade, db/exec.ts); only db/pg.ts, db/migrate-pg.ts, db/pg-locks.ts, db/pg-codecs.ts, the generated db/schema.pg.ts and dbtool/ import it',
+    fix: 'take the database from app.db (the Db facade, db/exec.ts); only db/pg.ts, db/migrate-pg.ts, db/boot-pg.ts, db/pg-locks.ts, db/pg-codecs.ts, the generated db/schema.pg.ts and dbtool/ import it',
   },
   {
     id: 'raw-statement',

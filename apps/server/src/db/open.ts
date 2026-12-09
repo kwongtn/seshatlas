@@ -11,7 +11,7 @@ import type { Logger } from '../log.js';
 import { assertBackend } from './backend.js';
 import type { Db } from './exec.js';
 import { openSqliteDb } from './sqlite.js';
-import { assertNotLeftOnPostgres } from './storage-guards.js';
+import { assertNotLeftOnPostgres, type StorageOptions } from './storage-guards.js';
 
 export type { Db, Exec } from './exec.js';
 
@@ -35,18 +35,23 @@ export function privateDir(path: string): void {
   chmodSync(path, 0o700);
 }
 
-type OpenArgs = [file: string] | [config: Config, paths: Paths, log: Logger];
+type OpenArgs =
+  | [file: string]
+  | [config: Config, paths: Paths, log: Logger, options?: StorageOptions | undefined];
 
 /**
  * `openDb(file)`: SQLite at `file` (`:memory:` for tests, otherwise created 0600; SQLite gives -wal/-shm the same mode),
- * no boot guards. `openDb(config, paths, log)`: the database `config` names, after the boot guards of ADR-0148; on SQLite
- * the `db.sqlite` of `paths`.
+ * no boot guards. `openDb(config, paths, log, options)`: the database `config` names, after the boot guards of ADR-0148
+ * (db/storage-guards.ts for SQLite, db/boot-pg.ts for PostgreSQL); on SQLite the `db.sqlite` of `paths`.
  */
 export async function openDb(...args: OpenArgs): Promise<Db> {
   if (args.length === 1) return openSqliteDb(args[0]);
-  const [config, paths] = args;
+  const [config, paths, log, options] = args;
   assertBackend(config);
-  if (config.database) throw new Error('PostgreSQL is not wired into the opener yet');
+  if (config.database) {
+    const { openPostgres } = await import('./boot-pg.js'); // on demand: a SQLite deployment never loads `pg`
+    return openPostgres(config.database, paths, log, options);
+  }
   assertNotLeftOnPostgres(paths.data);
   return openSqliteDb(paths.db);
 }

@@ -113,6 +113,7 @@ describe('SQL portability guard', () => {
     const adapters = [
       'apps/server/src/db/pg.ts',
       'apps/server/src/db/migrate-pg.ts',
+      'apps/server/src/db/boot-pg.ts',
       'apps/server/src/db/pg-locks.ts',
       'apps/server/src/db/pg-codecs.ts',
       'apps/server/src/db/schema.pg.ts',
