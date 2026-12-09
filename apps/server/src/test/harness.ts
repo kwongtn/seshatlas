@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CSRF_HEADER, newId, type SessionInfo } from '@seshatlas/core';
 import type { Hono } from 'hono';
-import { inject } from 'vitest';
+import { expect, inject } from 'vitest';
 import { createApp } from '../app.js';
 import { bootAccounts, freeUsername, hasPassphrase, slugUsername } from '../auth/accounts.js';
 import { sha256Hex } from '../auth/crypto.js';
@@ -153,6 +153,14 @@ export interface AddUserOptions {
   tz?: string;
 }
 
+/** Silent, unless SESHATLAS_TEST_LOG_LEVEL=error (or another level) asks to see the error behind a 500 INTERNAL; each line then names its test. */
+function testLogger(): Logger {
+  const level = process.env.SESHATLAS_TEST_LOG_LEVEL;
+  if (!level) return createLogger('silent');
+  const { testPath, currentTestName } = expect.getState();
+  return createLogger(level).child({ file: testPath, test: currentTestName });
+}
+
 /**
  * A real server on a scratch database: a temp file database on SQLite, or, in the `server-pg` project
  * (`corepack pnpm test:pg`, where db/backend.ts loaded the PostgreSQL tables), a copy of the run's migrated template
@@ -192,8 +200,7 @@ export async function testServer(
     built = await createContext(config, {
       clock: () => now,
       argon: { memoryCost: 1024, timeCost: 1, parallelism: 1 },
-      // SESHATLAS_TEST_LOG_LEVEL=error shows the error behind a 500 INTERNAL (the app logs it, never a body)
-      log: o.log ?? createLogger(process.env.SESHATLAS_TEST_LOG_LEVEL ?? 'silent'),
+      log: o.log ?? testLogger(),
       ...(scratch ? { db: scratch.db } : {}),
     });
     await installBuiltins(built);
