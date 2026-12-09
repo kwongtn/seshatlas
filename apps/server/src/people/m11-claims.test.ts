@@ -10,7 +10,7 @@ import sharp from 'sharp';
 import { afterEach, expect, it, vi } from 'vitest';
 import { auditEvents, invites, users } from '../db/schema.js';
 import { PASSPHRASE, type TestServer, testServer, threeCard } from '../test/harness.js';
-import { deleteAccount } from './cli.js';
+import { deleteAccount, enableAccount, resetAccount } from './cli.js';
 import { purgeAccount } from './purge.js';
 
 const hold = vi.hoisted(() => ({
@@ -187,4 +187,45 @@ it('H-H1-11: no reset link is issued for an account disabled while the admin ste
   const links = await s.ctx.db.rows(s.ctx.db.select().from(invites));
   expect(links.filter((l) => l.id.includes(tia.userId))).toEqual([]);
   expect(await auditOf(tia.userId)).not.toContain('account.reset_issued');
+});
+
+/** Runs `meanwhile` once, just before the next transaction starts: after the operator command read the account. */
+function beforeNextTx(meanwhile: () => Promise<unknown>) {
+  const fired = { yes: false };
+  const realTx = s.ctx.db.tx.bind(s.ctx.db);
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+    fired.yes = true;
+    await meanwhile();
+    return realTx(fn);
+  });
+  return fired;
+}
+
+it('H-H1-12: an operator reset with --make-admin promotes an account demoted after it was read', async () => {
+  await boot();
+  const tia = await s.addUser({ name: 'Tia', role: 'admin' });
+  const fired = beforeNextTx(() =>
+    s.client.ok(
+      s.client.patch(`/api/people/${tia.userId}`, { role: 'member', passphrase: PASSPHRASE }),
+    ),
+  );
+  const done = await resetAccount(s.ctx, 'tia', 'a new long passphrase', { makeAdmin: true });
+  expect(fired.yes).toBe(true);
+  // Serial order: the demotion first, so the reset promotes.
+  expect(done).toEqual({ promoted: true });
+  expect(await account(tia.userId)).toMatchObject({ role: 'admin' });
+  expect((await auditOf(tia.userId)).filter((a) => a === 'account.role_changed')).toHaveLength(2);
+});
+
+it('H-H1-16: an operator enable of an account the web enabled after it was read writes nothing more', async () => {
+  await boot();
+  const tia = await s.addUser({ name: 'Tia', status: 'disabled' });
+  const fired = beforeNextTx(() =>
+    s.client.ok(s.client.patch(`/api/people/${tia.userId}`, { status: 'active' })),
+  );
+  await enableAccount(s.ctx, 'tia');
+  expect(fired.yes).toBe(true);
+  // Serial order: the web enable first, then the operator's is a no-op.
+  expect(await account(tia.userId)).toMatchObject({ status: 'active' });
+  expect((await auditOf(tia.userId)).filter((a) => a === 'account.enabled')).toHaveLength(1);
 });

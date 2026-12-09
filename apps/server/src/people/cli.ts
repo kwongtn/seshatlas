@@ -3,13 +3,15 @@
 // the last-administrator rule for disabling and deleting. Audit lines say `by: 'operator'` and never hold a name.
 import { AppError, foldUsername, Passphrase } from '@seshatlas/core';
 import { asc, eq } from 'drizzle-orm';
-import { accountByUsername, assertNotLastAdmin } from '../auth/accounts.js';
+import { type Account, accountByUsername, assertNotLastAdmin } from '../auth/accounts.js';
 import { assertRoom } from '../auth/invites.js';
 import { hashPassphrase } from '../auth/passphrase.js';
 import type { AppContext } from '../context.js';
+import type { Exec } from '../db/exec.js';
 import { users } from '../db/schema.js';
 import { userNow } from '../time.js';
 import { writeAudit } from './audit.js';
+import { accountById } from './list.js';
 import { purgeAccount } from './purge.js';
 import { revokeAccess } from './revoke.js';
 
@@ -39,6 +41,13 @@ async function named(app: AppContext, username: string) {
   return a;
 }
 
+/** The account as it is now, read in the command's transaction: the server may have changed it since `named` (or the hash). */
+async function again(db: Exec, a: Account, username: string): Promise<Account> {
+  const now = await accountById(db, a.id);
+  if (!now) throw new Error(`no account named ${foldUsername(username)}`);
+  return now;
+}
+
 const operatorAudit = async (
   app: AppContext,
   db: Parameters<typeof writeAudit>[0],
@@ -60,6 +69,7 @@ export async function disableAccount(
 ): Promise<{ sessions: number; tokens: number }> {
   const a = await named(app, username);
   return await app.db.tx(async (tx) => {
+    await again(tx, a, username);
     await assertNotLastAdmin(tx, a.id);
     await tx.exec(
       tx
@@ -79,7 +89,7 @@ export async function disableAccount(
 export async function enableAccount(app: AppContext, username: string): Promise<void> {
   const a = await named(app, username);
   await app.db.tx(async (tx) => {
-    if (a.status === 'active') return;
+    if ((await again(tx, a, username)).status === 'active') return;
     await assertRoom(app, tx);
     await tx.exec(
       tx
@@ -106,8 +116,9 @@ export async function resetAccount(
   if (!ok.success) throw new Error(ok.error.issues[0]?.message ?? 'The passphrase is not valid');
   const a = await named(app, username);
   const hash = await hashPassphrase(passphrase, app.argon);
-  const promote = o.makeAdmin === true && a.role !== 'admin';
-  await app.db.tx(async (tx) => {
+  const promoted = await app.db.tx(async (tx) => {
+    const { role } = await again(tx, a, username);
+    const promote = o.makeAdmin === true && role !== 'admin';
     await tx.exec(
       tx
         .update(users)
@@ -121,9 +132,10 @@ export async function resetAccount(
     await revokeAccess(app, tx, a.id);
     await operatorAudit(app, tx, a.id, 'account.reset');
     if (promote)
-      await operatorAudit(app, tx, a.id, 'account.role_changed', { from: a.role, to: 'admin' });
+      await operatorAudit(app, tx, a.id, 'account.role_changed', { from: role, to: 'admin' });
+    return promote;
   });
-  return { promoted: promote };
+  return { promoted };
 }
 
 /** Removes the account and everything it holds (the same code as the app). `confirm` must be the username, typed. */
