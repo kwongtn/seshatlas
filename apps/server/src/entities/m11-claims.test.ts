@@ -8,6 +8,8 @@ import { dirname } from 'node:path';
 import {
   CaseSettings,
   type EntityDetail,
+  type EntityPurgePreview,
+  type EntityPurgeResult,
   type EntityStoryView,
   type EntityView,
   newId,
@@ -22,6 +24,7 @@ import {
   attachments,
   auditEvents,
   entities,
+  entityLinks,
   entityStories,
   readings,
   rectificationCases,
@@ -518,5 +521,133 @@ describe('pseudonyms of entities created together', () => {
     const answers = await Promise.all(all.map(answer));
     expect(answers.filter((a) => a === '201')).toHaveLength(1);
     expect(new Set(answers.filter((a) => a !== '201'))).toEqual(new Set(['409 PSEUDONYM_TAKEN']));
+  });
+});
+
+// Review R2 S1 (P7, older than M11): entity_links has no user_id column, so the user-scope guard cannot see a select over it. The
+// scrub of a purge rewrote the link notes of EVERY account that named the purged person, and the preview counted them.
+// Review R2 S1 (P7). entity_links has no user_id column, so the link-note statements of a purge are scoped through the entries of the
+// caller at BOTH ends of a link, and neither the user-scope guard nor any route check would notice a missing clause.
+describe("a purge reaches only the caller's own account (P7)", () => {
+  const NOTE = 'Met Quillon Vex at the market.';
+  let t: TestServer;
+  let ada: TestClient;
+  let bea: TestClient;
+  beforeAll(async () => {
+    t = await testServer();
+    ada = t.client;
+    await ada.setup('Ada');
+    bea = await t.addUser({ name: 'Bea' });
+  }, 60_000);
+  afterAll(() => t.close());
+
+  const mk = (cl: TestClient, name: string, extra: Record<string, unknown> = {}) =>
+    cl.ok<EntityView>(cl.post('/api/entities', { type: 'person', name, ...extra }), 201);
+  const link = (cl: TestClient, from: string, to: string) =>
+    cl.ok(
+      cl.put(`/api/entities/${from}/links`, {
+        links: [{ entity_id: to, relation: 'friend', note: NOTE }],
+      }),
+    );
+  /** The notes of one entry's outgoing links, by relation. */
+  const notesOf = async (from: string) =>
+    Object.fromEntries(
+      (
+        await t.ctx.db.rows(
+          t.ctx.db
+            .select({ relation: entityLinks.relation, note: entityLinks.note })
+            .from(entityLinks)
+            .where(eq(entityLinks.entity_id, from)),
+        )
+      ).map((x) => [x.relation, x.note]),
+    );
+
+  it("a purge and its preview with every scrub on rewrite and count only the caller's own link notes", async () => {
+    // Each account has two people joined by a link whose note names "Quillon Vex"; Ada's person of that name is the one purged.
+    const a1 = await mk(ada, 'Ada One');
+    const a2 = await mk(ada, 'Ada Two');
+    await link(ada, a1.id, a2.id);
+    const b1 = await mk(bea, 'Bea One', { summary: 'Knows Quillon Vex.' });
+    const b2 = await mk(bea, 'Bea Two');
+    await link(bea, b1.id, b2.id);
+    await bea.ok(
+      bea.post(`/api/entities/${b1.id}/stories`, {
+        date: '2026-01-01',
+        text: 'Quillon Vex came by.',
+        tags: [],
+      }),
+      201,
+    );
+    // Two rows that no route can write (every target is checked against the account) but a crafted file or a bug could: one from
+    // Bea's entry to Ada's and one from Ada's to Bea's. A purge by Ada must leave the note of each as it is.
+    for (const [from, to, relation] of [
+      [b1.id, a2.id, 'into Ada'],
+      [a1.id, b2.id, 'into Bea'],
+    ] as const)
+      await t.ctx.db.exec(
+        t.ctx.db
+          .insert(entityLinks)
+          .values({ entity_id: from, target_id: to, relation, note: NOTE, position: 5 }),
+      );
+    const q = await mk(ada, 'Quillon Vex');
+    const read = await ada.ok<ReadingDetail>(
+      ada.post('/api/readings', threeCard({ question: 'Does @Quillon Vex care?' })),
+      201,
+    );
+    const bread = await bea.ok<ReadingDetail>(
+      bea.post('/api/readings', threeCard({ question: 'Does Quillon Vex care?' })),
+      201,
+    );
+    await ada.ok(ada.delete(`/api/entities/${q.id}`));
+
+    // The preview writes nothing and counts Ada's own entry only (it used to count Bea's as well: a read oracle across accounts).
+    const preview = await ada.ok<EntityPurgePreview>(
+      ada.post(`/api/entities/${q.id}/purge-preview`, { scrub: ALL }),
+    );
+    expect(preview.changes.other_entities).toBe(1);
+    expect(await notesOf(a1.id)).toEqual({ friend: NOTE, 'into Bea': NOTE });
+    expect(await notesOf(b1.id)).toEqual({ friend: NOTE, 'into Ada': NOTE });
+
+    const done = await ada.ok<EntityPurgeResult>(
+      ada.post(`/api/entities/${q.id}/purge`, {
+        confirm: shortId(q.id),
+        replace_with: 'placeholder',
+        scrub: ALL,
+      }),
+    );
+    // Ada's answer and her audit row count her own entry only ...
+    expect(done.changed.other_entities).toBe(1);
+    const audit = await t.ctx.db.row(
+      t.ctx.db
+        .select({ details: auditEvents.details })
+        .from(auditEvents)
+        .where(and(eq(auditEvents.action, 'entity.purge'), eq(auditEvents.target_id, q.id))),
+    );
+    expect(
+      (audit?.details as { changed: { other_entities: number } } | undefined)?.changed
+        .other_entities,
+    ).toBe(1);
+    // ... her note between her own entries lost the name (so the scrub ran), the one that leaves her account did not ...
+    expect(await notesOf(a1.id)).toEqual({
+      friend: `Met ${done.replaced_with} at the market.`,
+      'into Bea': NOTE,
+    });
+    expect(
+      (await ada.ok<ReadingDetail>(ada.get(`/api/readings/${read.reading.id}`))).reading.question,
+    ).not.toContain('Quillon');
+    // ... and nothing of Bea's changed: both link notes, her person's summary and story, its search row, her reading. (The search
+    // row holds name, aliases, summary and stories, not link notes: a purge that reached her notes could not show there.)
+    expect(await notesOf(b1.id)).toEqual({ friend: NOTE, 'into Ada': NOTE });
+    const detail = await bea.ok<EntityDetail>(bea.get(`/api/entities/${b1.id}`));
+    expect(detail.entity.summary).toBe('Knows Quillon Vex.');
+    expect(detail.stories.map((x) => x.text)).toEqual(['Quillon Vex came by.']);
+    expect(
+      (await bea.ok<{ items: { id: string }[] }>(bea.get('/api/entities?q=Quillon'))).items.map(
+        (x) => x.id,
+      ),
+    ).toContain(b1.id);
+    expect(
+      (await bea.ok<ReadingDetail>(bea.get(`/api/readings/${bread.reading.id}`))).reading.question,
+    ).toBe('Does Quillon Vex care?');
   });
 });

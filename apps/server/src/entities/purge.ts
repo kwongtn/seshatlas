@@ -413,12 +413,17 @@ async function plan(
       changedEntities.add(s.entity);
       out.changes.stories++;
     }
+    // scope: entity_links has no user_id column (so scripts/check-user-scope.mjs cannot see this statement): only the notes of links between
+    // the person's own entries are read, a row that has another account at either end is never touched (P7, review R2 S1).
+    const own = db.select({ id: entities.id }).from(entities).where(eq(entities.user_id, user));
     for (const l of await db.rows(
       db
         .select()
         .from(entityLinks)
         .where(
           and(
+            inArray(entityLinks.entity_id, own),
+            inArray(entityLinks.target_id, own),
             ne(entityLinks.entity_id, id),
             ne(entityLinks.target_id, id),
             isNotNull(entityLinks.note),
@@ -577,6 +582,11 @@ export async function purgeEntity(
       await tx.exec(
         tx.update(entityStories).set({ text: x.text }).where(eq(entityStories.id, x.id)),
       );
+    // scope: entity_links has no user_id; the plan selected these notes through entities.user_id and the update repeats it
+    const own = tx
+      .select({ id: entities.id })
+      .from(entities)
+      .where(eq(entities.user_id, row.user_id));
     for (const x of p.notesOfLinks)
       await tx.exec(
         tx
@@ -584,6 +594,8 @@ export async function purgeEntity(
           .set({ note: x.note })
           .where(
             and(
+              inArray(entityLinks.entity_id, own),
+              inArray(entityLinks.target_id, own),
               eq(entityLinks.entity_id, x.entity_id),
               eq(entityLinks.target_id, x.target_id),
               eq(entityLinks.relation, x.relation),
