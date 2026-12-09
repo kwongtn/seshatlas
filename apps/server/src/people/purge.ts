@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { AppError } from '@seshatlas/core';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import { removeUnreferencedFiles } from '../attachments/files.js';
-import { assertNotLastAdmin } from '../auth/accounts.js';
+import { ADMINS_LOCKED, assertNotLastAdmin } from '../auth/accounts.js';
 import { resetTarget } from '../auth/invites.js';
 import { clearChartCache } from '../context/charts.js';
 import { deleteSnapshots } from '../context/snapshots.js';
@@ -167,7 +167,7 @@ export async function purgeAccount(
         details: { ...counts },
       });
     return { account, files, purged: counts };
-  });
+  }, ADMINS_LOCKED);
 
   await removeUnreferencedFiles(app, [...files.values()]);
   const folder = mirrorFolderOf({ id: account.id, username: account.username });

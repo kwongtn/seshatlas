@@ -3,7 +3,12 @@
 // the last-administrator rule for disabling and deleting. Audit lines say `by: 'operator'` and never hold a name.
 import { AppError, foldUsername, Passphrase } from '@seshatlas/core';
 import { asc, eq } from 'drizzle-orm';
-import { type Account, accountByUsername, assertNotLastAdmin } from '../auth/accounts.js';
+import {
+  type Account,
+  ADMINS_LOCKED,
+  accountByUsername,
+  assertNotLastAdmin,
+} from '../auth/accounts.js';
 import { assertRoom } from '../auth/invites.js';
 import { hashPassphrase } from '../auth/passphrase.js';
 import type { AppContext } from '../context.js';
@@ -83,7 +88,7 @@ export async function disableAccount(
       tokens: gone.tokens,
     });
     return { sessions: gone.sessions, tokens: gone.tokens };
-  });
+  }, ADMINS_LOCKED);
 }
 
 export async function enableAccount(app: AppContext, username: string): Promise<void> {

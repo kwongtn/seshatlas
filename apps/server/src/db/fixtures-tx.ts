@@ -82,3 +82,65 @@ export function probeTx(db: Db): { readonly seen: Probed[]; release(): void } {
     },
   };
 }
+
+/**
+ * Lets two flows, one in each process, both check before either writes. For the next outermost transaction that writes, on
+ * each of `dbs`, the first write waits until every one of them has reached its first write, or until `ms` have passed. A flow
+ * that cannot start its transaction (it waits for a lock) never arrives, so the other one waits out `ms` and goes on alone.
+ * `arrivals()` is how many reached their first write: a test asserts it, so a hook that never ran fails the test.
+ */
+export function bothChecked(
+  dbs: readonly Db[],
+  ms = 1000,
+): { arrivals(): number; release(): void } {
+  let arrived = 0;
+  let go!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    go = resolve;
+  });
+  const wait = async () => {
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, ms);
+    });
+    await Promise.race([gate, late]);
+    clearTimeout(timer);
+  };
+  const undo: (() => void)[] = [];
+  for (const db of dbs) {
+    const root = db as unknown as { tx: Db['tx'] };
+    const own = Object.hasOwn(root, 'tx');
+    const real = root.tx;
+    let armed = true;
+    let inside = false;
+    root.tx = (async (fn: (tx: Exec) => Promise<unknown>, opts?: TxOptions) => {
+      if (!armed || inside) return await real.call(root, fn, opts);
+      inside = true;
+      try {
+        return await real.call(
+          root,
+          async (tx: Exec) => {
+            const exec = tx.exec.bind(tx);
+            (tx as unknown as { exec: Exec['exec'] }).exec = async (q) => {
+              if (armed) {
+                armed = false;
+                if (++arrived >= dbs.length) go();
+                await wait();
+              }
+              return await exec(q);
+            };
+            return await fn(tx);
+          },
+          opts,
+        );
+      } finally {
+        inside = false;
+      }
+    }) as Db['tx'];
+    undo.push(() => {
+      if (own) root.tx = real;
+      else delete (root as { tx?: Db['tx'] }).tx;
+    });
+  }
+  return { arrivals: () => arrived, release: () => undo.forEach((f) => void f()) };
+}

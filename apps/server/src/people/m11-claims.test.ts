@@ -7,7 +7,10 @@ import { join } from 'node:path';
 import type { ReadingDetail } from '@seshatlas/core';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AppContext } from '../context.js';
+import { backend } from '../db/backend.js';
+import { bothChecked, otherProcess } from '../db/fixtures-tx.js';
 import { auditEvents, invites, users } from '../db/schema.js';
 import {
   PASSPHRASE,
@@ -16,7 +19,7 @@ import {
   testServer,
   threeCard,
 } from '../test/harness.js';
-import { deleteAccount, enableAccount, resetAccount } from './cli.js';
+import { deleteAccount, disableAccount, enableAccount, resetAccount } from './cli.js';
 import { purgeAccount } from './purge.js';
 
 const hold = vi.hoisted(() => ({
@@ -129,7 +132,7 @@ it('H-H1-04: a photo uploaded just before the purge transaction is removed with 
   form.set('file', new File([png as Uint8Array<ArrayBuffer>], 'photo.png', { type: 'image/png' }));
   let sha = '';
   const realTx = s.ctx.db.tx.bind(s.ctx.db);
-  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn, opts) => {
     // the upload commits between whatever the purge read before its transaction and the transaction itself
     sha = (
       await bea.ok<{ sha256: string }>(
@@ -137,7 +140,7 @@ it('H-H1-04: a photo uploaded just before the purge transaction is removed with 
         201,
       )
     ).sha256;
-    return realTx(fn);
+    return realTx(fn, opts);
   });
   const purged = await purgeAccount(s.ctx, bea.userId);
   expect(sha).not.toBe('');
@@ -159,11 +162,11 @@ it('H-H1-15: a role change that becomes one only after the first read still asks
   const tia = await s.addUser({ name: 'Tia' });
   let fired = false;
   const realTx = s.ctx.db.tx.bind(s.ctx.db);
-  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn, opts) => {
     fired = true;
     // Bea promotes Tia after Ada's PATCH read Tia as a member (no step-up asked) and before its transaction
     await bea.ok(bea.patch(`/api/people/${tia.userId}`, { role: 'admin', passphrase: PASSPHRASE }));
-    return realTx(fn);
+    return realTx(fn, opts);
   });
   const res = await s.client.patch(`/api/people/${tia.userId}`, {
     role: 'member',
@@ -200,10 +203,10 @@ it('H-H1-11: no reset link is issued for an account disabled while the admin ste
 function beforeNextTx(meanwhile: () => Promise<unknown>) {
   const fired = { yes: false };
   const realTx = s.ctx.db.tx.bind(s.ctx.db);
-  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn) => {
+  vi.spyOn(s.ctx.db, 'tx').mockImplementationOnce(async (fn, opts) => {
     fired.yes = true;
     await meanwhile();
-    return realTx(fn);
+    return realTx(fn, opts);
   });
   return fired;
 }
@@ -330,3 +333,92 @@ it('R1 S1: an administrator demoted during their step-up removes no account', as
   );
   expect(await account(tia.userId)).toMatchObject({ status: 'disabled' });
 });
+
+// ADR-0149, lock 'admins': on PostgreSQL (READ COMMITTED) the gate of one process does not order two processes, so the server and
+// `seshatctl` could both see another administrator, and both take theirs away. Two contexts on one database stand for the two
+// processes. `bothChecked` holds each flow before its first write until the other has checked too (the old window); with the lock
+// the second flow cannot even start its transaction, so the first one waits out the hook's cap and goes on alone.
+describe.skipIf(backend !== 'pg')(
+  'the last administrator across two processes (lock admins)',
+  () => {
+    let other: AppContext | undefined;
+    afterEach(async () => {
+      await other?.db.close();
+      other = undefined;
+    });
+
+    /** Ada (set up) and Bea, two active administrators, and the second process. */
+    async function twoAdmins() {
+      await boot();
+      const bea = await s.addUser({ name: 'Bea', role: 'admin' });
+      other = await otherProcess(s.ctx);
+      const ada = await s.ctx.db.row(
+        s.ctx.db.select({ id: users.id }).from(users).where(eq(users.username_key, 'ada')),
+      );
+      if (!ada) throw new Error('no ada');
+      return { adaId: ada.id, beaId: bea.userId };
+    }
+
+    it('two operators disable the two administrators at once, one in each process: one is refused', async () => {
+      await twoAdmins();
+      const second = other as AppContext;
+      const hook = bothChecked([s.ctx.db, second.db]);
+      let settled: PromiseSettledResult<unknown>[];
+      try {
+        settled = await Promise.allSettled([
+          disableAccount(s.ctx, 'ada'),
+          disableAccount(second, 'bea'),
+        ]);
+      } finally {
+        hook.release();
+      }
+      expect(hook.arrivals()).toBeGreaterThanOrEqual(1); // the window opened: the winner reached its write
+      expect(settled.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect(settled.find((r) => r.status === 'rejected')).toMatchObject({
+        reason: { code: 'LAST_ADMIN' },
+      });
+      expect(await activeAdmins()).toHaveLength(1);
+    });
+
+    it('an administrator disables the other through the people route while the operator disables them: only one goes through', async () => {
+      const { beaId } = await twoAdmins();
+      const second = other as AppContext;
+      const hook = bothChecked([s.ctx.db, second.db]);
+      let settled: PromiseSettledResult<unknown>[];
+      try {
+        settled = await Promise.allSettled([
+          s.client.patch(`/api/people/${beaId}`, { status: 'disabled' }), // Ada disables Bea
+          disableAccount(second, 'ada'), // the operator disables Ada
+        ]);
+      } finally {
+        hook.release();
+      }
+      expect(hook.arrivals()).toBeGreaterThanOrEqual(1);
+      const [route, operator] = settled;
+      const routed = route?.status === 'fulfilled' && (route.value as Response).status === 200;
+      expect([routed, operator?.status === 'fulfilled'].filter(Boolean)).toHaveLength(1);
+      expect(await activeAdmins()).toHaveLength(1);
+    });
+
+    it('two processes remove the two administrators at once: one is refused', async () => {
+      const { adaId, beaId } = await twoAdmins();
+      const second = other as AppContext;
+      const hook = bothChecked([s.ctx.db, second.db]);
+      let settled: PromiseSettledResult<unknown>[];
+      try {
+        settled = await Promise.allSettled([
+          purgeAccount(s.ctx, adaId),
+          purgeAccount(second, beaId),
+        ]);
+      } finally {
+        hook.release();
+      }
+      expect(hook.arrivals()).toBeGreaterThanOrEqual(1);
+      expect(settled.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+      expect(settled.find((r) => r.status === 'rejected')).toMatchObject({
+        reason: { code: 'LAST_ADMIN' },
+      });
+      expect(await activeAdmins()).toHaveLength(1);
+    });
+  },
+);

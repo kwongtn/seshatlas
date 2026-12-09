@@ -117,8 +117,15 @@ export async function resolveAccount(app: AppContext, username?: string): Promis
 }
 
 /**
+ * The options of every transaction that applies the last-administrator rule (`assertNotLastAdmin`). On PostgreSQL the gate
+ * of one process does not order two processes (the server and `seshatctl`): each could count the other administrator and
+ * both take theirs away. The lock `admins` makes the second wait for the first one's commit and count again (ADR-0149).
+ */
+export const ADMINS_LOCKED = { lock: 'admins' } as const;
+
+/**
  * The last active admin cannot be demoted, disabled or deleted. MU.2 calls this before it changes a role or a status;
- * nothing else may leave an instance with nobody to run it.
+ * nothing else may leave an instance with nobody to run it. Call it inside a transaction opened with `ADMINS_LOCKED`.
  */
 export async function assertNotLastAdmin(db: Exec, userId: string): Promise<void> {
   const me = await db.row(

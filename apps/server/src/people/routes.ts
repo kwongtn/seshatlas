@@ -3,7 +3,7 @@
 // route here reads another account's content, and none may: the cross-user matrix proves it.
 import { AppError, foldUsername, INVITE_TTL_MS, newId, toOffsetTimestamp } from '@seshatlas/core';
 import { desc, eq } from 'drizzle-orm';
-import { assertNotLastAdmin } from '../auth/accounts.js';
+import { ADMINS_LOCKED, assertNotLastAdmin } from '../auth/accounts.js';
 import {
   acceptInvite,
   assertInviteSlot,
@@ -168,7 +168,7 @@ export const peopleHandlers = {
           await act('account.disabled', { sessions: gone.sessions, tokens: gone.tokens });
         } else await act('account.enabled');
       }
-    });
+    }, ADMINS_LOCKED);
     return await personView(app, (await accountById(app.db, params.id)) ?? before, adminId);
   },
 
