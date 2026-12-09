@@ -1,7 +1,7 @@
 # ADR-0145: The portable dump, the copy engine and the verify of `seshatctl db` (dbtool)
 
 Status: accepted, 2026-12-09 (M11.3, decision 31); built and proved on SQLite at both ends (stages 1 to 3: 49 focused
-tests) and, since 2026-12-10 (Tier 3), against PostgreSQL 19 (stage 4: 31 more tests, every table checksum equal on the
+tests) and, since 2026-12-10 (Tier 3), against PostgreSQL 19 (stage 4 and the review fixes: 36 more tests, every table checksum equal on the
 SQLite to PostgreSQL to SQLite round trip), see "Open points" and `docs/handoffs/m11-dbtool.md`. Plan: `docs/ideas/m11-postgres.md` 3.2 and 3.3 (the pathway), stale on
 PostgreSQL versions, `json` columns and integer types; decisions in force: `docs/handoffs/m11-status.md`. The code is
 `apps/server/src/dbtool/`. The CLI (`seshatctl db export|import|migrate|verify`) is a later step and only calls this library.
@@ -49,7 +49,8 @@ target holds the same data by reading it again.
    NaN or an infinity, NULL in a NOT NULL column, a SQLite boolean other than 0 or 1. `-0` and `0` are one value: the
    canonical line writes both as `0` and PostgreSQL's driver sends `-0` as `"0"`.
 9. **The dump, format version 1**: a folder (mode 0700) with one file per table, `<table>.ndjson` (0600, created
-   exclusively), and `manifest.json` (0600), written last, so a folder without it is an unfinished dump. Each line of a
+   exclusively), and `manifest.json` (0600), written last, and only after each table's rows equal the database's own count (decision 14), so a
+   folder without it is an unfinished dump. Each line of a
    table file is the **canonical line** of a row: the compact JSON array of its values in schema column order. The
    manifest (snake_case, as the wire names): `format: "seshatlas-dump"`, `format_version: 1`, `tool_version`,
    `source_backend`, `schema_hash`, `tables` in load order (`name`, `file`, `columns`, `key`, `rows`, `sha256` of the file,
@@ -93,10 +94,14 @@ target holds the same data by reading it again.
    record).
 14. **Verify**: for every copied table the row count and the checksum read from the source and again **from the target**,
    never from memory, and each database's own `SELECT count(*)` of the table (the target always, the source when it is a
-   database; a dump source is not counted, and the manifest `importDump` compares guards the files between export and import,
-   not a reader defect at export: see "Not caught"): a reader defect that drops rows the same way for the copy and for both
-   reads would give equal digests, so the table fails when a count differs from what its read returned (review
-   R-dbtool S1). An empty list of tables is refused, not ok. The target's schema lines; its own checks (`integrityCheck`: SQLite integrity and foreign keys);
+   database; a dump source is not counted: the manifest `importDump` compares guards the files between export and import, and
+   `exportDump` counts for itself, below): a reader defect that drops rows the same way for the copy and for both reads would
+   give equal digests, so the table fails when a count differs from what its read returned (review R-dbtool S1).
+   **An export counts too**: once a table's reader is done, `exportDump` asks the database for `SELECT count(*)` of it and refuses
+   with `DUMP`, naming the table and the two numbers and no value, when it differs from the rows written, before any manifest
+   exists. Without it a reader that drops rows gives a short dump that agrees with its own manifest and imports green (the
+   `--via` path); a table that gains or loses rows while it is exported fails the same way, a value that changes does not show.
+   An empty list of tables is refused, not ok. The target's schema lines; its own checks (`integrityCheck`: SQLite integrity and foreign keys);
    every identity sequence at or above its column's largest value (PostgreSQL: the sequence read as itself, `last_value` and
    `is_called`, which needs SELECT on it; a role without it fails as "cannot read the sequence (SQLSTATE 42501)", and
    `setval(seq, max + 1, false)` is fine); and the caller's `sampleCheck(source, target)` hook, where
@@ -130,15 +135,15 @@ target holds the same data by reading it again.
 
 ## Open points
 - Stage 4 is done (2026-12-09, T3-L4): the engine, the catalog queries, `setval`, the sequence reads and the bigint fallback ran against
-  PostgreSQL 19. 35 tests (`pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts`, skipped without `SESHATLAS_TEST_DATABASE_URL`): SQLite,
+  PostgreSQL 19. 36 tests (`pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts`, skipped without `SESHATLAS_TEST_DATABASE_URL`): SQLite,
   PostgreSQL, SQLite and PostgreSQL, SQLite, PostgreSQL with every table checksum equal, planted corruption caught, resume and restart after a kill;
   evidence, timings and mutations in `docs/handoffs/m11-dbtool.md`. The server changed two decisions: the live catalog (decision 11) reads primary keys
   from `pg_catalog`, because `information_schema` hides a table's constraints from a role that may only SELECT and the source was refused as another
   schema; and decision 7 gains a condition, the database must be UTF8, because a SQL_ASCII database with the builtin `C` locale passed the locale check.
 - The independent review (R-dbtool, 2026-12-10) found one blocker and two should-fix items, all fixed with tests that were red first: the restart of a
-  finished copy (decision 12), verify's independent count (decision 14), the sequence read (decision 14), the manifest's file names and the line cap
-  (decision 9), and the refusal of a bad `batch` or no tables (decisions 12 and 14). What it left open follows.
-- The 35 PostgreSQL tests are skipped without a server and no job of the gate (`corepack pnpm check`, CI) sets `SESHATLAS_TEST_DATABASE_URL`: every
+  finished copy (decision 12), verify's independent count and then the export's (decision 14), the sequence read (decision 14), the manifest's file
+  names and the line cap (decision 9), and the refusal of a bad `batch` or no tables (decisions 12 and 14). What it left open follows.
+- The 36 PostgreSQL tests are skipped without a server and no job of the gate (`corepack pnpm check`, CI) sets `SESHATLAS_TEST_DATABASE_URL`: every
   PostgreSQL-specific path can regress behind a green check. A CI job with a `postgres:19` service running `src/dbtool`, or a switch that makes the skip a
   failure where the URL is expected, is the owner's to add.
 - Not caught, by design or for want of a check (each is a limit to know, not a defect in a path that runs):
@@ -157,21 +162,16 @@ target holds the same data by reading it again.
     `fitness` cannot predict it (compression decides), the copy stops at the load naming the table, with no value, and a restart finishes once the
     source is shorter. The app cannot write one (a tag stops at 64 characters), a hand-edited database could. A warning, not a refusal, on a value over
     2704 bytes in a primary key or unique index would be the only possible check.
-  - **A reader defect at export is not caught by the `--via` path.** `exportDump` writes each table's `rows` and `checksum` from the reader it just ran and
-    counts nothing itself, so a reader that drops rows (the review's mutation M1) gives a short dump that agrees with its own manifest, and `importDump` verifies it
-    green (the target is counted, against the same short dump). `copy` and `verify` are covered by decision 14. A `SELECT count(*)` per table in `exportDump`, compared
-    with the digest's rows before the file is closed, would close it (a live source would then fail the export loudly instead of dumping a table that changed
-    under it); not built, because the review asked for the count in verify only. Until then a caller that has the source database at hand runs `verify` against it
-    after the import.
   - **A live source** is read with one statement per batch and no snapshot: a row that changes during the copy shows up as a verify mismatch (verify
     reads the source again), a child whose parent arrived late as a foreign-key `LOAD` error or in `foreign_key_check`; writes after the verify are lost
-    unless the server is stopped first, which is the CLI's step.
+    unless the server is stopped first, which is the CLI's step. An export refuses a table whose row count changed while it was read (decision 14), but a
+    value that changes goes into the dump unnoticed: there is no source to read again at import.
   - **A read-only SQLite source** is not read-only before the library sees it: the library never writes to a source (the `Reader` type and the `readOnly()`
     proxy of the tests), but `openSqliteDb` runs the migrations, the FTS5 secure-delete insert and the `journal_mode` pragma on open, so an older source
     file (the person's only copy) is changed in place before the first row is read. `SqliteOptions.readonly` (open with `{ readonly: true }`, skip
     migrate, the secure-delete insert and the pragma; how a read-only connection behaves on a WAL file without a writable `-shm` is not verified) must
     exist before the CLI ships `migrate --from <sqlite>`; until then the CLI backs the file up first.
-- Still unverified: a database beyond 92,061 rows, memory use as a bound, the `age` wrapping of a dump. The Status line above counts 31 PostgreSQL tests; there are 35 since the review fixes (the Status line is not this section's to edit).
+- Still unverified: a database beyond 92,061 rows, memory use as a bound, the `age` wrapping of a dump.
 
 ## Consequences
 - A schema change that adds a table fails the copied-table list test until the table is placed (copied, `DERIVED`, or
