@@ -112,9 +112,16 @@ target holds the same data by reading it again.
   rowid of readings and entities (grep of `apps/server/src`, 2026-12-09), deleted with the record.
 
 ## Open points
-- Stage 4: the PostgreSQL-gated round trip (SQLite, PostgreSQL, SQLite; and PostgreSQL, SQLite, PostgreSQL with data written
-  by PostgreSQL's own builders) is not written yet. The engine, the catalog queries, `setval`, `pg_sequence_last_value`
-  and the bigint fallback have run against stub readers only, never against a server.
+- Stage 4 is done (2026-12-09, T3-L4): the engine, the catalog queries, `setval`, `pg_sequence_last_value` and the bigint fallback ran against
+  PostgreSQL 19. 31 tests (`pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts`, skipped without `SESHATLAS_TEST_DATABASE_URL`): SQLite,
+  PostgreSQL, SQLite and PostgreSQL, SQLite, PostgreSQL with every table checksum equal, planted corruption caught, resume and restart after a kill;
+  evidence, timings and mutations in `docs/handoffs/m11-dbtool.md`. The server changed two decisions: the live catalog (decision 11) reads primary keys
+  from `pg_catalog`, because `information_schema` hides a table's constraints from a role that may only SELECT and the source was refused as another
+  schema; and decision 7 gains a condition, the database must be UTF8, because a SQL_ASCII database with the builtin `C` locale passed the locale check.
+- A text over about 2.7 KB that does not compress cannot be in a PostgreSQL btree entry (SQLSTATE 54000), and SQLite indexes any size: `fitness` does not
+  look ahead for it, the copy stops at the load and names the table only. The app cannot write one (a tag stops at 64 characters), a hand-edited database could.
+- Still unverified: a database beyond 92,061 rows, memory use as a bound, a live changing source, the `age` wrapping of a dump, and
+  `pg_sequence_last_value` for a role without USAGE or SELECT on the sequence (it returns NULL, which reads as 0). The Status line above predates stage 4.
 - The PostgreSQL facade's `integrityCheck` is `[]` by design (the server enforces its constraints); verify therefore has
   no foreign-key check of its own on a PostgreSQL target.
 - A read-only SQLite opener: `openSqliteDb` migrates and writes the FTS5 secure-delete command on open. Proposed to the
