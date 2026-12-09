@@ -16,7 +16,7 @@ import { type Config, loadConfig } from '../config.js';
 import { type AppContext, createContext } from '../context.js';
 import { backend } from '../db/backend.js';
 import { sessions, settings, users } from '../db/schema.js';
-import { createLogger, type Logger } from '../log.js';
+import { createLogger, errSerializer, type Logger } from '../log.js';
 import { installBuiltins } from '../packs/builtin.js';
 import { defaultSettings } from '../settings/store.js';
 import { serverNow } from '../time.js';
@@ -53,7 +53,9 @@ export class TestClient {
       headers.set('content-type', 'application/json');
       body = JSON.stringify(sent.json);
     } else if (sent.form) body = sent.form;
+    logged.length = 0;
     const res = await this.app.request(path, { method, headers, ...(body ? { body } : {}) });
+    if (res.status >= 500 && logged.length) causes.set(res, logged.join('; '));
     for (const line of res.headers.getSetCookie()) {
       const [pair = '', ...attrs] = line.split(';');
       const eq = pair.indexOf('=');
@@ -93,7 +95,9 @@ export class TestClient {
     const r = await res;
     const text = await r.text();
     if (!r.ok || (status !== undefined && r.status !== status))
-      throw new Error(`HTTP ${r.status}: ${text}`);
+      throw new Error(
+        `HTTP ${r.status}: ${text}${causes.has(r) ? ` [server log: ${causes.get(r)}]` : ''}`,
+      );
     return JSON.parse(text) as T;
   }
 
@@ -153,7 +157,48 @@ export interface AddUserOptions {
   tz?: string;
 }
 
-/** Silent, unless SESHATLAS_TEST_LOG_LEVEL=error (or another level) asks to see the error behind a 500 INTERNAL; each line then names its test. */
+/** What the servers logged as errors since a TestClient last sent a request, and what was logged behind each 5xx answer. */
+const logged: string[] = [];
+const causes = new WeakMap<Response, string>();
+const tapped = new WeakSet<object>();
+
+/** Where an error was thrown: the first server frame that is not the database layer. */
+const SERVER_FRAME = /\/apps\/server\/src\/(?!db\/(?:facade|mutex|pg|exec)\.ts)([^:)]+:\d+)/;
+
+/**
+ * Keeps the errors a server logs, for `TestClient.ok`: a 500 INTERNAL says nothing, the SQLSTATE, the message and the line
+ * of the server code say what failed. The error goes through the server's own serializer (log.ts), which leaves out every
+ * value, so only identifiers reach a test report. Works for a logger a test passes in as well.
+ */
+function tapErrors(log: Logger): void {
+  if (tapped.has(log)) return;
+  tapped.add(log);
+  const error = log.error.bind(log) as (...args: unknown[]) => void;
+  log.error = ((first?: unknown, ...rest: unknown[]) => {
+    const { err, path } = (typeof first === 'object' && first ? first : {}) as {
+      err?: unknown;
+      path?: string;
+    };
+    const e = errSerializer(err) as { code?: string; message?: string; stack?: string } | undefined;
+    const message = e?.message ?? [first, ...rest].find((x) => typeof x === 'string');
+    const frame = SERVER_FRAME.exec(e?.stack ?? '')?.[1];
+    logged.push(
+      [
+        e?.code,
+        String(message ?? '')
+          .split('\n')[0]
+          ?.slice(0, 160),
+        frame && `at ${frame}`,
+        path && `on ${path}`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
+    error(first, ...rest);
+  }) as Logger['error'];
+}
+
+/** Silent, unless SESHATLAS_TEST_LOG_LEVEL=error (or another level) asks to see the lines; each then names its test. */
 function testLogger(): Logger {
   const level = process.env.SESHATLAS_TEST_LOG_LEVEL;
   if (!level) return createLogger('silent');
@@ -203,6 +248,7 @@ export async function testServer(
       log: o.log ?? testLogger(),
       ...(scratch ? { db: scratch.db } : {}),
     });
+    tapErrors(built.log);
     await installBuiltins(built);
     await bootAccounts(built);
     await prepareSetup(built);
