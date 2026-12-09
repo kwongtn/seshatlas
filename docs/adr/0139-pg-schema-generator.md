@@ -1,13 +1,15 @@
-# ADR-0139: The PostgreSQL schema is generated from schema.ts; one baseline migration; the checks that keep them in step
+# ADR-0139: The PostgreSQL schema is generated from schema.sqlite.ts; one baseline migration; the checks that keep them in step
 
-Status: accepted, 2026-12-09 (M11.1, AGENT-RULES decision 31). The mapping rules were decided by the orchestrator after an
+Status: accepted, 2026-12-09 (M11.1, AGENT-RULES decision 31). Updated the same day by [ADR-0146](0146-backend-switch.md): the
+SQLite schema is now `schema.sqlite.ts` (this text says so throughout), and `schema.ts` is a generated switch that the same
+generator writes. The mapping rules were decided by the orchestrator after an
 advisor review (`docs/handoffs/m11-status.md`, decisions 6 and 7). Plan: `docs/ideas/m11-postgres.md` 4.1 and 5.1; the
 pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/handoffs/m11-pg-schema.md`.
 
 ## Decisions
-1. **`apps/server/src/db/schema.ts` stays the source of truth.** `scripts/gen-pg-schema.mjs` writes
-   `apps/server/src/db/schema.pg.ts` from it (generated, never edited; Biome skips it). The generator takes the input and output
-   paths as arguments (`--in`, `--out`), so the later rename of `schema.ts` to `schema.sqlite.ts` changes one default.
+1. **`apps/server/src/db/schema.sqlite.ts` is the source of truth** (renamed from `schema.ts`). `scripts/gen-pg-schema.mjs` writes
+   `apps/server/src/db/schema.pg.ts` from it (generated, never edited; Biome skips it) and, since ADR-0146, the backend switch
+   `apps/server/src/db/schema.ts`. The input and output paths are arguments (`--in`, `--out`, `--switch`, all three or none).
 2. **How it generates.** The TypeScript compiler parses the source (an AST, not regex). Every construct is checked against a
    small vocabulary and the output is the source text with exact edits on the dialect words only. Comments, constants
    (`ROLES`, `INSTANCE_ID`), type imports from `@seshatlas/core` and every `$type<...>` generic pass through verbatim. The output
@@ -49,7 +51,7 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
    (`BASELINE = { sqlite: '0017_mm3c_entity_spellings', pg: '0000_baseline' }`).
 6. **One command for a schema change: `corepack pnpm db:generate [--name x] [--custom]`.** Under `apps/server/drizzle/.lock`
    (`mkdir`, waits 30 s and retries while it is held, always `rmdir`, also on failure; `--have-lock` when you already hold it
-   because you edited `schema.ts` under it) it runs the SQLite `drizzle-kit generate`, rewrites `schema.pg.ts`, runs the
+   because you edited `schema.sqlite.ts` under it) it runs the SQLite `drizzle-kit generate`, rewrites `schema.pg.ts`, runs the
    PostgreSQL generate with the same name, formats the meta files with Biome, and runs the check. A SQLite migration that
    PostgreSQL does not see (FTS5 DDL, say) gets an explicit empty twin with a comment to fill in. `--custom` makes both custom.
 7. **`corepack pnpm check` runs `node scripts/db-generate.mjs --check`** right after `schemas:check`. It fails when `schema.pg.ts`
@@ -62,7 +64,7 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
 ## Consequences
 - **Column order differs** between a migrated SQLite database and the PostgreSQL baseline in 8 tables: SQLite's `ALTER TABLE ADD`
   appends, the baseline follows declaration order. `seshatctl db migrate` (M11.3) and anything else that copies rows must go by
-  column name, never by position. The twin keeps declaration order (reordering it would break the parity with `schema.ts`).
+  column name, never by position. The twin keeps declaration order (reordering it would break the parity with `schema.sqlite.ts`).
 - The SQLite FTS5 tables (`readings_fts`, `entities_fts` and their shadow tables) have no twin: PostgreSQL search tables are M11.2
   (ADR-0140) and will arrive as PostgreSQL migrations of their own, paired with SQLite twins or explicit empty ones.
 - A schema change now writes two migrations under the same lock, and a stale twin fails the build. An agent who needs a construct
@@ -70,6 +72,6 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
 - `pg` (8.23.1) and `@types/pg` are dependencies of `@seshatlas/server`, as the plan's question 8 allowed.
 
 ## Not done here
-The rename of `schema.ts` to `schema.sqlite.ts` and the switch module (ADR-0138); a runtime PostgreSQL migrator with an advisory
-lock and `seshatctl db migrate`; copying `drizzle-pg/` into `dist/` (`apps/server/scripts/build.mjs` copies `drizzle/` only) and
-the Docker image; the `server-pg` Vitest project (`schema-pg-catalog.test.ts` is skipped until `SESHATLAS_TEST_DATABASE_URL` is set).
+A runtime PostgreSQL migrator with an advisory lock and `seshatctl db migrate`; the `server-pg` Vitest project
+(`schema-pg-catalog.test.ts` is skipped until `SESHATLAS_TEST_DATABASE_URL` is set). Done since: the rename and the switch module
+(ADR-0146), and copying `drizzle-pg/` into `dist/` (ADR-0143).

@@ -5,11 +5,13 @@ Decision record: [ADR-0139](../adr/0139-pg-schema-generator.md). Index of M11: [
 ## What exists
 | Path | What |
 |---|---|
-| `scripts/gen-pg-schema.mjs` (+ `.test.ts`, 22 tests) | `schema.ts` to `schema.pg.ts` through the TypeScript AST; `--check`, `--in`, `--out` |
+| `scripts/gen-pg-schema.mjs` (+ `.test.ts`, 48 tests) | `schema.sqlite.ts` to `schema.pg.ts` and to the switch `schema.ts` through the TypeScript AST; `--check`; `--in`, `--out`, `--switch` (all or none) |
+| `apps/server/src/db/schema.sqlite.ts` | the hand-written SQLite schema, source of truth (renamed from `schema.ts`, ADR-0146) |
+| `apps/server/src/db/schema.ts`, `backend.ts` (+ `backend.test.ts`, 20 tests) | GENERATED switch (`pick(sqlite.x, pg.x)` per table; constants and types re-exported) and the once-at-load backend decision; Biome skips the switch |
 | `apps/server/src/db/schema.pg.ts` | GENERATED twin (header says so; Biome skips it) |
 | `apps/server/src/db/pg-codecs.ts` | `jsonText<T>()`: JSON as PostgreSQL `text` |
 | `apps/server/drizzle.pg.config.ts`, `apps/server/drizzle-pg/` | the PostgreSQL drizzle-kit config; `0000_baseline.sql` (41 tables) and `meta/` |
-| `scripts/db-generate.mjs` (+ `.test.ts`, 6 tests) | the schema-change procedure in one command; `--check` in `pnpm check` |
+| `scripts/db-generate.mjs` (+ `.test.ts`, 12 tests) | the schema-change procedure in one command; `--check` in `pnpm check` |
 | `apps/server/src/db/schema-pg-parity.test.ts` (43 tests) | proof 1: `getTableConfig` parity per table, and a compile-time row-type parity |
 | `apps/server/scripts/pg-parity.ts`, `apps/server/src/db/schema-pg-catalog.test.ts` | proofs 2 and 3 against a real PostgreSQL 19 (test skipped without `SESHATLAS_TEST_DATABASE_URL`) |
 | root `package.json` | `schemas:pg`, `schemas:pg:check`, `db:generate`; `node scripts/db-generate.mjs --check` in `check` after `schemas:check` |
@@ -41,10 +43,18 @@ Decision record: [ADR-0139](../adr/0139-pg-schema-generator.md). Index of M11: [
    (`bigint`, `boolean DEFAULT false NOT NULL`), released the lock, and the check passed.
 
 ## For the next agent
-- A schema change: `mkdir apps/server/drizzle/.lock`, edit `schema.ts`, `corepack pnpm db:generate --have-lock --name <what>`,
+- A schema change: `mkdir apps/server/drizzle/.lock`, edit `schema.sqlite.ts`, `corepack pnpm db:generate --have-lock --name <what>`,
   read both new SQL files, run the server tests, `rmdir apps/server/drizzle/.lock` (AGENT-RULES, "Working in a shared tree").
 - The proof against PostgreSQL: `SESHATLAS_TEST_DATABASE_URL=postgres://... corepack pnpm exec vitest run --project server
   apps/server/src/db/schema-pg-catalog.test.ts`, or `corepack pnpm --filter @seshatlas/server exec tsx scripts/pg-parity.ts <url>`.
-- Still to do elsewhere: the rename to `schema.sqlite.ts` (pass `--in`), a runtime migrator, `drizzle-pg/` in `dist/` and the
-  image, the `server-pg` Vitest project, and the PostgreSQL search tables (they arrive as paired migrations).
+- Done since: the rename and the switch (ADR-0146; evidence below). Still to do elsewhere: a runtime migrator, the `server-pg` Vitest
+  project (it must clear the database variables for the SQLite project), and the PostgreSQL search tables (paired migrations).
 - drizzle-kit 0.31 quirks met: an absolute `out` gets `./` prefixed, and an error can exit 0 (the check handles both).
+
+## The switch (ADR-0146, 2026-12-09)
+`backend.test.ts` loads the modules afresh under an environment and proves every one of the 41 tables is the SQLite object, or
+the PostgreSQL twin when `SESHATLAS_DATABASE_URL` or `_URL_FILE` is set, with the SQLite static types (compile-time, with a
+`@ts-expect-error` control). The same was run in real processes (tsx and an esbuild bundle) in both modes. `db:generate --check`
+and `schemas:pg:check` fail on a hand-edited switch and on a table added to `schema.sqlite.ts` without regenerating (tests and
+scratch-copy runs). `drizzle-kit generate` for SQLite against the retargeted config prints "No schema changes". `check-user-scope`
+counts 301 statements (123 annotated) before and after.
