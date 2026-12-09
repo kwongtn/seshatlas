@@ -22,7 +22,7 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
   (`changes` unread), tombstone :71, audit :81. The checks ran before the transaction; nothing in it re-read them.
 - Verdict: racy, proved. Two trashes (or restores) in one tick audited twice and the second timestamp won; a purge that had seen the case trashed, running after a restore, deleted the versions of a
   live case and wrote a tombstone for it (a LIVE case, 0 versions, 1 tombstone, restore audit and purge audit both written); a restore after a purge answered 200 and audited a restore of a case that is gone.
-- Tests (`describe('trash, restore and purge of one case (H-H5-03, H-H5-07)')`, 6 tests), red on the unchanged code (5 of 7 tests in the file failed):
+- Tests (`describe('trash, restore and purge of one case (H-H5-03, H-H5-07)')`, 7 tests: the five below, the restore-first sweep and the ownership test), red on the unchanged code (5 of 7 tests in the file failed):
   - `E-2a: two trashes ...`: `"trashes": 2` where 1 was expected (diff of `toMatchObject({ case: 'trashed', trashes: 1, restores: 0 })`);
   - `E-2a: two restores ...`: `"restores": 2` where 1 was expected;
   - `E-1: a purge that saw the case trashed, while a restore commits first, is refused and the saved version stays` (hook `beforeWrite` on the purge transaction): got
@@ -35,6 +35,13 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
   (the idempotent answer). Purge :75-129 is one `db.tx` whose first statements are the old checks in the old order (`caseRow(tx, id)` 404, `deleted_at === null` -> `notDeleted()`, confirm mismatch), then `reqNow`,
   count, `DELETE revisions`, and `DELETE cases ... AND user_id AND deleted_at IS NOT NULL` as a claim: `gone.changes !== 1` throws `notDeleted()` (:101), which rolls the revisions delete back. In one process the claim
   cannot miss (the checks ran in this transaction); it is the guard for a second writer on PostgreSQL (READ COMMITTED: the restore's row lock makes the purge's delete re-evaluate its `WHERE`). `checkpoint` stays after the commit.
+- Ownership (commit bd784e1, added after the advisor's review): `ownCase`, whose lookup is the mutation anchor `case-by-id` (`scripts/mutation-user-scope.mjs`, catches `GET /api/rectify/cases/:id`), no longer stands in front
+  of trash, restore and purge: they scope with their own `user_id` clauses (`case-trash.ts:48` the UPDATE, `:82` the purge check, `:98` the purge claim), which no anchor mutates. The anchored line itself is unchanged and the
+  other routes still use it. Coverage that already existed: `rectify/z1-review.test.ts` (every route that names a case, against another person's LIVE case: 404, row, versions, tombstones and audit unchanged) and
+  `test/cross-user/mu6-attacks.test.ts` (purge of another person's trashed case). The branch they miss is another person's TRASHED case through restore. New test `restore, trash and purge of another person's trashed
+  case answer 404 and change nothing` (the case is handed to a second user row; row, versions, tombstones and audit counts compared before and after). Shown to fail with the code mutated (`mut-b1.log`: without
+  `eq(cases.user_id, userId)` in the UPDATE restore and trash answer `200`; `mut-b2.log`: without `row.user_id !== userId` in the purge the answer is `422 CASE_NOT_DELETED` from the claim, not `404`); both mutations reverted
+  (`git diff` clean).
 - Green: focused runs of the files that touch cases: 4 files, 38 tests (`flow12-green.log`), then 19 files, 177 tests (`flow12-green2.log`).
 
 ## E-6 / H-H5-13: the person of a case on create and patch (commit 15ff3ff)
@@ -52,11 +59,14 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
 - R/W before (`rectify/derive.ts` `settle`): `caseRow(app.db, ...)` :265, the comparison of answers, settings and packs with the case as it was at the start :267-271, `userNow` :282 (a root statement between the
   read and the write: the window), then a root `UPDATE ... SET summary, input_hash WHERE id AND deleted_at IS NULL` :290 that did not depend on what was read.
 - Verdict: racy, proved. An edit that committed after the comparison left a summary and `input_hash` of answers the case no longer held (the stale cache the comment of `settle` promises never to write).
-- Test (`describe('the summary a finished search writes (H-H5-08)')`, 1 test; `userNow` held on its call from `settle`, the edit sent meanwhile), red before:
+- Tests (`describe('the summary a finished search writes (H-H5-08)')`, 2 tests sharing the helper `searchedWhile`; `userNow` held on its call from `settle`, the edit sent meanwhile), red before:
   `expected { input_hash: '5189446373e8...', stage: 'hard', best: [...], ... } to be null` (`after.summary` of the edited case); `after.input_hash` null was the second assertion.
+  The second test is the control (commit bd784e1, the advisor's point): `settle` swallows every error (`SETTLE_FAILED`), so the first test alone would also pass if the write never happened. The control renames the
+  case meanwhile (an edit that leaves the answers alone) and requires the summary (`input_hash` of the search, `stage: 'hard'`). Mutation check: with `throw new Error('mutation')` as the first line of the settle
+  transaction the first test passes and the control fails with `expected null to match object` (`mut-a.log`); reverted (`git diff` clean). `rectify/derive.test.ts:128-133` (a small search writes its summary) is the other positive case.
 - Fix (after, :264-300): `userNow` is read before the transaction; then one `app.db.tx` reads the case (`caseRow(tx, ...)`), compares, builds and validates the summary and writes it. The UPDATE is deliberately not
   conditional on `updated_ms`: the comparison and the write are one transaction, so an edit cannot land between them (and the next edit clears the cache anyway). `audit` and the log line stay before it, as they were.
-- Green: focused run, 4 files, 46 tests (`flow3-green.log`).
+- Green: focused run, 4 files, 46 tests (`flow3-green.log`); the claims file with the control: 13 tests (`extra-green.log`).
 
 ## E-4 / H-H5-06: the mirror render is one read (commit c565402)
 - R/W before (`mirror/export.ts` `renderMirror` at bf1a190 :433): about 45 root statements one after the other, the event loop free between them: journal `renderJournal` :160-330 (4 statements per reading through
@@ -78,6 +88,7 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
   | 300 readings (30 trashed), 20 people, 30 cases with 2 versions | 1229 | 353 | 152 / 160 / 176 ms | 176 ms (5 ms alone) | 553 ms |
   | 1000 readings (100 trashed), same people and cases | 4029 | 1053 | 402 / 417 / 446 ms | 446 ms (5 ms alone) | 1163 ms |
 
+  The seeded diary had no interpretations, predictions, follow-ups, photos or context-snapshot rows (those are one grouped select each, so the statement count and the verdict stand; the CPU part grows with them).
   It is linear (about 0.4 ms per reading on SQLite, 4 statements per reading). Projection for PostgreSQL (not measured: not available here): statements x round trip on top of the CPU part, at 0.1-0.2 ms per
   statement on localhost about 0.3-0.4 s for 300 readings and 0.8-1.2 s for 1000; a remote database (1 ms) would be about 1.3 s for 300. Under the 1 s limit of the brief for "a few hundred readings", so shipped;
   the production watchdog (`txSlowMs`, 500 ms) would probably report a slow transaction for a diary of about 500 readings on PostgreSQL. Everything else waits for the render (as it did in the synchronous days); on SQLite the
@@ -96,6 +107,9 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
 4. After the commit of the render, `writeTree` copies attachment files by path (`mirror/export.ts:648-652`): an attachment purged between the commit and the copy makes that export fail with a file error (as before: the
    window is now the time between the commit and the copy). Not changed; the failure leaves the old mirror in place (`exportNow` swaps only a complete tree).
 
+5. The mutation harness has no anchor for the user clauses of `case-trash.ts` (see Ownership above; `scripts/**` is not mine). A test now catches their removal; an anchor for `eq(cases.user_id, userId)` in
+   `setTrashed` would make the harness check it too.
+
 ## Not checked
 - PostgreSQL itself (not available to me), and any interleaving between two processes.
 - The full suite and `corepack pnpm check` (not allowed); the browser tests (`e2e`); the web pages for the case trash (statuses and bodies of every answer are unchanged).
@@ -112,4 +126,6 @@ that runs inside a transaction inherits that frame (it joins it, or dies with `T
 - 15ff3ff fix(server): a case is written only after its person is checked in the same transaction (H-H5-13)
 - d15b7c1 fix(server): a finished search reads, compares and writes its summary in one transaction (H-H5-08)
 - c565402 fix(server): the mirror render reads one state of the database (H-H5-06)
-- the commit that carries this file
+- bd784e1 test(server): the summary settle has a positive control, and a stranger cannot restore, trash or purge a trashed case
+- 21df820 docs: T2-E notes (first version of this file)
+- the commit after bd784e1 that carries the corrections of this file (the control, the ownership test, the caveats)
