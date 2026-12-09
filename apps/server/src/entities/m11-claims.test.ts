@@ -243,6 +243,55 @@ describe('entity purge (H-H4a-01, H-H5-09)', () => {
     expect(kept?.entity_id).toBeNull();
     expect(kept?.notes).not.toContain('Hook Hana');
   });
+
+  it('an edit of a linked case that lands after the purge was read is kept (scrubbed), not overwritten from the old read', async () => {
+    const e = await person('Edit Eda');
+    const owner = (await entityOf(e.id))?.user_id ?? '';
+    const id = newId();
+    const stamp = '2026-10-31T18:00:00+08:00';
+    await db().exec(
+      db()
+        .insert(rectificationCases)
+        .values({
+          id,
+          user_id: owner,
+          entity_id: e.id,
+          title: 'A case',
+          answers: {},
+          settings: CaseSettings.parse({}),
+          engine_version: RECTIFY_ENGINE_VERSION,
+          packs: { rectification: null },
+          selection: null,
+          notes: 'First note about Edit Eda.',
+          status: 'open',
+          summary: null,
+          input_hash: null,
+          revision: 0,
+          created_at: stamp,
+          updated_at: stamp,
+          updated_ms: 1,
+          deleted_at: null,
+        }),
+    );
+    await trash(e.id);
+    const res = await before(
+      async () => {
+        await db().exec(
+          db()
+            .update(rectificationCases)
+            .set({ notes: 'Second note, written later, about Edit Eda.' })
+            .where(eq(rectificationCases.id, id)),
+        );
+      },
+      () => purge(e.id, ALL),
+    );
+    expect(await answer(res)).toBe('200');
+    const kept = await db().row(
+      db().select().from(rectificationCases).where(eq(rectificationCases.id, id)),
+    );
+    expect(kept?.notes).toContain('Second note, written later');
+    expect(kept?.notes).not.toContain('Edit Eda');
+  });
 });
 
 describe('patchEntity decides from the row inside its transaction (H-H4a-02)', () => {
@@ -425,5 +474,49 @@ describe('links and consent (H-H4a-11, H-H4a-13)', () => {
     const { consent } = await c.ok<EntityDetail>(c.get(`/api/entities/${e.id}`));
     expect(consent.history).toHaveLength(2);
     expect(consent.status).toBe(consent.history[0]?.llm_export ? 'granted' : 'refused');
+  });
+});
+
+describe('trash and restore of an entity (H-H4a-14)', () => {
+  it('a trash that meets a purge of the same person answers 404, not 200 for a person who is gone', async () => {
+    const e = await person('Trash Tab');
+    await trash(e.id);
+    const res = await before(
+      async () => {
+        await c.ok(purge(e.id));
+      },
+      () => c.delete(`/api/entities/${e.id}`),
+    );
+    expect(await answer(res)).toBe('404 NOT_FOUND');
+    expect(await entityOf(e.id)).toBeUndefined();
+  });
+});
+
+// Found sound by the reviewer (allocatePseudonym runs inside the creating transaction); kept as a regression, it is cheap.
+describe('pseudonyms of entities created together', () => {
+  it('30 creates in one tick get 30 distinct generated pseudonyms', async () => {
+    const all = await Promise.all(
+      Array.from({ length: 30 }, (_, i) =>
+        c.post('/api/entities', { type: 'person', name: `Racer ${i}` }),
+      ),
+    );
+    expect(all.map((r) => r.status)).toEqual(Array.from({ length: 30 }, () => 201));
+    const made = (await Promise.all(all.map((r) => r.json()))) as EntityView[];
+    expect(new Set(made.map((m) => m.pseudonym)).size).toBe(30);
+  });
+
+  it('10 creates that choose one pseudonym in one tick: exactly one wins, the others are refused', async () => {
+    const all = await Promise.all(
+      Array.from({ length: 10 }, (_, i) =>
+        c.post('/api/entities', {
+          type: 'person',
+          name: `Chooser ${i}`,
+          pseudonym: 'Shared Alias',
+        }),
+      ),
+    );
+    const answers = await Promise.all(all.map(answer));
+    expect(answers.filter((a) => a === '201')).toHaveLength(1);
+    expect(new Set(answers.filter((a) => a !== '201'))).toEqual(new Set(['409 PSEUDONYM_TAKEN']));
   });
 });

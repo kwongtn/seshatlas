@@ -44,7 +44,7 @@ type CreateBody = z.output<typeof CreateEntity>;
 type PatchBody = z.output<typeof PatchEntity>;
 
 export async function entityRow(db: Exec, id: string): Promise<EntityRow | undefined> {
-  // scope: by-id helper; every caller compares row.user_id (ownEntity, visibleEntity, personOf)
+  // scope: by-id helper; every caller compares row.user_id (ownEntity, visibleEntity, personOf) or took the id from a row that was compared (patchEntity)
   return await db.row(db.select().from(entities).where(eq(entities.id, id)));
 }
 

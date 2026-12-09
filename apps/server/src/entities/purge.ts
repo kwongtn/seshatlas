@@ -7,8 +7,9 @@
 // from the id and a per-install secret, or "anonymous"), in the reading, in every revision snapshot, and
 // drops the id from export records. Optionally it also rewrites `@Name` (and plain name) text. That
 // rewrites history, an explicit and irreversible exception to P3 the person confirms by typing; the plan
-// is computed first, so the preview route shows exactly the counts the purge then produces, and every
-// write runs in one transaction (a failure leaves nothing half-purged).
+// is computed first, so the preview route shows exactly the counts the purge then produces, and the checks,
+// the plan and every write run in one transaction (nothing can change between them; a failure leaves
+// nothing half-purged). Only the stored files and the checkpoint come after the commit.
 //
 // A client (M9, D10): every report of the client goes (a frozen report holds the name, whatever the scrub
 // says), and the text of its sessions (`session.client_visible_summary`, `session.booking_ref`) is rewritten
