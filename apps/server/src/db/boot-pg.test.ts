@@ -403,6 +403,25 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     expect(readMarker(dir)).toBe('postgres');
   });
 
+  it('guard (e): starts on a database a newer build migrated, and runs nothing', async () => {
+    const d = await migrated();
+    // a journal row later than every migration this build has: what a newer build leaves behind
+    await ask(
+      d.database,
+      `INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+         SELECT 'newer-build', max(created_at) + 86400000 FROM drizzle.__drizzle_migrations`,
+    );
+    const rows = async () =>
+      (await ask(d.database, 'SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations'))[0]?.n;
+    const before = await rows();
+    const { log, lines } = capture();
+    const db = await openPostgres(d, paths(), log, { server: true });
+    await db.ping();
+    await db.close();
+    expect(lines.some((l) => l.applied !== undefined)).toBe(false);
+    expect(await rows()).toBe(before);
+  });
+
   it('refuses a second server on the same database, lets seshatctl in, and frees the lock at close', async () => {
     const d = await migrated();
     const { log } = capture();
