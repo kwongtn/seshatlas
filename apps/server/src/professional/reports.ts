@@ -50,109 +50,116 @@ export const reportHandlers = {
   'POST /api/readings/:id/reports': async ({ params, body }, req) => {
     const { app } = req;
     const userId = uid(req);
-    const row = await ownReading(req, params.id, true);
-    if (row.kind !== 'session') throw new AppError('REPORT_NOT_SESSION');
-    const reading = await loadReading(app.db, row.id);
-    const session = reading?.session;
-    if (!reading || !session) throw new AppError('REPORT_NOT_SESSION');
+    // One transaction from the first read to the insert (H-H3-10): a purge only rewrites text, so a report built from rows read
+    // before the purge and inserted after it keeps the purged name, or is an orphan of a purged client. The body awaits statements
+    // and pure work only; `ownReading`, `readingDetail`, `settingsDoc` and `reqNow` read through the root handle and join it.
+    return await app.db.tx(async (tx) => {
+      const row = await ownReading(req, params.id, true);
+      if (row.kind !== 'session') throw new AppError('REPORT_NOT_SESSION');
+      const reading = await loadReading(tx, row.id);
+      const session = reading?.session;
+      if (!reading || !session) throw new AppError('REPORT_NOT_SESSION');
 
-    // The client's name goes in the report as it is: the report is for them (not redacted).
-    const q = reading.querent;
-    const client =
-      q.type === 'entity'
-        ? await app.db.row(
-            app.db
-              .select({ id: entities.id, name: entities.name })
-              .from(entities)
-              .where(
-                and(
-                  eq(entities.id, q.id),
-                  eq(entities.user_id, userId),
-                  eq(entities.is_client, true),
-                  isNull(entities.deleted_at),
+      // The client's name goes in the report as it is: the report is for them (not redacted).
+      const q = reading.querent;
+      const client =
+        q.type === 'entity'
+          ? await tx.row(
+              tx
+                .select({ id: entities.id, name: entities.name })
+                .from(entities)
+                .where(
+                  and(
+                    eq(entities.id, q.id),
+                    eq(entities.user_id, userId),
+                    eq(entities.is_client, true),
+                    isNull(entities.deleted_at),
+                  ),
                 ),
-              ),
-          )
-        : undefined;
-    if (!client)
-      throw new AppError('SESSION_CLIENT_REQUIRED', {
-        detail: 'The client of this session is missing, in the trash or not marked as a client',
-      });
+            )
+          : undefined;
+      if (!client)
+        throw new AppError('SESSION_CLIENT_REQUIRED', {
+          detail: 'The client of this session is missing, in the trash or not marked as a client',
+        });
 
-    const detail = await readingDetail(app, reading, await localeChain(app, userId), userId);
-    // P10: `detail.interpretations` holds accepted, non-deleted interpretations of this reading and nothing else.
-    const accepted = new Map(detail.interpretations.map((i) => [i.id, i]));
-    const notAccepted = body.interpretation_ids.flatMap((id, i) => (accepted.has(id) ? [] : [i]));
-    if (notAccepted.length)
-      throw new AppError('INTERPRETATION_NOT_ACCEPTED', {
-        errors: notAccepted.map((i) => ({
-          code: 'INTERPRETATION_NOT_ACCEPTED',
-          detail: 'Not an accepted interpretation of this reading',
-          pointer: `/body/interpretation_ids/${i}`,
+      const detail = await readingDetail(app, reading, await localeChain(app, userId), userId);
+      // P10: `detail.interpretations` holds accepted, non-deleted interpretations of this reading and nothing else.
+      const accepted = new Map(detail.interpretations.map((i) => [i.id, i]));
+      const notAccepted = body.interpretation_ids.flatMap((id, i) => (accepted.has(id) ? [] : [i]));
+      if (notAccepted.length)
+        throw new AppError('INTERPRETATION_NOT_ACCEPTED', {
+          errors: notAccepted.map((i) => ({
+            code: 'INTERPRETATION_NOT_ACCEPTED',
+            detail: 'Not an accepted interpretation of this reading',
+            pointer: `/body/interpretation_ids/${i}`,
+          })),
+        });
+      const picked = [...new Set(body.interpretation_ids)].flatMap((id) => accepted.get(id) ?? []);
+      if (!session.client_visible_summary && !picked.length)
+        throw new AppError('REPORT_NOTHING_SELECTED');
+
+      const professional = (await settingsDoc(app, userId)).professional;
+      const known = new Map((professional?.disclaimers ?? []).map((d) => [d.id, d]));
+      const unknown = body.disclaimer_ids.findIndex((id) => !known.has(id));
+      if (unknown >= 0)
+        throw invalid(
+          'DISCLAIMER_UNKNOWN',
+          'No such disclaimer in the settings',
+          `/body/disclaimer_ids/${unknown}`,
+        );
+
+      const positions = detail.placements.map((p) => {
+        const deck = app.packs.resolve('deck', p.deck_ref);
+        return {
+          key: p.position_key ?? p.role,
+          label: p.position?.label ?? null,
+          card_key: parseCardRef(p.card_ref).card_key,
+          orientation: p.orientation_key,
+          // Named in the interface or card language, then the deck's own (AGENT-RULES decision 4).
+          card_name: p.card?.name ?? p.card_ref,
+          image_ref: deck && imagesInReport(deck) ? (p.card?.image_url ?? null) : null,
+        };
+      });
+      const now = await reqNow(req);
+      const content = ReportContent.parse({
+        title: `${client.name} · ${reading.occurred_at.slice(0, 10)}`,
+        created_at: now,
+        practitioner_name: professional?.practitioner_name ?? null,
+        client: { name: client.name },
+        session: {
+          occurred_at: reading.occurred_at,
+          tz: reading.tz,
+          duration_min: session.duration_min,
+          mode: session.mode,
+          // No fee in the session, or not asked for: no `fee` key.
+          ...(body.include_fee && session.fee !== null
+            ? { fee: { amount: session.fee, currency: session.currency } }
+            : {}),
+        },
+        // Null only for a session with no spread and no cards. Cards without a spread: `id` and `name` are ''.
+        spread:
+          detail.spread || positions.length
+            ? {
+                id: reading.spread_ref?.slice(0, reading.spread_ref.lastIndexOf('@')) ?? '',
+                name: detail.spread?.name ?? '',
+                positions,
+              }
+            : null,
+        summary: session.client_visible_summary,
+        interpretations: picked.map((i) => ({
+          id: i.id,
+          body: i.body_markdown,
+          position_key: null,
         })),
-      });
-    const picked = [...new Set(body.interpretation_ids)].flatMap((id) => accepted.get(id) ?? []);
-    if (!session.client_visible_summary && !picked.length)
-      throw new AppError('REPORT_NOTHING_SELECTED');
-
-    const professional = (await settingsDoc(app, userId)).professional;
-    const known = new Map((professional?.disclaimers ?? []).map((d) => [d.id, d]));
-    const unknown = body.disclaimer_ids.findIndex((id) => !known.has(id));
-    if (unknown >= 0)
-      throw invalid(
-        'DISCLAIMER_UNKNOWN',
-        'No such disclaimer in the settings',
-        `/body/disclaimer_ids/${unknown}`,
-      );
-
-    const positions = detail.placements.map((p) => {
-      const deck = app.packs.resolve('deck', p.deck_ref);
-      return {
-        key: p.position_key ?? p.role,
-        label: p.position?.label ?? null,
-        card_key: parseCardRef(p.card_ref).card_key,
-        orientation: p.orientation_key,
-        // Named in the interface or card language, then the deck's own (AGENT-RULES decision 4).
-        card_name: p.card?.name ?? p.card_ref,
-        image_ref: deck && imagesInReport(deck) ? (p.card?.image_url ?? null) : null,
-      };
-    });
-    const now = await reqNow(req);
-    const content = ReportContent.parse({
-      title: `${client.name} · ${reading.occurred_at.slice(0, 10)}`,
-      created_at: now,
-      practitioner_name: professional?.practitioner_name ?? null,
-      client: { name: client.name },
-      session: {
-        occurred_at: reading.occurred_at,
-        tz: reading.tz,
-        duration_min: session.duration_min,
-        mode: session.mode,
-        // No fee in the session, or not asked for: no `fee` key.
-        ...(body.include_fee && session.fee !== null
-          ? { fee: { amount: session.fee, currency: session.currency } }
+        ...(body.include_followups
+          ? { followups: detail.followups.flatMap((f) => (f.text ? [{ text: f.text }] : [])) }
           : {}),
-      },
-      // Null only for a session with no spread and no cards. Cards without a spread: `id` and `name` are ''.
-      spread:
-        detail.spread || positions.length
-          ? {
-              id: reading.spread_ref?.slice(0, reading.spread_ref.lastIndexOf('@')) ?? '',
-              name: detail.spread?.name ?? '',
-              positions,
-            }
-          : null,
-      summary: session.client_visible_summary,
-      interpretations: picked.map((i) => ({ id: i.id, body: i.body_markdown, position_key: null })),
-      ...(body.include_followups
-        ? { followups: detail.followups.flatMap((f) => (f.text ? [{ text: f.text }] : [])) }
-        : {}),
-      disclaimers: [...new Set(body.disclaimer_ids)]
-        .flatMap((id) => known.get(id) ?? [])
-        .map(({ id, title, body: text }) => ({ id, title, body: text })),
-    });
-    const id = newId();
-    await app.db.tx(async (tx) => {
+        disclaimers: [...new Set(body.disclaimer_ids)]
+          .flatMap((id) => known.get(id) ?? [])
+          .map(({ id, title, body: text }) => ({ id, title, body: text })),
+      });
+      const id = newId();
       await tx.exec(
         tx.insert(reports).values({
           id,
@@ -182,8 +189,8 @@ export const reportHandlers = {
           fee: content.session.fee !== undefined,
         },
       });
+      return view(await ownReport(app, userId, id));
     });
-    return view(await ownReport(app, userId, id));
   },
 
   // M9: scoped by uid
