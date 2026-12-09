@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Gate, TxScope } from './mutex.js';
+import { Gate, type TxOps, TxScope } from './mutex.js';
 
 describe('Gate', () => {
   it('is taken at once when free and refuses a second taker', () => {
@@ -60,6 +60,7 @@ describe('TxScope', () => {
     const scope = new TxScope<null>({
       kind: 'pg',
       begin: () => null,
+      lock: () => {},
       commit: () => {
         said.push('commit');
       },
@@ -85,5 +86,219 @@ describe('TxScope', () => {
       .catch((e: unknown) => e);
     expect(ended).toMatchObject({ kind: 'misuse', code: 'TX_ABORTED' });
     expect(said).toEqual(['rollback']);
+  });
+});
+
+/** A `TxOps` that writes down what the scope asks of it, in order. */
+function recorder(extra: Partial<TxOps<null>> = {}) {
+  const log: string[] = [];
+  const ops: TxOps<null> = {
+    kind: 'pg',
+    begin: (readOnly) => {
+      log.push(readOnly ? 'begin:ro' : 'begin');
+      return null;
+    },
+    lock: (_s, names) => {
+      log.push(`lock:${names.join(',')}`);
+    },
+    commit: () => {
+      log.push('commit');
+    },
+    rollback: () => {
+      log.push('rollback');
+    },
+    savepoint: (_s, depth) => {
+      log.push(`savepoint:${depth}`);
+    },
+    release: (_s, depth) => {
+      log.push(`release:${depth}`);
+    },
+    rollbackTo: (_s, depth) => {
+      log.push(`rollbackTo:${depth}`);
+    },
+    mapError: (e) => e,
+    ...extra,
+  };
+  return { ops, log, scope: new TxScope<null>(ops) };
+}
+const rejected = (p: Promise<unknown>) =>
+  p.then(
+    () => {
+      throw new Error('expected a rejection');
+    },
+    (e: unknown) => e,
+  );
+
+describe('TxScope: the lock option (ADR-0149)', () => {
+  it('takes the locks right after BEGIN and before the body, each once, in the fixed order', async () => {
+    const { log, scope } = recorder();
+    await scope.tx(
+      undefined,
+      async () => {
+        log.push('body');
+      },
+      { lock: ['admins', 'setup', 'admins'] },
+    );
+    expect(log).toEqual(['begin', 'lock:setup,admins', 'body', 'commit']);
+  });
+
+  it('a single name works, and no name (or an empty list) asks for nothing', async () => {
+    const { log, scope } = recorder();
+    await scope.tx(undefined, async () => undefined, { lock: 'admins' });
+    await scope.tx(undefined, async () => undefined, { lock: [] });
+    await scope.tx(undefined, async () => undefined);
+    expect(log).toEqual(['begin', 'lock:admins', 'commit', 'begin', 'commit', 'begin', 'commit']);
+  });
+
+  it('a nested transaction takes its lock at that point, after its savepoint', async () => {
+    const { log, scope } = recorder();
+    await scope.tx(undefined, async (outer) => {
+      log.push('outer');
+      await scope.tx(
+        outer,
+        async () => {
+          log.push('inner');
+        },
+        { lock: 'setup' },
+      );
+    });
+    expect(log).toEqual([
+      'begin',
+      'outer',
+      'savepoint:1',
+      'lock:setup',
+      'inner',
+      'release:1',
+      'commit',
+    ]);
+  });
+
+  it('a lock that fails rolls the transaction back, never runs the body, and frees the gate', async () => {
+    const { log, scope } = recorder({
+      lock: () => {
+        throw new Error('driver says no');
+      },
+      mapError: (e) => new Error(`mapped: ${(e as Error).message}`),
+    });
+    let ran = false;
+    const e = await rejected(
+      scope.tx(
+        undefined,
+        async () => {
+          ran = true;
+        },
+        { lock: 'admins' },
+      ),
+    );
+    expect(e).toMatchObject({ message: 'mapped: driver says no' });
+    expect(ran).toBe(false);
+    expect(log).toEqual(['begin', 'rollback']);
+    // the gate is free: the next transaction starts at once
+    await scope.tx(undefined, async () => undefined);
+    expect(log).toEqual(['begin', 'rollback', 'begin', 'commit']);
+  });
+
+  it('a name outside the closed list is a plain error before anything is sent (a typo is not a lock)', async () => {
+    const { log, scope } = recorder();
+    const e = await rejected(scope.tx(undefined, async () => undefined, { lock: 'nope' as never }));
+    expect(e).toBeInstanceOf(Error);
+    expect(e).not.toHaveProperty('kind');
+    expect(log).toEqual([]);
+    await scope.tx(undefined, async () => undefined);
+    expect(log).toEqual(['begin', 'commit']);
+  });
+});
+
+describe('TxScope: the readOnly option (ADR-0149)', () => {
+  it('asks the backend for a read-only BEGIN', async () => {
+    const { log, scope } = recorder();
+    await scope.tx(undefined, async () => undefined, { readOnly: true });
+    await scope.tx(undefined, async () => undefined, { readOnly: false });
+    expect(log).toEqual(['begin:ro', 'commit', 'begin', 'commit']);
+  });
+
+  it('a nested transaction inherits it, and a write transaction cannot be opened inside it', async () => {
+    const { log, scope } = recorder();
+    let refused: unknown;
+    await scope.tx(
+      undefined,
+      async (outer) => {
+        await scope.tx(outer, async () => {
+          log.push('inner');
+        });
+        refused = await rejected(scope.tx(outer, async () => undefined, { readOnly: false }));
+        // refusing is not a failed statement: the outer transaction is still alive
+        await scope.tx(outer, async () => undefined, { readOnly: true });
+      },
+      { readOnly: true },
+    );
+    expect(refused).toMatchObject({ kind: 'misuse', code: 'TX_READ_ONLY' });
+    expect(log).toEqual([
+      'begin:ro',
+      'savepoint:1',
+      'inner',
+      'release:1',
+      'savepoint:1',
+      'release:1',
+      'commit',
+    ]);
+  });
+
+  it('inside a write transaction the option is ignored: a savepoint cannot be downgraded', async () => {
+    const { log, scope } = recorder();
+    await scope.tx(undefined, async (outer) => {
+      await scope.tx(
+        outer,
+        async (inner) => {
+          // still a write transaction: a lock is allowed inside it
+          await scope.tx(inner, async () => undefined, { lock: 'admins' });
+        },
+        { readOnly: true },
+      );
+    });
+    expect(log).toEqual([
+      'begin',
+      'savepoint:1',
+      'savepoint:2',
+      'lock:admins',
+      'release:2',
+      'release:1',
+      'commit',
+    ]);
+  });
+
+  it('a lock on a read-only transaction is misuse, written or inherited, and nothing is sent', async () => {
+    const top = recorder();
+    const written = await rejected(
+      top.scope.tx(undefined, async () => undefined, { readOnly: true, lock: 'admins' }),
+    );
+    expect(written).toMatchObject({ kind: 'misuse', code: 'TX_LOCK_READONLY' });
+    expect(top.log).toEqual([]);
+
+    // the combination is refused wherever it is written, also where readOnly alone would be ignored
+    const inWrite = recorder();
+    let both: unknown;
+    await inWrite.scope.tx(undefined, async (outer) => {
+      both = await rejected(
+        inWrite.scope.tx(outer, async () => undefined, { readOnly: true, lock: 'setup' }),
+      );
+    });
+    expect(both).toMatchObject({ kind: 'misuse', code: 'TX_LOCK_READONLY' });
+    expect(inWrite.log).toEqual(['begin', 'commit']);
+
+    // and a nested transaction under a read-only one inherits it, so its lock is refused too
+    const inRead = recorder();
+    let inherited: unknown;
+    await inRead.scope.tx(
+      undefined,
+      async (outer) => {
+        inherited = await rejected(
+          inRead.scope.tx(outer, async () => undefined, { lock: 'setup' }),
+        );
+      },
+      { readOnly: true },
+    );
+    expect(inherited).toMatchObject({ kind: 'misuse', code: 'TX_LOCK_READONLY' });
+    expect(inRead.log).toEqual(['begin:ro', 'commit']);
   });
 });

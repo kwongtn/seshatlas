@@ -34,6 +34,32 @@ export interface Changes {
   changes: number;
 }
 
+/**
+ * The named transaction locks (ADR-0149), a closed list: a name is added only with its row in the ADR and its key in
+ * `db/pg-locks.ts`. The ORDER of this list is the one global order in which a transaction takes several of them (so two
+ * processes that take two names can never deadlock); append, never reorder.
+ */
+export const TX_LOCKS = ['setup', 'admins'] as const;
+export type TxLock = (typeof TX_LOCKS)[number];
+
+/** The options of `tx` (ADR-0149). A savepoint (`tx` inside a transaction) takes them as described on each field. */
+export interface TxOptions {
+  /**
+   * A transaction that only reads, as one snapshot. SQLite: a deferred BEGIN with `query_only`, so a second process can
+   * write meanwhile (WAL). PostgreSQL: REPEATABLE READ READ ONLY. A write fails with `TX_READ_ONLY` and dooms it. A nested
+   * transaction inherits it; `readOnly: false` inside one is refused; `true` inside a write transaction is ignored (a
+   * savepoint cannot be downgraded). In-process writers still queue behind it (one gate, one connection).
+   */
+  readOnly?: boolean | undefined;
+  /**
+   * Named locks taken right after BEGIN (a savepoint: right after it), before `fn`, in the one global order of
+   * `TX_LOCKS`, and released by the end of the transaction. PostgreSQL: `pg_advisory_xact_lock`, so a check inside the
+   * transaction sees every commit that finished before the lock was granted. SQLite: nothing (the write lock of the file
+   * is held from BEGIN IMMEDIATE). Refused with `TX_LOCK_READONLY` on a read-only transaction.
+   */
+  lock?: TxLock | readonly TxLock[] | undefined;
+}
+
 /** The database or a transaction on it: what every query helper takes. Every execution is a Promise. */
 export interface Exec extends Builders {
   readonly kind: 'sqlite' | 'pg';
@@ -53,7 +79,7 @@ export interface Exec extends Builders {
    * Replaces `.transaction(...)`. Commits when `fn` resolves, rolls back and rethrows the same error when it rejects.
    * Called on a transaction, or anywhere inside a transaction body, it is a SAVEPOINT.
    */
-  tx<T>(fn: (tx: Exec) => Promise<T>): Promise<T>;
+  tx<T>(fn: (tx: Exec) => Promise<T>, opts?: TxOptions): Promise<T>;
 }
 
 /** The open database. The operations that used to go through `$client` or a PRAGMA are named methods. */
@@ -152,6 +178,10 @@ export function uniqueViolationOn(e: unknown, ...columns: string[]): string | un
   return same ? err.table : undefined;
 }
 
+/** A write inside a read-only transaction (`TX_READ_ONLY`): the one text both backends give for it. */
+export const readOnlyWrite = (backend: 'sqlite' | 'pg'): DbError =>
+  misuse(backend, 'TX_READ_ONLY', 'A write was attempted inside a read-only transaction.');
+
 /** A use of the facade against its rules. `code` is what a test asserts on. */
 export function misuse(
   backend: 'sqlite' | 'pg',
@@ -162,7 +192,9 @@ export function misuse(
     | 'TX_YIELDED'
     | 'TX_HELD_TOO_LONG'
     | 'IN_TX'
-    | 'DB_CLOSED',
+    | 'DB_CLOSED'
+    | 'TX_READ_ONLY'
+    | 'TX_LOCK_READONLY',
   message: string,
 ): DbError {
   return new DbError({ kind: 'misuse', code, backend, message });

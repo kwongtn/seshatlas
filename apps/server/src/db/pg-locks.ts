@@ -4,6 +4,8 @@
 // block each other. In `pg_locks` (locktype `advisory`, objsubid 1) a key shows as classid = its high 32 bits and
 // objid = its low 32 bits.
 
+import type { TxLock } from './exec.js';
+
 const key = (ascii8: string): bigint => Buffer.from(ascii8, 'latin1').readBigInt64BE(0);
 
 /**
@@ -18,3 +20,18 @@ export const MIGRATE_LOCK_KEY = key('SeshMigr');
  * (sessions throttle, scheduler, pack registry) that two processes would not share (ADR-0025).
  */
 export const SERVER_LOCK_KEY = key('SeshServ');
+
+/**
+ * The named transaction locks of `db.tx(fn, { lock })` (ADR-0149), taken with `pg_advisory_xact_lock` and released by the end
+ * of the transaction. The row of the ADR for each name says which flows take it. Add a name only there, in `TX_LOCKS`
+ * (`db/exec.ts`, whose order is the global order of acquisition) and here.
+ *
+ * - `setup` = `SeshSetp` = 6009336169708745840 (classid 1399157608, objid 1399157872): the first-account claim and the
+ *   import into an empty instance.
+ * - `admins` = `SeshAdmn` = 6009336169406688622 (classid 1399157608, objid 1097100654): every change that can take the
+ *   last active administrator away.
+ */
+export const TX_LOCK_KEYS: Record<TxLock, bigint> = {
+  setup: key('SeshSetp'),
+  admins: key('SeshAdmn'),
+};

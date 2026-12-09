@@ -15,6 +15,7 @@ import {
   DbError,
   type DbErrorKind,
   type Exec,
+  readOnlyWrite,
 } from './exec.js';
 import { createDb, type Driver } from './facade.js';
 import { type TxWatch, watchFromEnv } from './mutex.js';
@@ -84,6 +85,7 @@ export function sqliteClient(db: Db | Exec): Database.Database {
 
 function driver(client: Database.Database, orm: Orm): Driver<Orm> {
   const begin = client.prepare('BEGIN IMMEDIATE');
+  const beginRead = client.prepare('BEGIN');
   const commit = client.prepare('COMMIT');
   const rollback = client.prepare('ROLLBACK');
   const savepoints: {
@@ -100,6 +102,14 @@ function driver(client: Database.Database, orm: Orm): Driver<Orm> {
     return savepoints[depth];
   };
   const changes = (r: Database.RunResult): Changes => ({ changes: r.changes });
+  // `readOnly` runs with `PRAGMA query_only = ON` for the length of the transaction. The one connection runs one top-level
+  // transaction at a time (the gate), so one flag says whether the pragma is on; every way a transaction ends turns it off.
+  let readOnlyTx = false;
+  const endReadOnly = () => {
+    if (!readOnlyTx) return;
+    readOnlyTx = false;
+    client.pragma('query_only = OFF');
+  };
   return {
     kind: 'sqlite',
     root: orm,
@@ -110,17 +120,41 @@ function driver(client: Database.Database, orm: Orm): Driver<Orm> {
     rawAll: (s, q: SQL) => s.all(q),
     rawGet: (s, q: SQL) => s.get(q),
     rawRun: (s, q: SQL) => changes(s.run(q)),
-    // IMMEDIATE takes the write lock at once: a deferred transaction fails with SQLITE_BUSY when it upgrades later
-    begin: () => {
-      begin.run();
+    // IMMEDIATE takes the write lock at once: a deferred transaction fails with SQLITE_BUSY when it upgrades later.
+    // A read-only one is deferred on purpose and takes no write lock: in WAL mode it reads one snapshot while another
+    // process writes, which is the point of the option (a long mirror render no longer makes `seshatctl` wait).
+    begin: (readOnly) => {
+      if (!readOnly) {
+        begin.run();
+        return orm;
+      }
+      client.pragma('query_only = ON');
+      readOnlyTx = true;
+      try {
+        beginRead.run();
+      } catch (e) {
+        endReadOnly();
+        throw e;
+      }
       return orm;
     },
+    // Nothing to take: BEGIN IMMEDIATE holds the write lock of the file from the first statement, so a transaction of
+    // another process cannot begin until this one ends. That is what a named lock gives PostgreSQL (ADR-0149).
+    lock: () => {},
     commit: () => {
-      commit.run();
+      try {
+        commit.run();
+      } finally {
+        endReadOnly();
+      }
     },
     // SQLite ends the transaction itself on some errors (disk full, I/O): then there is nothing left to roll back
     rollback: () => {
-      if (client.inTransaction) rollback.run();
+      try {
+        if (client.inTransaction) rollback.run();
+      } finally {
+        endReadOnly();
+      }
     },
     savepoint: (_s, depth) => {
       savepoint(depth).open.run();
@@ -133,7 +167,13 @@ function driver(client: Database.Database, orm: Orm): Driver<Orm> {
       savepoint(depth).undo.run();
       savepoint(depth).release.run();
     },
-    mapError: mapSqliteError,
+    mapError: (e) => {
+      const err = mapSqliteError(e);
+      // `query_only` says "attempt to write a readonly database": inside a read-only transaction that is our own refusal
+      return readOnlyTx && err instanceof DbError && err.code === 'SQLITE_READONLY'
+        ? readOnlyWrite('sqlite')
+        : err;
+    },
     close: () => {
       client.close();
     },

@@ -4,7 +4,7 @@
 // transactions; a frame's own gate is what keeps two sibling savepoints, or a statement beside a savepoint, apart.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { clearImmediate, clearTimeout, setImmediate, setTimeout } from 'node:timers';
-import { type DbError, misuse } from './exec.js';
+import { type DbError, misuse, TX_LOCKS, type TxLock, type TxOptions } from './exec.js';
 
 // The real clock and timers, held from module load so that a test's fake timers do not reach the watchdog.
 const later = setTimeout;
@@ -64,6 +64,8 @@ export class Frame<S> {
     readonly session: S,
     readonly parent: Frame<S> | undefined,
     readonly depth: number,
+    /** Opened read-only, or inside a read-only transaction (ADR-0149). */
+    readonly readOnly = false,
   ) {}
 
   get live(): boolean {
@@ -77,8 +79,13 @@ type Maybe<T> = T | Promise<T>;
 /** What a backend supplies to open and close transactions. SQLite answers synchronously, PostgreSQL with Promises. */
 export interface TxOps<S> {
   readonly kind: 'sqlite' | 'pg';
-  /** BEGIN; returns the session the transaction's statements run on. */
-  begin(): Maybe<S>;
+  /** BEGIN (`readOnly`: a read-only snapshot, ADR-0149); returns the session the transaction's statements run on. */
+  begin(readOnly: boolean): Maybe<S>;
+  /**
+   * The named locks of `tx(fn, { lock })`, already in the global order and without repeats, taken on the transaction's
+   * session before its body runs and released by its end. SQLite: nothing to take.
+   */
+  lock(session: S, names: readonly TxLock[]): Maybe<void>;
   commit(session: S): Maybe<void>;
   /** Must not throw when the transaction is already gone. */
   rollback(session: S): Maybe<void>;
@@ -124,6 +131,15 @@ export function watchFromEnv(opts: TxWatch): TxWatch {
     txFailMs: opts.txFailMs ?? (failMs > 0 ? failMs : undefined),
     txStrict: opts.txStrict ?? process.env.SESHATLAS_TX_STRICT === '1',
   };
+}
+
+/** The names of `lock` without repeats, in the one global order of `TX_LOCKS`; a name outside the closed list is a bug. */
+function orderedLocks(lock: TxOptions['lock']): TxLock[] {
+  const wanted: readonly string[] =
+    lock === undefined ? [] : typeof lock === 'string' ? [lock] : lock;
+  if (wanted.some((name) => !(TX_LOCKS as readonly string[]).includes(name)))
+    throw new Error('db.tx: lock names are a closed list (TX_LOCKS in db/exec.ts)');
+  return TX_LOCKS.filter((name) => wanted.includes(name));
 }
 
 export class TxScope<S> {
@@ -176,8 +192,13 @@ export class TxScope<S> {
     this.store.disable();
   }
 
-  async tx<T>(own: Frame<S> | undefined, body: (frame: Frame<S>) => Promise<T>): Promise<T> {
+  async tx<T>(
+    own: Frame<S> | undefined,
+    body: (frame: Frame<S>) => Promise<T>,
+    opts: TxOptions = {},
+  ): Promise<T> {
     const parent = this.resolve(own);
+    const { readOnly, locks } = this.options(parent, opts);
     const site = this.watched && !parent ? new Error('transaction opened here') : undefined;
     const gate = parent ? parent.gate : this.root;
     if (!gate.tryTake()) await gate.wait();
@@ -185,9 +206,9 @@ export class TxScope<S> {
     try {
       this.check(parent);
       if (parent) {
-        frame = new Frame(parent.session, parent, parent.depth + 1);
+        frame = new Frame(parent.session, parent, parent.depth + 1, readOnly);
         await this.ops.savepoint(frame.session, frame.depth);
-      } else frame = new Frame(await this.ops.begin(), undefined, 0);
+      } else frame = new Frame(await this.ops.begin(readOnly), undefined, 0, readOnly);
     } catch (e) {
       gate.release();
       throw this.ops.mapError(e);
@@ -209,10 +230,23 @@ export class TxScope<S> {
         });
     }
 
+    // The locks are the first thing the body's own scope does, so a wait for one is inside the watchdog (it holds the gate
+    // and a connection) and a failed one takes the ordinary road: rollback, gate, mapped error.
+    const entered = locks.length
+      ? async (f: Frame<S>): Promise<T> => {
+          try {
+            await this.ops.lock(f.session, locks);
+          } catch (e) {
+            throw this.ops.mapError(e);
+          }
+          return await body(f);
+        }
+      : body;
+
     let failure: { error: unknown } | undefined;
     let value: T | undefined;
     try {
-      const run = this.store.run(frame, body, frame);
+      const run = this.store.run(frame, entered, frame);
       const aborted = fail && new Promise<never>((_, reject) => (abort = reject));
       value = await (aborted ? Promise.race([run, aborted]) : run);
     } catch (error) {
@@ -253,6 +287,32 @@ export class TxScope<S> {
       this.report(ms, failure ? 'rolled_back' : 'committed', site);
     if (failure) throw failure.error;
     return value as T;
+  }
+
+  /**
+   * What a transaction really is: read-only when asked, or when the one around it is (a savepoint cannot be downgraded,
+   * and `readOnly: false` inside a read-only one is refused); a lock needs a write transaction, because a snapshot taken
+   * before the lock was granted cannot see what the previous holder committed (ADR-0149).
+   */
+  private options(
+    parent: Frame<S> | undefined,
+    opts: TxOptions,
+  ): { readOnly: boolean; locks: TxLock[] } {
+    const locks = orderedLocks(opts.lock);
+    if (parent?.readOnly && opts.readOnly === false)
+      throw misuse(
+        this.ops.kind,
+        'TX_READ_ONLY',
+        'A write transaction cannot be opened inside a read-only one.',
+      );
+    const readOnly = parent ? parent.readOnly : opts.readOnly === true;
+    if (locks.length && (readOnly || opts.readOnly === true))
+      throw misuse(
+        this.ops.kind,
+        'TX_LOCK_READONLY',
+        'A lock cannot be taken on a read-only transaction: its snapshot is older than the lock.',
+      );
+    return { readOnly, locks };
   }
 
   /** Why a body that returned normally may still not commit. */

@@ -6,9 +6,18 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { DrizzleQueryError, type SQL } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
-import { type Builders, type Changes, type Db, DbError, type DbErrorKind, misuse } from './exec.js';
+import {
+  type Builders,
+  type Changes,
+  type Db,
+  DbError,
+  type DbErrorKind,
+  misuse,
+  readOnlyWrite,
+} from './exec.js';
 import { createDb, type Driver } from './facade.js';
 import { type TxWatch, watchFromEnv } from './mutex.js';
+import { TX_LOCK_KEYS } from './pg-locks.js';
 
 /** The pool, or the one client a transaction owns. */
 type Session = pg.Pool | pg.PoolClient;
@@ -47,6 +56,7 @@ export function mapPgError(thrown: unknown): unknown {
   if (e instanceof DbError) return e;
   if (e instanceof pg.DatabaseError) {
     const code = e.code ?? 'XX000';
+    if (code === '25006') return readOnlyWrite('pg'); // cannot execute INSERT in a read-only transaction
     // "Key (provider, subject)=(...) already exists.": the column names, never the values after them
     const key = /^Key \((.+?)\)=/.exec(e.detail ?? '')?.[1]?.split(', ');
     return new DbError({
@@ -140,16 +150,27 @@ function driver(pool: pg.Pool): Driver<Session> {
     rawAll: async (s, q) => (await raw(s, q)).rows,
     rawGet: async (s, q) => (await raw(s, q)).rows[0],
     rawRun: async (s, q) => changes(await raw(s, q)),
-    begin: async () => {
+    // Always explicit: a named lock relies on READ COMMITTED (a statement after the lock sees every commit before the
+    // grant), and a server whose default is another level must not change that. A read-only transaction is one snapshot.
+    begin: async (readOnly) => {
       const client = await pool.connect();
       client.on('error', ignore);
       try {
-        await client.query('BEGIN');
+        await client.query(
+          readOnly
+            ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY'
+            : 'BEGIN ISOLATION LEVEL READ COMMITTED',
+        );
       } catch (e) {
         done(client, true);
         throw e;
       }
       return client;
+    },
+    // Held by the transaction, released by its end (never by the caller); a failure here rolls the transaction back.
+    lock: async (s, names) => {
+      for (const name of names)
+        await s.query('SELECT pg_advisory_xact_lock($1)', [TX_LOCK_KEYS[name]]);
     },
     // When this throws, the facade calls rollback(), which gives the client back.
     commit: async (s) => {

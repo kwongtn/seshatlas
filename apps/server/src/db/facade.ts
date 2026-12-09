@@ -2,7 +2,15 @@
 // called, statements that pass through the gate of the frame they belong to, and the named adapter operations. A
 // backend supplies a `Driver`; `db/sqlite.ts` is one, the PostgreSQL one drops in beside it.
 import { type SQL, sql } from 'drizzle-orm';
-import { type Builders, type Changes, type Db, DbError, type Exec, misuse } from './exec.js';
+import {
+  type Builders,
+  type Changes,
+  type Db,
+  DbError,
+  type Exec,
+  misuse,
+  type TxOptions,
+} from './exec.js';
 import { type Frame, type TxOps, TxScope, type TxWatch } from './mutex.js';
 
 type Maybe<T> = T | Promise<T>;
@@ -91,10 +99,14 @@ class Engine<S> {
     );
   }
 
-  /** A failed statement dooms its transaction: that is what PostgreSQL does, so SQLite is held to it too. */
+  /**
+   * A failed statement dooms its transaction: that is what PostgreSQL does, so SQLite is held to it too. The facade's own
+   * refusals (a finished or doomed frame, a closed database) do not; a refused write in a read-only transaction does.
+   */
   private failed(frame: Frame<S> | undefined, e: unknown): unknown {
     const err = this.driver.mapError(e);
-    if (frame && err instanceof DbError && err.kind !== 'misuse') frame.failed = true;
+    if (frame && err instanceof DbError && (err.kind !== 'misuse' || err.code === 'TX_READ_ONLY'))
+      frame.failed = true;
     return err;
   }
 
@@ -162,9 +174,11 @@ class Handle<S> {
     return this.engine.statement(this.frame, this.engine.driver.rawRun, q);
   }
 
-  tx<T>(fn: (tx: Exec) => Promise<T>): Promise<T> {
-    return this.engine.scope.tx(this.frame, (frame) =>
-      fn(new Handle(this.engine, frame) as unknown as Exec),
+  tx<T>(fn: (tx: Exec) => Promise<T>, opts?: TxOptions): Promise<T> {
+    return this.engine.scope.tx(
+      this.frame,
+      (frame) => fn(new Handle(this.engine, frame) as unknown as Exec),
+      opts,
     );
   }
 }
