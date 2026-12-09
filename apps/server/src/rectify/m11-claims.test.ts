@@ -12,6 +12,7 @@ import {
   rectificationCaseRevisions,
   rectificationCases,
   tombstones,
+  users,
 } from '../db/schema.js';
 import { type TestClient, type TestServer, testServer } from '../test/harness.js';
 import { jobsOf } from './jobs.js';
@@ -330,6 +331,28 @@ describe('trash, restore and purge of one case (H-H5-03, H-H5-07)', () => {
       }
       expect(bad).toEqual([]);
     }, 60_000);
+
+  it("restore, trash and purge of another person's trashed case answer 404 and change nothing", async () => {
+    // The state-conditional UPDATEs and the purge that replaced `ownCase` carry the user clause themselves: nothing else keeps a stranger out.
+    const id = await trashed('theirs');
+    const eve = newId();
+    await db().exec(
+      db()
+        .insert(users)
+        .values({ id: eve, passphrase_hash: null, created_at: 'x', updated_at: 'x' }),
+    );
+    await db().exec(
+      db().update(rectificationCases).set({ user_id: eve }).where(eq(rectificationCases.id, id)),
+    );
+    const caseRow = () =>
+      db().row(db().select().from(rectificationCases).where(eq(rectificationCases.id, id)));
+    const before = { row: await caseRow(), ...(await state(id)) };
+    expect(before).toMatchObject({ case: 'trashed', versions: 1, trashes: 1 });
+    const out: string[] = [];
+    for (const go of [restore, trash, purge]) out.push(await answer(await go(id)));
+    expect(out).toEqual(['404 NOT_FOUND', '404 NOT_FOUND', '404 NOT_FOUND']);
+    expect({ row: await caseRow(), ...(await state(id)) }).toEqual(before);
+  });
 });
 
 /** True when `got` equals one of the allowed outcomes. */
@@ -431,7 +454,12 @@ describe('the person of a case, purged between the check and the write (H-H5-13)
 describe('the summary a finished search writes (H-H5-08)', () => {
   const weekday = (n: number) => ({ state: 'answered', value: { kind: 'weekday', weekday: n } });
 
-  it('E-3: an edit of the answers that commits after the search settled read the case leaves no summary behind', async () => {
+  /**
+   * A small search of a new case. `edit` is sent while the settle of the search holds the stamp of its summary: the settle reads the stamp
+   * twice, for its audit row (the first call) and for the summary (the second, where the hold fires). The hold is armed when the job
+   * starts: the old code had read the case by then, the new code reads it after. Returns what the search answered and the case as it ends.
+   */
+  async function searchedWhile(edit: (c: TestClient, id: string) => Promise<Response>) {
     const s = await testServer();
     servers.push(s);
     const c = s.client;
@@ -444,15 +472,13 @@ describe('the summary a finished search writes (H-H5-08)', () => {
       }),
       201,
     );
-    // The settle of a job reads the stamp of the summary twice: for its audit row (the first call) and for the summary. The hold is armed
-    // when the job starts, and fires on the second call: the old code had read the case by then, the new code reads it after.
     let edited: Response | undefined;
     const hold = {
       calls: 0,
       at: 2,
       fired: false,
       during: async () => {
-        edited = await c.patch(`${BASE}/${made.id}`, { answers: { weekday: weekday(5) } });
+        edited = await edit(c, made.id);
       },
     };
     const jobs = jobsOf(s.ctx);
@@ -461,19 +487,41 @@ describe('the summary a finished search writes (H-H5-08)', () => {
       h.hold = hold;
       return start(a);
     });
+    let out: DeriveResponse;
     try {
       // a small search is answered inline, after its settle (the inline limit is 2 s, the edit takes milliseconds)
-      const out = await c.ok<DeriveResponse>(c.post(`${BASE}/${made.id}/derive`, {}));
+      out = await c.ok<DeriveResponse>(c.post(`${BASE}/${made.id}/derive`, {}));
       expect(out.mode).toBe('inline');
     } finally {
       spy.mockRestore();
     }
     expect(hold.fired).toBe(true);
     expect(edited?.status).toBe(200);
-    const after = await c.ok<CaseView>(c.get(`${BASE}/${made.id}`));
+    if (out.mode !== 'inline') throw new Error('expected inline');
+    return {
+      input_hash: out.result.input_hash,
+      after: await c.ok<CaseView>(c.get(`${BASE}/${made.id}`)),
+    };
+  }
+
+  it('E-3: an edit of the answers that commits after the search settled read the case leaves no summary behind', async () => {
+    const { after } = await searchedWhile((c, id) =>
+      c.patch(`${BASE}/${id}`, { answers: { weekday: weekday(5) } }),
+    );
     expect(after.answers.weekday?.value).toEqual({ kind: 'weekday', weekday: 5 });
     // a summary of the answers the case no longer holds is the failure: the edit cleared it, the settle must not bring it back
     expect(after.summary).toBeNull();
     expect(after.input_hash).toBeNull();
+  }, 60_000);
+
+  // The settle swallows its errors, so the test above would also pass if the write never happened: this is the same search with an edit
+  // that leaves what it read alone, and its summary must be written.
+  it('E-3, the control: an edit that leaves the answers alone does not stop the summary', async () => {
+    const { input_hash, after } = await searchedWhile((c, id) =>
+      c.patch(`${BASE}/${id}`, { title: 'Renamed while searched' }),
+    );
+    expect(after.title).toBe('Renamed while searched');
+    expect(after.summary).toMatchObject({ input_hash, stage: 'hard', runner: 'server' });
+    expect(after.input_hash).toBe(input_hash);
   }, 60_000);
 });
