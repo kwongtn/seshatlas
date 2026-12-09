@@ -56,7 +56,12 @@ export async function saveInstance(
     app.db
       .insert(instanceSettings)
       .values({ ...next, id: INSTANCE_ID })
-      .onConflictDoUpdate({ target: instanceSettings.id, set: next }),
+      // Only the named keys: `next` is a copy read before this statement, and writing all of it back would undo a save
+      // (or the "MCP off" switch) that committed since.
+      .onConflictDoUpdate({
+        target: instanceSettings.id,
+        set: { ...given, updated_at: next.updated_at },
+      }),
   );
   return await instanceDoc(app);
 }
