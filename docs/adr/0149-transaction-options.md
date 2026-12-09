@@ -49,9 +49,16 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
      locks already held, would escape it and two processes could deadlock (PostgreSQL would detect it, `40P01`, a 503, but nothing should
      rely on that). A lock taken in a savepoint also goes back with it when the savepoint is rolled back to (measured on PostgreSQL 19).
      No call site nests a lock; the facade review of 2026-12-10 (N1) asked for the refusal.
-   - **Waiting holds the process's gate** and one connection (the transaction has begun). Other requests of that process wait too: the
-     price of a lock that is held for the length of one short transaction. No `lock_timeout` is set; a server that set one would get
-     SQLSTATE `55P03`, already mapped to `busy` and answered 503 (see Not done).
+   - **Waiting holds the process's gate** and one connection (the transaction has begun): every other request of that process,
+     `/readyz` and `close()` wait too. So the wait is **bounded**, as SQLite's `busy_timeout` bounds its own (5 s). Before the locks the
+     driver sets `lock_timeout` to `lockWaitMs` (default 5000 ms; an option of `openPgDb`, so a test can shorten it) with
+     `set_config(..., true)`, which is local to the transaction, and puts the previous value back after the locks, so the transaction's own
+     row-lock waits keep the server's setting. A lock not granted in time is SQLSTATE `55P03`, mapped to `busy` (retryable, a 503 with
+     Retry-After); the transaction is rolled back and the gate freed.
+   - **The watchdog does not bound it.** It reports a transaction held too long (`TX_HELD_TOO_LONG`, tests only), but its `ROLLBACK` queues
+     behind the pending lock query on the same client, so the gate is freed only when that query ends: `lock_timeout` is what ends it.
+     The body does not start on a transaction the watchdog ended while the lock was awaited. The first version of this ADR said the watchdog
+     covered the wait; the facade review of 2026-12-10 (S1) measured a holder that kept `admins` for 3 s holding the whole server for 3 s.
 4. **The lock table.** The key of a name is its 8 ASCII bytes as a big-endian int64 (the scheme of `SERVER_LOCK_KEY` and `MIGRATE_LOCK_KEY`),
    in `db/pg-locks.ts` (`TX_LOCK_KEYS`); a test pins the text, the decimal value and `pg_locks`' halves, and that all keys are distinct.
 
@@ -73,7 +80,9 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   connection afterwards, one snapshot, the SQLite cross-process proof (a long read-only transaction leaves the file to a second handle,
   a plain one makes it wait and fail), the lost update without the lock and the serial result with it, release by commit and rollback, the
   order read from `pg_locks` (and that a caller's opposite orders do not deadlock), a lock on a nested transaction is refused and takes
-  nothing, a lock that times out, READ COMMITTED whatever the database default. Mutation: acquiring in the caller's order fails three tests.
+  nothing, a lock that times out (busy at about the timeout, the process free again at once, also with a watchdog shorter than the
+  timeout), `lock_timeout` back to the server's setting before the body, READ COMMITTED whatever the database default. Mutations:
+  acquiring in the caller's order fails three tests; leaving out the `lock_timeout` fails three; not putting it back fails one.
 - The call sites: `m11-claims.test.ts` of `mirror/`, `professional/`, `entities/` (probe on the transaction, and for the render a second
   process that writes during it), `people/` (three flows, two processes, each flow held before its first write), `mirror/` (setup against
   import). Each failed on the old code; removing the lock from any one site fails its test.
@@ -83,5 +92,9 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   `assertNotLastAdmin` or claims the first account must open its transaction with the constant; nothing enforces it.
 - **The `SESHATLAS_MAX_USERS` cap** (`assertRoom`: accepting an invitation, enabling an account, `import --as`) is a count of the same
   shape. Across two processes it can be exceeded by one. It needs a third name (`room`), which this ADR does not add.
-- No `lock_timeout`: a flow stuck behind a lock waits until the holder ends (a holder is a short transaction under the watchdog).
+- **The wait is bounded, not short.** For up to 5 s per wait the whole process of the waiter is stuck behind it (one gate): a long
+  `seshatctl users delete` makes a server `PATCH /api/people/:id` answer 503 after 5 s. `admins` is also wider than its rule:
+  `purgeAccount` takes it for every account purge (a member's, an already disabled one's) and every PATCH takes it, quota-only ones
+  too, where the rule needs it only for a change to an active administrator. Narrowing it takes a read before the lock; accepted,
+  because the wait is bounded and in one process nothing changes (the gate already serialised these flows).
 - On PostgreSQL `renderMirror` etc. read one snapshot of the database; the files and photos copied afterwards are not part of it.

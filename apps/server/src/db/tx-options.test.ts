@@ -14,7 +14,7 @@ import pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { PG_MIGRATIONS } from '../../scripts/pg-parity.js';
 import { type Db, DbError, type Exec, isRetryable, TX_LOCKS, type TxOptions } from './exec.js';
-import { openPgDb } from './pg.js';
+import { openPgDb, type PgOptions } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY, TX_LOCK_KEYS } from './pg-locks.js';
 import * as pgTables from './schema.pg.js';
 import * as lite from './schema.sqlite.js';
@@ -55,8 +55,8 @@ const shown = (e: unknown) => `${inspect(e, { depth: 6 })} ${JSON.stringify(e)} 
 interface Scratch {
   kind: 'sqlite' | 'pg';
   db: Db;
-  /** Another handle on the same database, as a second process holds one. Open it before a transaction is open. */
-  more: () => Promise<Db>;
+  /** Another handle on the same database, as a second process holds one (PostgreSQL: with the options of `openPgDb`). Open it before a transaction is open. */
+  more: (opts?: PgOptions) => Promise<Db>;
   /** PostgreSQL: a session of its own on the scratch database (pg_locks, pg_stat_activity, session locks). */
   watcher: pg.Client;
   close: () => Promise<void>;
@@ -100,8 +100,8 @@ async function pgScratch(settings: string[] = []): Promise<Scratch> {
   await migrate(drizzle({ client: pool }), { migrationsFolder: PG_MIGRATIONS });
   await pool.end();
   const handles: Db[] = [];
-  const more = async () => {
-    const h = await openPgDb({ connectionString, max: 2 });
+  const more = async (opts?: PgOptions) => {
+    const h = await openPgDb({ connectionString, max: 2 }, opts);
     handles.push(h);
     return h;
   };
@@ -619,11 +619,11 @@ describe.skipIf(!url)('lock on PostgreSQL 19', () => {
 
 describe.skipIf(!url)('lock failures and isolation on PostgreSQL 19', () => {
   it('a lock that times out is a retryable DbError without the key, and the transaction is rolled back, not left open', async () => {
-    const s = await pgScratch(["lock_timeout = '300ms'"]);
+    const s = await pgScratch();
     const held = door();
     try {
       const a = s.db;
-      const b = await s.more();
+      const b = await s.more({ lockWaitMs: 300 });
       const inside = door();
       const holder = a.tx(
         async () => {
@@ -657,6 +657,91 @@ describe.skipIf(!url)('lock failures and isolation on PostgreSQL 19', () => {
       await b.tx(async () => undefined, { lock: 'admins' });
     } finally {
       held.open();
+      await s.close();
+    }
+  });
+
+  // A holder that is suspended or hung must not take this process down with it: the waiter holds the process's gate and a
+  // connection, so without a bound every request, /readyz and close() wait for the holder as well.
+  it('a lock wait ends at the lock timeout as a retryable busy, and the process is free again at once', async () => {
+    const s = await pgScratch();
+    const key = TX_LOCK_KEYS.admins;
+    // another session holds `admins` for far longer than the bound, and lets go late: a missing bound shows as a late success
+    await s.watcher.query('SELECT pg_advisory_lock($1)', [key]);
+    const let_go = setTimeout(() => {
+      void s.watcher.query('SELECT pg_advisory_unlock($1)', [key]).catch(() => {});
+    }, 2500);
+    try {
+      const db = await s.more({ lockWaitMs: 400 });
+      const t0 = Date.now();
+      const e = await rejection(
+        db.tx(
+          async () => {
+            throw new Error('the body must not run');
+          },
+          { lock: 'admins' },
+        ),
+      );
+      const waited = Date.now() - t0;
+      expect(e).toMatchObject({ name: 'DbError', kind: 'busy', code: '55P03', backend: 'pg' });
+      expect(isRetryable(e)).toBe(true);
+      expect(waited).toBeGreaterThanOrEqual(350);
+      expect(waited).toBeLessThan(1500);
+      // the root gate and the connection are free: a statement outside any transaction (/readyz) does not wait for the holder
+      const t1 = Date.now();
+      await db.ping();
+      expect(Date.now() - t1).toBeLessThan(300);
+    } finally {
+      clearTimeout(let_go);
+      await s.watcher.query('SELECT pg_advisory_unlock_all()');
+      await s.close();
+    }
+  });
+
+  it('the watchdog reports a lock wait but cannot end it (ROLLBACK queues behind the lock): the lock timeout does', async () => {
+    const s = await pgScratch();
+    const key = TX_LOCK_KEYS.admins;
+    await s.watcher.query('SELECT pg_advisory_lock($1)', [key]);
+    const let_go = setTimeout(() => {
+      void s.watcher.query('SELECT pg_advisory_unlock($1)', [key]).catch(() => {});
+    }, 2500);
+    try {
+      const db = await s.more({ txFailMs: 150, lockWaitMs: 600 });
+      let ran = false;
+      const t0 = Date.now();
+      const e = await rejection(
+        db.tx(
+          async () => {
+            ran = true;
+          },
+          { lock: 'admins' },
+        ),
+      );
+      const waited = Date.now() - t0;
+      expect(e).toMatchObject({ kind: 'misuse', code: 'TX_HELD_TOO_LONG' });
+      expect(ran).toBe(false);
+      expect(waited).toBeGreaterThanOrEqual(500); // not at 150 ms: the rollback had to wait for the lock query
+      expect(waited).toBeLessThan(1500); // and not for the holder
+      const t1 = Date.now();
+      await db.ping();
+      expect(Date.now() - t1).toBeLessThan(300);
+    } finally {
+      clearTimeout(let_go);
+      await s.watcher.query('SELECT pg_advisory_unlock_all()');
+      await s.close();
+    }
+  });
+
+  it('the bound covers the wait for the locks only: in the body lock_timeout is the server’s setting again', async () => {
+    const s = await pgScratch(["lock_timeout = '1500ms'"]);
+    try {
+      const db = await s.more({ lockWaitMs: 400 });
+      const seen = (tx: Exec) =>
+        tx.rawRow<{ v: string }>(sql`SELECT current_setting('lock_timeout') AS v`);
+      expect(await db.tx(seen)).toEqual({ v: '1500ms' });
+      expect(await db.tx(seen, { lock: 'setup' })).toEqual({ v: '1500ms' });
+      expect(await db.tx(seen, { lock: ['admins', 'setup'] })).toEqual({ v: '1500ms' });
+    } finally {
       await s.close();
     }
   });

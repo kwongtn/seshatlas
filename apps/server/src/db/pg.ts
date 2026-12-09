@@ -108,7 +108,15 @@ const PARSERS: Record<number, (value: string) => number> = {
 // next statement on that client fails and is mapped.
 const ignore = (): void => {};
 
-function driver(pool: pg.Pool): Driver<Session> {
+/** Options of `openPgDb`: the transaction watch of every backend, and the one bound of this one. */
+export type PgOptions = TxWatch & {
+  /** The longest a transaction waits for its named locks, in milliseconds (ADR-0149). Default 5000, as SQLite's `busy_timeout`. */
+  lockWaitMs?: number | undefined;
+};
+
+const LOCK_WAIT_MS = 5000;
+
+function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
   // Drizzle binds a builder to the client it was made with. Here every builder is made with this stand-in, which
   // sends each query to the session its statement was issued for: the same builder runs on the pool or inside a
   // transaction, whichever handle built it. It also sets the type parsers per query, because Drizzle's session
@@ -168,9 +176,18 @@ function driver(pool: pg.Pool): Driver<Session> {
       return client;
     },
     // Held by the transaction, released by its end (never by the caller); a failure here rolls the transaction back.
+    // The wait is bounded, as SQLite's busy_timeout bounds its own: a holder that hangs or is suspended would otherwise keep
+    // this transaction, its connection and the process's whole gate for as long as it lives, and the watchdog cannot end the
+    // wait (its ROLLBACK queues behind the lock on the same client). The bound is `lock_timeout` for the locks only (local to
+    // the transaction), put back before the body so that its own row-lock waits keep the server's setting. 55P03 is `busy`.
     lock: async (s, names) => {
+      const was = (await s.query(`SELECT current_setting('lock_timeout') AS v`)).rows[0]?.v;
+      const set = (value: string) =>
+        s.query(`SELECT set_config('lock_timeout', $1, true)`, [value]);
+      await set(`${lockWaitMs}ms`);
       for (const name of names)
         await s.query('SELECT pg_advisory_xact_lock($1)', [TX_LOCK_KEYS[name]]);
+      await set(typeof was === 'string' ? was : '0');
     },
     // When this throws, the facade calls rollback(), which gives the client back.
     commit: async (s) => {
@@ -210,12 +227,15 @@ function driver(pool: pg.Pool): Driver<Session> {
  * The facade over one pool; resolves once the server has answered. `config` is what `pg.Pool` takes (host, port,
  * database, user, password, ssl, max). The schema must already be there (`migratePg`).
  */
-export async function openPgDb(config: pg.PoolConfig, opts: TxWatch = {}): Promise<Db> {
+export async function openPgDb(config: pg.PoolConfig, opts: PgOptions = {}): Promise<Db> {
   // Without a limit an unreachable host holds the gate, and every request behind it, until the kernel gives up.
   const pool = new pg.Pool({ connectionTimeoutMillis: 5000, ...config });
   pool.on('error', ignore); // an idle client lost its backend: the pool has already dropped it
   // txStrict has no meaning here: every PostgreSQL statement turns the event loop
-  const db = createDb(driver(pool), { ...watchFromEnv(opts), txStrict: false });
+  const db = createDb(driver(pool, opts.lockWaitMs ?? LOCK_WAIT_MS), {
+    ...watchFromEnv(opts),
+    txStrict: false,
+  });
   try {
     await db.ping();
   } catch (e) {

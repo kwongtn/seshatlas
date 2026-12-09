@@ -195,6 +195,30 @@ describe('TxScope: the lock option (ADR-0149)', () => {
     expect(log).toEqual(['begin', 'rollback', 'begin', 'commit']);
   });
 
+  it('the body does not start on a transaction that the watchdog ended while the lock was awaited', async () => {
+    const waited = recorder({
+      lock: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 80));
+      },
+    });
+    // the watchdog reports the wait at 20 ms; the lock is granted at 80 ms, when the transaction is long gone
+    const scope = new TxScope<null>(waited.ops, { txFailMs: 20 });
+    let ran = false;
+    const e = await rejected(
+      scope.tx(
+        undefined,
+        async () => {
+          ran = true;
+        },
+        { lock: 'admins' },
+      ),
+    );
+    expect(e).toMatchObject({ kind: 'misuse', code: 'TX_HELD_TOO_LONG' });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(ran).toBe(false);
+    expect(waited.log).toEqual(['begin', 'rollback']);
+  });
+
   it('a name outside the closed list is a plain error before anything is sent (a typo is not a lock)', async () => {
     const { log, scope } = recorder();
     const e = await rejected(scope.tx(undefined, async () => undefined, { lock: 'nope' as never }));

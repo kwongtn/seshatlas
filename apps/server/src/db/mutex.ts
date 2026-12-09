@@ -230,8 +230,9 @@ export class TxScope<S> {
         });
     }
 
-    // The locks are the first thing the body's own scope does, so a wait for one is inside the watchdog (it holds the gate
-    // and a connection) and a failed one takes the ordinary road: rollback, gate, mapped error.
+    // The locks are the first thing the body's own scope does, so a failed one takes the ordinary road: rollback, gate,
+    // mapped error. The watchdog reports a wait that is too long but cannot end it (the ROLLBACK queues behind the lock
+    // on the same session): the backend's own bound does, and the body does not start on a transaction the watchdog ended.
     const entered = locks.length
       ? async (f: Frame<S>): Promise<T> => {
           try {
@@ -239,6 +240,7 @@ export class TxScope<S> {
           } catch (e) {
             throw this.ops.mapError(e);
           }
+          this.check(f);
           return await body(f);
         }
       : body;
