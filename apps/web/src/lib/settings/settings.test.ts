@@ -426,6 +426,7 @@ describe('Trash and purge', () => {
       expect(d.getByText(/Replicas, log archives, base backups and dumps/)).toBeInTheDocument();
       expect(d.getByText(/The database server’s own log/)).toBeInTheDocument();
       expect(d.getByText(/not wiped from the storage medium/)).toBeInTheDocument();
+      expect(d.getByText(/query-planner statistics/)).toBeInTheDocument();
       // before the person confirms: the note precedes the code field in the page
       const note = d.getByRole('region', { name: 'This diary is stored in PostgreSQL' });
       expect(
@@ -433,6 +434,23 @@ describe('Trash and purge', () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
       expect(await axeViolations()).toEqual([]);
+    });
+
+    it('lists what it does not reach in the order of ADR-0157: the log, the copies, the logs, the disk, the statistics', async () => {
+      session.set(fx.loggedInOnPostgres);
+      const d = await open();
+      const note = d.getByRole('region', { name: 'This diary is stored in PostgreSQL' });
+      expect(
+        within(note)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent?.slice(0, 22)),
+      ).toEqual([
+        'The write-ahead log, w',
+        'Replicas, log archives',
+        'The database server’s ',
+        'The disk itself: a del',
+        'The database’s query-p',
+      ]);
     });
 
     it('in Simplified Chinese too', async () => {

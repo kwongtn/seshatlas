@@ -265,7 +265,7 @@ export default {
   'settings.purge.count.followups': '{count, plural, one {# follow-up} other {# follow-ups}}',
   'settings.purge.count.attachments': '{count, plural, one {# photo} other {# photos}}',
 
-  // The PostgreSQL note of the three purge dialogs (reading, person, case). Keys of its own: `erased` says what the purge does to the
+  // The PostgreSQL note of the four purge dialogs (reading, person, case, account). Keys of its own: `erased` says what the purge does to the
   // tables and has to follow the code (the rewrite after the delete, decision 2 in docs/handoffs/m11-status.md); the lines under
   // `kept` are true whatever the purge does.
   'settings.purge.pg.title': 'This diary is stored in PostgreSQL',
@@ -280,6 +280,8 @@ export default {
   'settings.purge.pg.kept.logs': 'The database server’s own log and the application’s logs.',
   'settings.purge.pg.kept.medium':
     'The disk itself: a deleted file is not wiped from the storage medium.',
+  'settings.purge.pg.kept.stats':
+    'The database’s query-planner statistics: a small sample of short values from each column (names, tags, short questions). The next analysis of the table replaces it, but the replaced copy stays in the catalog’s file until that file is rewritten.',
 
   'settings.context.title': 'Calendar and sky',
   'settings.context.lead':

@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Deleting one's own account (MU.5b, contract 3.14): says exactly what is erased and what stays, asks for the passphrase and
-  // the username typed again. On success the server has ended the session: the browser forgets this account and shows the login.
+  // Deleting one's own account (MU.5b, contract 3.14): says exactly what is erased and what stays (on PostgreSQL, also what the
+  // database keeps: PurgeStorageNote, M11.5), asks for the passphrase and the username typed again. On success the server has
+  // ended the session: the browser forgets this account and shows the login.
   import { isAppError } from '@seshatlas/core';
   import { tick } from 'svelte';
   import { call, session, usernameOf } from '../api/client.svelte.js';
@@ -11,6 +12,7 @@
   import { t } from '../i18n/index.svelte.js';
   import { clearOfflineData } from '../offline.js';
   import { toasts } from '../toast.svelte.js';
+  import PurgeStorageNote from './PurgeStorageNote.svelte';
 
   let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -80,6 +82,7 @@
           <li>{t('account.delete.stayShared')}</li>
         </ul>
       </section>
+      <PurgeStorageNote index />
       <p class="meta">{t('account.delete.lastAdmin')}</p>
       <TextInput
         label={t('account.delete.type', { username })}

@@ -249,7 +249,7 @@ export default {
   'settings.purge.count.followups': '{count, plural, other {# 条回顾}}',
   'settings.purge.count.attachments': '{count, plural, other {# 张照片}}',
 
-  // 三个永久删除对话框（占卜、人物、个案）里关于 PostgreSQL 的说明。键单独成组：`erased` 说的是删除对表做了什么，必须与代码一致；
+  // 四个永久删除对话框（占卜、人物、个案、账户）里关于 PostgreSQL 的说明。键单独成组：`erased` 说的是删除对表做了什么，必须与代码一致；
   // `kept` 下面几条无论删除怎么做都成立。
   'settings.purge.pg.title': '这份日记存放在 PostgreSQL 中',
   'settings.purge.pg.erased':
@@ -261,6 +261,8 @@ export default {
     '数据库的副本（replica）、日志归档、基础备份和转储文件，以及 Seshatlas 已经写出的备份（直到被更新的备份替换）。',
   'settings.purge.pg.kept.logs': '数据库服务器自己的日志，以及应用的日志。',
   'settings.purge.pg.kept.medium': '磁盘本身：被删除的文件并不会从存储介质上擦除。',
+  'settings.purge.pg.kept.stats':
+    '数据库的查询规划器统计信息：从每一列抽取的少量短值样本（名称、标签、简短的问题）。下一次分析这张表时会替换它，但被替换掉的副本仍留在系统目录（catalog）的文件中，直到该文件被重写。',
 
   'settings.context.title': '历法与天象',
   'settings.context.lead':

@@ -247,6 +247,8 @@ export default {
     '資料庫的副本（replica）、日誌歸檔、基礎備份和轉儲檔案，以及 Seshatlas 已經寫出的備份（直到被更新的備份替換）。',
   'settings.purge.pg.kept.logs': '資料庫伺服器自己的日誌，以及應用的日誌。',
   'settings.purge.pg.kept.medium': '磁碟本身：被刪除的檔案並不會從儲存介質上擦除。',
+  'settings.purge.pg.kept.stats':
+    '資料庫的查詢規劃器統計資訊：從每一列抽取的少量短值樣本（名稱、標籤、簡短的問題）。下一次分析這張表時會替換它，但被替換掉的副本仍留在系統目錄（catalog）的檔案中，直到該檔案被重寫。',
   'settings.context.title': '曆法與天象',
   'settings.context.lead':
     '按每次占卜的時間計算並隨之儲存的資訊：農曆日期與月相。只是計算，從不解讀。',

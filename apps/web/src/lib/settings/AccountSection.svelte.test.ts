@@ -202,6 +202,62 @@ describe('Delete my account', () => {
       'Your account was deleted from this server.',
     );
   });
+
+  describe('where the diary is stored (M11.5)', () => {
+    /** The signed-in member as the server reports them: `storage` is absent on an older server. */
+    const stored = (storage?: 'sqlite' | 'postgres') => {
+      const s = member();
+      return s.state === 'logged_in' ? { ...s, ...(storage ? { storage } : {}) } : s;
+    };
+
+    it('on PostgreSQL says what the delete removes and what it does not reach, before the fields are asked for', async () => {
+      session.set(stored('postgres'));
+      installFakeApi({});
+      render(AccountSection);
+      const dlg = await openDialog();
+      expect(
+        within(dlg).getByRole('heading', { name: 'This diary is stored in PostgreSQL' }),
+      ).toBeInTheDocument();
+      expect(
+        within(dlg).getByText(
+          /removes the rows and their entries in the search index in one step, then rewrites the tables/,
+        ),
+      ).toBeInTheDocument();
+      for (const kept of [
+        /The write-ahead log/,
+        /Replicas, log archives/,
+        /database server’s own log/,
+        /storage medium/,
+        /query-planner statistics/,
+      ])
+        expect(within(dlg).getByText(kept)).toBeInTheDocument();
+      // what the dialog said before is still said
+      expect(
+        within(dlg).getByText(/keep a copy until newer backups replace them/),
+      ).toBeInTheDocument();
+      const note = within(dlg).getByRole('region', { name: 'This diary is stored in PostgreSQL' });
+      expect(
+        note.compareDocumentPosition(within(dlg).getByLabelText(/Type your username/)) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(await axeViolations()).toEqual([]);
+    });
+
+    it.each([
+      ['an older server that says nothing', undefined],
+      ['a server on SQLite', 'sqlite' as const],
+    ])('on %s the dialog is as it was: no word about PostgreSQL', async (_name, storage) => {
+      session.set(stored(storage));
+      installFakeApi({});
+      render(AccountSection);
+      const dlg = await openDialog();
+      expect(within(dlg).getByText(/may still have copies outside the app/)).toBeInTheDocument();
+      expect(within(dlg).queryByText(/PostgreSQL|write-ahead/)).not.toBeInTheDocument();
+      expect(
+        within(dlg).queryByRole('region', { name: 'This diary is stored in PostgreSQL' }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });
 
 describe('in Chinese', () => {
@@ -214,6 +270,22 @@ describe('in Chinese', () => {
     await userEvent.click(screen.getByRole('button', { name: '删除我的账户' }));
     const dlg = await screen.findByRole('dialog', { name: '删除你的账户？' });
     expect(within(dlg).getByText(/默认保留最近 7 份/)).toBeInTheDocument();
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it('the PostgreSQL note of the deletion reads in Chinese too', async () => {
+    await setUiLocale('zh-CN');
+    const s = member();
+    session.set(s.state === 'logged_in' ? { ...s, storage: 'postgres' } : s);
+    installFakeApi({});
+    render(AccountSection);
+    await userEvent.click(await screen.findByRole('button', { name: '删除我的账户' }));
+    const dlg = await screen.findByRole('dialog', { name: '删除你的账户？' });
+    expect(
+      within(dlg).getByRole('heading', { name: '这份日记存放在 PostgreSQL 中' }),
+    ).toBeInTheDocument();
+    expect(within(dlg).getByText(/预写日志（WAL）/)).toBeInTheDocument();
+    expect(within(dlg).getByText(/查询规划器统计信息/)).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
   });
 });

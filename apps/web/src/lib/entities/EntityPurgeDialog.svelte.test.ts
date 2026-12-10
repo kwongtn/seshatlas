@@ -396,6 +396,7 @@ describe('where the diary is stored (M11.5)', () => {
       /Replicas, log archives/,
       /database server’s own log/,
       /storage medium/,
+      /query-planner statistics/,
     ])
       expect(d.getByText(kept)).toBeInTheDocument();
     const note = d.getByRole('region', { name: 'This diary is stored in PostgreSQL' });

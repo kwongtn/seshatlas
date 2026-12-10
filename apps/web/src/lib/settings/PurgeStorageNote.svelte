@@ -1,10 +1,10 @@
 <script lang="ts">
-  // What a delete does and does not erase on PostgreSQL (M11.5, decision 2): one note for the three purge dialogs (reading, entity,
-  // case), shown inside the form before the person confirms. On SQLite nothing is drawn and the dialogs read as they always did.
+  // What a delete does and does not erase on PostgreSQL (M11.5, decision 2): one note for the four purge dialogs (reading, entity,
+  // case, account), shown inside the form before the person confirms. On SQLite nothing is drawn and the dialogs read as they always did.
   import { storageEngine } from '../api/client.svelte.js';
   import { t } from '../i18n/index.svelte.js';
 
-  /** True where the delete also removes search-index entries (readings and people); a case has none. */
+  /** True where the delete also removes search-index entries (readings, people and accounts); a case has none. */
   let { index = false }: { index?: boolean } = $props();
   const uid = $props.id();
 </script>
@@ -19,6 +19,7 @@
       <li>{t('settings.purge.pg.kept.copies')}</li>
       <li>{t('settings.purge.pg.kept.logs')}</li>
       <li>{t('settings.purge.pg.kept.medium')}</li>
+      <li>{t('settings.purge.pg.kept.stats')}</li>
     </ul>
   </section>
 {/if}
