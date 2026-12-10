@@ -34,8 +34,8 @@ Agent T4-H1a (Sonnet, advisor). 2026-12-10 and 2026-12-11. ADR-0153. Clone branc
 
 ## Evidence
 - `cd apps/server && SESHATLAS_TEST_TLS_CONTAINER=seshatlas-m11-h1a corepack pnpm exec vitest run --project server --maxWorkers=1 src/config.test.ts src/db/boot-pg.test.ts src/db/tls-refusal.test.ts src/db/tls-roles.test.ts`
-  gave **4 files, 175 passed, 29 skipped** (the skips are the PostgreSQL cases of `boot-pg.test.ts`, which need the shared container). The container
-  test alone is 30 tests in 12 to 20 s. Without the variable it is skipped (145 passed, 59 skipped for the four files).
+  gave **4 files, 176 passed, 29 skipped** (the skips are the PostgreSQL cases of `boot-pg.test.ts`, which need the shared container). The container
+  test alone is 31 tests in 6 to 20 s. Without the variable it is skipped (145 passed, 60 skipped for the four files).
 - PostgreSQL project: `SESHATLAS_TEST_DATABASE_URL=$(corepack pnpm --silent pg:url)` (run from the repo root) `SESHATLAS_TEST_DB_PREFIX=m11h1a_ corepack pnpm exec vitest run --config vitest.pg.config.ts --maxWorkers=1 src/config.test.ts src/db/boot-pg.test.ts src/db/tls-refusal.test.ts`: **3 files, 174 passed**.
   `tls-roles.test.ts` is marked `// sqlite-only:` (it makes its own container), so the PostgreSQL project skips it.
 - What the container test shows (hostssl-only server, a throwaway CA made by `openssl` in a temp folder): `require` works; `verify-full` with the CA
@@ -49,7 +49,8 @@ Agent T4-H1a (Sonnet, advisor). 2026-12-10 and 2026-12-11. ADR-0153. Clone branc
   and SELECT); `readings_search` (made by `0001_search.sql` after the job) is written, searched and REPACKed by the app role; a table made later
   (serial column) is granted by itself, MAINTAIN too; REPACK fails with 42501 once MAINTAIN is revoked and works again after the grant; a revoked
   SELECT on `users` is a refused start with the grants to give (42501) and starts again after the grant; a start with no migration login works;
-  the job runs again, rotates a password (old refused 28P01, new accepted), and an empty password file fails and changes nothing;
+  a pending migration is refused for a start with the runtime login only (`PostgreSQL migration failed (42501): set SESHATLAS_DATABASE_MIGRATE_URL to a role that may create tables`),
+  changes nothing, and applies with the migration login; the job runs again, rotates a password (old refused 28P01, new accepted), and an empty password file fails and changes nothing;
   `main.ts` as a process on the runtime role over `verify-full`, with the password and migration URL from files: `/readyz` 200, the first
   account, a reading saved and found by `GET /api/search`, exit 0 on SIGTERM.
 - **The compose files with a real image** (`seshatlas:m11`, which predates S1, in a scratch copy of `deploy/`, project `seshatlas-m11-h1a`,
@@ -66,12 +67,20 @@ Agent T4-H1a (Sonnet, advisor). 2026-12-10 and 2026-12-11. ADR-0153. Clone branc
   nothing when the container was started with `-c ssl=on`; the test turns TLS on and off by `ALTER SYSTEM` and a reload.
 
 ## Re-run
-`cd apps/server && SESHATLAS_TEST_TLS_CONTAINER=seshatlas-m11-h1a corepack pnpm exec vitest run --project server --maxWorkers=1 src/db/tls-roles.test.ts`
-(needs docker and `openssl`; the name must not exist; the test removes its container). The unit files run without it. The compose proof needs
+`cd apps/server && SESHATLAS_TEST_TLS_CONTAINER=seshatlas-m11-h1a SESHATLAS_TEST_TLS_PORT=55461 corepack pnpm exec vitest run --project server --maxWorkers=1 src/db/tls-roles.test.ts`
+(needs docker and `openssl`; the name must not exist; the test removes its container; without the port variable Docker picks the port). The unit files run without it. The compose proof needs
 a scratch copy of `deploy/` with the four secret files, an `override.yml` that sets `image: seshatlas:<tag>` for `seshatlas` and
 `SESHATLAS_SETUP_TOKEN`, and `SESHATLAS_DOMAIN=localhost docker compose -p <name> -f docker-compose.yml -f docker-compose.postgres.yml -f override.yml up -d --no-build seshatlas`.
 
+## Deviations from the brief
+- The `require` mode: plan 6.2 names `verify-full` and `off`; the brief's own test list says "`require` works", and main approved the three values.
+- A one-shot compose service instead of SQL in `deploy/postgres-init/` for the image's initdb.d (approved by main; the probe is in ADR-0153).
+- My boot-pg.ts and boot-pg.test.ts hunks were committed by H1b inside 354dbacb (main's message), not by me.
+- The compose proof ran containers named `seshatlas-m11-h1a-postgres-1`, `-postgres-roles-1` and `-seshatlas-1` (project `seshatlas-m11-h1a`, no
+  published port), removed with `down -v`. The container test takes a Docker-picked port unless `SESHATLAS_TEST_TLS_PORT` is set (I ran it on 55461).
+
 ## Found, not fixed
+- H5's ADR-0157 decision 7 still says the bundled runtime role has no MAINTAIN: it has since 4aedf5a8 (H5 to update its text).
 - `scripts/docker-pg-smoke.mjs` still runs the app as a superuser against a container of its own. A variant on the compose files and the roles
   (build the image from this branch, `up`, setup, save, search, restart, outage) is the orchestrator's to add.
 - The paragraph "RUNS, BUT NOT FOR A REAL DIARY YET" in the compose header and the first lines of `docs/POSTGRES.md` ("being written section by
@@ -104,4 +113,5 @@ a scratch copy of `deploy/` with the four secret files, an `override.yml` that s
 - `a42017d9` roles script, one-shot job, compose override, tls-roles.test.ts
 - `4aedf5a8` MAINTAIN for the runtime role; ADR-0153; README rows
 - `6b4cb67b` POSTGRES.md sections
-- the commit of this file
+- `28c4d3b6` these notes (first version)
+- the commit after it: the compose header says MAINTAIN, the pending-migration test, `SESHATLAS_TEST_TLS_PORT`, the ADR and guide text on a runtime-only start

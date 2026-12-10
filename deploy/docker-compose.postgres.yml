@@ -13,7 +13,8 @@
 #   postgres          the bootstrap superuser of the official image. Only `postgres` and `postgres-roles` ever use it; its password
 #                     is database_admin_password, and nothing needs to remember it (inside the container the socket is trusted).
 #   seshatlas_owner   owns the database; the app migrates through it (SESHATLAS_DATABASE_MIGRATE_URL_FILE) and uses it for nothing else.
-#   seshatlas_app     what the server runs as: SELECT, INSERT, UPDATE and DELETE on the tables, no CREATE, ALTER or DROP.
+#   seshatlas_app     what the server runs as: SELECT, INSERT, UPDATE, DELETE and MAINTAIN (a purge rewrites the tables with REPACK, which
+#                     needs it) on the tables, no CREATE, ALTER or DROP.
 # The roles are made, and their passwords set from the secret files, by the one-shot service `postgres-roles` (deploy/postgres-init/),
 # on every `up`: it is safe to repeat, and changing a password file and running `up` again is how a password is changed. The app starts
 # only once it has finished. (The official image's initdb.d scripts would run once, as the postgres user, which cannot read a secret

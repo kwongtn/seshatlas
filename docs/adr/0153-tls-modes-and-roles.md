@@ -75,8 +75,11 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
 11. **The app container holds both logins.** The server migrates at boot with the owner login and closes that session before it
     serves: after the boot no session belongs to the owner (tested), and the pool can neither change the schema nor create a
     temporary table. This protects against a statement the application should not run, not against code running inside the
-    container, which can read the owner's file. A deployment that wants more migrates with a job (`seshatctl db migrate`, which
-    needs the owner login) and starts the app with the runtime login only: that start is supported and tested.
+    container, which can read the owner's file. A deployment that wants the owner's login out of the app container leaves
+    `SESHATLAS_DATABASE_MIGRATE_URL(_FILE)` out once the database is migrated: a start with the runtime login alone is supported and
+    tested (the journal is readable by it). A start that finds a migration pending is refused and changes nothing (`PostgreSQL
+    migration failed (42501): set SESHATLAS_DATABASE_MIGRATE_URL to a role that may create tables`, tested), so each upgrade that
+    adds a migration needs one start with the migration login.
 12. **TLS is off on the compose network, on purpose.** The `database` network is internal and holds two containers of one host;
     the bundled server has no certificate. The compose file sets `SESHATLAS_DATABASE_SSL=off` for that one link and says why. Any
     other server keeps the default.

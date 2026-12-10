@@ -150,12 +150,15 @@ passwords, gives the database to the owner, takes CONNECT and TEMPORARY from PUB
 table a later migration makes is granted by itself: you do not run it again after an upgrade.
 
 - **MAINTAIN.** A purge rewrites the tables it touched with `REPACK`, which needs MAINTAIN on the table. An operator who runs the app as
-  a role that is not the table owner must grant it `MAINTAIN` on the app's tables (`roles.sql` does), or a purge cannot rewrite them:
-  the deleted text stays in the table files and the server logs a warning. MAINTAIN allows VACUUM, ANALYZE, REINDEX, REPACK and LOCK
+  a role that is not the table owner must grant it `MAINTAIN` on the app's tables (`roles.sql` does: `GRANT MAINTAIN ON ALL TABLES IN
+  SCHEMA public TO seshatlas_app`, and the same as a default privilege of the owner for the tables that later migrations make), or a
+  purge cannot rewrite them: the deleted text stays in the table files and the server logs a warning. MAINTAIN allows VACUUM, ANALYZE, REINDEX, REPACK and LOCK
   TABLE; it changes no schema and reads no row.
 - **The app container holds the owner's login** (the migration URL file) and uses it only at boot. This protects against a statement
-  the application should not run, not against code that runs inside the container. To keep the owner login out of it, migrate with a
-  job and start the app without `SESHATLAS_DATABASE_MIGRATE_URL(_FILE)`.
+  the application should not run, not against code that runs inside the container. To keep the owner login out of it, leave
+  `SESHATLAS_DATABASE_MIGRATE_URL(_FILE)` out once the database is migrated: the server then starts with the runtime login alone. An
+  upgrade that adds a migration is refused then (`PostgreSQL migration failed (42501): set SESHATLAS_DATABASE_MIGRATE_URL to a role
+  that may create tables`) and changes nothing, until you start once with the migration login.
 - **Limits of the script.** It sends the passwords in `ALTER ROLE ... PASSWORD`: keep `log_statement` at `none` (the default) while it
   runs. A database whose tables another role made (the earlier bundled setup made them as the superuser) is not taken over: give the
   tables to the owner (`ALTER TABLE ... OWNER TO seshatlas_owner`) or start on an empty volume. It has not been run on a managed

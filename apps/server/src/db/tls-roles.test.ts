@@ -1,10 +1,10 @@
 // sqlite-only: it starts a PostgreSQL 19 container of its own (TLS, two roles) and does not use the test database of the run
 // TLS that fails closed, and the owner and runtime roles (ADR-0153), against a real PostgreSQL 19. The container is made, and
-// removed, by this test, so it runs only when SESHATLAS_TEST_TLS_CONTAINER names one that nobody uses (the name is refused when
-// a container of that name exists, and `docker rm -f -v` runs on it when the file ends). It has no bind mounts: the throwaway
-// certificates (made here with `openssl` in a temp folder, never committed), the roles script and the secrets go in with
-// `docker cp`. The server takes TLS only (`hostssl` in pg_hba.conf); the roles are made by deploy/postgres-init/apply-roles.sh,
-// the script of the compose service `postgres-roles`.
+// removed, by this test, so it runs only when SESHATLAS_TEST_TLS_CONTAINER names one that nobody uses (the name is refused when a
+// container of that name exists, and `docker rm -f -v` runs on it when the file ends). SESHATLAS_TEST_TLS_PORT names its port on
+// 127.0.0.1; without it Docker picks one. It has no bind mounts: the throwaway certificates (made here with `openssl` in a temp
+// folder, never committed), the roles script and the secrets go in with `docker cp`. The server takes TLS only (`hostssl` in
+// pg_hba.conf); the roles are made by deploy/postgres-init/apply-roles.sh, the script of the compose service `postgres-roles`.
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,6 +20,8 @@ import { clientConfig, openPostgres } from './boot-pg.js';
 import { StorageGuardError, StorageUnavailableError } from './storage-guards.js';
 
 const NAME = process.env.SESHATLAS_TEST_TLS_CONTAINER ?? '';
+// the host port on 127.0.0.1; empty lets Docker pick one, which can be a port that another run has been given: name yours
+const HOST_PORT = process.env.SESHATLAS_TEST_TLS_PORT ?? '';
 const run = promisify(execFile);
 const docker = (...args: string[]) => run('docker', args, { maxBuffer: 1 << 24 });
 
@@ -408,7 +410,7 @@ describe.skipIf(!NAME)('TLS and the two roles, against a PostgreSQL 19 of its ow
       '--label',
       'seshatlas.test=tls-roles',
       '-p',
-      '127.0.0.1::5432',
+      `127.0.0.1:${HOST_PORT}:5432`,
       '--shm-size',
       '256m',
       '-e',
@@ -744,6 +746,37 @@ describe.skipIf(!NAME)('TLS and the two roles, against a PostgreSQL 19 of its ow
         const again = await open();
         await again.db?.close();
         expect(again.error).toBeUndefined();
+      });
+
+      it('cannot apply a migration that is pending: that start is refused and changes nothing, and a start with the migration login applies it', async () => {
+        const tablesAndJournal = () =>
+          admin(
+            "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname = 'public') || '|' || (SELECT count(*) FROM drizzle.__drizzle_migrations)",
+          );
+        const before = await tablesAndJournal();
+        // make 0001_search pending again: its journal row and its two tables (derived data) go
+        await admin(
+          'DROP TABLE readings_search, entities_search',
+          'DELETE FROM drizzle.__drizzle_migrations WHERE id = (SELECT max(id) FROM drizzle.__drizzle_migrations)',
+        );
+        const pending = await tablesAndJournal();
+        expect(pending).not.toBe(before);
+        const { db, error } = await open({ SESHATLAS_DATABASE_MIGRATE_URL: '' });
+        await db?.close();
+        expect(error, 'a start with the runtime login only cannot migrate').toBeInstanceOf(
+          StorageUnavailableError,
+        );
+        expect(error?.message).toContain('(42501)');
+        expect(error?.message).toContain('SESHATLAS_DATABASE_MIGRATE_URL');
+        expectNoSecrets(error?.message ?? '');
+        expect(await tablesAndJournal()).toBe(pending);
+        const migrated = await open();
+        await migrated.db?.close();
+        expect(migrated.error).toBeUndefined();
+        expect(await tablesAndJournal()).toBe(before);
+        expect(
+          await admin(`SELECT has_table_privilege('${APP}', 'readings_search', 'MAINTAIN')`),
+        ).toBe('t');
       });
 
       it('starts without the migration login on a database that is migrated, because the journal is readable', async () => {
