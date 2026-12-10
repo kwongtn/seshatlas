@@ -89,13 +89,16 @@ export async function runBackup(
   } catch (e) {
     const error = safeError(app, e);
     app.log.error({ error, trigger }, 'backup failed');
+    // The database may be the very reason the backup failed (an outage): a row that cannot be written must not hide the failure.
     await audit(app, {
       userId,
       actor,
       action: ACTIONS.backup.failed,
       target_type: 'backup',
       details: { error, trigger, ...slotDetail },
-    });
+    }).catch(() =>
+      app.log.error({ trigger }, 'the audit row of the failed backup was not written'),
+    );
     throw new AppError('BACKUP_FAILED', { detail: error, cause: e });
   } finally {
     backupBusy.delete(app);

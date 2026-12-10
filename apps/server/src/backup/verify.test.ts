@@ -407,4 +407,25 @@ describe('the nightly job and its manual twin', () => {
       await j.close();
     }
   }, 60_000);
+
+  it('a failure that its own audit row cannot be written for is still BACKUP_FAILED, not the error of the audit', async () => {
+    const j = await testServer();
+    try {
+      await j.client.setup();
+      // a database that has stopped answering: the backup fails on it, and so does the row that records the failure
+      const gone = new Proxy(j.ctx.db, {
+        get: (db, prop) =>
+          prop === 'kind'
+            ? db.kind
+            : () => {
+                throw new Error('the database is gone');
+              },
+      });
+      const app = { ...j.ctx, db: gone } as AppContext;
+      await expect(runBackup(app, 'schedule', 1)).rejects.toMatchObject({ code: 'BACKUP_FAILED' });
+      expect(await listBackups(j.ctx.paths.backups)).toEqual([]);
+    } finally {
+      await j.close();
+    }
+  }, 60_000);
 });
