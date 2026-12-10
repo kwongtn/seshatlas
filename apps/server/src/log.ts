@@ -4,8 +4,20 @@ import { pino } from 'pino';
 
 export type Logger = pino.Logger;
 
-/** The server's own secrets (`Config`): a logged config or context shows none of them, at the top or up to two levels down. */
-const CONFIG_SECRETS = ['sessionSecret', 'setupToken', 'devPassphrase', 'fieldKey'];
+/**
+ * The server's own secrets: the fields of `Config`, and the two the context holds beside it (`secret`, the HMAC key of the CSRF
+ * and feed tokens, a Buffer; `setupCode`, the one-time setup code). A logged config or context shows none of them, at the top
+ * or up to two levels down. They must be named paths, not left to the wildcards: the redactor copies what a wildcard crosses
+ * (`Object.create(prototype)`), and a Buffer or a URL copied that way makes it throw.
+ */
+const CONFIG_SECRETS = [
+  'sessionSecret',
+  'setupToken',
+  'devPassphrase',
+  'fieldKey',
+  'secret',
+  'setupCode',
+];
 
 export const REDACT_PATHS = [
   'req.headers.cookie',
@@ -26,11 +38,12 @@ export const REDACT_PATHS = [
   '*.body',
   'body',
   // M11: the PostgreSQL passwords (`Config.database`, its `migrate` role, a pg connection config), logged whole or as a
-  // field; a wildcard matches one level only, hence three
+  // field; a wildcard matches one level only, hence four: `app.config.database.migrate.password` is a config two levels down
   'password',
   '*.password',
   '*.*.password',
   '*.*.*.password',
+  '*.*.*.*.password',
   ...CONFIG_SECRETS.flatMap((name) => [name, `*.${name}`, `*.*.${name}`]),
 ];
 

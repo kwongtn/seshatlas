@@ -33,8 +33,16 @@ describe('redaction of the server secrets', () => {
     SESHATLAS_ENV: 'development',
     SESHATLAS_DATA_DIR: '/tmp/seshatlas-log-test',
     SESHATLAS_DATABASE_URL: `postgres://app:db-${MARK}@db.example.com:6543/diary`,
+    SESHATLAS_DATABASE_MIGRATE_URL: `postgres://owner:migrate-${MARK}@db.example.com:6543/diary`,
     ...secrets,
   });
+  /** What `createContext` holds besides the config: the HMAC key of the CSRF and feed tokens, and the one-time setup code. */
+  const context = {
+    config,
+    secret: Buffer.from(`hmac-${MARK}-0123456789abcdef`),
+    setupCode: `abcd-${MARK}`,
+    log: 'x',
+  };
 
   it('knows the secrets it is about to hide', () => {
     expect(config.sessionSecret?.toString()).toBe(secrets.SESHATLAS_SESSION_SECRET);
@@ -59,6 +67,41 @@ describe('redaction of the server secrets', () => {
     expect(JSON.parse(lines[1] as string).config.sessionSecret).toBe('[redacted]');
     expect(JSON.parse(lines[2] as string).app.config.fieldKey).toBe('[redacted]');
   });
+
+  it('knows the passwords of both PostgreSQL logins it is about to hide', () => {
+    expect(config.database?.password).toBe(`db-${MARK}`);
+    expect(config.database?.migrate?.password).toBe(`migrate-${MARK}`);
+  });
+
+  // The migration login sits one level below the runtime login (`database.migrate.password`), so a config two levels
+  // down puts it behind five wildcards: each placement below is one a careless `log.info` can make.
+  it.each([
+    ['the config at the top', (c: object) => c],
+    ['the config as a field', (c: object) => ({ config: c })],
+    ['the config two levels down', (c: object) => ({ app: { config: c } })],
+  ])('shows no password of either login, nor any secret, with %s', (_where, place) => {
+    const { log, text } = capture();
+    log.info(place(config), 'config');
+    expect(text()).not.toContain(MARK);
+    expect(text()).not.toContain(secrets.SESHATLAS_FIELD_KEY);
+    expect(text()).not.toMatch(/"type":"Buffer"/);
+    expect(text()).toContain('db.example.com'); // the rest of the config still shows
+  });
+
+  it.each([
+    ['at the top', (c: object) => c],
+    ['one level down', (c: object) => ({ app: c })],
+  ])(
+    'shows nothing of a whole context logged %s: its HMAC key, setup code and config secrets',
+    (_where, place) => {
+      const { log, text } = capture();
+      log.info(place(context), 'context');
+      expect(text()).not.toContain(MARK);
+      expect(text()).not.toContain(secrets.SESHATLAS_FIELD_KEY);
+      expect(text()).not.toMatch(/"type":"Buffer"/); // the key is a Buffer: written out it would be its bytes
+      expect(text()).toContain('db.example.com');
+    },
+  );
 });
 
 describe('the err serializer', () => {
