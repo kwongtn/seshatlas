@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Command } from 'commander';
+import { EXIT } from './validate.js';
 
 type Lib = typeof import('@seshatlas/server/lib');
 type App = Awaited<ReturnType<Lib['openDataDir']>>;
@@ -137,7 +138,7 @@ export function addDataCommands(cli: Command): void {
   const backup = cli
     .command('backup')
     .description(
-      'write a database snapshot with attachments, thumbs and packs as a tarball (encrypted with age when SESHATLAS_BACKUP_AGE_RECIPIENT is set)',
+      'write a backup, the database (a SQLite snapshot, or on PostgreSQL the portable dump of one read-only snapshot) with attachments, thumbs and packs, as a tarball (encrypted with age when SESHATLAS_BACKUP_AGE_RECIPIENT is set)',
     )
     .argument('[dest]', 'directory for the archive (default: <data-dir>/backups)')
     .option(...DATA_DIR)
@@ -168,6 +169,33 @@ export function addDataCommands(cli: Command): void {
       process.umask(0o077); // the decrypted archive is as private as the journal
       await lib.decryptBackup(from, resolve(opts.identity), out); // its errors are written for people and never hold the key
       say(`decrypted to ${out}; extract it into an empty data directory to restore`);
+    });
+
+  backup
+    .command('verify')
+    .description(
+      'check that a backup is whole: read every member against its manifest and, with --restore-to, load it into a scratch database and verify that; exit 0 ok, 1 warnings only, 2 a problem',
+    )
+    .argument('<file>', 'the backup, e.g. seshatlas-backup-<stamp>.tar.gz or .tar.gz.age')
+    .option('--identity <file>', 'age identity (private key) file, for a .age backup')
+    .option(
+      '--restore-to <scratch>',
+      'a NEW SQLite file, or the postgres:// URL of an EMPTY PostgreSQL database that is not the live one (a password in the URL shows in the process list: prefer PGPASSWORD)',
+    )
+    .action(async (file: string, opts: { identity?: string; restoreTo?: string }) => {
+      process.umask(0o077); // a scratch SQLite file is as private as the journal
+      const lib = await import('@seshatlas/server/lib');
+      const verdict = await lib.verifyBackup(resolve(file), {
+        identity: opts.identity === undefined ? undefined : resolve(opts.identity),
+        restoreTo: opts.restoreTo,
+      });
+      say(lib.renderVerdict(verdict));
+      process.exitCode =
+        verdict.status === 'failed'
+          ? EXIT.errors
+          : verdict.status === 'warn'
+            ? EXIT.warnings
+            : EXIT.ok;
     });
 
   cli

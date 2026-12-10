@@ -154,14 +154,15 @@ describe.skipIf(!url)('seshatctl on PostgreSQL', () => {
     expect(existsSync(join(dir, 'db.sqlite'))).toBe(false);
   }, 300_000);
 
-  test('backup is refused on PostgreSQL, with the facade message and nothing in the backup folder', async () => {
+  test('backup writes the portable dump of the deployment: the archive has a dump, not a db.sqlite, and the folder stays without one', async () => {
     const out = await ctl(db, 'backup', join(tmp, 'backups'), '--no-gzip', ...at());
-    expect(out.code).toBe(2);
-    expect(out.stderr).toContain(
-      'backupTo() is SQLite only: on PostgreSQL the portable dump is the backup.',
-    );
-    expect(out.stdout).toBe('');
-    expect(await readdir(join(tmp, 'backups')).catch(() => [])).toEqual([]); // the folder may exist; no archive is in it
+    expect(out.code, out.stderr).toBe(0);
+    expect(out.stdout).toContain('backup written to');
+    const [name] = await readdir(join(tmp, 'backups'));
+    const list = (await run('tar', ['-tf', join(tmp, 'backups', name ?? '')])).stdout.split('\n');
+    expect(list).toEqual(expect.arrayContaining(['dump/manifest.json', 'backup-manifest.json']));
+    expect(list).not.toContain('db.sqlite');
+    expect(existsSync(join(dir, 'db.sqlite'))).toBe(false);
   }, 120_000);
 
   test('users disable, enable, reset and delete work, and the last administrator stays', async () => {
