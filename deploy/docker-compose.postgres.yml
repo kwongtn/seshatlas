@@ -11,11 +11,14 @@
 # waits up to 60 s for PostgreSQL, takes the one-server lock, migrates, and refuses (exit 78, with the reason in `docker compose logs
 # seshatlas`) to start on an empty database beside a db.sqlite that holds data, on a second server, on a data folder that last used
 # PostgreSQL once the URL is removed, and on a database that was dropped and made again under such a folder. While PostgreSQL is down every
-# request answers 503 with Retry-After and the server recovers by itself (it takes its lock again). Everything works on it EXCEPT:
-# full-text search (the search box, and the text filter of the reading list, the people list, history bundles and the MCP search tools)
-# is not ported and answers 500 (M11.2); `seshatctl db migrate` does not exist yet (M11.3), so an existing SQLite diary cannot be moved;
-# the nightly backup (when it is switched on) answers backup.failed and `seshatctl backup` refuses (the dump that replaces them is
-# M11.3; the nightly mirror export runs). Do not move a diary to it yet.
+# request answers 503 with Retry-After and the server recovers by itself (it takes its lock again). The first account can be made,
+# the built-in guides are installed and plain reads work (checked in this image by scripts/docker-pg-smoke.mjs). What does NOT work
+# yet: NOTHING THAT WRITES TO THE SEARCH INDEX CAN BE SAVED, because PostgreSQL has no search tables until M11.2: a new, edited or
+# imported reading, an interpretation and a person answer 500 (relation "readings_fts" does not exist), and full-text search (the
+# search box, and the text filter of the reading list, the people list, history bundles and the MCP search tools) answers 500 too.
+# `seshatctl db migrate` does not exist yet (M11.3), so an existing SQLite diary cannot be moved; the nightly backup (when it is
+# switched on) answers backup.failed and `seshatctl backup` refuses (the dump that replaces them is M11.3; the nightly mirror export
+# runs). Do not move a diary to it yet, and do not expect to write one on it.
 #
 # What it gives: one PostgreSQL 19 on an internal network (no published port, no route out), its data in the postgres-data volume,
 # the password in a secret file, and the app started only once PostgreSQL answers. The app connects as the bootstrap role `seshatlas`,

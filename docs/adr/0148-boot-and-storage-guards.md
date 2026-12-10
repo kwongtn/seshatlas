@@ -150,6 +150,11 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
   the port and the database name, and the opening line and the messages then printed it.
 
 ## Not done here
+The boot does not look for the search tables: PostgreSQL has none until M11.2 (they are SQLite FTS5 tables today). The server starts, and
+everything that writes to the search index (a new or edited reading, an interpretation, a person, an import, a purge) and every text
+search answers 500 (`42P01`, `relation "readings_fts" does not exist`; seen in the Docker image, `scripts/docker-pg-smoke.mjs --reading`).
+The `server-pg` project does not show it: its template database has two plain stand-in tables of those names. M11.2's migration creates
+the real tables; a boot check would only be useful if the tables could be missing after that.
 A transaction lock primitive for cross-process claims is ADR-0149 (`db.tx(fn, { lock })`); `seshatctl db ...` (migrate, dump, restore) is
 not built; an error that is not an `Error` and sits under a log key other than `err` or `error` is written by pino with its own fields
 (no call site does it).
