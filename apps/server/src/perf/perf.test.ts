@@ -1,8 +1,12 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
-// Opt-in: SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/perf
+// Opt-in, on either backend (the test goes through the Db facade only):
+//   SESHATLAS_PERF=1 corepack pnpm exec vitest run --project server src/perf                                  (SQLite)
+//   SESHATLAS_PERF=1 SESHATLAS_TEST_DATABASE_URL=$(corepack pnpm --silent pg:url) \
+//     corepack pnpm exec vitest run --config vitest.pg.config.ts --maxWorkers=1 src/perf                       (PostgreSQL)
 // SPEC §14.6 targets: 10 000 readings / 100 000 placements, search p95 < 200 ms, bundle < 300 ms.
+import { desc, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { sqliteClient } from '../db/sqlite.js';
+import { backend } from '../db/backend.js';
+import { readings, users } from '../db/schema.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { seedReadings } from './seed.js';
 
@@ -27,13 +31,14 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
   beforeAll(async () => {
     s = await testServer();
     await s.client.setup();
-    const userId = sqliteClient(s.ctx.db).prepare('SELECT id FROM users').get() as { id: string };
-    const seeded = await seedReadings(s.ctx, userId.id, N);
+    const user = await s.ctx.db.row(s.ctx.db.select({ id: users.id }).from(users).limit(1));
+    const seeded = await seedReadings(s.ctx, user?.id ?? '', N);
     console.log(
-      `seeded ${seeded.readings} readings / ${seeded.placements} placements in ${seeded.ms} ms`,
+      `${backend}: seeded ${seeded.readings} readings / ${seeded.placements} placements in ${seeded.ms} ms`,
     );
-    sqliteClient(s.ctx.db).pragma('optimize');
-  }, 600_000);
+    // statistics for the planner: SQLite `PRAGMA optimize`, PostgreSQL `ANALYZE` (autovacuum may not have run yet)
+    await s.ctx.db.rawExec(backend === 'pg' ? sql`ANALYZE` : sql`PRAGMA optimize`);
+  }, 3_600_000);
   afterAll(() => s?.close());
 
   it('searches within the p95 target', async () => {
@@ -77,11 +82,9 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
 
   it('renders bundles within the target', async () => {
     const ids = (
-      sqliteClient(s.ctx.db)
-        .prepare('SELECT id FROM readings ORDER BY seq DESC LIMIT 20')
-        .all() as {
-        id: string;
-      }[]
+      await s.ctx.db.rows(
+        s.ctx.db.select({ id: readings.id }).from(readings).orderBy(desc(readings.seq)).limit(20),
+      )
     ).map((r) => r.id);
     const samples: number[] = [];
     for (const id of ids)
@@ -111,12 +114,11 @@ describe.skipIf(!ON)(`performance with ${N} readings`, () => {
         ).id,
       );
     // Every 10th reading mentions the first person (bypassing the write path: perf data only).
-    const db = sqliteClient(s.ctx.db);
     const target = people[0] ?? '';
-    db.prepare(
-      `INSERT INTO reading_mentions (reading_id, entity_id, position)
-       SELECT id, ?, 0 FROM readings WHERE seq % 10 = 0`,
-    ).run(target);
+    await s.ctx.db.rawExec(
+      sql`INSERT INTO reading_mentions (reading_id, entity_id, position)
+          SELECT id, ${target}, 0 FROM readings WHERE seq % 10 = 0`,
+    );
     const stats: number[] = [];
     for (const q of [
       '',
