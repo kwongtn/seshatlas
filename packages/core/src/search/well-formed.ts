@@ -25,6 +25,8 @@ const NO_KEYS: readonly string[] = [];
  * An honest value stays as it is: a valid surrogate pair, the key order, every other character. Two keys that become one: the
  * later wins, as with a repeated key in JSON. `keep` names own properties of the ROOT object whose values are left exactly as
  * they are (a passphrase is hashed and never stored: altering it would lock a person out, ADR-0156); their names are still cleaned.
+ * Root only, by design: a credential nested deeper would be cleaned, which is why the drift test of the credential table
+ * (`apps/server/src/http/clean-input.test.ts`) fails on a name that looks like a secret below the top level of any body.
  * Iterative, so a body nested a million levels deep cannot overflow the stack.
  */
 export function wellFormedDeep<T>(value: T, keep: readonly string[] = NO_KEYS): T {

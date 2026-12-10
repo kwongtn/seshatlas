@@ -3,6 +3,7 @@
 // (`wellFormedDeep`), and the whole rule through the dispatcher in input-rule.test.ts.
 import { AppError, type RouteKey, routes } from '@seshatlas/core';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { readJson, readMultipart } from './body.js';
 import {
   CREDENTIAL_FIELDS,
@@ -234,22 +235,153 @@ describe('readMultipart', () => {
   });
 });
 
-describe('the credential table', () => {
-  /** The top-level field names of a route's body schema (an object, the options of a union, the input of a pipe). */
-  const fieldNames = (schema: unknown): string[] => {
-    const s = schema as { shape?: object; options?: unknown[]; in?: unknown } | undefined;
-    if (s?.shape) return Object.keys(s.shape);
-    if (s?.options) return s.options.flatMap(fieldNames);
-    if (s?.in) return fieldNames(s.in);
-    return [];
+/** One object field of a schema: its name, how many object fields lie between it and the root (0 = a field of the body itself) and its path. */
+interface Field {
+  name: string;
+  depth: number;
+  path: string;
+}
+interface Def {
+  shape?: Record<string, unknown>;
+  innerType?: unknown;
+  element?: unknown;
+  valueType?: unknown;
+  items?: unknown[];
+  rest?: unknown;
+  options?: unknown[];
+  left?: unknown;
+  right?: unknown;
+  in?: unknown;
+  out?: unknown;
+  getter?: () => unknown;
+}
+const defOf = (schema: unknown): Def =>
+  ((schema as { _zod?: { def?: Def } } | undefined)?._zod?.def ?? {}) as Def;
+
+/**
+ * Every object field of a zod schema at any depth: through optional, nullable, default and readonly wrappers, arrays, records,
+ * tuples, unions, intersections, pipes and lazies. Only a hop from an object to one of its fields adds to `depth`, so a field of an
+ * object in an array in the body is at depth 1, and one of the second branch of an intersection of the body is at depth 0.
+ */
+function fieldsOf(schema: unknown): Field[] {
+  const out: Field[] = [];
+  const ancestors = new Set<unknown>(); // a lazy that points back at itself must end
+  const walk = (s: unknown, depth: number, path: string) => {
+    if (!s || ancestors.has(s)) return;
+    ancestors.add(s);
+    const d = defOf(s);
+    for (const [name, child] of Object.entries(d.shape ?? {})) {
+      out.push({ name, depth, path: path ? `${path}.${name}` : name });
+      walk(child, depth + 1, path ? `${path}.${name}` : name);
+    }
+    for (const same of [d.innerType, d.left, d.right, d.in, d.out, ...(d.options ?? [])])
+      walk(same, depth, path);
+    if (d.getter) walk(d.getter(), depth, path);
+    for (const inner of [d.element, d.valueType, d.rest, ...(d.items ?? [])])
+      walk(inner, depth, `${path}[]`);
+    ancestors.delete(s);
   };
+  walk(schema, 0, '');
+  return out;
+}
+/** The fields of the body itself, the only ones `keep` protects. */
+const fieldNames = (schema: unknown): string[] =>
+  fieldsOf(schema)
+    .filter((f) => f.depth === 0)
+    .map((f) => f.name);
+
+describe('the credential table', () => {
   const bodies = Object.entries(routes as Record<string, { body?: unknown }>).filter(
     ([, r]) => r.body,
   );
-  /** What a credential is called: a field named like one is exempt only when the table says so. */
-  const SECRETISH = /pass|secret|token|code|key|current|bearer|credential/i;
+  /**
+   * What a credential is called: a field named like one is exempt only when the table says so. `pin`, `otp` and `pwd` match as
+   * whole words of a snake_case name (`step_up_pin`), not inside `pinyin` or `mapping`.
+   */
+  const SECRETISH =
+    /pass|secret|token|code|key|current|bearer|credential|phrase|(?:^|_)(?:pin|otp|pwd)(?:_|$)/i;
   /** Fields that match the pattern and are not credentials, with the reason. */
   const NOT_CREDENTIALS = new Set(['max_tokens' /* a budget of tokens for a bundle, a number */]);
+  /**
+   * Names that match the pattern BELOW the top level of a body and are not credentials, with the reason. The exemption (`keep`)
+   * protects the top-level fields of a body only, so a credential nested deeper would be cleaned and a login or a check would
+   * disagree about it: the test below fails on a new nested name until someone decides which it is.
+   */
+  const NESTED_NOT_CREDENTIALS = new Map<string, string>([
+    ['max_tokens', 'the token budget of a bundle, a number'],
+    ['orientation_key', 'upright or reversed, a choice'],
+    ['position_key', 'the name of a position of a spread'],
+    ['keywords', 'the words of a card (matches `key` as a substring)'],
+    ['keywords_add', 'the words of a card'],
+    ['keywords_remove', 'the words of a card'],
+  ]);
+  const secretsBelowTop = (schema: unknown) =>
+    fieldsOf(schema)
+      .filter((f) => f.depth > 0 && SECRETISH.test(f.name) && !NESTED_NOT_CREDENTIALS.has(f.name))
+      .map((f) => f.path);
+
+  it('has no field that looks like a credential below the top level of a body', () => {
+    const found = bodies.flatMap(([key, route]) =>
+      secretsBelowTop(route.body).map((path) => `${key}: ${path}`),
+    );
+    expect(
+      found,
+      'the exemption covers top-level fields only: move the credential to the top level, or list the name in NESTED_NOT_CREDENTIALS with the reason',
+    ).toEqual([]);
+  });
+
+  it('finds a credential wherever the schema keeps it, so a nested one cannot slip past the check (it proves itself)', () => {
+    const inner = z.object({ passphrase: z.string() });
+    const nested = {
+      'an object': z.object({ step_up: inner }),
+      'an optional object': z.object({ step_up: inner.optional() }),
+      'a nullable object': z.object({ step_up: inner.nullable() }),
+      'a default object': z.object({ step_up: inner.default({ passphrase: '' }) }),
+      'an array of objects': z.object({ steps: z.array(inner) }),
+      'a record of objects': z.object({ steps: z.record(z.string(), inner) }),
+      'a union': z.object({ step_up: z.union([inner, z.null()]) }),
+      'the second side of an intersection': z
+        .object({ ok: z.boolean() })
+        .and(z.object({ step_up: inner })),
+      'a pipe': z.object({ step_up: inner }).transform((v) => v),
+      'a lazy': z.object({ step_up: z.lazy(() => inner) }),
+      'a second level': z.object({ a: z.object({ b: inner }) }),
+    };
+    for (const [how, schema] of Object.entries(nested))
+      expect(
+        secretsBelowTop(schema).map((path) => path.split('.').at(-1)),
+        how,
+      ).toEqual(['passphrase']);
+    // and a field of the body itself, through the same wrappers, is seen as a top-level field
+    const top = {
+      'an intersection': z.object({ ok: z.boolean() }).and(z.object({ passphrase: z.string() })),
+      'an optional body': z.object({ passphrase: z.string() }).optional(),
+      'a union of bodies': z.union([
+        z.object({ kind: z.literal('a'), passphrase: z.string() }),
+        z.object({ kind: z.literal('b') }),
+      ]),
+      'a pipe': z.object({ passphrase: z.string() }).transform((v) => v),
+    };
+    for (const [how, schema] of Object.entries(top))
+      expect(fieldNames(schema), how).toContain('passphrase');
+    expect(secretsBelowTop(z.object({ passphrase: z.string() }))).toEqual([]);
+  });
+
+  it('knows the names of a secret: a pin, an otp, a pwd and a phrase, and not what only contains them', () => {
+    for (const name of [
+      'pin',
+      'step_up_pin',
+      'otp',
+      'otp_code',
+      'pwd',
+      'new_pwd',
+      'recovery_phrase',
+      'passphrase',
+    ])
+      expect(SECRETISH.test(name), name).toBe(true);
+    for (const name of ['pinyin', 'mapping', 'pinned', 'footprint', 'optional', 'spin', 'title'])
+      expect(SECRETISH.test(name), name).toBe(false);
+  });
 
   it('names every top-level body field that looks like a credential, on every route', () => {
     expect(bodies.length).toBeGreaterThan(50);
