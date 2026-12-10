@@ -86,8 +86,12 @@ export const annotationHandlers = {
   'PUT /api/annotations': async ({ body }, req) => {
     if (labelFor(req.app, body.kind, body.pack_id, body.ref, await chain(req)) === null)
       throw new AppError('NOT_FOUND', { detail: 'That pack or item is not installed' });
-    const { row, nameChanged } = await saveAnnotation(req.app, uid(req), body);
-    await log(req, 'annotation.saved', row);
+    // the change and its audit row in one transaction (ADR-0155): the save's own becomes a savepoint of it
+    const { row, nameChanged } = await req.app.db.tx(async () => {
+      const saved = await saveAnnotation(req.app, uid(req), body);
+      await log(req, 'annotation.saved', saved.row);
+      return saved;
+    });
     if (nameChanged) await reindexFor(req, row.kind, row.pack_id, row.ref);
     return annotationView(req.app, row, await chain(req));
   },
@@ -95,25 +99,26 @@ export const annotationHandlers = {
   'DELETE /api/annotations/:id': async ({ params }, req) => {
     const row = await own(req, params.id, false);
     const deleted_at = await reqNow(req);
-    // scope: by id of the row own(req, id) just returned
-    await req.app.db.exec(
-      req.app.db.update(userAnnotations).set({ deleted_at }).where(eq(userAnnotations.id, row.id)),
-    );
-    await log(req, 'annotation.deleted', row);
+    await req.app.db.tx(async (tx) => {
+      // scope: by id of the row own(req, id) just returned
+      await tx.exec(
+        tx.update(userAnnotations).set({ deleted_at }).where(eq(userAnnotations.id, row.id)),
+      );
+      await log(req, 'annotation.deleted', row);
+    });
     if (row.name !== null) await reindexFor(req, row.kind, row.pack_id, row.ref);
     return { id: row.id, deleted_at };
   },
 
   'POST /api/annotations/:id/restore': async ({ params }, req) => {
     const row = await own(req, params.id, true);
-    // scope: by id of the row own(req, id, true) just returned
-    await req.app.db.exec(
-      req.app.db
-        .update(userAnnotations)
-        .set({ deleted_at: null })
-        .where(eq(userAnnotations.id, row.id)),
-    );
-    await log(req, 'annotation.restored', row);
+    await req.app.db.tx(async (tx) => {
+      // scope: by id of the row own(req, id, true) just returned
+      await tx.exec(
+        tx.update(userAnnotations).set({ deleted_at: null }).where(eq(userAnnotations.id, row.id)),
+      );
+      await log(req, 'annotation.restored', row);
+    });
     if (row.name !== null) await reindexFor(req, row.kind, row.pack_id, row.ref);
     return annotationView(req.app, { ...row, deleted_at: null }, await chain(req));
   },

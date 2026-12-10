@@ -60,15 +60,16 @@ export const consentTextHandlers = {
       };
       // scope: next is built above with user_id: userId
       await tx.exec(tx.insert(consentTexts).values(next));
+      // in the transaction (ADR-0155): `audit` writes through `app.db`, which joins it here
+      await audit(app, {
+        userId,
+        actor: 'user',
+        action: 'consent_text.create',
+        target_type: 'consent_text',
+        target_id: next.id,
+        details: { version: next.version },
+      });
       return next;
-    });
-    await audit(app, {
-      userId,
-      actor: 'user',
-      action: 'consent_text.create',
-      target_type: 'consent_text',
-      target_id: row.id,
-      details: { version: row.version },
     });
     return view(row);
   },
