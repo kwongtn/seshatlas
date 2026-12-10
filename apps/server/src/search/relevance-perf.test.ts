@@ -38,6 +38,14 @@ const CLASSES = {
   '3 or more characters': ['lighthouse', 'garden river', '压力很大', 'patience courage'],
 } as const;
 const FILTERS = ['', '&tags=work', '&kind=daily_draw', '&canonical=tarot:major:16'] as const;
+/** The list with each filter, and the global search (`/api/search`: the same list plus the card hits and the tag counts). */
+const ROUTES = [
+  ...FILTERS.map((f) => ({
+    name: f || 'none',
+    path: (q: string) => `/api/readings?q=${q}&sort=relevance&limit=30${f}`,
+  })),
+  { name: '/api/search', path: (q: string) => `/api/search?q=${q}` },
+];
 
 describe.skipIf(!ON)(`relevance search on ${N} readings`, () => {
   beforeAll(async () => {
@@ -67,14 +75,14 @@ describe.skipIf(!ON)(`relevance search on ${N} readings`, () => {
               )?.n,
             )
           : 0;
-        for (const filter of FILTERS) {
-          const path = `/api/readings?q=${encodeURIComponent(q)}&sort=relevance&limit=30${filter}`;
+        for (const route of ROUTES) {
+          const path = route.path(encodeURIComponent(q));
           await time(path); // one run to warm the plan and the caches
           const samples: number[] = [];
           for (let i = 0; i < RUNS; i++) samples.push(await time(path));
           pooled.push(...samples);
           lines.push(
-            `${backend} | ${label.padEnd(20)} | ${q.padEnd(16)} | ${(filter || 'none').padEnd(26)} | ${String(hits).padStart(5)} hits | p50 ${pct(samples, 0.5).toFixed(1).padStart(6)} ms | p95 ${pct(samples, 0.95).toFixed(1).padStart(6)} ms`,
+            `${backend} | ${label.padEnd(20)} | ${q.padEnd(16)} | ${route.name.padEnd(26)} | ${String(hits).padStart(5)} hits | p50 ${pct(samples, 0.5).toFixed(1).padStart(6)} ms | p95 ${pct(samples, 0.95).toFixed(1).padStart(6)} ms`,
           );
         }
       }
