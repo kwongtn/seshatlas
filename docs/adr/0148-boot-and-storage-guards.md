@@ -132,7 +132,10 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
   partial write (a 500 before); `jobs/audit.ts` `audit()` writes through `app.db` outside the caller's transaction, so an outage
   between a committed change and its audit row gives a 503 after a committed change and no audit row; a correct passphrase whose
   transaction fails during an outage has counted a throttle attempt already, so retrying through an outage piles up failures; and
-  `apps/web/src/lib/charts/export.ts` maps any `SERVICE_UNAVAILABLE` to "took too long".
+  `apps/web/src/lib/charts/export.ts` maps any `SERVICE_UNAVAILABLE` to "took too long". (Closed by ADR-0155, 2026-12-11: a
+  connection lost at `COMMIT` is the `DbError` kind `outcome_unknown` and the answer `503 OUTCOME_UNKNOWN` without Retry-After; the
+  session, consent-text and annotation audit rows are written in the transaction of their change; the other `audit()` sites are
+  listed there.)
 - Guard (a) judges `db.sqlite` by its size, not by its contents (no driver here): a journal that was only ever opened counts. The
   message names the way out. Guard (a) also fires for a migrated database that holds no account. Guard (f) fires only for a database
   with no `users` table at all (decision 2, item 4); the first start of a folder, and a start after the marker was deleted, are

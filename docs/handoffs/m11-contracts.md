@@ -223,7 +223,7 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
 ## 5. Errors (`DbError`)
 
 - Every failure of a statement, `BEGIN` or `COMMIT` passes through one mapper per backend and comes out as `DbError`:
-  `kind` (`unique`, `foreign_key`, `not_null`, `check`, `busy`, `unavailable`, `misuse`, `other`), `code` (the driver's:
+  `kind` (`unique`, `foreign_key`, `not_null`, `check`, `busy`, `unavailable`, `outcome_unknown`, `misuse`, `other`), `code` (the driver's:
   `SQLITE_CONSTRAINT_UNIQUE`, or SQLSTATE `23505`), `backend`, and when known `table`, `columns`, `constraint`.
 - **SQLite keeps the driver's message and code** (`UNIQUE constraint failed: users.username_key`), so a test that matches
   the message still passes. `PRIMARYKEY` is `unique`; `SQLITE_BUSY`/`SQLITE_LOCKED` are `busy`. SQLite names table and
@@ -233,6 +233,10 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   `where`. It is safe to log as it is (security review S11). Code outside `db/` never sees a driver error.
 - **`unavailable`** is a PostgreSQL outage (the route answers `503 STORAGE_UNAVAILABLE`); SQLite never yields it.
   `isRetryable(e)` is `busy` or `unavailable`.
+- **`outcome_unknown`** (ADR-0155) is a PostgreSQL connection lost while `COMMIT` was on its way (what would otherwise be
+  `unavailable`, raised by the driver's `commit`): the transaction may or may not have committed. It is NOT retryable
+  (`isOutcomeUnknown(e)`); the route answers `503 OUTCOME_UNKNOWN` without Retry-After, `/mcp` and `/oauth/*` the same 503 in
+  their own wire forms without Retry-After. A client checks before it sends the request again. SQLite never yields it.
 - **`misuse`** is the facade refusing a use against its rules: `TX_FINISHED`, `TX_ABORTED`, `TX_UNFINISHED`, `TX_YIELDED`,
   `TX_HELD_TOO_LONG`, `IN_TX`, `DB_CLOSED`, and since ADR-0149 `TX_READ_ONLY` (a write in a read-only transaction; it dooms the
   transaction) and `TX_LOCK_READONLY`. A bug in the caller, never the data: answer 500 and log it.
