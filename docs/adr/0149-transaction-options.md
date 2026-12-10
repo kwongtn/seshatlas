@@ -40,11 +40,16 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
      after 1 s, 3 s and 10 s: one chain at a time, from a timer that does not keep the process alive and that `close()` ends, with no
      caller waiting. Two cases are beyond the purger's own retries: `seshatctl users delete` purges and closes its database (the
      timer with it) while the server is still rendering, and a render can outlive the schedule. So the facade also asks for a
-     checkpoint, in the background, after every outermost `readOnly` transaction settles, whether it ended or failed: the reader that
-     held the log back empties it when it ends, whichever process purged and whether or not that process is still there. A
-     `readOnly` transaction inside another one is a savepoint and asks for nothing. `checkpointWal` (the reading, account, entity and
-     rectification-case purges all call it) logs one warning without a value of what was purged. PostgreSQL has no such log of ours:
-     `true`, and neither the retries nor the reader-side checkpoint exist there.
+     checkpoint after every outermost `readOnly` transaction settles, whether it ended or failed: the reader that held the log back
+     empties it when it ends, whichever process purged and whether or not that process is still there. That checkpoint is not
+     deferred, and nobody is told of it: when the root gate is free it reaches the driver before `Root.tx` resolves, so a read-only
+     call takes up to `CHECKPOINT_BUSY_MS` (100 ms) longer while another process still reads, and the event loop is frozen for that
+     time (with no other reader it costs well under a millisecond); nothing is logged and its errors are swallowed. A `readOnly`
+     transaction inside another one is a savepoint and asks for nothing. The last attempt is `close()`'s: with a retry pending it
+     checkpoints once more as the last thing it does, waiting the handle's whole `busy_timeout` (5 s, with the event loop frozen for
+     it; the CLI can afford that, and a server's shutdown has its own bound of 10 s), because the CLI's retries die with it.
+     `checkpointWal` (the reading, account, entity and rectification-case purges all call it) logs one warning without a value of what
+     was purged. PostgreSQL has no such log of ours: `true`, and neither the retries nor the reader-side checkpoint exist there.
 3. **`lock`: named locks that make a check-then-write exact across processes.**
    - PostgreSQL: right after `BEGIN` and before `fn`, `SELECT pg_advisory_xact_lock($1)` for
      each name, in the order of `TX_LOCKS` whatever order the caller wrote, once each. One global order means two processes that
@@ -65,9 +70,10 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
      No call site nests a lock; the facade review of 2026-12-10 (N1) asked for the refusal.
    - **Waiting holds the process's gate** and one connection (the transaction has begun): every other request of that process,
      `/readyz` and `close()` wait too. So the wait is **bounded**, as SQLite's `busy_timeout` bounds its own (5 s). Before the locks the
-     driver sets `lock_timeout` to `lockWaitMs` (default 5000 ms; an option of `openPgDb`, so a test can shorten it) with
-     `set_config(..., true)`, which is local to the transaction, and puts the previous value back after the locks, so the transaction's own
-     row-lock waits keep the server's setting. A lock not granted in time is SQLSTATE `55P03`, mapped to `busy` (retryable, a 503 with
+     driver sets `lock_timeout` to the smaller of `lockWaitMs` (default 5000 ms; an option of `openPgDb`, so a test can shorten it) and
+     the operator's own `lock_timeout` when that is not 0 (a tighter setting is never loosened), per lock name (a transaction that names
+     two can wait twice), with `set_config(..., true)`, which is local to the transaction, and puts the previous value back after the
+     locks, so the transaction's own row-lock waits keep the server's setting. A lock not granted in time is SQLSTATE `55P03`, mapped to `busy` (retryable, a 503 with
      Retry-After); the transaction is rolled back and the gate freed.
    - **The watchdog does not bound it.** It reports a transaction held too long (`TX_HELD_TOO_LONG`, tests only), but its `ROLLBACK` queues
      behind the pending lock query on the same client, so the gate is freed only when that query ends: `lock_timeout` is what ends it.
@@ -95,8 +101,10 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   a plain one makes it wait and fail), the lost update without the lock and the serial result with it, release by commit and rollback, the
   order read from `pg_locks` (and that a caller's opposite orders do not deadlock), a lock on a nested transaction is refused and takes
   nothing, a lock that times out (busy at about the timeout, the process free again at once, also with a watchdog shorter than the
-  timeout), `lock_timeout` back to the server's setting before the body, READ COMMITTED whatever the database default. Mutations:
-  acquiring in the caller's order fails three tests; leaving out the `lock_timeout` fails three; not putting it back fails one.
+  timeout, and at the database's own `lock_timeout` when that is the tighter), `lock_timeout` back to the server's setting before the
+  body, READ COMMITTED whatever the database default. Mutations: acquiring in the caller's order fails three tests; leaving out the
+  `lock_timeout` fails three; not putting it back fails one (three with the operator's-value cases); `lockWaitMs` over a tighter
+  database value, or the database value over a tighter `lockWaitMs`, fails one each.
 - The call sites: `m11-claims.test.ts` of `mirror/`, `professional/`, `entities/` (probe on the transaction, and for the render a second
   process that writes during it), `people/` (three flows, two processes, each flow held before its first write; also with the second
   operator 1.2 s late), `mirror/` (setup against import). The hold ends when the window is proved open (both flows checked, or a waiter
@@ -109,16 +117,19 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   `assertNotLastAdmin` or claims the first account must open its transaction with the constant; nothing enforces it.
 - **The `SESHATLAS_MAX_USERS` cap** (`assertRoom`: accepting an invitation, enabling an account, `import --as`) is a count of the same
   shape. Across two processes it can be exceeded by one. It needs a third name (`room`), which this ADR does not add.
-- **The wait is bounded, not short.** For up to 5 s per wait the whole process of the waiter is stuck behind it (one gate): a long
+- **The wait is bounded, not short.** For up to 5 s per lock name the whole process of the waiter is stuck behind it (one gate): a long
   `seshatctl users delete` makes a server `PATCH /api/people/:id` answer 503 after 5 s. `admins` is also wider than its rule:
   `purgeAccount` takes it for every account purge (a member's, an already disabled one's) and every PATCH takes it, quota-only ones
   too, where the rule needs it only for a change to an active administrator. Narrowing it takes a read before the lock; accepted,
   because the wait is bounded and in one process nothing changes (the gate already serialised these flows).
 - On PostgreSQL `renderMirror` etc. read one snapshot of the database; the files and photos copied afterwards are not part of it.
 - **A checkpoint that a reader holds back** is emptied when that reader ends if it is a facade `readOnly` transaction (a render, a
-  subject export, a preview: the reader-side checkpoint), and by the purger's own retries when the read ends within 14 s. What is
-  left: a reader that is none of these (another tool holding the file open, `sqlite3` by hand) that ends after the purging process
-  has closed. The purged text then stays in the `-wal` file until the next checkpoint of any handle (a later purge's, or the last
-  handle's close); the warning is the only report. A job tick would close it and was not built. The price of the reader-side
-  checkpoint is one `wal_checkpoint(TRUNCATE)` after each outermost read-only transaction: cheap when the log is already empty, and
-  up to 100 ms of a frozen event loop when another process still reads.
+  subject export, a preview: the reader-side checkpoint), and by the purger's own retries when the read ends within 14 s. A writer
+  of another process (a `BEGIN IMMEDIATE` with a write) or its `backupTo` (`VACUUM INTO`) holds `TRUNCATE` back as well, and nothing
+  sweeps when they end (only outermost `readOnly` transactions do): the CLI's single attempt fails and its retries die with its
+  `close()`. So `close()` makes one last attempt when a retry is pending, with the handle's whole `busy_timeout` (decision 2), which
+  closes the case when that process lets go within 5 s. What is left: a writer or a backup that outlasts it, and a reader that is
+  none of the above (another tool holding the file open, `sqlite3` by hand) that ends after the purging process has closed. The
+  purged text then stays in the `-wal` file until the next checkpoint of any handle (a later purge's, a read-only transaction's, or
+  the last handle's close); the warning is the only report. A job tick would close it and was not built. The price of the
+  reader-side checkpoint is stated in decision 2: one `wal_checkpoint(TRUNCATE)` after each outermost read-only transaction.

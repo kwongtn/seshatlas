@@ -208,10 +208,15 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   purge has committed), and the facade retries by itself after 1 s, 3 s and 10 s (one chain at a time, a timer that does not keep the process
   alive, ended by `close()`, nobody awaits it). The caller logs a warning without a value (`checkpointWal`). PostgreSQL: `true`.
   The reader empties the log as well: after an outermost `readOnly` transaction settles (ended or failed) the root handle asks for a
-  checkpoint in the background, because the purging process may be gone by then (the CLI closes right after it purges). One inside a
-  transaction is a savepoint and asks for nothing. PostgreSQL: not at all.
-- Waiting for a lock holds the process's gate and one connection, so on PostgreSQL the wait is bounded: `lock_timeout` is set to
-  `lockWaitMs` (default 5000, an option of `openPgDb`) for the locks only, local to the transaction, and put back before the body; a
+  checkpoint, because the purging process may be gone by then (the CLI closes right after it purges). It is not deferred: with the
+  root gate free it reaches the driver before `Root.tx` resolves, so a read-only call takes up to `CHECKPOINT_BUSY_MS` (100 ms)
+  longer while another process still reads, and the event loop is frozen for that time (well under a millisecond otherwise); nothing
+  is logged and its errors are swallowed. One inside a transaction is a savepoint and asks for nothing. `close()` with a retry
+  pending makes one last attempt, `driver.checkpoint(true)` (the handle's whole `busy_timeout`), as the last thing it does; it never
+  fails the close. PostgreSQL: none of this.
+- Waiting for a lock holds the process's gate and one connection, so on PostgreSQL the wait is bounded: `lock_timeout` is set to the
+  smaller of `lockWaitMs` (default 5000, an option of `openPgDb`) and the operator's own value when it is not 0, per lock name, for
+  the locks only, local to the transaction, and put back before the body; a
   timeout is `55P03`, `busy` (a 503). The watchdog (`TX_HELD_TOO_LONG`) reports a lock wait but cannot end it: its `ROLLBACK` queues
   behind the lock query on the same client. A test spy on `db.tx` must forward `opts`.
 
@@ -297,7 +302,7 @@ the forecast the SQLite commit carried; 9.1 lists what the proof corrected.
 | open | `openPgDb(config: pg.PoolConfig, opts: PgOptions)` (`TxWatch` and `lockWaitMs`): one `pg.Pool` (boot passes host, port, database, user, password, ssl and `max` from `config.database`); `connectionTimeoutMillis` is 5000 unless given, so an unreachable host cannot hold the gate; resolves after one `ping`, and an unreachable server rejects with `unavailable`. **It does not migrate and takes no server lock**: boot calls `migratePg` first and holds `SERVER_LOCK_KEY` itself (ADR-0143) |
 | builders | **one** Drizzle instance for the whole database, made with a stand-in client. Each query is sent to the session of the statement that runs it (the pool, or the transaction's client), so a builder runs where its statement belongs whichever handle built it, also one built before the transaction began |
 | root statement | runs on the pool through the root gate, held for the statement: one statement at a time outside transactions, as on SQLite (today's single-writer behaviour, kept on purpose; letting reads bypass the gate is a later optimisation). So one connection is in use at a time, whatever `max` is |
-| `tx` | root gate, `pool.connect()`, `BEGIN ISOLATION LEVEL READ COMMITTED` (`REPEATABLE READ READ ONLY` for `readOnly`; the named locks of `opts.lock` follow as `SELECT pg_advisory_xact_lock($1)` between `lock_timeout` set to `lockWaitMs` and put back, ADR-0149), the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (the client is destroyed when `BEGIN` or `ROLLBACK` failed). The client carries an `error` listener while it is checked out: without one, a backend that dies between two statements ends the process |
+| `tx` | root gate, `pool.connect()`, `BEGIN ISOLATION LEVEL READ COMMITTED` (`REPEATABLE READ READ ONLY` for `readOnly`; the named locks of `opts.lock` follow as `SELECT pg_advisory_xact_lock($1)` between `lock_timeout` set to the smaller of `lockWaitMs` and the database's own and put back, ADR-0149), the body in a frame, `COMMIT` (a `ROLLBACK` command tag from `COMMIT` is `TX_ABORTED`) or `ROLLBACK`, `client.release()` (the client is destroyed when `BEGIN` or `ROLLBACK` failed). The client carries an `error` listener while it is checked out: without one, a backend that dies between two statements ends the process |
 | nested `tx` | `SAVEPOINT sN`, `RELEASE SAVEPOINT sN`, or `ROLLBACK TO SAVEPOINT sN; RELEASE SAVEPOINT sN` in one round trip |
 | statement in a body | the frame's gate is held for the statement, so one client never has two queries in flight (`Promise.all` in a body is serialised; `pg` 9 removes its own queue) |
 | `rows`, `row`, `exec` | `q.execute()`; `row` is `rows[0]` (**the whole result is read: add `.limit(1)` where more than one row can match**); `changes` is `rowCount ?? 0`, or the number of rows of a `returning()` |

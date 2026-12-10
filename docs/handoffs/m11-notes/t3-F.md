@@ -59,6 +59,34 @@ stays in the `-wal` file. Choices:
   `readOnly` transaction (another tool holding the file, a `sqlite3` shell) and that ends after the purging process has closed: the text
   stays in the log until the next checkpoint of any handle. The warning is the only report of that case (ADR-0149, Not done).
 
+## After the second review pass (R-facade, 2026-12-10: 0 blockers, 0 should fix, 7 notes)
+N-a to N-e done, one commit each; N-f (a second flow later than the 8 s cap fails `raced()` loudly, by design) and N-g (the PostgreSQL
+`entities/m11-claims` P7 failure, `entities/list.ts:66`, FTS `MATCH`) need nothing from the facade.
+| note | what changed | commit |
+|---|---|---|
+| N-c | the last two `db.tx` spies that dropped `opts` forward it (`readings/m11-claims.test.ts` `hooked`, the boom wrapper of `entities/transfer/import-merge.test.ts`); `grep "tx = async\|\.tx ="` finds no other that drops it | `87e73c42` |
+| N-e | the comment of `bothChecked` says it is for PostgreSQL tests only (on SQLite the second flow fails busy at `BEGIN IMMEDIATE` and the cap ends the hold) | `9e1d53a8` |
+| N-d | the lock driver reads the operator's `lock_timeout` from `pg_settings` (milliseconds, any unit) and sets the smaller of it (when not 0) and `lockWaitMs` for the lock wait, then puts the operator's value back; the `PgOptions` doc says per lock name. Tests: a database at `300ms` with `lockWaitMs` 3000, and `3s` with 300 | `a433cc98` |
+| N-b | `close()` with a retry chain pending makes one last attempt, as the last thing it does: `driver.checkpoint(true)` waits the handle's whole `busy_timeout` (5 s) instead of 100 ms, and an error in it never fails the close. 11 lines of code (`facade.ts`, `sqlite.ts`); ADR-0149 names the writer and `backupTo` case | `5865b5f0` |
+| N-a, N-b | ADR-0149 decision 2 and "Not done", contracts 4.5 say what the reader-side sweep does (not deferred: with the root gate free it reaches the driver before `Root.tx` resolves, so a read-only call takes up to 100 ms longer while another process reads, the event loop frozen for that time; nothing logged), what the last attempt does and what is still left (a writer or backup that outlasts 5 s; a foreign reader after the purger closed) | the docs commit that holds this section |
+
+Mutations (each restored byte for byte, logs in the scratchpad `m11f/logs4/mut-*.txt`):
+- N-d: `lockWaitMs` alone (the old code) fails the `300ms`-database case; the operator's value alone fails the `3s`-database case; not
+  putting the value back fails three (the two new cases and the earlier body-sees-the-server's-setting test).
+- N-b: no last attempt fails three (the pending-retry test, the whole-`busy_timeout` test, the log-emptied test); a last attempt with the
+  100 ms wait fails the whole-`busy_timeout` test; a last attempt without the "retry pending" condition fails the "nothing held back asks
+  nothing" test. The `catch` around it is not covered by a test (a driver `checkpoint` that throws at close).
+- N-c, N-e: none (a hygiene fix and a comment).
+
+Tests: `db/sqlite.test.ts` 46 to 49 (the pending-retry test now expects the last attempt, 2 calls; three new `close()` tests, two handles,
+`busy_timeout` set to 200 or 600 ms so that nothing waits 5 s) and `db/tx-options.test.ts` 27 to 29, on both projects. The last attempt
+cannot be shown to catch a reader that ends during its wait: the wait is one synchronous call, so a second handle of the same process
+cannot let go meanwhile; the tests show that it waits the whole `busy_timeout`, and that it empties the log when the reader is gone.
+
+Not done: the reviewer's other option for N-b, a sweep after `backupTo()` and `integrityCheck()` (a writer of the server's own process
+is not the problem, and the last attempt covers the CLI). The last attempt freezes the CLI's event loop for up to 5 s at exit when a
+holder stays; the server's shutdown has its own 10 s bound.
+
 ## Decisions
 - **Lock in the body's scope, after BEGIN.** A failed lock rolls back and frees the gate like any statement. The wait is bounded by
   `lock_timeout` (S1), not by the watchdog, which only reports it. One order for all callers (`TX_LOCKS`), duplicates dropped.
@@ -189,6 +217,9 @@ Earlier runs of the first pass (history): `src/db` 346 passed, `mirror professio
   read in a real server log, and the entity, account and rectification-case purges were not run against a held-back log (they call the
   one helper that the reading purge test covers).
 - S1 and S2 against a hung or suspended `seshatctl` (Ctrl-Z inside its transaction): the holder in the tests is a session of the test's own.
+- N-d with a `lock_timeout` set on the role or in the connection options (only `ALTER DATABASE` was tried; `pg_settings` reads the
+  session's own value, so those should behave the same). N-b with a real `seshatctl` that exits while a server holds a writer or runs
+  `backupTo`: the tests use two handles of one process.
 
 ## Files changed
 `db/{exec,facade,mutex,sqlite,pg,pg-locks}.ts`, `db/{mutex,tx-options,exec.types,sqlite,pg}.test.ts`, `db/fixtures-tx.ts` (new);
@@ -225,7 +256,7 @@ After the review (the same branch, in this order):
   entity purge preview are read-only too). The sentence "also: the subject export has no per-person concurrency cap" stays open.
 - Stays open and should be written down: `SESHATLAS_MAX_USERS` across processes (needs a `room` lock); the raw-SQL port that is still to do
   (`entities/list.ts:66` FTS `MATCH`; `entities/store.ts:309` is done); the `bootAccounts` `freeUsername` race on legacy rows (N5, PostgreSQL
-  only, a unique violation at boot); a held-back checkpoint that no facade reader ends (S3: a foreign reader that outlives the purging process; the warning is the only report).
+  only, a unique violation at boot); a held-back checkpoint that no facade reader ends and the last attempt of `close()` misses (S3: a foreign reader that outlives the purging process, or a writer or backup that outlasts the 5 s of that attempt; the warning is the only report).
 
 ## Commands to re-run
 ```
