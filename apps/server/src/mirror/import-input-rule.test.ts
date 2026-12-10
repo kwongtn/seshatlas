@@ -37,7 +37,7 @@ const edit = async (token: string, to: (text: string) => string) => {
   }
   expect(found, `${token} is somewhere in the mirror`).toBeGreaterThan(0);
 };
-/** A YAML scalar written as a double-quoted one, whatever it was: there `\\0` and `\\ud800` are escapes. */
+/** A YAML scalar written as a double-quoted one, whatever it was: there a backslash and `0` or `ud800` are escapes. */
 const yaml = (token: string, value: string) =>
   edit(token, (t) => {
     const next = t.replace(new RegExp(`(: )(["']?)${token}\\2$`, 'gm'), `$1"${value}"`);

@@ -121,13 +121,13 @@ describe('catalog', () => {
       '/api/decks/rws-1909%401.0.0/cards/..%2F..%2Fdb.sqlite/image',
       '/api/decks/..%2F..%2Fsession-secret/cards/major-00/image',
       '/api/decks/rws-1909%401.0.0/cards/%2e%2e/image',
-      '/api/decks/rws-1909%401.0.0/cards/..%2F..%2Fdb.sqlite%00/image',
     ]) {
       const res = await c.get(path);
       expect([404, 422], path).toContain(res.status);
       expect(res.headers.get('content-type')).toContain('problem+json');
     }
     // the input rule (ADR-0156) drops a NUL of a path id before anything reads it: the URL is then the card itself, never a path with a NUL in it
+    // (this was the last entry of the list above, answered 404 or 422 before the dispatcher cleaned path parameters, `2661e7ff`)
     expect((await c.get('/api/decks/rws-1909%401.0.0/cards/major-00%00/image')).status).toBe(200);
     expect(() => safeJoin('/data/packs', '../db.sqlite')).toThrow();
     expect(() => safeJoin('/data/packs', 'a/../../x')).toThrow();
