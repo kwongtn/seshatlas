@@ -43,19 +43,10 @@ export function prefixFromEnv(env: Record<string, string | undefined> = process.
 }
 
 /**
- * Until M11.2 builds the PostgreSQL search tables, the template gets two plain tables with the names and columns of the
- * FTS5 ones. Then the WRITE side of the reading and entity code (`DELETE FROM ..._fts WHERE rowid = ?`, `INSERT INTO
- * ..._fts(...)`) runs and a reading can be created at all; without them every test that makes a reading fails on
- * `relation "readings_fts" does not exist` and hides every other failure. Everything that SEARCHES (MATCH, bm25) still
- * fails: that is M11.2's work, counted in docs/handoffs/m11-pg-triage.md. IF NOT EXISTS: a migration that creates the
- * real tables makes this a no-op, then delete it. SESHATLAS_TEST_PG_NO_STAND_IN=1 leaves it out (to see the product as is).
- * SESHATLAS_TEST_PG_TEMPLATE_SQL=<file> runs one more SQL file in the template (the triage's probe ran SQLite's json_extract, json_each
- * and instr as PostgreSQL functions this way, until M11.2 ported them).
+ * SESHATLAS_TEST_PG_TEMPLATE_SQL=<file> runs one more SQL file in the template after the migrations (the triage's probe
+ * ran SQLite's json_extract, json_each and instr as PostgreSQL functions this way, until M11.2 ported them). The search
+ * tables come from the migrations (drizzle-pg/0001_search.sql), like every other table.
  */
-const SEARCH_STAND_IN = [
-  'CREATE TABLE IF NOT EXISTS readings_fts (rowid bigint PRIMARY KEY, question text, context_notes text, tags text, cards text, interpretations text, entities text)',
-  'CREATE TABLE IF NOT EXISTS entities_fts (rowid bigint PRIMARY KEY, name text, aliases text, summary text, stories text)',
-];
 
 /** Identifiers here are built from a validated prefix, digits and base 36: quoting is for form, not for safety. */
 const quote = (name: string) => `"${name}"`;
@@ -118,14 +109,12 @@ export async function startRun(url: string, prefix: string): Promise<PgRun> {
     );
     await migratePg({ connectionString: urlFor(url, run.template) });
     const templateSql = process.env.SESHATLAS_TEST_PG_TEMPLATE_SQL;
-    if (!process.env.SESHATLAS_TEST_PG_NO_STAND_IN || templateSql) {
+    if (templateSql) {
       const inTemplate = new pg.Client({ connectionString: urlFor(url, run.template) }); // db-access-ok: DDL in the template
       inTemplate.on('error', () => {});
       await inTemplate.connect();
       try {
-        if (!process.env.SESHATLAS_TEST_PG_NO_STAND_IN)
-          for (const ddl of SEARCH_STAND_IN) await inTemplate.query(ddl);
-        if (templateSql) await inTemplate.query(readFileSync(templateSql, 'utf8'));
+        await inTemplate.query(readFileSync(templateSql, 'utf8'));
       } finally {
         await inTemplate.end().catch(() => {});
       }

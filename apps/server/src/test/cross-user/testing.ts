@@ -6,7 +6,7 @@ import { rowsOf } from '../raw.js';
 
 // ---- database digest and the savepoint ----
 
-const SKIP_TABLE = /(^sqlite_|_fts|^__drizzle)/;
+const SKIP_TABLE = /(^sqlite_|_fts|_search$|^__drizzle)/;
 /** Columns that change by merely being used. */
 const PROJECT: Record<string, string> = {
   sessions: 'token_hash, user_id, created_ms, expires_ms',

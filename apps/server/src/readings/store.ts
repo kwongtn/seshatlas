@@ -43,6 +43,7 @@ import {
 import { parseMentions } from '../entities/mentions.js';
 import { mentionTargets, missingEntities } from '../entities/store.js';
 import { notFound } from '../http/util.js';
+import { indexReading } from '../search/index.js';
 import { serverNow, userNow } from '../time.js';
 import { checkReading, type DerivedPlacement, derivePlacement } from './adapter.js';
 import { castSearchText, methodPackToStore } from './method-context.js';
@@ -230,7 +231,6 @@ export async function reindexReading(app: AppContext, db: Exec, readingId: strin
 async function reindexReadingRow(app: AppContext, db: Exec, readingId: string): Promise<void> {
   const row = await readingRow(db, readingId);
   if (!row) return;
-  await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${row.seq}`);
   const r = await toReading(db, row, false);
   const names = (await liveEntityNames(db, entityRefs(r))).join('\n');
   const own = await personalNames(app, row.user_id);
@@ -257,10 +257,14 @@ async function reindexReadingRow(app: AppContext, db: Exec, readingId: string): 
   )
     .map((i) => i.body)
     .join('\n\n');
-  await db.rawExec(
-    sql`INSERT INTO readings_fts(rowid, question, context_notes, tags, cards, interpretations, entities)
-        VALUES (${row.seq}, ${r.question}, ${r.context_notes}, ${r.tags.join('\n')}, ${cards}, ${bodies}, ${names})`,
-  );
+  await indexReading(db, row.seq, {
+    question: r.question,
+    context_notes: r.context_notes,
+    tags: r.tags.join('\n'),
+    cards,
+    interpretations: bodies,
+    entities: names,
+  });
 }
 
 type StoredPlacement = ReadingDraft['placements'][number] & { id: string } & DerivedPlacement;

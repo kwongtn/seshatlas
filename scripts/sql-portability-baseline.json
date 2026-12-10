@@ -87,30 +87,6 @@
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     },
     {
-      "file": "apps/server/src/entities/purge.ts",
-      "pattern": "fts-table",
-      "max": 1,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/entities/purge.ts",
-      "pattern": "rowid",
-      "max": 1,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/entities/store.ts",
-      "pattern": "fts-table",
-      "max": 2,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/entities/store.ts",
-      "pattern": "rowid",
-      "max": 2,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
       "file": "apps/server/src/llm/bundle.ts",
       "pattern": "rowid",
       "max": 1,
@@ -130,26 +106,8 @@
     },
     {
       "file": "apps/server/src/readings/list.ts",
-      "pattern": "fts-table",
+      "pattern": "rowid",
       "max": 1,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/readings/list.ts",
-      "pattern": "rowid",
-      "max": 2,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/readings/store.ts",
-      "pattern": "fts-table",
-      "max": 2,
-      "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
-    },
-    {
-      "file": "apps/server/src/readings/store.ts",
-      "pattern": "rowid",
-      "max": 2,
       "reason": "FTS5 index SQL written at the call site; folds into search/fts.ts (index and delete functions) at the data-access seam, then Postgres search tables (m11 doc section 5.2)."
     }
   ]

@@ -36,6 +36,7 @@ import {
 import type { Req } from '../http/request.js';
 import { notFound, uid } from '../http/util.js';
 import { reindexReading } from '../readings/store.js';
+import { indexEntity } from '../search/index.js';
 import { userNow } from '../time.js';
 import { storedBirth } from './birth.js';
 import { foldName, type MentionTarget } from './mentions.js';
@@ -284,7 +285,6 @@ export async function mentionTargets(db: Exec, userId: string): Promise<MentionT
 export async function reindexEntity(db: Exec, id: string): Promise<void> {
   const row = await entityRow(db, id);
   if (!row) return;
-  await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`);
   const stories = (
     await db.rows(
       db
@@ -297,10 +297,7 @@ export async function reindexEntity(db: Exec, id: string): Promise<void> {
     .map((s) => [s.text, ...s.tags].join('\n'))
     .join('\n\n');
   const aliases = ((await aliasesOf(db, [id])).get(id) ?? []).join('\n');
-  await db.rawExec(
-    sql`INSERT INTO entities_fts(rowid, name, aliases, summary, stories)
-        VALUES (${row.seq}, ${row.name}, ${aliases}, ${row.summary}, ${stories})`,
-  );
+  await indexEntity(db, row.seq, { name: row.name, aliases, summary: row.summary, stories });
 }
 
 /** Every reading of the account (trashed ones too) where its entity is querent, reader or mentioned. */

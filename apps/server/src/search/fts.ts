@@ -2,9 +2,19 @@
 // quoted, escaped tokens, so FTS5 syntax in user text (`"`, `*`, `NEAR`, `OR`, `col:`) is literal.
 // Tokens of 3+ characters use the trigram index; shorter ones (common in Chinese) use LIKE on the
 // same table, which handles two-character words that a unicode61 index could not split out.
-import type { Snippet } from '@seshatlas/core';
+// On PostgreSQL (ADR-0140, ADR-0150) the same functions read and write the plain tables readings_search and
+// entities_search: a `doc` column folded in TypeScript (`searchDocument`), and query tokens folded the same way
+// (`foldTokens`), matched by `strpos` below 3 code points and by an escaped `LIKE` from 3 (the pg_trgm index serves those).
+// This file is the one place that writes the SQL of either; search/index.ts is the interface the write paths call.
+import {
+  likePattern as escapeLike, // core's: the token escaped, WITHOUT the % around it (the private likePattern below adds them)
+  foldTokens,
+  type Snippet,
+  searchDocument,
+} from '@seshatlas/core';
 import { type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
+import { backend } from '../db/backend.js';
 import type { Exec } from '../db/exec.js';
 
 export type SnippetView = z.infer<typeof Snippet>;
@@ -22,6 +32,11 @@ const FTS = {
   readings_fts: READING_COLUMNS,
   entities_fts: ENTITY_COLUMNS,
 } as const;
+type Table = keyof typeof FTS;
+/** The PostgreSQL search table of each FTS5 table (drizzle-pg/0001_search.sql); its `seq` is the FTS5 `rowid`. */
+const PG_TABLE = { readings_fts: 'readings_search', entities_fts: 'entities_search' } as const;
+/** The FTS5 table of each kind of row, as search/index.ts names them. */
+const TABLE_OF = { readings: 'readings_fts', entities: 'entities_fts' } as const;
 
 export interface QueryTokens {
   long: string[];
@@ -50,10 +65,8 @@ export function ftsString(token: string): string {
 const likePattern = (t: string) => `%${t.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 /** SQL fragment selecting `rowid` (= readings.seq / entities.seq) for every row matching all tokens. */
-export function ftsRowids(
-  table: keyof typeof FTS,
-  q: string,
-): { sql: SQL; ranked: boolean } | undefined {
+export function ftsRowids(table: Table, q: string): { sql: SQL; ranked: boolean } | undefined {
+  if (backend === 'pg') return pgRowids(table, q);
   const { long, short } = tokenize(q);
   if (!long.length && !short.length) return undefined;
   const t = sql.raw(table); // one of two fixed names, never user input
@@ -74,13 +87,103 @@ export function ftsRowids(
   };
 }
 
-/** Drops one reading's search row (`rowid` = readings.seq); FTS5 secure-delete then erases its tokens. */
+/**
+ * PostgreSQL (ADR-0140 decisions 2 and 5): every folded token must occur in `doc`, `rank` is 0 (relevance is computed in
+ * TypeScript by the caller). A token of 1 or 2 code points is `strpos` (no trigram to serve it, so no plan may choose the
+ * index); from 3 it is `LIKE` with the token escaped. Values are bound, never inlined, and Drizzle on node-postgres sends
+ * unnamed statements, planned with the values (a statement prepared by name gets a generic plan: a full GIN scan).
+ */
+function pgRowids(table: Table, q: string): { sql: SQL; ranked: boolean } | undefined {
+  const tokens = foldTokens(q);
+  if (!tokens.length) return undefined;
+  const where = tokens.map((t) =>
+    [...t].length < 3
+      ? sql`strpos(s.doc, ${t}) > 0`
+      : sql`s.doc LIKE '%' || ${escapeLike(t)} || '%' ESCAPE '\\'`,
+  );
+  return {
+    sql: sql`SELECT s.seq AS rowid, 0 AS rank FROM ${sql.raw(PG_TABLE[table])} s WHERE ${sql.join(where, sql` AND `)}`,
+    ranked: false,
+  };
+}
+
+/**
+ * Replaces the search row of `seq` with `values`, in the column order of its FTS5 table (FTS). SQLite: the FTS5 row deleted and
+ * inserted again, in one transaction (a savepoint under the caller's). PostgreSQL: one upsert, which two concurrent
+ * reindexes of one row cannot break (a DELETE then INSERT can meet a unique violation under READ COMMITTED); the text
+ * columns lose U+0000, which PostgreSQL text refuses, and `doc` is the folded fields (ADR-0140 decisions 3 and 6).
+ */
+export async function writeIndex(
+  db: Exec,
+  kind: keyof typeof TABLE_OF,
+  seq: number,
+  values: readonly string[],
+): Promise<void> {
+  const table = TABLE_OF[kind];
+  const cols = FTS[table].map((c) => sql.identifier(c));
+  if (backend === 'pg') {
+    const text = values.map((v) => sql`${v.replaceAll('\0', '')}`);
+    await db.rawExec(
+      sql`INSERT INTO ${sql.raw(PG_TABLE[table])} (seq, ${sql.join(cols, sql`, `)}, doc)
+          VALUES (${seq}, ${sql.join(text, sql`, `)}, ${searchDocument(values)})
+          ON CONFLICT (seq) DO UPDATE SET ${sql.join(
+            [...cols, sql.identifier('doc')].map((c) => sql`${c} = excluded.${c}`),
+            sql`, `,
+          )}`,
+    );
+    return;
+  }
+  const t = sql.raw(table);
+  await db.tx(async (tx) => {
+    await tx.rawExec(sql`DELETE FROM ${t} WHERE rowid = ${seq}`);
+    await tx.rawExec(
+      sql`INSERT INTO ${t}(rowid, ${sql.join(cols, sql`, `)}) VALUES (${seq}, ${sql.join(
+        values.map((v) => sql`${v}`),
+        sql`, `,
+      )})`,
+    );
+  });
+}
+
+/** Drops one search row (`rowid` / `seq` = readings.seq or entities.seq). */
+const dropRow = async (db: Exec, table: Table, seq: number) =>
+  await db.rawExec(
+    backend === 'pg'
+      ? sql`DELETE FROM ${sql.raw(PG_TABLE[table])} WHERE seq = ${seq}`
+      : sql`DELETE FROM ${sql.raw(table)} WHERE rowid = ${seq}`,
+  );
+
+/**
+ * Drops one reading's search row (`rowid` = readings.seq); FTS5 secure-delete then erases its tokens. On PostgreSQL the
+ * DELETE is the erase: the dead row version is reclaimed by (auto)vacuum, as for every other table.
+ */
 export const dropReadingIndex = async (db: Exec, seq: number) =>
-  await db.rawExec(sql`DELETE FROM readings_fts WHERE rowid = ${seq}`);
+  await dropRow(db, 'readings_fts', seq);
 
 /** Drops one entity's search row (`rowid` = entities.seq). */
 export const dropEntityIndex = async (db: Exec, seq: number) =>
-  await db.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${seq}`);
+  await dropRow(db, 'entities_fts', seq);
+
+/** Drops the search rows whose reading or entity no longer exists (rebuildSearch, after re-indexing every row). */
+export async function dropOrphans(db: Exec): Promise<void> {
+  // scope: every account's rows, on purpose: a search row whose reading or entity is gone belongs to nobody
+  for (const [table, owner] of [
+    ['readings_fts', 'readings'],
+    ['entities_fts', 'entities'],
+  ] as const)
+    await db.rawExec(
+      backend === 'pg'
+        ? sql`DELETE FROM ${sql.raw(PG_TABLE[table])} WHERE seq NOT IN (SELECT seq FROM ${sql.raw(owner)})`
+        : sql`DELETE FROM ${sql.raw(table)} WHERE rowid NOT IN (SELECT seq FROM ${sql.raw(owner)})`,
+    );
+}
+
+/** The `interpretations` (b) and `entities` (e) columns of one reading's search row, read back for its snippet. */
+export const indexedTextOf = (readingId: string): SQL =>
+  // scope: by reading id; the caller (readings/list.ts) passes an item of the user's own page
+  backend === 'pg'
+    ? sql`SELECT interpretations AS b, entities AS e FROM readings_search WHERE seq = (SELECT seq FROM readings WHERE id = ${readingId})`
+    : sql`SELECT interpretations AS b, entities AS e FROM readings_fts WHERE rowid = (SELECT seq FROM readings WHERE id = ${readingId})`;
 
 /** Readings matching all tokens (`readings_fts.rowid` = readings.seq). */
 export const matchingRowids = (q: string) => ftsRowids('readings_fts', q);

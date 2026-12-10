@@ -63,6 +63,7 @@ import { notFound } from '../http/util.js';
 import { checkpointWal } from '../readings/purge.js';
 import { reindexReading } from '../readings/store.js';
 import { applyCasePurge, type CasePurgePlan, planCasePurge } from '../rectify/purge.js';
+import { dropEntityIndex } from '../search/index.js';
 import { reqNow } from '../time.js';
 import {
   scrubCast,
@@ -648,7 +649,7 @@ export async function purgeEntity(
         .where(and(eq(reports.entity_id, row.id), eq(reports.user_id, row.user_id))),
     );
     await applyCasePurge(tx, p.cases); // before the row goes, so the link is cut by us and not only by ON DELETE SET NULL
-    await tx.rawExec(sql`DELETE FROM entities_fts WHERE rowid = ${row.seq}`); // rowid = entities.seq
+    await dropEntityIndex(tx, row.seq);
     // Stories, aliases, links (both directions) and consent records go with the row (ON DELETE CASCADE).
     // scope: by id of the entity ownEntity returned for the caller
     const gone = await tx.exec(

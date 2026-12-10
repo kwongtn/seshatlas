@@ -16,7 +16,7 @@ import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
 import { jsonAt } from '../db/fragments.js';
 import { readings } from '../db/schema.js';
-import { matchingRowids, type SnippetView, snippet } from '../search/fts.js';
+import { indexedTextOf, matchingRowids, type SnippetView, snippet } from '../search/fts.js';
 import { castSearchText } from './method-context.js';
 import { cardNames, toReading } from './store.js';
 
@@ -223,9 +223,7 @@ export async function listReadings(
   if (filter.q)
     for (const r of items) {
       // scope: rowid of an item of the caller's own page
-      const row = await app.db.rawRow<{ b: string | null; e: string | null }>(
-        sql`SELECT interpretations AS b, entities AS e FROM readings_fts WHERE rowid = (SELECT seq FROM readings WHERE id = ${r.id})`,
-      );
+      const row = await app.db.rawRow<{ b: string | null; e: string | null }>(indexedTextOf(r.id));
       const s = snippet(
         filter.q,
         await snippetFields(app, userId, r, row?.b ?? '', row?.e ?? '', own),
