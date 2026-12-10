@@ -113,9 +113,9 @@ tool's refusal of legacy rows and its `--clean` stay as ADR-0145 has them: this 
    key part; `llm/loops.ts` (`GET /api/open-loops`) the id of `ms|id`; `mcp/queue.ts` any string of its JSON (`GET /api/pending` and
    `GET /api/audit-events`). What is checked is the parsed string, not the decoded text: a person's key that holds a typed backslash-u
    is still a valid cursor. The timeline of a client pages in memory and never binds the key (200 on both backends, which the review
-   had assumed otherwise), and is refused the same way for one rule. The reading list's decoder belongs to track S2
-   ([t4-S2.md](../handoffs/m11-notes/t4-S2.md)). The MCP `search_readings` cursor is sealed (AES-GCM, `mcp/cursor.ts`): it cannot be
-   edited into a NUL.
+   had assumed otherwise), and is refused the same way for one rule. The reading list's decoder (`readings/list.ts`) is refused the
+   same way, by track S2 ([t4-S2.md](../handoffs/m11-notes/t4-S2.md), note 8; `readings/list-cursor.test.ts`). The MCP
+   `search_readings` cursor is sealed (AES-GCM, `mcp/cursor.ts`): it cannot be edited into a NUL.
 7. **A file a person hands in is cleaned at the one place where it is parsed; the stored form is clean, the file on disk is not**
    (review R2, S2, N2). A raw NUL is valid UTF-8, and a YAML or JSON escape spells a NUL or an unpaired surrogate only once parsed, so
    the boundary of decision 3 never sees either. Two calls per importer: `wellFormed` on the text and `wellFormedDeep` on the parsed
