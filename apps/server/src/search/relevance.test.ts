@@ -3,10 +3,11 @@
 // must match, nothing of another account or of the trash, a total order with an offset cursor that never repeats or skips a
 // reading, a re-index after an edit, and the folded snippet. What only PostgreSQL does (its fold finds more, ADR-0140 decision 9)
 // is marked.
-import type { ReadingDetail } from '@seshatlas/core';
+import { type ReadingDetail, shortId } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { backend } from '../db/backend.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { ownerSeqs, searchRowOf, searchSeqs } from '../test/search-tables.js';
 
 const pgOnly = backend === 'pg';
 
@@ -180,4 +181,39 @@ describe('the snippet of a hit', () => {
       expect(marked).toEqual(['STRAßE', 'ＬＩＧＨＴ']);
     },
   );
+});
+
+describe('the index row of a reading, read from the index itself', () => {
+  it('is written with the reading, kept through a trash, follows an interpretation, and is dropped by a purge', async () => {
+    const db = s.ctx.db;
+    const id = await make(ada, 'Row under test', '2026-01-20T10:00:00+08:00');
+    expect((await searchRowOf(db, 'readings', id))?.question).toBe('Row under test');
+    expect((await searchRowOf(db, 'readings', id))?.interpretations).toBe('');
+
+    const written = await ada.ok<{ interpretation: { id: string } }>(
+      ada.post(`/api/readings/${id}/interpretations`, {
+        channel: 'manual',
+        body_markdown: 'first',
+      }),
+      201,
+    );
+    const at = `/api/interpretations/${written.interpretation.id}`;
+    expect((await searchRowOf(db, 'readings', id))?.interpretations).toBe('first');
+    await ada.ok(ada.patch(at, { body_markdown: 'second' }));
+    expect((await searchRowOf(db, 'readings', id))?.interpretations).toBe('second'); // edited: re-indexed
+    await ada.ok(ada.delete(at));
+    expect((await searchRowOf(db, 'readings', id))?.interpretations).toBe(''); // trashed: gone from the index
+    await ada.ok(ada.post(`${at}/restore`, {}));
+    expect((await searchRowOf(db, 'readings', id))?.interpretations).toBe('second');
+
+    await ada.ok(ada.delete(`/api/readings/${id}`));
+    expect(await searchRowOf(db, 'readings', id)).toBeDefined(); // the trash keeps the row (a restore finds it again)
+    await ada.ok(ada.post(`/api/readings/${id}/restore`, {}));
+    expect(await searchRowOf(db, 'readings', id)).toBeDefined();
+
+    await ada.ok(ada.delete(`/api/readings/${id}`));
+    await ada.ok(ada.post(`/api/readings/${id}/purge`, { confirm: shortId(id) }));
+    expect(await searchRowOf(db, 'readings', id)).toBeUndefined();
+    expect(await searchSeqs(db, 'readings')).toEqual(await ownerSeqs(db, 'readings')); // nothing stale is left, nothing is missing
+  });
 });
