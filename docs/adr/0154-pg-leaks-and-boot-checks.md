@@ -89,8 +89,11 @@ the grants check read one table only, and a purge needs a privilege (MAINTAIN) t
   tables as well; the diary has a database of its own (`docs/POSTGRES.md`). `shortcut:` noted in the code; the way out is to name the
   diary's tables from the Drizzle schema, which is a larger change than the sweep and was not needed.
 - **A codeless migration failure is retried for the window (60 s).** A bug that throws with no code inside `migratePg` would be retried
-  until the window ends and then reported as "did not answer within 60 s". A SQL error always has a code, and so has every refusal (login,
-  privilege, TLS), so this needs a defect in the runner itself; the log line of each attempt shows that the start is trying again.
+  until the window ends and then reported as "did not answer within 60 s". It is narrow because of the order of the attempt: before
+  `migratePg` runs, the migration login has connected three times (`inspect`, `waitForMigrations`, `inspect` again), so a refused login, a
+  TLS refusal (which `pg` words with no code for a server without TLS) or a SASL failure on that login has already ended the start as a
+  raw driver error that `safe()` words. What a codeless `MigrationError` can still be is a lost connection, which is what is waited on, or
+  a defect in the runner itself. The log line of each attempt shows that the start is trying again.
 - **The warning for MAINTAIN names the tables in a field** (`tables`), not in the message, so a log search finds the message and a
   structured log shows the list. The names are the code's own; nothing that a person wrote is in it.
 - **What a log still holds by design:** the request path (`loggedPath`, no query) and the setup code (printed once, on purpose).
