@@ -85,3 +85,32 @@ describe('snippet: the window', () => {
     expect(s?.highlights).toEqual([[0, 3]]);
   });
 });
+
+describe('snippet: a surrogate pair', () => {
+  const pair = '😀'; // two UTF-16 units
+
+  it('is never cut by the start of the window: the excerpt takes the whole character', () => {
+    // the window starts 53 units before the match, at index 61: the pair sits at 60 and 61
+    const text = `${'x'.repeat(60)}${pair}${'y'.repeat(52)}needle${'z'.repeat(300)}`;
+    const s = snippet('needle', [['question', text]]);
+    expect(s?.text.isWellFormed()).toBe(true);
+    expect(s?.text.startsWith(`…${pair}`)).toBe(true);
+    const [a, b] = s?.highlights[0] ?? [0, 0];
+    expect(s?.text.slice(a, b)).toBe('needle');
+  });
+
+  it('is never cut by the end of the window: the excerpt stops before the character', () => {
+    // the window starts at 47 and ends at 207: the pair sits at 206 and 207
+    const text = `${'x'.repeat(100)}needle${'y'.repeat(100)}${pair}${'z'.repeat(100)}`;
+    const s = snippet('needle', [['question', text]]);
+    expect(s?.text.isWellFormed()).toBe(true);
+    expect(s?.text.endsWith('y…')).toBe(true);
+    const [a, b] = s?.highlights[0] ?? [0, 0];
+    expect(s?.text.slice(a, b)).toBe('needle');
+  });
+
+  it('leaves a pair alone when the window does not cut it', () => {
+    const s = snippet('needle', [['question', `a${pair}b needle ${pair}`]]);
+    expect(s?.text).toBe(`a${pair}b needle ${pair}`);
+  });
+});

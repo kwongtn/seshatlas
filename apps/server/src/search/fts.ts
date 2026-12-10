@@ -189,10 +189,15 @@ export const indexedTextOf = (readingId: string): SQL =>
 /** Readings matching all tokens (`readings_fts.rowid` = readings.seq). */
 export const matchingRowids = (q: string) => ftsRowids('readings_fts', q);
 
+/** Whether index `i` of `t` lies between the two halves of a surrogate pair (an emoji, a rare Han character). */
+const splitsPair = (t: string, i: number) =>
+  (t.charCodeAt(i - 1) & 0xfc00) === 0xd800 && (t.charCodeAt(i) & 0xfc00) === 0xdc00;
+
 /**
  * The first field (in this order) mentioning a token, as an excerpt with every token match marked. The matches are the
  * folded tokens' ranges in the ORIGINAL text, on both backends (ADR-0140 decision 8): `cafe` marks `Café`, `ss` marks `ß`,
- * `ガイド` marks `ｶﾞｲﾄﾞ`. Only a match that lies wholly inside the excerpt is marked.
+ * `ガイド` marks `ｶﾞｲﾄﾞ`. Only a match that lies wholly inside the excerpt is marked. An edge of the window that falls
+ * inside a surrogate pair steps out of it, so the excerpt never starts or ends on half a character.
  */
 export function snippet(
   q: string,
@@ -205,8 +210,10 @@ export function snippet(
     const found = matchRanges(text, tokens);
     const first = found[0];
     if (!first) continue;
-    const start = Math.max(0, first[0] - Math.floor(width / 3));
-    const end = Math.min(text.length, start + width);
+    const from = Math.max(0, first[0] - Math.floor(width / 3));
+    const start = splitsPair(text, from) ? from - 1 : from;
+    const to = Math.min(text.length, start + width);
+    const end = splitsPair(text, to) ? to - 1 : to;
     const lead = start > 0 ? '…' : '';
     const excerpt = `${lead}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
     const highlights = found
