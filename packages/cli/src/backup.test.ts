@@ -5,7 +5,7 @@
 // (as data.test.ts does); every PostgreSQL step is a seshatctl process or plain SQL.
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
@@ -258,6 +258,29 @@ describe.skipIf(!url)('a PostgreSQL deployment', () => {
       bare.toString(),
     );
     expect(viaEnv.code, viaEnv.stderr).toBe(0);
+
+    // restoring by hand (docs/handoffs/m11-backup.md): extract, put the files in a data folder, import dump/ into an empty database
+    const extracted = join(tmp, 'extracted');
+    await mkdir(extracted);
+    await run('tar', ['-xf', archive, '-C', extracted]);
+    const restoredData = join(tmp, 'restored-data');
+    await mkdir(restoredData);
+    for (const folder of ['attachments', 'thumbs', 'packs'])
+      if (existsSync(join(extracted, folder)))
+        await cp(join(extracted, folder), join(restoredData, folder), { recursive: true });
+    const target = await cluster.create();
+    const imported = await ctl(
+      { SESHATLAS_DATABASE_URL: cluster.urlOf(target) },
+      'db',
+      'import',
+      join(extracted, 'dump'),
+      '--data-dir',
+      restoredData,
+      '--keep-sessions',
+    );
+    expect(imported.code, imported.stderr + imported.stdout).toBe(0);
+    expect((await cluster.ask(target, 'SELECT count(*)::int AS n FROM users'))[0]?.n).toBe(3);
+    expect((await cluster.ask(target, 'SELECT count(*)::int AS n FROM sessions'))[0]?.n).toBe(3);
 
     // a database that holds somebody's data is refused, and stays as it was
     const used = await cluster.create();
