@@ -1,4 +1,6 @@
 // MCP resources (SPEC §11.4): URI templates the server advertises so clients can complete them.
+import { wellFormed } from '@seshatlas/core';
+
 export const RESOURCE_TEMPLATES = [
   {
     name: 'deck',
@@ -41,12 +43,12 @@ export const RESOURCE_TEMPLATES = [
 
 export type ResourceKind = 'decks' | 'spreads' | 'readings' | 'entities';
 
-/** `seshatlas://<kind>/<id>`; the id is percent-decoded and bounded. Null for anything else. */
+/** `seshatlas://<kind>/<id>`; the id is percent-decoded, cleaned (a `%00` is a NUL only once decoded, ADR-0156) and bounded. Null for anything else. */
 export function parseResourceUri(uri: string): { kind: ResourceKind; id: string } | null {
   const m = /^seshatlas:\/\/(decks|spreads|readings|entities)\/([^/?#]{1,300})$/.exec(uri);
   if (!m) return null;
   try {
-    return { kind: m[1] as ResourceKind, id: decodeURIComponent(m[2] as string) };
+    return { kind: m[1] as ResourceKind, id: wellFormed(decodeURIComponent(m[2] as string)) };
   } catch {
     return null;
   }

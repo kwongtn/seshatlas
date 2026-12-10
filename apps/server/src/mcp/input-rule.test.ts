@@ -1,13 +1,14 @@
 // The input rule on the MCP endpoint (ADR-0156): the JSON-RPC body of /mcp is cleaned before the SDK parses it, so a tool argument
 // never holds U+0000 or an unpaired surrogate when it reaches a handler or a column, in either protocol shape. Proved on the backend
 // this project runs (SQLite in `server`, PostgreSQL 19 in `server-pg`), on the RAW stored text.
-import type { ReadingDetail } from '@seshatlas/core';
+import { type EntityView, newId, type ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createLogger } from '../log.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { rowsOf } from '../test/raw.js';
 import { modernTool } from './fixtures-a.js';
 import { addPending, interpretationRow, tokenFor } from './fixtures-b.js';
-import { callTool } from './testing.js';
+import { callTool, rpc } from './testing.js';
 
 const FFFD = '�';
 const NASTY = 'a\u0000b\ud800c\udc00d';
@@ -19,15 +20,30 @@ let srv: TestServer;
 let owner: TestClient;
 let app: { token: string; id: string };
 let target: string;
+let person: string;
+/** Every log line the server wrote (JSON), to see that no error-level line is left by a request that is only odd. */
+const lines: Record<string, unknown>[] = [];
 
 beforeAll(async () => {
-  srv = await testServer();
+  const log = createLogger('info', {
+    write: (m: string) => void lines.push(JSON.parse(m) as Record<string, unknown>),
+  });
+  srv = await testServer({}, { log });
   owner = srv.client;
   await owner.setup();
-  app = await tokenFor(srv, { scopes: ['interpretations:write', 'readings:read'], name: 'App' });
+  app = await tokenFor(srv, {
+    scopes: ['interpretations:write', 'readings:read', 'entities:read'],
+    name: 'App',
+  });
   target = (
     await owner.ok<ReadingDetail>(owner.post('/api/readings', threeCard({ tags: ['work'] })), 201)
   ).reading.id;
+  person = (
+    await owner.ok<EntityView>(
+      owner.post('/api/entities', { type: 'person', name: 'Ottoline Brackenridge' }),
+      201,
+    )
+  ).id;
 }, 60_000);
 afterAll(() => srv.close());
 
@@ -121,4 +137,43 @@ describe('nothing else changed', () => {
     );
     expect(n).toBeGreaterThan(0);
   });
+});
+
+describe('a resource address', () => {
+  // A percent-encoded NUL is not a NUL until the address is decoded, so the cleaner of the request body never sees it
+  // (packages/mcp parseResourceUri). The id without its NUL is the id: the same answer as the dispatcher gives a path id.
+  const read = (uri: string) => rpc(srv.app, app.token, 'resources/read', { uri });
+  const textOf = (r: Awaited<ReturnType<typeof read>>) =>
+    (r.message?.result?.contents as { text: string }[] | undefined)?.[0]?.text;
+  const errors = () => lines.filter((l) => Number(l.level) >= 50);
+
+  const known = [
+    ['entities', () => person],
+    ['readings', () => target],
+  ] as const;
+  for (const [kind, id] of known)
+    it(`answers ${kind}/<id>%00 as it answers ${kind}/<id>`, async () => {
+      lines.length = 0;
+      const plain = await read(`seshatlas://${kind}/${id()}`);
+      const nul = await read(`seshatlas://${kind}/${id()}%00`);
+      expect(plain.message?.error).toBeUndefined();
+      expect(nul.message?.error, kind).toBeUndefined();
+      expect(textOf(nul)).toBeTypeOf('string');
+      expect(textOf(nul)).toBe(textOf(plain));
+      expect(errors()).toEqual([]);
+    });
+
+  const unknown = [
+    ['entities', 'Entity not found.'],
+    ['readings', 'Reading not found.'],
+  ] as const;
+  for (const [kind, words] of unknown)
+    it(`answers an unknown ${kind} id with a NUL as not found, with no error in the log`, async () => {
+      lines.length = 0;
+      const plain = await read(`seshatlas://${kind}/${newId()}`);
+      const nul = await read(`seshatlas://${kind}/${newId()}%00`);
+      expect(plain.message?.error?.message).toBe(words);
+      expect(nul.message?.error?.message).toBe(words);
+      expect(errors()).toEqual([]);
+    });
 });
