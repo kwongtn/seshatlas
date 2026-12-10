@@ -1,6 +1,7 @@
-// The PostgreSQL half of the boot (ADR-0148). In order: wait until the server answers; take the one-server lock (the
-// server only); the guards that need the database ((f) and (a)); migrate; check that the runtime login may read the tables; open the
-// pool; write the storage marker (the server only). It talks to
+// The PostgreSQL half of the boot (ADR-0148, ADR-0154). In order: wait until the server answers, and check that the database was
+// made the way the diary needs (UTF8, text in byte order); take the one-server lock (the server only); the guards that need the
+// database ((f) and (a)); migrate; check that the runtime login may use every table; open the pool; write the storage marker (the
+// server only); warn when the trigram index cannot serve Chinese text (the server only). It talks to
 // PostgreSQL through `pg` and refuses with errors that are safe to print: a SQLSTATE or socket code and a fixed hint,
 // never the server's message (it can quote a value), the SQL or the connection string.
 //
@@ -9,10 +10,13 @@
 // SQLite, so an older build can start on a database a newer one migrated: `pending` below is false for it.
 import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { type SQL, sql } from 'drizzle-orm';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 import { type DatabaseConfig, storageSummary } from '../config.js';
 import type { Paths } from '../context.js';
+import { localeProblem, type Reader } from '../dbtool/backend.js';
 import type { Logger } from '../log.js';
 import { type Db, DbError, isRetryable } from './exec.js';
 import { MigrationError, migratePg, pgMigrationsDir } from './migrate-pg.js';
@@ -48,12 +52,19 @@ const TRANSIENT =
 const DRIVER_OUTAGE =
   /^(?:timeout expired|Connection terminated(?: unexpectedly)?|Query read timeout|Client has encountered a connection error and is not queryable)$/;
 
-const TLS_CODE = /CERT|TLS|SSL|SIGNATURE|ISSUER/;
+// UNSPECIFIED is the code Node gives a certificate chain that OpenSSL refuses without a name of its own (a signature or a key too weak)
+const TLS_CODE = /CERT|TLS|SSL|SIGNATURE|ISSUER|UNSPECIFIED/;
 // `pg` words a server that refuses the TLS handshake without a code (pg/lib/connection.js)
 const TLS_TEXT =
   /^(?:The server does not support SSL connections|There was an error establishing an SSL connection)$/;
 
 const messageOf = (e: unknown): string => String((e as { message?: unknown } | null)?.message);
+
+/** The TLS handshake or the server's certificate was refused: a code that names it, or `pg`'s own words for a server with no TLS. */
+function isTlsFailure(e: unknown): boolean {
+  const code = codeOf(e);
+  return code !== undefined ? TLS_CODE.test(code) : TLS_TEXT.test(messageOf(e));
+}
 
 /** True for an outage (wait and try again); false for a refusal that waiting cannot mend (login, database name, TLS). */
 export function isTransient(e: unknown): boolean {
@@ -67,27 +78,31 @@ export function isTransient(e: unknown): boolean {
  */
 function isDriverError(e: unknown): boolean {
   if (e instanceof pg.DatabaseError || isTransient(e)) return true;
-  const code = codeOf(e);
-  return code !== undefined ? TLS_CODE.test(code) : TLS_TEXT.test(messageOf(e));
+  return isTlsFailure(e);
 }
 
 function hintFor(e: unknown): string {
   const code = codeOf(e);
-  if (code === '28P01' || code === '28000')
+  if (code === '28P01')
     return 'the login was refused: check the user and the password (SESHATLAS_DATABASE_URL, and SESHATLAS_DATABASE_MIGRATE_URL if it is set)';
+  // what a plain connection to a server that takes TLS only gets (and the reverse: no line for this host at all)
+  if (code === '28000')
+    return 'the server refused this connection (its pg_hba.conf has no entry for it, with or without TLS): check SESHATLAS_DATABASE_SSL, and the user (SESHATLAS_DATABASE_URL, and SESHATLAS_DATABASE_MIGRATE_URL if it is set)';
   if (code === '3D000')
     return 'the database does not exist: create it, or fix the name in SESHATLAS_DATABASE_URL';
-  if (code !== undefined ? TLS_CODE.test(code) : TLS_TEXT.test(messageOf(e)))
-    return 'the TLS handshake failed: check SESHATLAS_DATABASE_SSL and SESHATLAS_DATABASE_CA_FILE';
+  if (isTlsFailure(e))
+    return 'the TLS handshake failed: the server must offer TLS, and with SESHATLAS_DATABASE_SSL=verify-full (the default for a host that is not this machine) its certificate must name this host and be trusted by SESHATLAS_DATABASE_CA_FILE or the system roots; SESHATLAS_DATABASE_SSL=off is for a network you trust';
   return 'the connection failed';
 }
 
-/** The refusal for a driver error: its code and a fixed hint, nothing else of it. */
-function refusal(where: string, e: unknown): StorageUnavailableError {
+/**
+ * The refusal for a driver error: its code and a fixed hint, nothing else of it. A TLS refusal is a configuration that does
+ * not match the server, so it is a refused start (exit 78) like a bad setting; the rest is storage that cannot be used (exit 1).
+ */
+function refusal(where: string, e: unknown): StorageUnavailableError | StorageGuardError {
   const code = codeOf(e);
-  return new StorageUnavailableError(
-    `${where} could not be used${code ? ` (${code})` : ''}: ${hintFor(e)}`,
-  );
+  const message = `${where} could not be used${code ? ` (${code})` : ''}: ${hintFor(e)}`;
+  return isTlsFailure(e) ? new StorageGuardError(message) : new StorageUnavailableError(message);
 }
 
 const isOurs = (e: unknown): boolean =>
@@ -120,7 +135,11 @@ export function clientConfig(
     ssl:
       d.ssl === 'off'
         ? false
-        : { rejectUnauthorized: true, ...(d.caFile ? { ca: readFileSync(d.caFile, 'utf8') } : {}) },
+        : {
+            // `require` encrypts without looking at the certificate; `ca` goes only with verify-full (config.ts refuses it otherwise)
+            rejectUnauthorized: d.ssl === 'verify-full',
+            ...(d.caFile ? { ca: readFileSync(d.caFile, 'utf8') } : {}),
+          },
     // Without a limit an unreachable host holds a connect for as long as the kernel allows
     connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
     application_name: application,
@@ -181,13 +200,38 @@ export async function waitForPg<T = void>(
   }
 }
 
-/** Connects and asks one question: a login that cannot do that is no use to anything after it. */
-async function connectOnce(login: pg.ClientConfig): Promise<void> {
+/** What `localeProblem` asks of a database, answered by one client: the pool is not open yet. */
+function readerOf(client: pg.Client): Reader {
+  const dialect = new PgDialect();
+  const rows = async <T>(q: SQL): Promise<T[]> => {
+    const { sql: text, params } = dialect.sqlToQuery(q);
+    return (await client.query(text, params)).rows as T[];
+  };
+  return { kind: 'pg', rawRows: rows, rawRow: async <T>(q: SQL) => (await rows<T>(q))[0] };
+}
+
+// What a database is made with: UTF8, and text in code point order (ADR-0140 decision 4, ADR-0145). The same as INITDB_ARGS of scripts/pg.mjs.
+const INITDB = '--locale-provider=builtin --builtin-locale=C.UTF-8 --encoding=UTF8';
+
+/** Refuses a database that is not UTF8 or does not sort text in byte order, and says how to make one that does. */
+function wrongDatabase(database: string, problem: string): StorageGuardError {
+  return new StorageGuardError(
+    `Seshatlas cannot use this PostgreSQL database: ${problem.split(':')[0]} (${database}). It stores UTF-8 and compares text by its bytes, as SQLite does. Make the database again, then start again: CREATE DATABASE "${database}" TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' (for a new server: initdb ${INITDB}).`,
+  );
+}
+
+/**
+ * Connects and asks: a login that cannot answer is no use to anything after it, and a database made the wrong way (not UTF8,
+ * text not in byte order) is refused here, before the lock and before anything is written to it.
+ */
+async function connectOnce(login: pg.ClientConfig, database: string): Promise<void> {
   const client = new pg.Client(login);
   client.on('error', () => {}); // a backend that dies between statements is reported by the next query
   try {
     await client.connect();
     await client.query('SELECT 1');
+    const problem = await localeProblem(readerOf(client));
+    if (problem) throw wrongDatabase(database, problem);
   } finally {
     await client.end().catch(() => {});
   }
@@ -433,16 +477,46 @@ export async function inspect(login: pg.ClientConfig): Promise<Inspection> {
   }
 }
 
+/** The privileges the code uses on every table of the diary. */
+const TABLE_PRIVILEGES = ['SELECT', 'INSERT', 'UPDATE', 'DELETE'];
+
 /**
- * The runtime login has to read what the migration login made. A role that was never granted the tables starts, then
- * answers 500 to everything (42501): the boot says so, and how to mend it, before the pool and the marker.
+ * The tables of the current schema that the login lacks a privilege on, with the privileges it lacks. Read from `pg_class`:
+ * `information_schema.tables` lists only tables the login has some privilege on, which is the one case to find.
+ * shortcut: every table of the schema counts, so a schema shared with another application is refused for its tables too;
+ * give the diary a database of its own (docs/handoffs/m11-boot.md).
+ */
+const MISSING_GRANTS = `SELECT name, missing FROM (
+  SELECT c.relname AS name,
+         ARRAY(SELECT p FROM unnest($1::text[]) AS p WHERE NOT has_table_privilege(c.oid, p)) AS missing
+    FROM pg_class c
+   WHERE c.relnamespace = current_schema()::regnamespace AND c.relkind IN ('r', 'p')
+) t WHERE cardinality(missing) > 0 ORDER BY name`;
+
+/** The refusal for a login that lacks grants: the tables and the privileges (identifiers, no value), and the way out. */
+function lacksGrants(rows: { name: string; missing: string[] }[]): StorageGuardError {
+  const shown = rows.slice(0, 6).map((r) => `${r.name} (${r.missing.join(', ')})`);
+  const rest = rows.length > shown.length ? ` and ${rows.length - shown.length} more` : '';
+  return new StorageGuardError(
+    `The login of SESHATLAS_DATABASE_URL lacks privileges on tables of the diary (42501): ${shown.join(', ')}${rest}; grant it SELECT, INSERT, UPDATE and DELETE on the tables and USAGE on the sequences that the migrations made (ALTER DEFAULT PRIVILEGES does it for the ones still to come), then start again.`,
+  );
+}
+
+/**
+ * The runtime login has to use what the migration login made: every table of the schema, for all four privileges. A role that
+ * was never granted a table (the first ones, or one a later migration added) would otherwise start, then answer 500 to what
+ * touches it (42501): the boot says which tables, and how to mend it, before the pool and the marker.
  */
 async function assertMayRead(login: pg.ClientConfig): Promise<void> {
   const client = new pg.Client(login);
   client.on('error', () => {});
   try {
     await client.connect();
-    await client.query('SELECT 1 FROM users LIMIT 0');
+    const { rows } = await client.query<{ name: string; missing: string[] }>(MISSING_GRANTS, [
+      TABLE_PRIVILEGES,
+    ]);
+    if (rows.length > 0) throw lacksGrants(rows);
+    await client.query('SELECT 1 FROM users LIMIT 0'); // the tables are found by this login's search path, not only granted
   } catch (e) {
     if (codeOf(e) === '42501')
       throw new StorageGuardError(
@@ -490,6 +564,28 @@ async function waitForMigrations(
 }
 
 /**
+ * ADR-0140 decision 4: the trigram index serves Chinese text only where pg_trgm makes trigrams of it, which the libc `C` locale
+ * does not. Search is right either way (it falls back to a scan), so this is a warning and never a refusal; nothing of the
+ * answer is logged but the error code.
+ */
+async function warnWithoutTrigrams(db: Db, log: Logger): Promise<void> {
+  try {
+    const row = await db.rawRow<{ ok: boolean }>(
+      sql`SELECT cardinality(show_trgm('灯塔项目')) > 0 AS ok`,
+    );
+    if (row?.ok !== true)
+      log.warn(
+        'pg_trgm makes no trigrams of Chinese text in this database, so its search index cannot serve it: searches stay correct but read every row; make the database with the builtin C.UTF-8 locale',
+      );
+  } catch (e) {
+    log.warn(
+      { code: codeOf(e) },
+      'could not check that pg_trgm works in this database (is the extension installed?): searches stay correct but read every row',
+    );
+  }
+}
+
+/**
  * The PostgreSQL database `d` names, ready to use: reachable, locked to this server (when `o.server`), checked, migrated.
  * Every failure is a StorageGuardError (refused, exit 78), a StorageUnavailableError (exit 1) or a DbError, each safe to
  * print. The lock is released when anything after it fails. The whole start is inside the wait of guard (d): a PostgreSQL that
@@ -510,7 +606,7 @@ export async function openPostgres(
   log.info({ storage: storageSummary({ database: d }) }, 'opening PostgreSQL');
   return waitForPg(
     async () => {
-      await connectOnce(runtime);
+      await connectOnce(runtime, d.database);
       let lock: ServerLock | undefined;
       try {
         if (o.server) {
@@ -562,6 +658,7 @@ export async function openPostgres(
             await held.release();
           };
         }
+        if (o.server) await warnWithoutTrigrams(db, log);
         return db;
       } catch (e) {
         await lock?.release();

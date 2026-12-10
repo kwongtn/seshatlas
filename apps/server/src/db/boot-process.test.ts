@@ -16,6 +16,7 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Cluster, outageCluster } from '../test/pg-cluster.js';
+import { prefixFromEnv } from '../test/pg-scratch.js';
 import { SERVER_LOCK_KEY } from './pg-locks.js';
 import { MARKER_FILE, writeMarker } from './storage-guards.js';
 
@@ -218,9 +219,13 @@ const shared = process.env.SESHATLAS_TEST_DATABASE_URL;
 
 describe.skipIf(!shared)('on PostgreSQL 19', () => {
   const cluster = new Cluster(shared ?? 'postgres://x@localhost/postgres');
+  /** Databases made with a clause of their own (the name has the prefix, so the sweep of test/pg-scratch.ts collects what a killed run leaves). */
+  const odd: string[] = [];
   afterEach(async () => {
     await killAll(); // a server keeps its connections: stop it before its database goes
     await cluster.dropAll();
+    for (const name of odd.splice(0))
+      await cluster.ask('postgres', `DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
   });
   const against = (name: string) => ({ SESHATLAS_DATABASE_URL: cluster.urlOf(name) });
   /** Ends the lock's own session `pid` in `name`: the statement names its pid, database and application, nothing else on the cluster. */
@@ -324,6 +329,28 @@ describe.skipIf(!shared)('on PostgreSQL 19', () => {
     expect((await second.get('/readyz')).status, second.stderr).toBe(200);
     expect(second.has(/^applied the PostgreSQL migrations$/)).toBe(0);
   }, 120_000);
+
+  it('refuses a database that is not UTF8 with exit 78 and how to make one, and writes nothing to it', async () => {
+    folder();
+    const name = `${prefixFromEnv()}${process.pid}_${Date.now().toString(36)}_ascii`;
+    await cluster.ask(
+      'postgres',
+      `CREATE DATABASE "${name}" TEMPLATE template0 ENCODING 'SQL_ASCII' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C'`,
+    );
+    odd.push(name);
+    const server = start(against(name));
+    expect((await server.exited).code, server.stderr).toBe(78);
+    expect(server.stderr).toMatch(/not UTF8 encoded/);
+    expect(server.stderr).toContain(`CREATE DATABASE "${name}" TEMPLATE template0 ENCODING 'UTF8'`);
+    expect(server.stderr).not.toContain('seshatlas-test');
+    expect(server.has(/^listening$/)).toBe(0);
+    const [seen] = await cluster.ask(
+      name,
+      `SELECT to_regclass('drizzle.__drizzle_migrations') AS journal, to_regclass('public.users') AS users`,
+    );
+    expect(seen).toEqual({ journal: null, users: null });
+    expect(existsSync(join(dir, MARKER_FILE))).toBe(false);
+  }, 90_000);
 
   it('seshatctl opens the database beside a running server without taking its lock, and writes no marker', async () => {
     folder();
@@ -486,4 +513,123 @@ describe.skipIf(!outage)('in a PostgreSQL container of its own', () => {
     expect(server.stderr).not.toContain('seshatlas-test');
     expect(existsSync(join(dir, MARKER_FILE))).toBe(false);
   }, 240_000);
+
+  it('writes nothing when PostgreSQL stops in the middle of a request that writes: 503, and no partial rows after it returns (ADR-0154)', async () => {
+    folder();
+    const name = await cluster.create();
+    const server = start({ SESHATLAS_DATABASE_URL: cluster.urlOf(name) });
+    const port = await server.listening();
+    // what a person types: none of it may come back in the answer or reach a log line or the output of the process
+    const secrets = ['Sentinel-Name-5d41c0', 'sentinel-passphrase-5d41c0-xyz'];
+    const session = await server.get('/api/session');
+    const cookie = session.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ');
+    const post = async () => {
+      const fresh = await fetch(`http://127.0.0.1:${port}/api/session`);
+      const csrf = ((await fresh.json()) as { csrf_token: string }).csrf_token;
+      const res = await fetch(`http://127.0.0.1:${port}/api/setup`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-csrf-token': csrf,
+          cookie: fresh.headers
+            .getSetCookie()
+            .map((c) => c.split(';')[0])
+            .join('; '),
+        },
+        body: JSON.stringify({
+          name: secrets[0],
+          passphrase: secrets[1],
+          tz: 'Asia/Kuala_Lumpur',
+          ui_locale: 'en',
+        }),
+        signal: AbortSignal.timeout(120_000),
+      });
+      return {
+        status: res.status,
+        retryAfter: res.headers.get('retry-after'),
+        body: await res.text(),
+      };
+    };
+    expect(cookie).not.toBe(''); // the first answer gave a cookie: the instance is fresh
+
+    // Another session holds a lock on `settings` that an INSERT waits for. Setup inserts the user first and the settings
+    // after it, in one transaction, so the request stands between its two writes.
+    const holder = new pg.Client({ connectionString: cluster.urlOf(name) });
+    holder.on('error', () => {});
+    await holder.connect();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE settings IN SHARE MODE');
+    const answer = post();
+    answer.catch(() => {});
+    await vi.waitFor(
+      async () => {
+        const seen = await cluster.ask(
+          name,
+          `SELECT a.backend_xid IS NOT NULL AS wrote,
+                  EXISTS (SELECT 1 FROM pg_locks l WHERE l.pid = a.pid AND NOT l.granted AND l.relation = 'settings'::regclass) AS waits_on_settings
+             FROM pg_stat_activity a
+            WHERE a.datname = $1 AND a.application_name = 'seshatlas' AND a.wait_event_type = 'Lock'`,
+          [name],
+        );
+        expect(seen).toEqual([{ wrote: true, waits_on_settings: true }]);
+      },
+      { timeout: 30_000, interval: 100 },
+    );
+
+    await docker('stop', '-t', '10', outage as string);
+    const stopped = await answer;
+    expect(stopped.status, stopped.body).toBe(503);
+    expect(stopped.retryAfter).toBe('5');
+    expect(JSON.parse(stopped.body)).toMatchObject({
+      code: 'SERVICE_UNAVAILABLE',
+      errors: [{ code: 'STORAGE_UNAVAILABLE' }],
+    });
+    expect(server.result).toBeUndefined(); // an outage does not stop the server
+
+    await docker('start', outage as string);
+    await answering();
+    // the transaction had written a user; none of it is there, and nothing else is
+    const [rows] = await cluster.ask(
+      name,
+      `SELECT (SELECT count(*) FROM users)::int AS users, (SELECT count(*) FROM settings)::int AS settings,
+              (SELECT count(*) FROM instance_settings)::int AS instance_settings, (SELECT count(*) FROM sessions)::int AS sessions,
+              (SELECT count(*) FROM audit_events)::int AS audit_events`,
+    );
+    expect(rows).toEqual({
+      users: 0,
+      settings: 0,
+      instance_settings: 0,
+      sessions: 0,
+      audit_events: 0,
+    });
+
+    // the same request, once the server answers again, sets the instance up
+    await vi.waitFor(async () => expect((await server.get('/readyz')).status).toBe(200), {
+      timeout: 60_000,
+      interval: 500,
+    });
+    const again = await post();
+    expect(again.status, again.body).toBe(201);
+    const [after] = await cluster.ask(
+      name,
+      `SELECT (SELECT count(*) FROM users)::int AS users, (SELECT count(*) FROM settings)::int AS settings`,
+    );
+    expect(after).toEqual({ users: 1, settings: 1 });
+
+    const printed = JSON.stringify(server.lines) + server.stderr;
+    for (const secret of secrets) {
+      expect(stopped.body).not.toContain(secret);
+      expect(printed).not.toContain(secret);
+    }
+    // the log keeps the error as the facade made it: its kind and code, no statement and no value
+    expect(
+      server.lines.find(
+        (l) => l.msg === 'the database is busy or cannot be reached; answering 503',
+      ),
+    ).toMatchObject({ err: { type: 'DbError', kind: 'unavailable' } });
+    expect(await server.stop()).toEqual({ code: 0, signal: null });
+  }, 300_000);
 });

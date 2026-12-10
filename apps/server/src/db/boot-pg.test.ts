@@ -250,7 +250,7 @@ describe('waiting for PostgreSQL at boot', () => {
       where,
       log,
     ).catch((e) => e);
-    expect(refused).toBeInstanceOf(StorageUnavailableError);
+    expect(refused).toBeInstanceOf(StorageGuardError); // a TLS refusal is a refused start (exit 78), ADR-0153
     expect(refused.message).toContain('SESHATLAS_DATABASE_SSL');
   });
 
@@ -966,5 +966,153 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
     await db.close();
     expect(readdirSync(dir)).toEqual([MARKER_FILE]);
     expect(readFileSync(join(dir, MARKER_FILE), 'utf8')).toBe('postgres\n');
+  });
+
+  // ADR-0154: how the database was made, whether pg_trgm reads Chinese, and what the runtime login may touch
+  const NOTHING_WRITTEN = `SELECT to_regclass('drizzle.__drizzle_migrations') AS journal, to_regclass('public.users') AS users`;
+  const trigrams = (d: DatabaseConfig) =>
+    ask(d.database, `SELECT cardinality(show_trgm('灯塔项目')) AS n`);
+  const warnedOfTrigrams = (lines: Record<string, unknown>[]) =>
+    lines.filter((l) => /pg_trgm/.test(String(l.msg)));
+  /** A database made as `encoding` and `clause` say, from template0; undefined where the server cannot make that locale. */
+  async function madeAs(encoding: string, clause: string): Promise<DatabaseConfig | undefined> {
+    const name = named(`loc${seq++}`);
+    try {
+      await admin.query(
+        `CREATE DATABASE "${name}" TEMPLATE template0 ENCODING '${encoding}' ${clause}`,
+      );
+    } catch (e) {
+      if ((e as { code?: string }).code === '42809') return undefined; // the image has no en_US.utf8
+      throw e;
+    }
+    databases.push(name);
+    return { ...base, database: name };
+  }
+  const INITDB_ARGS =
+    /export const INITDB_ARGS = '([^']+)'/.exec(
+      readFileSync(join(import.meta.dirname, '../../../../scripts/pg.mjs'), 'utf8'),
+    )?.[1] ?? '';
+
+  const wrongDatabases: [why: string, encoding: string, clause: string, problem: RegExp][] = [
+    ['is not UTF8', 'SQL_ASCII', "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C'", /not UTF8 encoded/],
+    [
+      'sorts text by the language',
+      'UTF8',
+      "LOCALE_PROVIDER libc LOCALE 'en_US.utf8'",
+      /not sort text in byte order/,
+    ],
+  ];
+  it.for(wrongDatabases)(
+    'refuses a database that %s with exit 78 and how to make one, before it writes anything',
+    async ([, encoding, clause, problem], { skip }) => {
+      const d = await madeAs(encoding, clause);
+      if (!d) return skip();
+      const { log } = capture();
+      const refused = await openPostgres(d, paths(), log, { server: true }).catch((e) => e);
+      expect(refused).toBeInstanceOf(StorageGuardError);
+      expect(refused.message).toMatch(problem);
+      expect(refused.message).toContain(
+        `CREATE DATABASE "${d.database}" TEMPLATE template0 ENCODING 'UTF8' LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8'`,
+      );
+      expect(INITDB_ARGS).toMatch(/--builtin-locale=C\.UTF-8/); // the script was found
+      expect(refused.message).toContain(`initdb ${INITDB_ARGS}`);
+      expect(refused.message).not.toContain(d.password);
+      expect(await ask(d.database, NOTHING_WRITTEN)).toEqual([{ journal: null, users: null }]);
+      expect(await holders(d)).toEqual([]);
+      expect(readMarker(dir)).toBeUndefined();
+      // seshatctl is refused the same way: the database is wrong for it too
+      await expect(openPostgres(d, paths(), log)).rejects.toBeInstanceOf(StorageGuardError);
+    },
+  );
+
+  it.each([
+    ['the builtin C locale', "LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C'"],
+    ['the libc C locale', "LOCALE_PROVIDER libc LOCALE 'C'"],
+  ])(
+    'starts on %s, which makes no trigrams of Chinese text, and warns once: the server only, never a refusal',
+    async (_name, clause) => {
+      const d = (await madeAs('UTF8', clause)) as DatabaseConfig;
+      const { log, lines } = capture();
+      const db = await openPostgres(d, paths(), log, { server: true });
+      await db.ping();
+      expect(await trigrams(d)).toEqual([{ n: 0 }]); // what the check asked
+      const warned = warnedOfTrigrams(lines);
+      expect(warned).toHaveLength(1);
+      expect(warned[0]).toMatchObject({ level: 40 });
+      expect(JSON.stringify(warned)).not.toContain('灯塔');
+      await db.close();
+      const quiet = capture();
+      const cli = await openPostgres(d, paths(), quiet.log); // seshatctl does not repeat it with every command
+      await cli.close();
+      expect(warnedOfTrigrams(quiet.lines)).toEqual([]);
+    },
+  );
+
+  it('does not warn on the builtin C.UTF-8 database, where pg_trgm reads Chinese', async () => {
+    const d = await migrated();
+    expect(await trigrams(d)).toEqual([{ n: 5 }]);
+    const { log, lines } = capture();
+    const db = await openPostgres(d, paths(), log, { server: true });
+    await db.close();
+    expect(warnedOfTrigrams(lines)).toEqual([]);
+  });
+
+  it('warns with the error code, and starts, when pg_trgm is not installed in the database', async () => {
+    const d = await migrated();
+    await ask(d.database, 'DROP EXTENSION pg_trgm CASCADE');
+    const { log, lines } = capture();
+    const db = await openPostgres(d, paths(), log, { server: true });
+    await db.ping();
+    await db.close();
+    const warned = warnedOfTrigrams(lines);
+    expect(warned).toHaveLength(1);
+    expect(warned[0]).toMatchObject({ level: 40, code: '42883' });
+  });
+
+  it('refuses a runtime login that lacks one privilege on one table, naming the table and nothing else, and starts once it is granted', async () => {
+    const d = await migrated();
+    const app = await role(d, true);
+    await ask(d.database, `REVOKE UPDATE ON readings_search FROM "${app.user}"`);
+    const { log } = capture();
+    const refused = await openPostgres(app, paths(), log, { server: true }).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageGuardError);
+    expect(refused.message).toContain('(42501): readings_search (UPDATE);');
+    expect(refused.message).toMatch(/grant it SELECT, INSERT, UPDATE and DELETE/);
+    expect(refused.message).not.toContain(app.password);
+    expect(readMarker(dir)).toBeUndefined();
+    expect(await holders(d)).toEqual([]);
+    // a table that a later migration adds, which nobody granted: named with all four
+    await ask(d.database, `GRANT UPDATE ON readings_search TO "${app.user}"`);
+    await ask(d.database, 'CREATE TABLE added_later (id integer)');
+    const later = await openPostgres(app, paths(), log, { server: true }).catch((e) => e);
+    expect(later).toBeInstanceOf(StorageGuardError);
+    expect(later.message).toContain('(42501): added_later (SELECT, INSERT, UPDATE, DELETE);');
+    await ask(d.database, `GRANT ALL ON added_later TO "${app.user}"`);
+    const db = await openPostgres(app, paths(), log, { server: true });
+    await db.ping();
+    await db.close();
+  });
+
+  it('lists the first tables and counts the rest when the login may touch none', async () => {
+    const d = await migrated();
+    const name = named(`role${seq++}z`);
+    roles.push(name);
+    await admin.query(`CREATE ROLE "${name}" LOGIN PASSWORD 'test-only-role-password'`);
+    await ask(d.database, `GRANT CONNECT ON DATABASE "${d.database}" TO "${name}"`);
+    const { log } = capture();
+    const refused = await openPostgres(
+      {
+        ...d,
+        user: name,
+        password: 'test-only-role-password',
+        migrate: { user: base.user, password: base.password },
+      },
+      paths(),
+      log,
+    ).catch((e) => e);
+    expect(refused).toBeInstanceOf(StorageGuardError);
+    expect(refused.message).toMatch(
+      /\(42501\): \w+ \(SELECT, INSERT, UPDATE, DELETE\)(?:, \w+ \(SELECT, INSERT, UPDATE, DELETE\)){5} and \d+ more;/,
+    );
   });
 });
