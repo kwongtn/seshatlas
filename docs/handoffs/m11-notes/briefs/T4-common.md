@@ -2,7 +2,7 @@
 
 Today is 2026-12-10. The owner said: "Please proceed with Tier 4, use as many subagents as possible to increase parallelism." Read this file
 completely, then your own task file `T4-<id>.md` in the same folder, then `common-rules.md` in the same folder (commit identity, privacy,
-containers). All three bind you. Accuracy matters more than speed. Eight tracks run at once on one machine: stay in your lane.
+containers). All three bind you. Accuracy matters more than speed. Several tracks run at once on one machine: stay in your lane.
 
 ## Where you work
 - Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t4` (main at 24da079c plus these briefs). NOT the owner's tree
@@ -15,7 +15,7 @@ containers). All three bind you. Accuracy matters more than speed. Eight tracks 
   The orchestrator resumes you after the reset.
 - You may start read-only helper agents (searching, running commands, summarising output) if that saves your own context. Never a second writer on your paths.
 - Never run the full `corepack pnpm check`, never the whole server suite, never `corepack pnpm test:pg` (the orchestrator does). You run focused tests of your own paths with ONE worker
-  (eight agents share a ten-core Mac; timing-sensitive tests flake under load, so rerun a red timing test alone before believing it, and never loosen a timeout to pass):
+  (many agents share a ten-core Mac; timing-sensitive tests flake under load, so rerun a red timing test alone before believing it, and never loosen a timeout to pass):
   - SQLite: `cd <clone>/apps/server && corepack pnpm exec vitest run --project server --maxWorkers=1 <paths>`
   - PostgreSQL: `cd <clone>/apps/server && SESHATLAS_TEST_DATABASE_URL=$(corepack pnpm --silent pg:url) SESHATLAS_TEST_DB_PREFIX=<your prefix>_ corepack pnpm exec vitest run --config vitest.pg.config.ts --maxWorkers=1 <paths>`
 
@@ -27,7 +27,7 @@ containers). All three bind you. Accuracy matters more than speed. Eight tracks 
 - **THE GAP that M11.2 closes:** PostgreSQL has no search tables. On a real database every save of a reading, an interpretation or a person answers 500 (`relation "readings_fts" does not exist`) and every
   text search answers 500 (`MATCH`). The `server-pg` project hides the writes behind two stand-in tables of the SQLite names (`SEARCH_STAND_IN` in `apps/server/src/test/pg-scratch.ts`). Track S1 replaces
   them with the real tables from ADR-0140 (`readings_search`, `entities_search`) and deletes the stand-ins; until its milestone lands, PG tests of other tracks that save a reading run on the stand-ins.
-- ADR numbers (next free is 0150; use only yours): S1 0150, C1 0151, C2 0152, H1a 0153, H1b 0154, H2 0155 (or an amendment of ADR-0149), H3 and D1 none.
+- ADR numbers (next free is 0150; use only yours): S1 0150, C1 0151, C2 0152, H1a 0153, H1b 0154, H2 0155 (or an amendment of ADR-0149), H4 0156, H5 0157, E1, H3, S2, S3 and D1 none.
 - Guards in `corepack pnpm check` (run the ones that apply before every commit): `node scripts/check-async-misuse.mjs`, `check-db-access.mjs`, `check-user-scope.mjs`, `check-sql-portability.mjs`,
   `check-no-randomness.mjs` (P1), `node scripts/db-generate.mjs --check`, `node scripts/extract-schemas.mjs --check`; Biome on your own files: `corepack pnpm exec biome check --write <your .ts/.mjs/.json files>`
   (never over `*.md` or `*.yaml`, never `corepack pnpm format`); `cd apps/server && corepack pnpm exec tsc --noEmit -p .` (and `packages/cli`, `apps/web` if you touched them).
