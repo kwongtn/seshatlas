@@ -47,6 +47,7 @@ export async function tagCounts(app: AppContext, userId: string, contains?: stri
   let names: string[] | undefined;
   if (contains) {
     const needle = fold(contains);
+    if (!needle) return []; // text that folds to nothing (a lone combining mark, a zero-width space) names no tag; '' is in every name
     names = (
       await app.db.rows(
         app.db.select({ name: tags.name }).from(tags).where(eq(tags.user_id, userId)),
@@ -87,6 +88,7 @@ function cardHits(
   own: PersonalNames,
 ): CardHitView[] {
   const needle = fold(q.trim());
+  if (!needle) return []; // as for the tags: nothing to look for is no card, not every card
   const out: CardHitView[] = [];
   for (const deck of latestDecks(app)) {
     for (const card of deck.loaded.manifest.cards) {

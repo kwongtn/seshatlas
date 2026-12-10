@@ -72,6 +72,6 @@ describe('tagCounts', () => {
     ]);
     for (const nul of ['w\u0000or', 'wor\u0000', '\u0000wor', 'w\u0000o\u0000r\u0000'])
       expect(await counts(nul), 'a NUL in the needle').toEqual(plain);
-    expect(await counts('\u0000')).toEqual(await counts()); // only NULs is an empty needle, which every name holds
+    expect(await counts('\u0000')).toEqual([]); // only NULs folds to nothing, and nothing to look for names no tag (it is not '': that lists them all)
   });
 });
