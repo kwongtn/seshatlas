@@ -44,23 +44,30 @@ const LOCK_TRIES = 20;
  */
 export const BASELINE = { sqlite: '0017_mm3c_entity_spellings', pg: '0000_baseline' };
 
+/**
+ * PostgreSQL migrations with no SQLite twin, by design, left out of the pairing: `0001_search` builds the PostgreSQL search
+ * tables (ADR-0140, ADR-0150), whose SQLite counterparts are the FTS5 tables of 0001_fts and 0003_entities_fts.
+ */
+export const PG_ONLY = ['0001_search'];
+
 export const suffix = (tag) => tag.replace(/^\d+_/, '');
 const tags = (dir) =>
   JSON.parse(readFileSync(join(dir, 'meta/_journal.json'), 'utf8')).entries.map((e) => e.tag);
 
 /** Problems with the pairing of the two migration histories (pure, for the test). */
-export function pairingProblems(sqliteTags, pgTags, baseline = BASELINE) {
+export function pairingProblems(sqliteTags, pgTags, baseline = BASELINE, pgOnly = PG_ONLY) {
   const at = sqliteTags.indexOf(baseline.sqlite);
   if (at < 0) return [`the SQLite journal has no ${baseline.sqlite} (the PostgreSQL baseline)`];
   if (pgTags[0] !== baseline.pg) return [`the PostgreSQL journal must start with ${baseline.pg}`];
   const lite = sqliteTags.slice(at + 1);
-  const pg = pgTags.slice(1);
+  const pg = pgTags.slice(1).filter((t) => !pgOnly.includes(t));
+  const skipped = pgTags.length - 1 - pg.length;
   const problems = [];
   for (let i = 0; i < Math.max(lite.length, pg.length); i++) {
     if (lite[i] && pg[i] && suffix(lite[i]) === suffix(pg[i])) continue;
     if (lite[i])
       problems.push(
-        `SQLite migration ${lite[i]} has no PostgreSQL twin at position ${i + 1} (expected drizzle-pg/${String(i + 1).padStart(4, '0')}_${suffix(lite[i])}.sql)`,
+        `SQLite migration ${lite[i]} has no PostgreSQL twin at position ${i + 1} (expected drizzle-pg/${String(i + 1 + skipped).padStart(4, '0')}_${suffix(lite[i])}.sql)`,
       );
     if (pg[i])
       problems.push(`PostgreSQL migration ${pg[i]} has no SQLite twin at position ${i + 1}`);

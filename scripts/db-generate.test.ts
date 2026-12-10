@@ -1,10 +1,24 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs without types
-import { BASELINE, driftProblems, pairingProblems, schemaProblems } from './db-generate.mjs';
+import {
+  BASELINE,
+  driftProblems,
+  PG_ONLY,
+  pairingProblems,
+  schemaProblems,
+} from './db-generate.mjs';
 
 const REPO = fileURLToPath(new URL('..', import.meta.url));
 const PG_OUT = join(REPO, 'apps/server/drizzle-pg');
@@ -37,6 +51,27 @@ describe('db-generate pairing of the SQLite and PostgreSQL histories', () => {
     ).toHaveLength(4);
   });
 
+  it('leaves the PostgreSQL-only migrations out of the pairing, and names one that is not listed', () => {
+    const pgOnly = ['0001_search'];
+    expect(pairingProblems(['0002_b'], ['0000_baseline', '0001_search'], base, pgOnly)).toEqual([]);
+    expect(
+      pairingProblems(
+        ['0002_b', '0003_add_c'],
+        ['0000_baseline', '0001_search', '0002_add_c'],
+        base,
+        pgOnly,
+      ),
+    ).toEqual([]);
+    expect(
+      pairingProblems(['0002_b', '0003_add_c'], ['0000_baseline', '0001_search'], base, pgOnly),
+    ).toEqual([
+      'SQLite migration 0003_add_c has no PostgreSQL twin at position 1 (expected drizzle-pg/0002_add_c.sql)',
+    ]);
+    expect(pairingProblems(['0002_b'], ['0000_baseline', '0001_search'], base, [])).toEqual([
+      'PostgreSQL migration 0001_search has no SQLite twin at position 1',
+    ]);
+  });
+
   it('refuses a history without the baseline', () => {
     expect(pairingProblems(['0000_a'], ['0000_baseline'], base)[0]).toMatch(/has no 0002_b/);
     expect(pairingProblems(['0002_b'], ['0000_other'], base)[0]).toMatch(/must start with/);
@@ -48,6 +83,7 @@ describe('db-generate pairing of the SQLite and PostgreSQL histories', () => {
         (e: { tag: string }) => e.tag,
       );
     expect(journal(PG_OUT)[0]).toBe(BASELINE.pg);
+    for (const tag of PG_ONLY) expect(journal(PG_OUT)).toContain(tag);
     expect(journal(join(PG_OUT, '../drizzle'))).toContain(BASELINE.sqlite);
   });
 });
@@ -61,7 +97,11 @@ describe('db-generate drift probe (drizzle-kit against a temporary copy)', () =>
   it('reports the migration drizzle-kit would write when drizzle-pg lags schema.pg.ts', () => {
     const lagging = join(tmp, 'drizzle-pg');
     cpSync(PG_OUT, lagging, { recursive: true });
-    const snapshot = join(lagging, 'meta/0000_snapshot.json');
+    const newest = readdirSync(join(lagging, 'meta'))
+      .filter((f) => f.endsWith('_snapshot.json'))
+      .sort()
+      .at(-1) as string; // drizzle-kit compares the schema with the newest snapshot
+    const snapshot = join(lagging, 'meta', newest);
     const json = JSON.parse(readFileSync(snapshot, 'utf8'));
     delete json.tables['public.tags'];
     writeFileSync(snapshot, JSON.stringify(json));

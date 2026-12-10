@@ -23,6 +23,12 @@ import * as liteSchema from '../src/db/schema.sqlite.js';
 
 export const PG_MIGRATIONS = join(dirname(fileURLToPath(import.meta.url)), '../drizzle-pg');
 
+/**
+ * PostgreSQL tables with no SQLite twin, by design: the search tables (drizzle-pg/0001_search.sql, ADR-0140, ADR-0150),
+ * whose SQLite side is the FTS5 tables left out of the SQLite catalog. Not compared; `runParity` reports their shape.
+ */
+export const PG_ONLY_TABLES = ['entities_search', 'readings_search'];
+
 type ColumnInfo = {
   type: string;
   notNull: boolean;
@@ -270,6 +276,7 @@ export function compareCatalogs(lite: Catalog, pgc: Catalog) {
   for (const name of [...new Set([...Object.keys(lite), ...Object.keys(pgc)])].sort()) {
     const a = lite[name];
     const b = pgc[name];
+    if (!a && PG_ONLY_TABLES.includes(name)) continue;
     if (!a || !b) {
       differences.push(`table ${name}: only in ${a ? 'SQLite' : 'PostgreSQL'}`);
       continue;
@@ -447,10 +454,10 @@ export async function roundTrip(pool: pg.Pool): Promise<{ problems: string[]; fa
   return { problems, facts };
 }
 
-/** Runs `fn` against a new database in the server at `url`; the database is dropped afterwards, also on failure. */
+/** Runs `fn` against a new database in the server at `url` (also given its URL); the database is dropped afterwards, also on failure. */
 export async function withScratchDatabase<T>(
   url: string,
-  fn: (pool: pg.Pool) => Promise<T>,
+  fn: (pool: pg.Pool, scratchUrl: string) => Promise<T>,
 ): Promise<T> {
   const admin = new pg.Client({ connectionString: url });
   await admin.connect();
@@ -464,7 +471,7 @@ export async function withScratchDatabase<T>(
     // nobody listens to would fail the whole run even when every test passed
     pool.on('error', () => {});
     try {
-      return await fn(pool);
+      return await fn(pool, scratch.toString());
     } finally {
       await pool.end();
     }
@@ -482,10 +489,21 @@ export async function runParity(url: string) {
     const server = (await pool.query<{ server_version: string }>('SHOW server_version')).rows[0]
       ?.server_version;
     const pgc = await pgCatalog(pool);
+    const pgExcluded = Object.keys(pgc).filter((t) => PG_ONLY_TABLES.includes(t));
+    const indexdefs = await pool.query<{ def: string }>(
+      `SELECT indexdef AS def FROM pg_indexes WHERE schemaname = 'public' AND tablename = ANY($1) ORDER BY indexname`,
+      [PG_ONLY_TABLES],
+    );
     return {
       server,
-      tables: Object.keys(pgc).length,
+      tables: Object.keys(pgc).length - pgExcluded.length,
       excluded,
+      pgExcluded,
+      /** The PostgreSQL-only tables as the catalog reads them, and every index definition on them. */
+      pgOnly: {
+        tables: Object.fromEntries(pgExcluded.map((t) => [t, pgc[t]])),
+        indexes: indexdefs.rows.map((r) => r.def),
+      },
       ...compareCatalogs(lite, pgc),
       roundTrip: await roundTrip(pool),
     };
@@ -501,6 +519,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const r = await runParity(url);
   console.log(`PostgreSQL ${r.server}: ${r.tables} tables after drizzle-pg`);
   console.log(`left out on SQLite (FTS5, migrations table): ${r.excluded.join(', ')}`);
+  console.log(`left out on PostgreSQL (search tables): ${r.pgExcluded.join(', ')}`);
   console.log(
     `column order differs (by name is fine) in ${r.orderNotes.length} tables:\n  ${r.orderNotes.join('\n  ')}`,
   );
