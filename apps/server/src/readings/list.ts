@@ -4,16 +4,19 @@
 import {
   AppError,
   epochMs,
+  foldTokens,
   type PersonalNames,
   type Reading,
   type ReadingFilter,
   type ReadingListQuery,
+  searchScore,
 } from '@seshatlas/core';
 import { inArray, type SQL, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import { sha256Hex } from '../auth/crypto.js';
 import type { AppContext } from '../context.js';
+import { backend } from '../db/backend.js';
 import { jsonAt } from '../db/fragments.js';
 import { readings } from '../db/schema.js';
 import { indexedTextOf, matchingRowids, type SnippetView, snippet } from '../search/fts.js';
@@ -159,6 +162,42 @@ async function snippetFields(
   ];
 }
 
+/**
+ * PostgreSQL relevance order (ADR-0140 decision 7): there is no `bm25`, so the candidates (the readings that pass EVERY filter,
+ * the user's among them, and hold every token) are fetched with their folded document, scored in TypeScript by `searchScore`
+ * and ordered by score, then recency, then id: a total order, so an offset cursor never repeats or skips a reading. `where`
+ * is the caller's, built by `filterConditions(userId, ...)` (P7): the user filter is part of the candidate query.
+ */
+async function relevanceRows(
+  app: AppContext,
+  from: SQL,
+  where: SQL[],
+  q: string,
+  offset: number,
+  take: number,
+): Promise<{ id: string; occurred_ms: number }[]> {
+  const tokens = foldTokens(q);
+  // scope: where[] is filterConditions(userId, ...) built by the caller
+  const found = await app.db.rawRows<{ id: string; occurred_ms: number | string; doc: string }>(
+    sql`SELECT r.id AS id, r.occurred_ms AS occurred_ms, d.doc AS doc FROM ${from}
+        JOIN readings_search d ON d.seq = r.seq WHERE ${sql.join(where, sql` AND `)}`,
+  );
+  return found
+    .map((r) => ({
+      id: r.id,
+      occurred_ms: Number(r.occurred_ms),
+      score: searchScore(r.doc, tokens),
+    }))
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.occurred_ms - a.occurred_ms ||
+        (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
+    )
+    .slice(offset, offset + take)
+    .map(({ id, occurred_ms }) => ({ id, occurred_ms }));
+}
+
 export async function listReadings(
   app: AppContext,
   userId: string,
@@ -186,10 +225,14 @@ export async function listReadings(
         ? sql`r.occurred_ms DESC, r.id DESC`
         : sql`r.occurred_ms ASC, r.id ASC`;
   const offset = sort === 'relevance' ? (c?.o ?? 0) : 0;
-  const rows = await app.db.rawRows<{ id: string; occurred_ms: number }>(
-    sql`SELECT r.id AS id, r.occurred_ms AS occurred_ms FROM ${from} WHERE ${sql.join(where, sql` AND `)}
+  // SQLite ranks in SQL (bm25, above); PostgreSQL has no rank to sort by and scores the candidates here
+  const rows =
+    fts && filter.q && sort === 'relevance' && backend === 'pg'
+      ? await relevanceRows(app, from, where, filter.q, offset, limit + 1)
+      : await app.db.rawRows<{ id: string; occurred_ms: number }>(
+          sql`SELECT r.id AS id, r.occurred_ms AS occurred_ms FROM ${from} WHERE ${sql.join(where, sql` AND `)}
         ORDER BY ${order} LIMIT ${limit + 1} OFFSET ${offset}`,
-  );
+        );
   const page = rows.slice(0, limit);
   const last = page.at(-1);
   const next: Cursor | undefined =
