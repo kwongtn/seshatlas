@@ -1,7 +1,8 @@
 // The PostgreSQL half of the boot (ADR-0148, ADR-0154). In order: wait until the server answers, and check that the database was
 // made the way the diary needs (UTF8, text in byte order); take the one-server lock (the server only); the guards that need the
 // database ((f) and (a)); migrate; check that the runtime login may use every table; open the pool; write the storage marker (the
-// server only); warn when the trigram index cannot serve Chinese text (the server only). It talks to
+// server only); warn when the trigram index cannot serve Chinese text, and when the login may not rewrite the tables a purge
+// touches (MAINTAIN), both the server only. It talks to
 // PostgreSQL through `pg` and refuses with errors that are safe to print: a SQLSTATE or socket code and a fixed hint,
 // never the server's message (it can quote a value), the SQL or the connection string.
 //
@@ -18,10 +19,11 @@ import { type DatabaseConfig, storageSummary } from '../config.js';
 import type { Paths } from '../context.js';
 import { localeProblem, type Reader } from '../dbtool/backend.js';
 import type { Logger } from '../log.js';
-import { type Db, DbError, isRetryable } from './exec.js';
+import { type Db, DbError, isOutcomeUnknown, isRetryable } from './exec.js';
 import { MigrationError, migratePg, pgMigrationsDir } from './migrate-pg.js';
 import { openPgDb } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
+import { PURGE_TABLE_NAMES } from './purge-tables.js';
 import {
   assertNoUnmigratedSqlite,
   assertPostgresNotReplaced,
@@ -109,6 +111,13 @@ const isOurs = (e: unknown): boolean =>
   e instanceof StorageGuardError || e instanceof StorageUnavailableError || e instanceof DbError;
 
 /**
+ * A migration that failed with no code at all. A SQL error always has one; `pg` words a connection that went away, and a COMMIT
+ * whose reply was lost, without one, and a `MigrationError` keeps a code only. Running the migration again is safe (ADR-0154).
+ */
+const isLostMigration = (e: unknown): boolean =>
+  e instanceof MigrationError && e.code === undefined;
+
+/**
  * What a failed boot throws: our own errors as they are, a failed migration as an unavailable storage with its message,
  * a driver error (the server's, a lost connection, a TLS refusal) as a refusal that names the code only, and anything else
  * (a missing migrations folder, a file error, a bug) as it is: it holds no value.
@@ -168,8 +177,13 @@ export interface WaitOptions {
 /**
  * Runs `attempt` until it succeeds and returns what it returned. An outage is retried every `stepMs` for `windowMs` (a line
  * in the log per attempt); a refusal that waiting cannot mend (wrong password, no such database, TLS) and any error of our
- * own fail at once, as `safe` words them. The one error of ours that is waited on is a retryable `DbError` (an outage or no
- * free connection met by the pool).
+ * own fail at once, as `safe` words them. The errors of ours that are waited on are a retryable `DbError` (an outage or no
+ * free connection met by the pool), an `outcome_unknown` one (a COMMIT whose connection was lost: nobody knows whether it
+ * landed) and a migration that failed with no code (the same loss, met by the migration's own connection). The last two are safe
+ * only because an `attempt` given here can be run again from its first line (ADR-0154): a migration commits with its journal
+ * row and the journal is read again under the advisory lock, so it is applied once whether the lost COMMIT landed or not; every
+ * other step reads, takes a lock that dies with its session, or writes a file with the same content. An `attempt` that writes
+ * anything else must not be given to this function.
  */
 export async function waitForPg<T = void>(
   attempt: () => Promise<T>,
@@ -184,8 +198,9 @@ export async function waitForPg<T = void>(
     try {
       return await attempt();
     } catch (e) {
-      // a DbError of kind busy or unavailable is what the pool step (openPgDb's ping) makes of an outage: wait on it too
-      if (!isRetryable(e) && (isOurs(e) || !isTransient(e))) throw safe(where, e);
+      // a DbError of kind busy or unavailable is what the pool step (openPgDb's ping) makes of an outage: wait on it too, and on a lost COMMIT
+      const again = isRetryable(e) || isOutcomeUnknown(e) || isLostMigration(e);
+      if (!again && (isOurs(e) || !isTransient(e))) throw safe(where, e);
       const code = codeOf(e);
       if (Date.now() + stepMs > deadline)
         throw new StorageUnavailableError(
@@ -586,6 +601,34 @@ async function warnWithoutTrigrams(db: Db, log: Logger): Promise<void> {
 }
 
 /**
+ * A purge rewrites the tables it touched with REPACK, which needs MAINTAIN on each table or owning it (ADR-0157): a login without
+ * it still saves, reads and purges, but the purged text stays in the table files. So this is a warning and never a refusal, logged
+ * once at the start (the server only), and it names the tables (fixed identifiers of the code, no value), the grant and the guide.
+ * The list is the purge's own (`PURGE_TABLE_NAMES`); a table the schema does not have is not asked about.
+ */
+export async function warnWithoutMaintain(db: Db, log: Logger): Promise<void> {
+  try {
+    const names = [...PURGE_TABLE_NAMES].map((n) => sql`${n}`);
+    const rows = await db.rawRows<{ name: string }>(
+      sql`SELECT c.relname AS name FROM pg_class c
+           WHERE c.relnamespace = current_schema()::regnamespace AND c.relkind IN ('r', 'p')
+             AND c.relname IN (${sql.join(names, sql`, `)})
+             AND NOT has_table_privilege(c.oid, 'MAINTAIN') ORDER BY c.relname`,
+    );
+    if (rows.length > 0)
+      log.warn(
+        { tables: rows.map((r) => r.name) },
+        'The login of SESHATLAS_DATABASE_URL lacks the MAINTAIN privilege on the tables a purge rewrites, so a purge cannot rewrite them and the purged text stays in the table files; nothing else is affected. Grant it MAINTAIN on the tables (docs/POSTGRES.md, roles.sql does it)',
+      );
+  } catch (e) {
+    log.warn(
+      { code: codeOf(e) },
+      'could not check that this login may rewrite the tables after a purge (MAINTAIN): the purged text may stay in the table files',
+    );
+  }
+}
+
+/**
  * The PostgreSQL database `d` names, ready to use: reachable, locked to this server (when `o.server`), checked, migrated.
  * Every failure is a StorageGuardError (refused, exit 78), a StorageUnavailableError (exit 1) or a DbError, each safe to
  * print. The lock is released when anything after it fails. The whole start is inside the wait of guard (d): a PostgreSQL that
@@ -658,7 +701,10 @@ export async function openPostgres(
             await held.release();
           };
         }
-        if (o.server) await warnWithoutTrigrams(db, log);
+        if (o.server) {
+          await warnWithoutTrigrams(db, log);
+          await warnWithoutMaintain(db, log);
+        }
         return db;
       } catch (e) {
         await lock?.release();

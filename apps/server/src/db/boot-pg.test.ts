@@ -6,6 +6,8 @@ import { EventEmitter } from 'node:events';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { sql } from 'drizzle-orm';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DatabaseConfig } from '../config.js';
@@ -19,11 +21,13 @@ import {
   openPostgres,
   ServerLock,
   waitForPg,
+  warnWithoutMaintain,
 } from './boot-pg.js';
-import { DbError } from './exec.js';
-import { migratePg } from './migrate-pg.js';
+import { type Db, DbError } from './exec.js';
+import { MigrationError, migratePg, pgMigrationsDir } from './migrate-pg.js';
 import { openPgDb } from './pg.js';
 import { MIGRATE_LOCK_KEY, SERVER_LOCK_KEY } from './pg-locks.js';
+import { PURGE_TABLE_NAMES } from './purge-tables.js';
 import {
   MARKER_FILE,
   readMarker,
@@ -215,6 +219,56 @@ describe('waiting for PostgreSQL at boot', () => {
     expect(again).toHaveBeenCalledTimes(1);
   });
 
+  it('waits on a COMMIT whose outcome is unknown, as the attempts it is given can be run again, and gives up with its code', async () => {
+    const { log, lines } = capture();
+    const unknown = () =>
+      new DbError({
+        kind: 'outcome_unknown',
+        code: '57P01',
+        backend: 'pg',
+        message:
+          'The connection to PostgreSQL was lost during COMMIT: it may or may not have landed.',
+      });
+    const attempt = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(unknown())
+      .mockResolvedValueOnce('opened');
+    expect(await waitForPg(attempt, where, log, { windowMs: 1000, stepMs: 5 })).toBe('opened');
+    expect(attempt).toHaveBeenCalledTimes(2);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ attempt: 1, code: '57P01', retryInMs: 5 });
+    expect(JSON.stringify(lines)).not.toContain('COMMIT'); // the code is logged, the facade's words are not
+    const stuck = vi.fn().mockRejectedValue(unknown());
+    const refused = await waitForPg(stuck, where, log, { windowMs: 60, stepMs: 20 }).catch(
+      (e) => e,
+    );
+    expect(refused).toBeInstanceOf(StorageUnavailableError);
+    expect(refused.message).toMatch(/did not answer within/);
+    expect(refused.message).toContain('57P01');
+    expect(refused.message).not.toContain('COMMIT');
+    expect(stuck.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it('waits on a migration that failed with no code (a connection that went away, a COMMIT whose reply was lost), not on one the server refused', async () => {
+    const { log, lines } = capture();
+    const hint = 'the database stays at the last migration that completed';
+    const attempt = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(new MigrationError('0001_x', undefined, hint))
+      .mockResolvedValueOnce('opened');
+    expect(await waitForPg(attempt, where, log, { windowMs: 1000, stepMs: 5 })).toBe('opened');
+    expect(lines).toHaveLength(1);
+    for (const code of ['42501', '42P07']) {
+      const again = vi.fn().mockRejectedValue(new MigrationError('0001_x', code, hint));
+      const refused = await waitForPg(again, where, log, { windowMs: 1000, stepMs: 5 }).catch(
+        (e) => e,
+      );
+      expect(again).toHaveBeenCalledTimes(1);
+      expect(refused).toBeInstanceOf(StorageUnavailableError);
+      expect(refused.message).toContain(code);
+    }
+  });
+
   it('waits on the pool step too: openPgDb answers an unreachable server with an unavailable DbError', async () => {
     const { log, lines } = capture();
     const refused = await waitForPg(
@@ -317,6 +371,24 @@ function lockWith(plans: Plan[], more: { heartbeatMs?: number; heartbeatTimeoutM
 }
 const drop = (c: FakeClient) => c.emit('error', failure('57P01'));
 const settle = () => new Promise((r) => setTimeout(r, 60));
+
+describe('the warning about MAINTAIN', () => {
+  it('never fails the start: a check that cannot be made is one warning with the code and no value', async () => {
+    const { log, lines } = capture();
+    const db = { rawRows: () => Promise.reject(failure('22023')) } as unknown as Db;
+    await expect(warnWithoutMaintain(db, log)).resolves.toBeUndefined();
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({ level: 40, code: '22023' });
+    expect(JSON.stringify(lines)).not.toContain('SECRET-VALUE');
+  });
+
+  it('says nothing when the login may rewrite every table', async () => {
+    const { log, lines } = capture();
+    const db = { rawRows: () => Promise.resolve([]) } as unknown as Db;
+    await warnWithoutMaintain(db, log);
+    expect(lines).toEqual([]);
+  });
+});
 
 describe('the one-server lock', () => {
   it('is held when granted; when another process holds it the connection is closed and acquire says no', async () => {
@@ -1115,4 +1187,187 @@ describe.skipIf(!url)('against PostgreSQL 19', () => {
       /\(42501\): \w+ \(SELECT, INSERT, UPDATE, DELETE\)(?:, \w+ \(SELECT, INSERT, UPDATE, DELETE\)){5} and \d+ more;/,
     );
   });
+
+  // ADR-0154, ADR-0157: a purge rewrites its tables with REPACK, which needs MAINTAIN. A login without it is warned of, once.
+  const purgeTables = async (d: DatabaseConfig) =>
+    (
+      await ask(
+        d.database,
+        `SELECT relname AS name FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' AND relname = ANY($1::text[]) ORDER BY relname`,
+        [[...PURGE_TABLE_NAMES]],
+      )
+    ).map((r) => String(r.name));
+  const warnedOfMaintain = (lines: Record<string, unknown>[]) =>
+    lines.filter((l) => /MAINTAIN/.test(String(l.msg)));
+
+  it('warns once, naming the tables and the guide, when the login may not rewrite what a purge touches, and starts', async () => {
+    const d = await migrated();
+    const app = await role(d, true);
+    const every = await purgeTables(d);
+    expect(every).toHaveLength(PURGE_TABLE_NAMES.size); // each name of the purge lists is a table of the schema
+    const { log, lines } = capture();
+    const db = await openPostgres(app, paths(), log, { server: true });
+    await db.ping();
+    const warned = warnedOfMaintain(lines);
+    expect(warned).toHaveLength(1);
+    expect(warned[0]).toMatchObject({ level: 40, tables: every });
+    expect(String(warned[0]?.msg)).toContain('docs/POSTGRES.md');
+    expect(JSON.stringify(lines)).not.toContain(app.password);
+    await db.close();
+    // seshatctl does not repeat it with every command
+    const quiet = capture();
+    await (await openPostgres(app, paths(), quiet.log)).close();
+    expect(warnedOfMaintain(quiet.lines)).toEqual([]);
+  });
+
+  it('names only the tables that still lack MAINTAIN', async () => {
+    const d = await migrated();
+    const app = await role(d, true);
+    await ask(d.database, `GRANT MAINTAIN ON ALL TABLES IN SCHEMA public TO "${app.user}"`);
+    await ask(d.database, `REVOKE MAINTAIN ON readings, rectification_cases FROM "${app.user}"`);
+    const { log, lines } = capture();
+    await (await openPostgres(app, paths(), log, { server: true })).close();
+    expect(warnedOfMaintain(lines)).toHaveLength(1);
+    expect(warnedOfMaintain(lines)[0]).toMatchObject({
+      tables: ['readings', 'rectification_cases'],
+    });
+  });
+
+  it('stays quiet when the login was granted MAINTAIN, is a member of pg_maintain, owns the tables, or is the superuser', async () => {
+    const d = await migrated();
+    const granted = await role(d, true);
+    await ask(d.database, `GRANT MAINTAIN ON ALL TABLES IN SCHEMA public TO "${granted.user}"`);
+    const member = await role(d, true);
+    await ask(d.database, `GRANT pg_maintain TO "${member.user}"`);
+    // the quick start: one login that makes the tables and runs the server, so it owns them
+    const owner = named(`role${seq++}o`);
+    roles.push(owner);
+    await admin.query(`CREATE ROLE "${owner}" LOGIN PASSWORD 'test-only-role-password'`);
+    const mine = await database();
+    await admin.query(`ALTER DATABASE "${mine.database}" OWNER TO "${owner}"`);
+    for (const [who, login] of [
+      ['granted', { ...d, user: granted.user, password: granted.password }],
+      ['member', { ...d, user: member.user, password: member.password }],
+      ['superuser', d],
+      ['owner', { ...mine, user: owner, password: 'test-only-role-password' }],
+    ] as const) {
+      rmSync(join(dir, MARKER_FILE), { force: true }); // the folder was marked by the start before: this database is another one
+      const { log, lines } = capture();
+      const db = await openPostgres(login, paths(), log, { server: true });
+      await db.close();
+      expect(warnedOfMaintain(lines), who).toEqual([]);
+    }
+  });
+
+  // N2 (ADR-0154): a COMMIT whose reply is lost, for real: the COMMIT is sent (it lands) or withheld (it does not), and the reply
+  // is the error `pg` raises when the socket ends. The returned function puts the driver back.
+  function loseNextCommit(landed: boolean): () => void {
+    const real = pg.Client.prototype.query as (...a: unknown[]) => Promise<unknown>;
+    let spent = false;
+    pg.Client.prototype.query = function (this: pg.Client, ...args: unknown[]) {
+      if (spent || args[0] !== 'COMMIT') return real.apply(this, args);
+      spent = true;
+      const lost = new Error('Connection terminated unexpectedly');
+      return landed
+        ? real.apply(this, args).then(() => Promise.reject(lost))
+        : Promise.reject(lost);
+    } as unknown as typeof pg.Client.prototype.query;
+    return () => {
+      pg.Client.prototype.query = real as unknown as typeof pg.Client.prototype.query;
+    };
+  }
+
+  it.for([
+    ['landed', true],
+    ['did not land', false],
+  ] as const)(
+    'runs an attempt again after a COMMIT whose reply was lost (it %s), and the write is there once',
+    async ([, landed]) => {
+      const d = await database();
+      await ask(d.database, 'CREATE TABLE retried (id integer PRIMARY KEY)');
+      const count = async () =>
+        Number((await ask(d.database, 'SELECT count(*) AS n FROM retried'))[0]?.n);
+      const db = await openPgDb({ ...clientConfig(d), max: 2 });
+      const seen: number[] = [];
+      const failed: unknown[] = [];
+      const { log, lines } = capture();
+      const restore = loseNextCommit(landed);
+      try {
+        await waitForPg(
+          async () => {
+            seen.push(await count());
+            await db
+              .tx((tx) => tx.rawExec(sql`INSERT INTO retried VALUES (1) ON CONFLICT DO NOTHING`))
+              .catch((e) => {
+                failed.push(e);
+                throw e;
+              });
+          },
+          'PostgreSQL',
+          log,
+          { windowMs: 5000, stepMs: 5 },
+        );
+      } finally {
+        restore();
+        await db.close();
+      }
+      expect(failed).toHaveLength(1);
+      expect(failed[0]).toMatchObject({ kind: 'outcome_unknown' });
+      expect(seen).toEqual([0, landed ? 1 : 0]); // the first attempt did or did not land: the second found out
+      expect(await count()).toBe(1);
+      expect(lines).toHaveLength(1);
+      expect(JSON.stringify(lines)).not.toMatch(/INSERT|retried/);
+    },
+  );
+
+  it.for([
+    ['landed', true],
+    ['did not land', false],
+  ] as const)(
+    'applies each migration once when the COMMIT of one lost its reply (it %s): the journal says what landed',
+    async ([, landed]) => {
+      const d = await database();
+      const all = readMigrationFiles({ migrationsFolder: pgMigrationsDir() }).length;
+      const journal = async () =>
+        Number(
+          (await ask(d.database, 'SELECT count(*) AS n FROM drizzle.__drizzle_migrations'))[0]?.n,
+        );
+      const restore = loseNextCommit(landed);
+      try {
+        await expect(migratePg(clientConfig(d, 'migrate'))).rejects.toBeInstanceOf(MigrationError);
+      } finally {
+        restore();
+      }
+      expect(await journal()).toBe(landed ? 1 : 0);
+      const { applied } = await migratePg(clientConfig(d, 'migrate'));
+      expect(applied).toHaveLength(landed ? all - 1 : all);
+      expect(await journal()).toBe(all); // one journal row each: nothing applied twice
+    },
+  );
+
+  it.for([
+    ['landed', true],
+    ['did not land', false],
+  ] as const)(
+    'starts on an empty database when the COMMIT of a migration lost its reply (it %s): waits, runs again, and every migration is there once',
+    async ([, landed]) => {
+      const d = await database();
+      const all = readMigrationFiles({ migrationsFolder: pgMigrationsDir() }).length;
+      const { log, lines } = capture();
+      const restore = loseNextCommit(landed);
+      let db: Awaited<ReturnType<typeof openPostgres>>;
+      try {
+        db = await openPostgres(d, paths(), log, { server: true });
+      } finally {
+        restore();
+      }
+      await db.ping();
+      await db.close();
+      expect(lines.filter((l) => /not reachable yet/.test(String(l.msg)))).toHaveLength(1);
+      expect(
+        (await ask(d.database, 'SELECT count(*) AS n FROM drizzle.__drizzle_migrations'))[0]?.n,
+      ).toBe(String(all));
+      expect(await holders(d)).toEqual([]);
+    },
+  );
 });
