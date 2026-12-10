@@ -61,7 +61,8 @@ itself (`safeError` cuts a job's error text at 200 UTF-16 units, which can split
   is M11.4's lane, and on PostgreSQL the codec now cleans what it writes.
 - **The codec, not the call sites, is the fix on PostgreSQL; the earlier cleaning stays for SQLite and as the early boundary.** After the codec,
   `cleanName` and the import cleaning no longer change what PostgreSQL stores (see the mutation table: the PostgreSQL integration tests pass
-  without them). They still decide what a SQLite journal keeps, and a journal that holds a poisoned document is refused by the dump preflight
+  without them), so the brief's acceptance test for item 2 ("remove the cleaning, the test fails on PostgreSQL") now holds on SQLite (3 of 4
+  and 1 of 1) and, on PostgreSQL, only for the unit test of `cleanName` (1 of 4); the codec's own mutation is the PostgreSQL proof. They still decide what a SQLite journal keeps, and a journal that holds a poisoned document is refused by the dump preflight
   when it is moved to PostgreSQL. A reader who wants the smallest code can delete `wellFormedAuthor` (import.ts) and the `wellFormed` in
   `cleanName`, and loses exactly that.
 - **`wellFormed` removes a NUL instead of replacing it.** It is what ADR-0140 decision 6 does for the search fold; the codec follows. `cleanName`
@@ -86,8 +87,19 @@ All focused, as the brief says; the guards and the typecheck were run after the 
 | `dbtool/pg.verify.test.ts` (PostgreSQL only) | skipped without the URL | 11 passed |
 | the five files together | 36 passed, 4 files (server project) | 47 passed, 5 files (`server-pg` project) |
 
+Beyond my own files (the codec is now the write path of all 46 JSON columns on PostgreSQL, and I changed `cleanName` and the mirror import):
+- SQLite, `src/oauth src/mirror src/dbtool src/db`: 872 passed, 125 skipped (the PostgreSQL-only files), 52 files passed and 4 skipped.
+- PostgreSQL, every portable test file that names a NUL or an unpaired surrogate or touches the fragments (15 files: `attachments`,
+  `dbtool/pg.roundtrip`, `dbtool/source`, `entities/json-isolation`, `entities/transfer/zip-read`, `ephemeris/star`, `llm/relevant-prefilter`,
+  `me/mu6-export`, `oauth/oauth-authorize`, `oauth/oauth-register`, `people/mu6-privilege`, `search/search`, `search/tag-counts`,
+  `db/fragments`, `db/fragments-sites`): 302 of 308 passed. The 6 that fail are all in `search/search.test.ts` and all say
+  `42601 syntax error at or near "MATCH"` at `readings/list.ts:189`: the full-text search twin is not ported yet (T3-K's lane), not the codec.
+- The schema-sync steps of `check` load `schema.pg.ts` (and so `pg-codecs.ts`, which now imports `@seshatlas/core`) through drizzle-kit:
+  `node scripts/db-generate.mjs --check` and `node scripts/gen-pg-schema.mjs --check` both pass.
+
 Guards: `check-async-misuse`, `check-db-access`, `check-user-scope`, `check-sql-portability` and `check-no-randomness` exit 0; `tsc --noEmit` is
-clean in `apps/server` and `packages/core`; Biome is clean on every path I changed. No scratch database of mine is left (`m11j_` prefix).
+clean in `apps/server` and `packages/core`; Biome is clean on every path I changed. No scratch database of mine is left: after the last run
+`pg_database` of the shared container lists `postgres`, `template0` and `template1` only.
 Privacy (P7): no test title and no finding holds a value; the finding names table, row ordinal and column only.
 
 **Mutations** (each: one line changed in a committed file, the tests run, the file restored and checked with `git diff --quiet`).
@@ -146,8 +158,10 @@ four are 500 (A's own reader cast fails), and the stored-text test fails, so the
   <json column>` and found none outside tests, so no write bypasses the codec; a later raw write would.
 
 ## Needs the owner
-- **What should the move do with a poisoned legacy row?** Today the preflight refuses and the person edits the row by hand, which no screen
-  allows. Options: keep refusing (the copy stays byte-identical, ADR-0145); `db migrate --clean-json` (the copy applies `wellFormed` to every
+- **What should the move do with a poisoned legacy row?** Today the preflight refuses and names the row (table, ordinal, column). Whether the
+  person can mend it depends on the column: a reading's reader or querent label can be retyped (the PATCH of a reading), but the snapshot of
+  an earlier revision keeps the old label; an app's author document and a job's `details` have no edit at all, so those need a hand edit of
+  the journal. Options: keep refusing (the copy stays byte-identical, ADR-0145); `db migrate --clean-json` (the copy applies `wellFormed` to every
   string value and prints the rows it changed, so the copy is no longer byte-identical for them); or the M11.4 input rule on SQLite, so that no
   new poison enters a journal. Recommended: the input rule at the zod boundary (the same `wellFormed`), plus the option for rows that exist.
 
@@ -167,7 +181,8 @@ four are 500 (A's own reader cast fails), and the stored-text test fails, so the
 - `5d140aba` fix(server): the PostgreSQL JSON codec cleans a string value that jsonb refuses: one person's reader label no longer fails other accounts' queries (M11)
 - `e29786dd` test(server): each kind of string that jsonb refuses is cleaned on its own, so a gap in the codec's detection pattern cannot hide (M11)
 - `e8c1bb3d` docs(server): the codec's limit on object keys is written as a shortcut, and says the keys were not audited column by column (M11)
-- the commit that added this file
+- `b7357f91` docs: the T3-J notes: JSON documents that PostgreSQL's jsonb refuses, the helper, the preflight and the codec, with the evidence and what is left
+- the commit that edits this file after the advisor's review (it touches this file only)
 
 ## Commands to re-run
 ```sh
@@ -175,4 +190,5 @@ corepack pnpm exec vitest run packages/core/src/search
 ( cd apps/server && corepack pnpm exec vitest run --project server --maxWorkers=2 src/db/pg-codecs.test.ts src/mcp/author-jsonb.test.ts src/mirror/author-jsonb.test.ts src/dbtool/format.test.ts )
 export SESHATLAS_TEST_DATABASE_URL=$(corepack pnpm --silent pg:url) SESHATLAS_TEST_DB_PREFIX=m11j_   # from the clone root
 corepack pnpm test:pg --maxWorkers=2 apps/server/src/db/pg-codecs.test.ts apps/server/src/mcp/author-jsonb.test.ts apps/server/src/mirror/author-jsonb.test.ts apps/server/src/dbtool/format.test.ts apps/server/src/dbtool/pg.verify.test.ts
+node scripts/db-generate.mjs --check && node scripts/gen-pg-schema.mjs --check   # drizzle-kit still loads schema.pg.ts
 ```
