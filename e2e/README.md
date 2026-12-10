@@ -25,7 +25,7 @@ It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Ch
   `apps/server/src/main.ts` (through tsx, so the current source) with `SESHATLAS_ENV=production`,
   `SESHATLAS_HOST=127.0.0.1`, port 0 (the port is read from the `listening` log line), a fresh
   `mkdtemp` data dir, a throwaway session secret and `SESHATLAS_SETUP_TOKEN` (the operator's setup code,
-  ADR-0014: the production path, nothing is relaxed for tests). Boot takes about half a second, so
+  ADR-0014: the production path, nothing is relaxed for tests). Boot takes about two seconds on a quiet machine, so
   tests are fully isolated and run in parallel (`fullyParallel`, half the CPU cores locally, 2 in CI).
   The data dir is deleted after a passing test and kept (path attached to the report) after a failure.
 - The `diary` fixture runs first-run setup through the API with the page's own cookie jar, so the page
@@ -59,7 +59,7 @@ It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Ch
 | `ops-backups.spec.ts` | Settings: Back up now (0600 archive, listed), the nightly schedule saves and sticks, a bad count is refused; with an `age` key the archive is encrypted and `seshatctl backup decrypt` restores it; where you are logged in (a second device, log one out, log everywhere else out); axe and no sideways scroll for the new sections in en/zh-CN x light/dark |
 | `gaps-web.spec.ts` | the per-entity zip downloads for an entry in the trash and is refused cross-site; the statistics "asked for" filter finds a person beyond the first hundred (by alias, keyboard, name kept in the address); the `@` list opens under the caret's line (hard and soft wraps, Chinese, a scrolling field) and below the field on a phone |
 | `et-transfer.spec.ts` | entity transfer (ADR-0117): export an entry with one connected entry brought along and one replaced by a named placeholder (the zip holds the placeholder, not the real name); import it into the same account, read the check (existing ids merge, the stand-in is created, axe), switch one decision to a new id, import and open the result; a subject-access zip is refused in words |
-| `pg-smoke.spec.ts` | only with `E2E_PG=1` ("On PostgreSQL"): the server runs on a PostgreSQL database of its own and writes no SQLite file; a restart on the same data directory opens the same database and diary. Two more are written and marked `fixme` until the Storage block of Settings (M11.4) and the new purge wording (M11.5) are on main: the block names PostgreSQL and holds no login, and the purge confirmation says what the database does not erase |
+| `pg-smoke.spec.ts` | only with `E2E_PG=1` ("On PostgreSQL"): the server runs on a PostgreSQL database of its own and writes no SQLite file; a restart on the same data directory opens the same database and diary; the admin Settings page has a Storage block that names PostgreSQL and the database, says the one-server lock is held and holds no login (the route answers the same, with no password or connection string); the purge confirmation of a reading says what the database does not erase (the write-ahead log, replicas and backups, the logs, the disk: `settings.purge.pg.*`) |
 
 Tests marked `fixme` name the finding that blocks them (today only E2E-010 in `offline.spec.ts`, WebKit). The nightly run itself is proven with a fake clock in `apps/server/src/jobs/scheduler.test.ts`: a browser test would have to wait for 03:30.
 
@@ -84,9 +84,10 @@ E2E_PG=1 E2E_DATABASE_URL=$(corepack pnpm --silent pg:url) corepack pnpm e2e   #
   the database name (`database`) to the report. Drop one by hand with
   `corepack pnpm pg:psql -c 'DROP DATABASE "e2e_Ab3dE9" WITH (FORCE)'`; `corepack pnpm pg:reset` drops every database of that
   container but `postgres` (do not run it while another run uses the container).
-- A boot on PostgreSQL takes about 4 s (the migrations and the built-in packs go into a fresh database), so a test takes a few seconds
-  longer than on SQLite. The `e2e-pg` job of CI runs the list (Chromium only) next to `check-pg`, which runs the server tests
-  (`corepack pnpm test:pg`) on the same container recipe (`scripts/pg.mjs`).
+- A boot on PostgreSQL takes about as long as on SQLite: 1.8 s against 1.6 s on a quiet machine (measured over four fresh starts each;
+  the migrations and the built-in packs go into a fresh database), and the 26 tests of the list take about a minute with two workers.
+  A loaded machine makes both several times slower. The `e2e-pg` job of CI runs the list (Chromium only) next to `check-pg`, which runs
+  the server tests (`corepack pnpm test:pg`) on the same container recipe (`scripts/pg.mjs`).
 
 What runs (`PG_SPECS` in `playwright.config.ts`): `auth`, `recording`, `search`, `revisions`, `settings` and `pg-smoke`. The ordinary
 specs are unchanged; they are the ones that use only the browser and the API.
