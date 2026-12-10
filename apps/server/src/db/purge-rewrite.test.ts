@@ -20,6 +20,8 @@ import {
   RETRY_GAVE_UP,
   RETRY_MS,
   REWRITE_HELD,
+  reasonOf,
+  retryHelps,
   rewriteAfterPurge,
   rewriteSettled,
 } from './purge-rewrite.js';
@@ -37,6 +39,23 @@ describe('what the rewrite says and refuses', () => {
         expect(line, `a line names the table ${name}`).not.toMatch(
           new RegExp(`(^|[^a-z_])${name}([^a-z_]|$)`),
         );
+  });
+
+  it('names the reason by the SQLSTATE alone, and starts retries only where waiting can end differently', () => {
+    expect(
+      ['55P03', '42501', '57014', '53100', '42P01', '08006', '', undefined].map(reasonOf),
+    ).toEqual(['lock', 'privilege', 'timeout', 'disk', 'error', 'error', 'error', 'error']);
+    expect(
+      (['snapshot', 'lock', 'privilege', 'timeout', 'disk', 'error'] as const).filter(retryHelps),
+    ).toEqual(['snapshot', 'lock', 'error']);
+  });
+
+  it('says what to change for a time limit and a full disk: the setting, the space, and what a full log volume does', () => {
+    expect(REWRITE_HELD.timeout).toContain('statement_timeout');
+    expect(REWRITE_HELD.disk).toMatch(/disk space/);
+    expect(REWRITE_HELD.disk).toMatch(/write-ahead log/);
+    for (const reason of ['privilege', 'timeout', 'disk'] as const)
+      expect(REWRITE_HELD[reason], 'it points to the docs').toContain('docs/POSTGRES.md');
   });
 
   it('keeps the schedule of SQLite checkpoint and a lock wait that does not stop a whole server for long', () => {
@@ -68,6 +87,12 @@ describe.skipIf(backend === 'pg')('on SQLite', () => {
 });
 
 const at = '2026-12-10T00:00:00Z';
+/** The same database with libpq `options` (`-c name=value`) that every connection of a pool starts with. */
+const withOptions = (url: string, options: string) => {
+  const u = new URL(url);
+  u.searchParams.set('options', options);
+  return u.toString();
+};
 const spy = () => ({ info: vi.fn<(m: string) => void>(), warn: vi.fn<(m: string) => void>() });
 
 describe.skipIf(!run)('on PostgreSQL 19', () => {
@@ -199,9 +224,10 @@ describe.skipIf(!run)('on PostgreSQL 19', () => {
     await db.rawExec(sql`CREATE VIEW shadow.pg_stat_activity AS
       SELECT pid, datname, usename, backend_xmin, backend_xid FROM pg_catalog.pg_stat_activity
       UNION ALL SELECT -1, current_database()::name, NULL::name, '3'::xid, NULL::xid`);
-    const url = new URL(scratch.url);
-    url.searchParams.set('options', '-c search_path=shadow,pg_catalog,public');
-    const shadowed = await openPgDb({ connectionString: url.toString(), max: 1 });
+    const shadowed = await openPgDb({
+      connectionString: withOptions(scratch.url, '-c search_path=shadow,pg_catalog,public'),
+      max: 1,
+    });
     try {
       await tag('a');
       await tag('b');
@@ -365,6 +391,79 @@ describe.skipIf(!run)('on PostgreSQL 19', () => {
     expect(log.warn.mock.calls).toEqual([[RETRY_GAVE_UP]]);
     await db.rawExec(sql`ALTER TABLE tags_moved RENAME TO tags`);
     expect(await rewriteAfterPurge(db, [])).toEqual({ done: true });
+  });
+
+  it('a time limit of the database (57014) ends the rewrite with a reason of its own: no retries, nothing rewritten, the table stays owed', async () => {
+    await tag('a');
+    await db.rawExec(sql`DELETE FROM tags`);
+    const before = await files('tags');
+    // the operator's `statement_timeout`, set the way a role-level setting reaches every connection of a pool (a role would be one more thing
+    // to drop): the rewrite waits for a lock that is held, and the limit ends the wait long before the lock timeout would
+    const limited = await openPgDb({
+      connectionString: withOptions(scratch.url, '-c statement_timeout=300'),
+      max: 1,
+    });
+    const holder = await session();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE tags IN ACCESS SHARE MODE'); // no snapshot: only the statement of the rewrite waits for it
+    const log = spy();
+    try {
+      const started = Date.now();
+      expect(await rewriteAfterPurge(limited, ['tags'], { retryMs: [20, 20, 20], log })).toEqual({
+        done: false,
+        reason: 'timeout',
+        code: '57014',
+      });
+      expect(Date.now() - started, 'the time limit ended it, not the lock timeout').toBeLessThan(
+        LOCK_TIMEOUT_MS,
+      );
+      await rewriteSettled(limited); // no retries were started: it resolves at once
+      expect(log.warn).not.toHaveBeenCalled(); // the first result is the caller's to log
+      expect(log.info).not.toHaveBeenCalled();
+      expect(await files('tags')).toEqual(before);
+
+      await holder.query('ROLLBACK');
+      expect(await rewriteAfterPurge(limited, [], { retryMs: [] }), 'still owed').toEqual({
+        done: true,
+      });
+      allNew(before.tags, (await files('tags')).tags);
+    } finally {
+      forgetRewrites(limited);
+      await limited.close();
+    }
+  });
+
+  it('a retry that meets a time limit ends the chain with the warning of that reason, not with "gave up"', async () => {
+    await tag('a');
+    const old = await reader('1'); // the first attempt is held back by it, so a chain starts
+    await db.rawExec(sql`DELETE FROM tags`);
+    const before = await files('tags');
+    const limited = await openPgDb({
+      connectionString: withOptions(scratch.url, '-c statement_timeout=300'),
+      max: 1,
+    });
+    const holder = await session();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE tags IN ACCESS SHARE MODE');
+    const log = spy();
+    try {
+      expect(
+        await rewriteAfterPurge(limited, ['tags'], { retryMs: [300, 300, 300], log }),
+      ).toMatchObject({ done: false, reason: 'snapshot' });
+      await old.query('COMMIT'); // the snapshot ends; the lock is still held, so the next attempt waits for it and the limit stops it
+      await rewriteSettled(limited);
+      expect(log.warn.mock.calls, 'one line, the reason of the failure').toEqual([
+        [REWRITE_HELD.timeout],
+      ]);
+      expect(log.info).not.toHaveBeenCalled();
+      expect(await files('tags')).toEqual(before);
+
+      await holder.query('ROLLBACK');
+      expect(await rewriteAfterPurge(limited, [], { retryMs: [] })).toEqual({ done: true });
+    } finally {
+      forgetRewrites(limited);
+      await limited.close();
+    }
   });
 
   it('serialises two calls at once', async () => {

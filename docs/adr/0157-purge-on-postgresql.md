@@ -91,14 +91,30 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
      the same horizon columns; none was run).
 6. **The purge has committed, so a failed rewrite is a warning, never an error of the purge.** `rewriteAfterPurge` does not throw for the
    database's own failures: it answers `{ done: true }`, or `{ done: false, reason, code? }` with the reason `snapshot`, `lock` (SQLSTATE
-   55P03, the wait ran out), `privilege` (42501) or `error`, and the SQLSTATE. A closed database or a misuse (`IN_TX`: it refuses to run inside a
+   55P03, the wait ran out), `privilege` (42501), `timeout` (57014), `disk` (53100) or `error`, and the SQLSTATE (`reasonOf` maps one to the
+   other and nothing else: a message could carry a value). A closed database or a misuse (`IN_TX`: it refuses to run inside a
    transaction, tested) still throws. `checkpointWal` logs one fixed line per reason (`REWRITE_HELD`) with the code and nothing else: no table,
    no value, nothing a person wrote (tested). The request answers success either way (tested through the route with a lock held and with an
-   older snapshot open). A held back, locked or failed rewrite is tried again after 1 s, 3 s and 10 s (the schedule of SQLite's checkpoint),
+   older snapshot open). A held back (`snapshot`), locked (`lock`) or otherwise failed (`error`) rewrite is tried again after 1 s, 3 s and 10 s (the schedule of SQLite's checkpoint),
    from timers that do not keep the process alive, one chain per database, and by the next purge, which also rewrites what an earlier one still owes;
    the chain ends when it succeeds, when the schedule does, or at its next wake-up after the database closed. `seshatctl` exits right after a
-   purge, so `closeDataDir` waits for the chain (`rewriteSettled`: the 14 s of the schedule and the time of its attempts). A `privilege` failure starts no chain: waiting does not
-   grant it.
+   purge, so `closeDataDir` waits for the chain (`rewriteSettled`: the 14 s of the schedule and the time of its attempts).
+   - **Three reasons start no chain** (review R5, S2; `retryHelps`): a login without `MAINTAIN` (`privilege`), a time limit of the database
+     that stops the statement (`timeout`, 57014: the operator's `statement_timeout`, or a cancel) and a full disk (`disk`, 53100). Waiting changes
+     none of them, and a retry costs what the attempt cost. Before this, 57014 and 53100 were `error` and were retried in full: an operator's
+     `statement_timeout` shorter than the largest table's `REPACK` stops every attempt after the limit, and each of them holds the whole server
+     (decision 3) for that long, 1 + 3 attempts per purge, none finishing; on a full disk each retry wrote the table's WAL again before it
+     failed. Now the attempt that fails this way is the caller's one warning, a chain that was already running (it began with a `snapshot` or a
+     `lock`) ends at such a result with the fixed line of that reason instead of "gave up", and the tables stay owed for the next purge. Each line
+     names the setting (`statement_timeout`) or the space and points to `docs/POSTGRES.md`; none carries a table or a value.
+   - **A full volume of the write-ahead log stops the whole database.** A rewrite writes about the size of the touched tables to the WAL
+     (decision 4). The file of a relation that cannot grow is an ordinary error (`disk`, 53100: the transaction rolls back and the new files are
+     removed), but when the file system that holds `pg_wal` fills up PostgreSQL does a PANIC shutdown: "No committed transactions will be lost, but
+     the database will remain offline until you free some space" (PostgreSQL documentation, "Setting Up WAL Archiving"). A purge can bring that
+     about on a small WAL volume, and more easily when WAL archiving fails or a replication slot lags, because those keep the segments that the
+     rewrites add. The module cannot see the free space of a disk from SQL, so it does not check it; the operator keeps headroom of about the size
+     of the instance's tables on that volume. That is the reason a full disk gets no retry, and it goes into `docs/POSTGRES.md` (the proposal
+     is in the notes).
 7. **The database login needs `MAINTAIN` on the tables.** The documentation: "To repack a table, one must have the `MAINTAIN` privilege on
    the table" (the owner has it). A login with `SELECT, INSERT, UPDATE, DELETE` only gets 42501 (tested, with the same login after
    `GRANT MAINTAIN`: done). The runtime role of the bundled deployment had none (ADR-0153 decision 8 as first accepted), so every rewrite there failed with 42501
@@ -157,9 +173,14 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
   command that runs `rewriteAfterPurge(db, PURGE_TABLES.person)` would close it; it needs a record that a purge happened (an audit row
   exists: `reading.purge` and the others) or just runs after every start.
 - **Open:** the duration on a diary larger than 10 000 readings is derived, not measured (decision 4); the half second is on one machine.
-- The operator's `statement_timeout` applies to `REPACK`: a rewrite that exceeds it fails with 57014 (reason `error`, tried again), and every
-  attempt holds the server for as long as it ran. Not tested.
-- A rewrite that fails halfway (disk full, 53100) rolls back and leaves the old files: the text stays (reason `error`).
+- The operator's `statement_timeout` applies to `REPACK`: a rewrite that exceeds it fails with 57014 (reason `timeout`, no retries; decision
+  6) and has held the server for as long as the limit, once per purge. Tested with the limit set for the pool of the test (a connection option,
+  so no role is made): the rewrite waits for a lock that is held and the limit ends the wait, first as the first attempt and then as the retry
+  of a chain, which ends with the warning of its reason (`purge-rewrite.test.ts`). Not tested: a limit that stops a rewrite in the middle of
+  the copy (the same code path, a longer stall).
+- A rewrite that fails halfway (disk full, 53100) rolls back and leaves the old files: the text stays (reason `disk`, no retries). Not run with
+  a full disk (one cannot be made on the shared container): the mapping of the SQLSTATE and the no-retry rule are tested as functions
+  (`reasonOf`, `retryHelps`), and the chain's ending by the same code path as the time limit.
 - **Not checked:** a prepared transaction, a replication slot and a standby with feedback as holders of an old snapshot (decision 5); a table
   with an invalid index (`REPACK` refuses it: reason `error`); a managed service's behaviour of `MAINTAIN` and `REPACK`; a second process:
   `seshatctl` takes no one-server lock (ADR-0148) and may purge beside a running server, then its `REPACK` and the server's statements wait for

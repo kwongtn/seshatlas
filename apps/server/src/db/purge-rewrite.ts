@@ -12,8 +12,11 @@
 //    the horizon older than the moment of the call; while there is one it does not rewrite (that would stop the server for nothing) and says so.
 //  - The purge has committed, so none of this is an error of the purge: a held-back or failed rewrite answers `done: false`, the caller logs
 //    a warning that carries no value and no table (REWRITE_HELD), and the rewrite is tried again after 1 s, 3 s and 10 s (as SQLite's
-//    checkpoint is) and by the next purge. A login without the MAINTAIN privilege (42501) is the exception: waiting does not grant it, so
-//    its warning says what to grant and only the next purge tries again.
+//    checkpoint is) and by the next purge. Three failures are the exception, because waiting changes none of them and a retry would only repeat
+//    the cost: a login without the MAINTAIN privilege (42501), a time limit of the database that stops the statement (57014) and a full disk
+//    (53100). A rewrite that a time limit stops after minutes would stop the server for as long on every retry; a full disk would take a
+//    retry's WAL from the volume that is already full, and a full WAL volume stops the whole database (ADR-0157, decision 6). Each has its own
+//    warning, which says what to change, and only the next purge tries again.
 import { clearTimeout, setTimeout } from 'node:timers';
 import { sql } from 'drizzle-orm';
 import { type Db, type DbError, dbErrorOf } from './exec.js';
@@ -40,8 +43,37 @@ export type RewriteReason =
   | 'lock'
   /** The login may not rewrite the tables (SQLSTATE 42501): REPACK needs the MAINTAIN privilege on a table or its ownership. */
   | 'privilege'
-  /** The statement failed (disk, the connection, a timeout of the operator's): see `code`. */
+  /** A time limit of the database stopped the statement (57014: the operator's `statement_timeout`, or a cancel): the next try takes as long. */
+  | 'timeout'
+  /** The disk is full (53100): the new files need free space of about the largest table with its indexes, one table at a time. */
+  | 'disk'
+  /** The statement failed otherwise (the connection, an invalid index): see `code`. */
   | 'error';
+
+/** The reason of a failed statement, by its SQLSTATE alone: a message could carry a value. */
+export function reasonOf(code: string | undefined): RewriteReason {
+  switch (code) {
+    case '55P03':
+      return 'lock';
+    case '42501':
+      return 'privilege';
+    case '57014':
+      return 'timeout';
+    case '53100':
+      return 'disk';
+    default:
+      return 'error';
+  }
+}
+
+/**
+ * Whether a retry can end differently from the attempt that gave `reason`. A privilege that is missing, a time limit and a full disk fail the
+ * same way again, at the same cost (a rewrite that runs for a minute and is stopped has stopped the whole server for that minute): no retry
+ * is started for them, and the table stays owed to the next purge.
+ */
+export function retryHelps(reason: RewriteReason): boolean {
+  return reason !== 'privilege' && reason !== 'timeout' && reason !== 'disk';
+}
 
 /**
  * `done`: every table the call owed is rewritten, and nothing older than the purge could have kept a copy: the current files of those tables
@@ -60,6 +92,9 @@ export const REWRITE_HELD: Record<RewriteReason, string> = {
   lock: 'the purged text is still in the files of the touched tables: another database session holds a lock on one of them. The tables are rewritten again shortly, and by the next purge',
   privilege:
     'the purged text is still in the files of the touched tables: the database login this server uses lacks the MAINTAIN privilege on its tables, so it may not rewrite them (see docs/POSTGRES.md). Grant it, and the next purge rewrites the tables',
+  timeout:
+    'the purged text is still in the files of the touched tables: a time limit of the database (statement_timeout) stopped the rewrite before it finished. Raise or lift the limit for the database login this server uses (see docs/POSTGRES.md); the next purge rewrites the tables',
+  disk: 'the purged text is still in the files of the touched tables: the database ran out of disk space while it rewrote them. Free space on the volume of the data directory, and on the volume of the write-ahead log if it has one of its own: when that one is full the whole database stops (see docs/POSTGRES.md). The next purge rewrites the tables',
   error:
     'the purged text is still in the files of the touched tables: the rewrite failed (the code is in the log line). The tables are rewritten again shortly, and by the next purge',
 };
@@ -184,8 +219,7 @@ async function attempt(db: Db, o: Owed, lockMs: number): Promise<RewriteResult> 
   } catch (e) {
     const err = failure(e);
     if (!err) throw e;
-    const reason = err.code === '55P03' ? 'lock' : err.code === '42501' ? 'privilege' : 'error';
-    return { done: false, reason, code: err.code };
+    return { done: false, reason: reasonOf(err.code), code: err.code };
   }
 }
 
@@ -216,6 +250,10 @@ function mend(db: Db, o: Owed, opts: RewriteOptions, lockMs: number): void {
       }
       if (result.done) {
         opts.log?.info(RETRY_DONE);
+        return;
+      }
+      if (!retryHelps(result.reason)) {
+        opts.log?.warn(REWRITE_HELD[result.reason]); // the chain ends here, and says what to change
         return;
       }
     }
@@ -254,7 +292,7 @@ export async function rewriteAfterPurge(
     return ''; // the attempt below asks again, and says why it cannot
   });
   const result = await enqueue(db, o, lockMs);
-  if (!result.done && result.reason !== 'privilege') mend(db, o, opts, lockMs); // waiting does not grant a privilege
+  if (!result.done && retryHelps(result.reason)) mend(db, o, opts, lockMs);
   return result;
 }
 
