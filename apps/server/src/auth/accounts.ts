@@ -187,8 +187,17 @@ export async function ensureInstanceRow(
 /**
  * At startup, next to `prepareSetup`: gives every account without a username one (the slug of its display name, made
  * unique with a number), and creates the instance row from the first account's settings when it is missing.
+ * The server and `seshatctl` both run it: on PostgreSQL the two could each pick names before the other's commit and name the
+ * same accounts twice, so the naming holds the `setup` lock (which the setup's own naming holds too) and reads the accounts
+ * without a username again after it (ADR-0155). Only a legacy database has any: elsewhere no lock is taken, so a start never
+ * waits behind a long import into an empty instance.
  */
 export async function bootAccounts(app: AppContext): Promise<void> {
+  // scope: boot names every account that has no username, whoever it belongs to
+  const legacy = await app.db.row(
+    app.db.select({ id: users.id }).from(users).where(isNull(users.username_key)).limit(1),
+  );
+  const lock = legacy ? SETUP_LOCKED : undefined;
   await app.db.tx(async (tx) => {
     const nameless = await tx.rows(
       tx
@@ -226,5 +235,5 @@ export async function bootAccounts(app: AppContext): Promise<void> {
         ...(first.data.backup_time === undefined ? {} : { backup_time: first.data.backup_time }),
         ...(first.data.backup_keep === undefined ? {} : { backup_keep: first.data.backup_keep }),
       });
-  });
+  }, lock);
 }

@@ -2,7 +2,7 @@
 // orders them; across two (the server and `seshatctl`, both without a lock of their own) only a named transaction lock does
 // (ADR-0149). Two contexts on one database stand for the two processes; `bothChecked` holds each flow before its first write
 // until the window is proved open, and every test asserts that it was (`raced()`).
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AppContext } from '../context.js';
 import { backend } from '../db/backend.js';
@@ -11,6 +11,7 @@ import { bothChecked, otherProcess } from '../db/fixtures-tx.js';
 import { invites, users } from '../db/schema.js';
 import { enableAccount } from '../people/cli.js';
 import { type TestServer, testServer } from '../test/harness.js';
+import { bootAccounts } from './accounts.js';
 
 let s: TestServer | undefined;
 let other: AppContext | undefined;
@@ -84,3 +85,44 @@ describe.skipIf(backend !== 'pg')('SESHATLAS_MAX_USERS across two processes (loc
     ]);
   });
 });
+
+describe.skipIf(backend !== 'pg')(
+  'legacy accounts named at boot by two processes (lock setup)',
+  () => {
+    it('the server and seshatctl start at once on accounts without a username: each gets the name of serial order', async () => {
+      s = await testServer();
+      await s.client.setup('Ada');
+      const bob = (await s.addUser({ name: 'Bob' })).userId;
+      const ada = (await s.addUser({ name: 'Ada' })).userId; // `ada-2`, after the first Ada
+      // what a database from before usernames holds: accounts without one, named at the next start
+      await s.ctx.db.exec(
+        s.ctx.db
+          .update(users)
+          .set({ username: null, username_key: null })
+          .where(inArray(users.id, [bob, ada])),
+      );
+      other = await otherProcess(s.ctx);
+      const hook = bothChecked([s.ctx.db, other.db], 'setup');
+      let settled: PromiseSettledResult<unknown>[];
+      try {
+        settled = await Promise.allSettled([bootAccounts(s.ctx), bootAccounts(other)]);
+      } finally {
+        hook.release();
+      }
+      expect(hook.raced(), `the race was never set up: the hold ended by ${hook.heldUntil()}`).toBe(
+        true,
+      );
+      expect(settled.map((r) => r.status)).toEqual(['fulfilled', 'fulfilled']);
+      const named = await s.ctx.db.rows(
+        s.ctx.db
+          .select({ id: users.id, username: users.username, key: users.username_key })
+          .from(users)
+          .where(inArray(users.id, [bob, ada])),
+      );
+      expect(Object.fromEntries(named.map((r) => [r.id, [r.username, r.key]]))).toEqual({
+        [bob]: ['bob', 'bob'],
+        [ada]: ['ada-2', 'ada-2'],
+      });
+    });
+  },
+);
