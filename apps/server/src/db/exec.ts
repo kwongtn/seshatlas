@@ -114,6 +114,11 @@ export type DbErrorKind =
   | 'busy'
   /** The database cannot be reached (PostgreSQL outage). SQLite never yields it. */
   | 'unavailable'
+  /**
+   * PostgreSQL: the connection was lost while COMMIT was on its way, so the transaction may or may not have committed (ADR-0155).
+   * Not retryable: a retry may write twice. SQLite never yields it.
+   */
+  | 'outcome_unknown'
   /** The facade was used against its rules (`TX_*`, `DB_CLOSED`): a bug in the caller, never the data. */
   | 'misuse'
   | 'other';
@@ -168,7 +173,9 @@ export const isUniqueViolation = (e: unknown): boolean => dbErrorOf(e)?.kind ===
 export const isForeignKeyViolation = (e: unknown): boolean => dbErrorOf(e)?.kind === 'foreign_key';
 export const isNotNullViolation = (e: unknown): boolean => dbErrorOf(e)?.kind === 'not_null';
 export const isCheckViolation = (e: unknown): boolean => dbErrorOf(e)?.kind === 'check';
-/** Contention or an outage: the request may be answered `503` and tried again. */
+/** A COMMIT that lost its connection: the change may or may not be there, so it is checked before it is tried again. */
+export const isOutcomeUnknown = (e: unknown): boolean => dbErrorOf(e)?.kind === 'outcome_unknown';
+/** Contention or an outage: the request may be answered `503` and tried again. Never an unknown outcome. */
 export const isRetryable = (e: unknown): boolean => {
   const kind = dbErrorOf(e)?.kind;
   return kind === 'busy' || kind === 'unavailable';

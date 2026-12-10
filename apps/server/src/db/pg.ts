@@ -201,7 +201,23 @@ function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
     },
     // When this throws, the facade calls rollback(), which gives the client back.
     commit: async (s) => {
-      const { command } = await s.query('COMMIT');
+      let command: string;
+      try {
+        ({ command } = await s.query('COMMIT'));
+      } catch (e) {
+        // The connection went while COMMIT was on its way: the server may have committed or not, and nothing can ask it now
+        // (ADR-0155). A retry could write twice, so this is not the retryable `unavailable`.
+        const lost = mapPgError(e);
+        if (lost instanceof DbError && lost.kind === 'unavailable')
+          throw new DbError({
+            kind: 'outcome_unknown',
+            code: lost.code,
+            backend: 'pg',
+            message:
+              'The connection to PostgreSQL was lost during COMMIT: the transaction may or may not have been committed.',
+          });
+        throw e;
+      }
       // PostgreSQL answers the COMMIT of an aborted transaction with ROLLBACK and no error
       if (command === 'ROLLBACK')
         throw misuse(

@@ -16,7 +16,7 @@ import {
 import type { Context } from 'hono';
 import { readSession } from '../auth/session.js';
 import type { AppContext } from '../context.js';
-import { type DbError, dbErrorOf, isRetryable } from '../db/exec.js';
+import { type DbError, dbErrorOf, isOutcomeUnknown, isRetryable } from '../db/exec.js';
 import { takeImportSlot } from '../entities/transfer/slot.js';
 import { readJson, readMultipart } from './body.js';
 import type { Handlers } from './handlers.js';
@@ -73,8 +73,8 @@ export type StorageOutage = AppError & { retryAfterS: number };
 /**
  * A database that is busy or cannot be reached: 503 with Retry-After, in one wire form for every route. The code is
  * SERVICE_UNAVAILABLE (any route may return it) and the finding says which part, so a client can tell a storage outage
- * from a server that is still starting. A transaction is atomic, so the request wrote all or nothing; only a connection lost
- * at the instant of COMMIT leaves the outcome unknown (ADR-0148).
+ * from a server that is still starting. A transaction is atomic, so the request wrote all or nothing; a connection lost
+ * at the instant of COMMIT leaves the outcome unknown, and that is not this answer: it is `OUTCOME_UNKNOWN` (ADR-0155).
  */
 export function storageUnavailable(kind: keyof typeof RETRY_AFTER_S): StorageOutage {
   const e = new AppError('SERVICE_UNAVAILABLE', {
@@ -114,9 +114,23 @@ export function storageOutage(
 }
 
 /**
+ * A COMMIT that lost its connection (ADR-0155): the change may or may not have been saved, so the answer is OUTCOME_UNKNOWN,
+ * a 503 without Retry-After that asks the client to look before it sends the request again. Undefined for any other error.
+ */
+export function outcomeUnknown(app: AppContext, c: Context, error: unknown): AppError | undefined {
+  if (!isOutcomeUnknown(error)) return undefined;
+  app.log.warn(
+    { err: dbErrorOf(error), method: c.req.method },
+    'the connection to the database was lost at COMMIT: the outcome is unknown; answering 503',
+  );
+  return new AppError('OUTCOME_UNKNOWN');
+}
+
+/**
  * The one error boundary of the server. An AppError is its own answer. A database that is busy or unreachable is a 503
- * (storageOutage); a facade misuse (`DbError` of kind misuse) is a bug and a constraint violation that no handler
- * caught is one too: both are INTERNAL with no detail, and the log keeps the error (never the body).
+ * (storageOutage), a COMMIT whose outcome is unknown another 503 (outcomeUnknown); a facade misuse (`DbError` of kind
+ * misuse) is a bug and a constraint violation that no handler caught is one too: both are INTERNAL with no detail, and the
+ * log keeps the error (never the body).
  */
 export function toProblem(app: AppContext, c: Context, error: unknown): Response {
   if (isAppError(error)) {
@@ -125,7 +139,7 @@ export function toProblem(app: AppContext, c: Context, error: unknown): Response
     if (retry !== undefined) extra['retry-after'] = String(retry);
     return problemResponse(error, extra);
   }
-  const outage = storageOutage(app, c, error);
+  const outage = storageOutage(app, c, error) ?? outcomeUnknown(app, c, error);
   if (outage) return toProblem(app, c, outage);
   app.log.error(
     { err: error, method: c.req.method, path: loggedPath(new URL(c.req.url).pathname) },
