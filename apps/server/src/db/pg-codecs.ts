@@ -12,8 +12,11 @@ const ILL_FORMED_ESCAPE = /\\u(?:0000|d[89a-f][0-9a-f]{2})/;
 
 /**
  * The text of a JSON column on PostgreSQL: exactly what `JSON.stringify` gives, except that no string VALUE holds U+0000 or an
- * unpaired surrogate (`wellFormed`: U+FFFD for the surrogate, the NUL removed). Object KEYS are not reached by a replacer; none we
- * write is a person's text (field names, ids), and the dump preflight (dbtool/format.ts) reports a document that still holds one.
+ * unpaired surrogate (`wellFormed`: U+FFFD for the surrogate, the NUL removed).
+ *
+ * shortcut: object KEYS are not reached by a replacer. The keys we write are field names and ids (not audited column by column), and
+ * the dump preflight (dbtool/format.ts) reports a document that still holds one; clean the keys in a second walk when a column's
+ * keys can be a person's text.
  */
 export function toJsonText(value: unknown): string {
   const text = JSON.stringify(value);

@@ -44,8 +44,9 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
      (`toDriver` is `toJsonText`: `JSON.stringify`, and when its output holds an escape of either, once more with `wellFormed` of
      `@seshatlas/core` on every string value). PostgreSQL's jsonb refuses such a document, the fragments of `db/fragments.ts` cast whole
      columns, and the strings are a person's or an app's text, so one reader label would fail other accounts' queries (review R-port,
-     B1, S1, S2). Object keys are not reached by that replacer (none we write is a person's text; the dump preflight, ADR-0145
-     decision 8, reports a document that holds one). SQLite's `json<T>()` is untouched: it never casts, and keeps its bytes. Filtering
+     B1, S1, S2). Object keys are not reached by that replacer (the keys we write are field names and ids, not audited column by
+     column; the dump preflight, ADR-0145 decision 8, reports a document that holds one). SQLite's `json<T>()` is untouched: it
+     never casts, and keeps its bytes. Filtering
      inside JSON stays forbidden on both sides (plan 4.1).
    - `text` with `{ enum }` stays text: no PostgreSQL enum types and no CHECK constraints (SQLite has none). Defaults keep their
      meaning (`'[]'` stays a text literal). Foreign keys with their actions, composite primary keys, indexes, unique indexes and the
