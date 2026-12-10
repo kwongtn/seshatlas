@@ -3,7 +3,8 @@
 // start on meanwhile), the checks the library does not run, the backup that comes first, the order of the steps, and what is
 // left for the person to do. Nothing here prints: progress goes to `say`, results come back as data, and a refusal is a thrown
 // `DbToolError` (exit 2 in the CLI). No message carries a value: rows are named by table, ordinal and opaque ids.
-import { existsSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { aboutInfo } from '../about.js';
@@ -16,7 +17,7 @@ import { openSqliteDb } from '../db/sqlite.js';
 import { MARKER_FILE, readMarker } from '../db/storage-guards.js';
 import { exists } from '../fs.js';
 import { createLogger, type Logger } from '../log.js';
-import { hasTable, localeProblem, PROGRESS_TABLE } from './backend.js';
+import { hasTable, localeProblem, PROGRESS_TABLE, type Reader } from './backend.js';
 import { TABLES } from './columns.js';
 import { copy, type LoadOptions, type Progress } from './copy.js';
 import { configFor, type Endpoint, type Env, endpointOf, labelOf } from './endpoints.js';
@@ -145,6 +146,7 @@ async function sqliteEnd(e: Extract<Endpoint, { kind: 'sqlite' }>, intent: 'read
       src = undefined;
       end.db = undefined;
       end.sqlite = undefined;
+      mkdirSync(e.folder, { recursive: true, mode: 0o700 }); // a folder that is not there yet is made, as private as the diary
       made ??= await openSqliteDb(file);
       return made;
     },
@@ -261,7 +263,7 @@ async function diskProblems(need: [dir: string, bytes: number, what: string][]):
 }
 
 /** Every attachment row names a file that is in the data folder: the copy carries rows, the files stay where they are. */
-async function missingFiles(source: SourceDb, folder: string): Promise<string[]> {
+async function missingFiles(source: Reader, folder: string): Promise<string[]> {
   const spec = TABLES.find((t) => t.name === 'attachments');
   // scope: the files of every account, on purpose: the whole diary moves
   const rows = await source.rawRows<{ id: string; sha256: string; ext: string }>(
@@ -288,6 +290,16 @@ async function missingFiles(source: SourceDb, folder: string): Promise<string[]>
   return missing.length > 20
     ? [...missing.slice(0, 20), `... and ${missing.length - 20} more`]
     : missing;
+}
+
+/** The folder a dump is written to: new or empty. The library refuses anything else, but only after the backup was taken. */
+async function dumpFolderProblems(dir: string, c: Ctx): Promise<string[]> {
+  if (!existsSync(dir)) return [];
+  if (c.o.mode === 'resume' && existsSync(join(dir, 'manifest.json'))) return []; // the dump of the run that is resumed
+  if (!statSync(dir).isDirectory()) return [`${dir} is not a folder`];
+  return (await readdir(dir)).length
+    ? [`${dir} is not empty: give a new folder, or an empty one`]
+    : [];
 }
 
 /** The checks before anything is written. The first two cannot fail here: the ends refused to open otherwise. */
@@ -320,7 +332,10 @@ async function preflightChecks(
     need.push([where.folder, 2 * size + attached, 'the backup']);
     if (dst?.endpoint.kind === 'sqlite') need.push([where.folder, 2 * size, 'the new journal']);
   }
-  if (where.dumpDir) need.push([where.dumpDir, 2 * size, 'the dump']);
+  if (where.dumpDir) {
+    need.push([where.dumpDir, 2 * size, 'the dump']);
+    checks.push(check('dump folder is new or empty', await dumpFolderProblems(where.dumpDir, c)));
+  }
   checks.push(check('free disk', await diskProblems(need)));
   return checks;
 }
@@ -640,6 +655,15 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
         'the target already held a finished copy: it was verified again, nothing was loaded',
       );
     if (result.report.ok && b.kind === 'sqlite') dropMarker(b.folder, notes);
+    if (result.report.ok) {
+      // a dump carries rows; the files of the attachments come with the data folder, so say which are not in this one
+      const gone = await missingFiles(target, folder);
+      if (gone.length)
+        notes.push(
+          `attachment files are missing from ${folder}: copy the attachments folder of the diary there (a backup holds it)`,
+          ...gone,
+        );
+    }
     return {
       ok: result.report.ok,
       checks,

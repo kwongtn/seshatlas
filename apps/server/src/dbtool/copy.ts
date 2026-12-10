@@ -178,12 +178,12 @@ export async function load(
     if (!run || JSON.stringify(run.lastKey) !== meta)
       throw new DbToolError(
         'INTERRUPTED',
-        'the target holds an unfinished copy made by another version of the tool or with other options; restart it',
+        'the target holds an unfinished copy made by another version of the tool or with other options: run again with --restart, which empties what that copy loaded, and nothing else',
       );
     if (opts.mode !== 'resume')
       throw new DbToolError(
         'INTERRUPTED',
-        'an earlier copy into this target was interrupted: resume it or restart it',
+        'an earlier copy into this target was interrupted: run again with --resume to continue it after its last committed batch, or with --restart to empty what it loaded and copy again',
       );
   }
   if (!progress.size) {

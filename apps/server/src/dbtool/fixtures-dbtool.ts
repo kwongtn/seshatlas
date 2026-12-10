@@ -2,7 +2,10 @@
 // through the facade. The values are the ones `scripts/pg-parity.ts` uses for its one-row-per-table proof (its `sample` is
 // not exported): text with Chinese, integers past 2^41, booleans both ways, 0.1 + 0.2, JSON whose key order is not
 // sorted. No randomness.
-import { getTableColumns, getTableName, is, type SQL } from 'drizzle-orm';
+import { createHash } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { getTableColumns, getTableName, is, type SQL, sql } from 'drizzle-orm';
 import { PgTable, getTableConfig as pgTableConfig } from 'drizzle-orm/pg-core';
 import {
   SQLiteSyncDialect,
@@ -162,4 +165,26 @@ export function dieAtProgress<T extends Db>(db: T, nth: number): T {
       return forward(target, prop, receiver);
     },
   });
+}
+
+/**
+ * Gives every attachment row of `db` the address of a real file in `folder` (`attachments/<sha[0:2]>/<sha>.webp`, the layout of
+ * attachments/files.ts; the sha is the id's, so it is the same on every run): `fillAllTables` writes text that is no address, and
+ * the tool checks that each row's file exists and sizes the backup by `bytes` (which is 2^41 there). Portable: runs on either backend. Returns the paths it wrote.
+ */
+export async function realAttachments(db: Db, folder: string): Promise<string[]> {
+  const written: string[] = [];
+  for (const { id } of await db.rawRows<{ id: string }>(
+    sql`SELECT id FROM attachments ORDER BY id`,
+  )) {
+    const sha = createHash('sha256').update(id).digest('hex');
+    await db.rawExec(
+      sql`UPDATE attachments SET sha256 = ${sha}, ext = 'webp', bytes = ${id.length} WHERE id = ${id}`,
+    );
+    const file = join(folder, 'attachments', sha.slice(0, 2), `${sha}.webp`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, id);
+    written.push(file);
+  }
+  return written;
 }
