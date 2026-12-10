@@ -133,6 +133,12 @@ export const ERRORS = {
   INTERNAL: [500, 'Something went wrong on the server.'],
   BACKUP_FAILED: [500, 'The backup could not be written.'],
   NOT_IMPLEMENTED: [501, 'This is not implemented yet.'],
+  // The connection to the database was lost at the instant of COMMIT (ADR-0155): the change may be saved or not. No Retry-After:
+  // a blind retry of a write could save it twice, so a client looks first.
+  OUTCOME_UNKNOWN: [
+    503,
+    'The connection to the database was lost while saving. The change may or may not have been saved: check before you try again.',
+  ],
   DISK_LOW: [
     507,
     'This server is almost out of disk space. Try again later or tell whoever runs it.',

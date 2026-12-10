@@ -67,6 +67,7 @@ export const COMMON_ERRORS = [
   'RATE_LIMITED',
   'INTERNAL',
   'SERVICE_UNAVAILABLE',
+  'OUTCOME_UNKNOWN',
 ] as const satisfies readonly ErrorCode[];
 
 export const CSRF_HEADER = 'x-csrf-token';
