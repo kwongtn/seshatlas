@@ -2,20 +2,15 @@
 // never by copying the search tables (ADR-0145 decision 4, `DERIVED`). The rebuild is the app's `rebuildSearch` (search/index.ts):
 // it reads readings, interpretations, entities and the packs through the app's data layer, so it needs an `AppContext` over the
 // target and a process whose backend (db/backend.ts, decided once from the environment) is the target's.
-import { type AppContext, createContext } from '../context.js';
+import { createContext } from '../context.js';
 import type { Db } from '../db/exec.js';
 import { createLogger } from '../log.js';
+import { rebuildSearch } from '../search/index.js';
 import { configFor, type Env } from './endpoints.js';
 import { DbToolError } from './format.js';
 
 /** What a rebuild reports: how many readings and entities it indexed. */
 export type Rebuild = (target: Db) => Promise<{ readings: number; entities: number }>;
-
-/** search/index.ts `rebuildSearch`: the wiring point (track S1). */
-type RebuildSearch = (app: AppContext) => Promise<{ readings: number; entities: number }>;
-const rebuildSearch: RebuildSearch = () => {
-  throw new DbToolError('REINDEX', 'this build has no search rebuild step yet');
-};
 
 /** The rebuild for a target in `dataDir`: an app context over the target database, logging to stderr, then the app's own code. */
 export function appRebuild(env: Env, dataDir: string): Rebuild {

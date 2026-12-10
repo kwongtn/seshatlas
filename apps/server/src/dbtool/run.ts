@@ -60,6 +60,8 @@ export interface DbRunResult {
   plan: string[];
   /** Every cell `--clean` mended, by table, row and column. */
   cleaned: string[];
+  /** What the rebuild of the search index covered, when there was one. */
+  search?: { readings: number; entities: number };
   /** The backup archive, or the dump that is the backup. */
   backup?: string;
   report?: VerifyReport;
@@ -75,6 +77,8 @@ interface Ctx {
   dryRun: boolean;
   keepSessions: boolean;
   clean: CleanReport | undefined;
+  /** Set by the rebuild after the load. */
+  search?: { readings: number; entities: number };
 }
 
 const start = (o: DbRunOptions): Ctx => ({
@@ -393,6 +397,7 @@ const reindexOf =
   async (target) => {
     c.say('rebuilding the search index from the copied rows');
     const r = await rebuild(target);
+    c.search = r;
     c.say(`search index rebuilt: ${r.readings} readings, ${r.entities} entities`);
   };
 
@@ -527,6 +532,7 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
       cleaned: c.clean?.lines() ?? [],
       backup: saved,
       report: result.report,
+      ...(c.search ? { search: c.search } : {}),
       notes,
     };
   } finally {
@@ -634,7 +640,15 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
         'the target already held a finished copy: it was verified again, nothing was loaded',
       );
     if (result.report.ok && b.kind === 'sqlite') dropMarker(b.folder, notes);
-    return { ok: result.report.ok, checks, plan: [], cleaned: [], report: result.report, notes };
+    return {
+      ok: result.report.ok,
+      checks,
+      plan: [],
+      cleaned: [],
+      report: result.report,
+      ...(c.search ? { search: c.search } : {}),
+      notes,
+    };
   } finally {
     await dst.close();
   }
