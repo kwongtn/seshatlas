@@ -404,9 +404,13 @@ describe('FTS5 against the shared fold (the contract for PostgreSQL search)', ()
     });
   });
 
-  it('the shipped snippet misses an accent-folded hit; matchRanges on the original text marks it', async () => {
+  it('the snippet marks an accent-folded hit (M11.2: its ranges are matchRanges on the original text, on both backends)', async () => {
     expect((await fts('cafe')).size).toBeGreaterThan(0);
-    expect(snippet('cafe', [['question', 'Café au lait']])).toBeNull();
+    expect(snippet('cafe', [['question', 'Café au lait']])).toEqual({
+      field: 'question',
+      text: 'Café au lait',
+      highlights: [[0, 4]],
+    });
     const text = 'Café au lait';
     expect(matchRanges(text, foldTokens('cafe')).map(([a, b]) => text.slice(a, b))).toEqual([
       'Café',

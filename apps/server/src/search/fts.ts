@@ -9,6 +9,7 @@
 import {
   likePattern as escapeLike, // core's: the token escaped, WITHOUT the % around it (the private likePattern below adds them)
   foldTokens,
+  matchRanges,
   type Snippet,
   searchDocument,
 } from '@seshatlas/core';
@@ -188,33 +189,29 @@ export const indexedTextOf = (readingId: string): SQL =>
 /** Readings matching all tokens (`readings_fts.rowid` = readings.seq). */
 export const matchingRowids = (q: string) => ftsRowids('readings_fts', q);
 
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** The first field (in this order) mentioning a token, as an excerpt with every token match marked. */
+/**
+ * The first field (in this order) mentioning a token, as an excerpt with every token match marked. The matches are the
+ * folded tokens' ranges in the ORIGINAL text, on both backends (ADR-0140 decision 8): `cafe` marks `Café`, `ss` marks `ß`,
+ * `ガイド` marks `ｶﾞｲﾄﾞ`. Only a match that lies wholly inside the excerpt is marked.
+ */
 export function snippet(
   q: string,
-  fields: readonly [SnippetView['field'], string][],
+  fields: readonly (readonly [SnippetView['field'], string])[],
   width = 160,
 ): SnippetView | null {
-  const { long, short } = tokenize(q);
-  const toks = [...long, ...short].sort((a, b) => b.length - a.length);
-  if (!toks.length) return null;
-  const re = new RegExp(toks.map(escapeRe).join('|'), 'giu');
+  const tokens = foldTokens(q);
+  if (!tokens.length) return null;
   for (const [field, text] of fields) {
-    re.lastIndex = 0;
-    const first = re.exec(text);
+    const found = matchRanges(text, tokens);
+    const first = found[0];
     if (!first) continue;
-    const start = Math.max(0, first.index - Math.floor(width / 3));
+    const start = Math.max(0, first[0] - Math.floor(width / 3));
     const end = Math.min(text.length, start + width);
     const lead = start > 0 ? '…' : '';
     const excerpt = `${lead}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
-    const highlights: [number, number][] = [];
-    re.lastIndex = 0;
-    const body = text.slice(start, end);
-    for (let m = re.exec(body); m; m = re.exec(body)) {
-      if (m[0].length === 0) break;
-      highlights.push([m.index + lead.length, m.index + lead.length + m[0].length]);
-    }
+    const highlights = found
+      .filter(([a, b]) => a >= start && b <= end)
+      .map(([a, b]): [number, number] => [a - start + lead.length, b - start + lead.length]);
     return { field, text: excerpt, highlights };
   }
   return null;
