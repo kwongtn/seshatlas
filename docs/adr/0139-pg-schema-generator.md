@@ -40,7 +40,13 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
      `customType` with `toDriver: JSON.stringify`, `fromDriver: JSON.parse`, and the same `$type<T>()`). **This deviates from the
      plan's "`json`, not `jsonb`" (5.1, 5.3):** PostgreSQL `json` has no equality operator, so `DISTINCT`, `GROUP BY`, `UNION` and
      `eq()` on such a column fail; `jsonb` reorders keys and drops whitespace. Text holds what SQLite holds byte for byte, so the
-     mirror and a dump stay identical. Filtering inside JSON stays forbidden on both sides (plan 4.1).
+     mirror and a dump stay identical, except that inside strings an unpaired surrogate becomes U+FFFD and U+0000 is removed
+     (`toDriver` is `toJsonText`: `JSON.stringify`, and when its output holds an escape of either, once more with `wellFormed` of
+     `@seshatlas/core` on every string value). PostgreSQL's jsonb refuses such a document, the fragments of `db/fragments.ts` cast whole
+     columns, and the strings are a person's or an app's text, so one reader label would fail other accounts' queries (review R-port,
+     B1, S1, S2). Object keys are not reached by that replacer (none we write is a person's text; the dump preflight, ADR-0145
+     decision 8, reports a document that holds one). SQLite's `json<T>()` is untouched: it never casts, and keeps its bytes. Filtering
+     inside JSON stays forbidden on both sides (plan 4.1).
    - `text` with `{ enum }` stays text: no PostgreSQL enum types and no CHECK constraints (SQLite has none). Defaults keep their
      meaning (`'[]'` stays a text literal). Foreign keys with their actions, composite primary keys, indexes, unique indexes and the
      partial unique index keep their names; its predicate `locale IS NULL` is valid on both.
