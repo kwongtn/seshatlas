@@ -3,14 +3,14 @@
 // reading whose reader label is a lone surrogate would fail the entity pages of every account. The codec cleans every string
 // VALUE on the way in, so a document of any column is safe; an honest document is exactly what JSON.stringify gives (the mirror
 // and the dump stay byte for byte). SQLite never casts and its codec is untouched. The first two tests need no database; the
-// third runs on the backend this project runs (SQLite in `server`, PostgreSQL 19 in `server-pg`).
+// third runs on the backend this project runs (SQLite in `server`, PostgreSQL 19 in `server-pg`) and goes through the HTTP
+// route, where the input rule of ADR-0156 already cleaned the body: the codec is the second line, its own cases are above.
 import type { EntityView, ReadingDetail } from '@seshatlas/core';
 import { getTableColumns } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { problemOf } from '../dbtool/format.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
 import { rowsOf } from '../test/raw.js';
-import { backend } from './backend.js';
 import { toJsonText } from './pg-codecs.js';
 import { readings } from './schema.pg.js';
 
@@ -152,7 +152,7 @@ describe("a person's text in a reading, for the other accounts", () => {
     expect(statuses).toEqual(Array(8).fill(200));
   });
 
-  it('stores the reading, its reader and querent and its snapshot without the escapes on PostgreSQL; SQLite keeps what it is given', async () => {
+  it('stores the reading, its reader and querent and its snapshot without the escapes on both backends (the input rule of ADR-0156 cleans the body; the codec is the second line on PostgreSQL)', async () => {
     const docs = [
       ...(await rowsOf<{ doc: string }>(
         s.ctx.db,
@@ -167,10 +167,6 @@ describe("a person's text in a reading, for the other accounts", () => {
       )),
     ];
     expect(docs.length).toBeGreaterThanOrEqual(3);
-    for (const { doc } of docs) {
-      // SQLite never casts and its codec is untouched: the mirror and the dump keep the bytes; the dump preflight names such a row
-      if (backend === 'pg') expect(doc).not.toMatch(ESCAPE);
-    }
-    expect(docs.some((d) => ESCAPE.test(d.doc))).toBe(backend !== 'pg');
+    for (const { doc } of docs) expect(doc).not.toMatch(ESCAPE);
   });
 });
