@@ -9,10 +9,8 @@ import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
-import pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { backend } from '../db/backend.js';
-import { SERVER_LOCK_KEY } from '../db/pg-locks.js';
 import { openSqliteDb } from '../db/sqlite.js';
 import { MARKER_FILE, writeMarker } from '../db/storage-guards.js';
 import { Cluster } from '../test/pg-cluster.js';
@@ -20,7 +18,7 @@ import { prefixFromEnv } from '../test/pg-scratch.js';
 import { hasTable, pgSchema } from './backend.js';
 import { copy } from './copy.js';
 import { dieAtProgress, fillAllTables, fillFolder, readOnly } from './fixtures-dbtool.js';
-import { pgScratch, pgUrl } from './fixtures-pg.js';
+import { holdServerLock, pgScratch, pgUrl } from './fixtures-pg.js';
 import { DbToolError, type Manifest } from './format.js';
 import { appRebuild } from './reindex.js';
 import { type DbRunOptions, dbExport, dbMigrate, dbVerify } from './run.js';
@@ -211,18 +209,38 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
       expect(existsSync(join(a, 'backups'))).toBe(false);
 
       const s3 = await fresh();
-      const holder = new pg.Client({ connectionString: s3.url });
-      await holder.connect();
+      const release = await holdServerLock(s3.url);
       try {
-        await holder.query('SELECT pg_advisory_lock($1::bigint)', [String(SERVER_LOCK_KEY)]);
         const e3 = await refused(dbMigrate(a, s3.url, options(a)));
         expect(e3.code).toBe('SERVER_RUNNING');
         expect(e3.message).toContain('is running');
       } finally {
-        await holder.end();
+        await release();
       }
       expect(existsSync(join(a, 'backups'))).toBe(false);
       expect(await hasTable(s3.db, 'users')).toBe(false);
+
+      // a database that is in use and was migrated by an older version is not migrated by this tool
+      const old = await fresh(true);
+      await old.db.rawExec(
+        sql`DELETE FROM drizzle.__drizzle_migrations WHERE created_at = (SELECT max(created_at) FROM drizzle.__drizzle_migrations)`,
+      );
+      const e5 = await refused(dbMigrate(a, old.url, options(a)));
+      expect(e5.code).toBe('SCHEMA');
+      expect(e5.message).toContain('older version of Seshatlas');
+      const journal = await old.db.rawRows(
+        sql`SELECT created_at FROM drizzle.__drizzle_migrations`,
+      );
+      expect(journal).toHaveLength(1); // not migrated
+
+      // a database that sorts text by language: refused by its locale before the backup and before a table is made
+      const odd = await scratch.create('libc-en', false);
+      if (odd) {
+        const e6 = await refused(dbMigrate(a, odd.url, options(a)));
+        expect(e6.code).toBe('PREFLIGHT');
+        expect(e6.message).toMatch(/FAILED\s+target text order: .*byte order/);
+        await untouched(a, odd);
+      }
 
       const s4 = await fresh();
       const via = await folder();

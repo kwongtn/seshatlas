@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import Database from 'better-sqlite3';
 import { getTableColumns, getTableName, is, type SQL, sql } from 'drizzle-orm';
 import { PgTable, getTableConfig as pgTableConfig } from 'drizzle-orm/pg-core';
 import {
@@ -214,3 +215,6 @@ export async function fillFolder(
     await db.close();
   }
 }
+
+/** A plain better-sqlite3 handle on `file`, to hold a journal open or to plant and read a cell (the CLI package has no types for the driver). */
+export const rawHandle = (file: string) => new Database(file);

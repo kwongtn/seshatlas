@@ -9,6 +9,7 @@ import pg from 'pg';
 import type { Db } from '../db/exec.js';
 import { migratePg } from '../db/migrate-pg.js';
 import { openPgDb } from '../db/pg.js';
+import { SERVER_LOCK_KEY } from '../db/pg-locks.js';
 import type { TableSpec } from './columns.js';
 
 export const pgUrl = process.env.SESHATLAS_TEST_DATABASE_URL;
@@ -134,4 +135,13 @@ export function rowAt(spec: TableSpec, nth = 0): SQL {
   const keys = spec.key.map((k) => sql.identifier(k));
   const key: SQLChunk = keys.length === 1 ? (keys[0] as SQLChunk) : sql`(${list(keys)})`;
   return sql`${key} = (SELECT ${list(keys)} FROM ${sql.identifier(spec.name)} ORDER BY ${list(keys)} LIMIT 1 OFFSET ${sql.raw(String(nth))})`;
+}
+
+/** Takes the one-server lock of the database at `url`, as a running server would; the function it returns lets it go. */
+export async function holdServerLock(url: string): Promise<() => Promise<void>> {
+  const client = new pg.Client({ connectionString: url });
+  client.on('error', () => {});
+  await client.connect();
+  await client.query('SELECT pg_advisory_lock($1::bigint)', [String(SERVER_LOCK_KEY)]);
+  return () => client.end();
 }

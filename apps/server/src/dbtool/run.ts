@@ -100,6 +100,8 @@ interface End {
   db: (SourceDb & Pick<Db, 'ping'>) | undefined;
   /** The same handle when it is a SQLite journal read alone: the backup's snapshot is taken through it. */
   sqlite?: SqliteSource | undefined;
+  /** A PostgreSQL target that has no tables yet, connected: nothing but its locale can be read from it. */
+  fresh?: Reader | undefined;
   /** A target made ready to be written: its tables, its journal. Not for a dry run. */
   create(): Promise<Db>;
   /** What the database holds, in bytes, for the disk check; 0 when it is not there. */
@@ -185,6 +187,11 @@ async function postgresEnd(
   if (intent === 'read' && seen.noUsersTable)
     throw new DbToolError('ENDPOINT', `${where} has no tables: there is nothing to read`);
   if (intent === 'read' && seen.pending) throw new DbToolError('SCHEMA', older(where));
+  if (intent === 'write' && !seen.noUsersTable && seen.pending)
+    throw new DbToolError(
+      'SCHEMA',
+      `${where} already holds the tables of an older version of Seshatlas, and this tool does not migrate a database that is in use: give it a new, empty database (it makes the tables itself)`,
+    );
   let lost: string | undefined;
   const lock = c.dryRun
     ? undefined
@@ -202,8 +209,11 @@ async function postgresEnd(
     );
   const connect = () => pgDb.openPgDb({ ...login, max: cfg.poolMax });
   let db: Db | undefined;
+  let blank: Db | undefined;
   try {
-    if (intent === 'read' || !(seen.noUsersTable || seen.pending)) db = await connect();
+    // a database without tables is connected too: its locale is checked before the tables are made in it
+    if (intent === 'read' || !seen.noUsersTable) db = await connect();
+    else blank = await connect();
   } catch (err) {
     await lock?.release();
     throw err;
@@ -211,10 +221,13 @@ async function postgresEnd(
   const end: End = {
     endpoint: e,
     db,
+    fresh: blank,
     create: async () => {
       if (!db) {
         await migrations.migratePg(login);
-        db = await connect();
+        db = blank ?? (await connect());
+        blank = undefined;
+        end.fresh = undefined;
       }
       return db;
     },
@@ -229,6 +242,7 @@ async function postgresEnd(
     lost: () => lost,
     close: async () => {
       await db?.close();
+      await blank?.close();
       await lock?.release();
     },
   };
@@ -304,6 +318,14 @@ async function dumpFolderProblems(dir: string, c: Ctx): Promise<string[]> {
     : [];
 }
 
+/** A target with no tables: its schema is made by this version; its locale can be judged now, and must be before anything is made. */
+async function newTarget(dst: End): Promise<Check[]> {
+  return [
+    check('target is new: its schema is made by this version', []),
+    ...(dst.fresh ? [check('target text order', [await localeProblem(dst.fresh)])] : []),
+  ];
+}
+
 /** The checks before anything is written. The first two cannot fail here: the ends refused to open otherwise. */
 async function preflightChecks(
   src: End,
@@ -322,7 +344,7 @@ async function preflightChecks(
     check('source at the current migration', []),
     ...library,
   ];
-  if (dst && !dst.db) checks.push(check('target is new: its schema is made by this version', []));
+  if (dst && !dst.db) checks.push(...(await newTarget(dst)));
   // judged here and not by the load, which would refuse it only after the backup: that is minutes of copying for a typo
   const state = dst?.db ? await runState(dst.db) : undefined;
   if (state && state !== 'done' && !c.o.mode)
@@ -565,7 +587,7 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
 /** The checks of a target alone (an import has no source database): the library's own, minus the source's. */
 async function targetChecks(dst: End): Promise<Check[]> {
   const db = dst.db;
-  if (!db) return [check('target', [])];
+  if (!db) return newTarget(dst);
   const mine = await hasTable(db, PROGRESS_TABLE);
   return [
     check('target schema', schemaDiff(schemaLines(), await catalogLines(db))),
@@ -642,9 +664,9 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
         cleaned: [],
         notes: [],
       };
+    const folder = b.kind === 'sqlite' ? b.folder : dataFolder(o); // before anything is made in the target
     refuseIf(checks);
     const target = await dst.create();
-    const folder = b.kind === 'sqlite' ? b.folder : dataFolder(o);
     const load: LoadOptions = {
       keepSessions: c.keepSessions,
       batch: o.batch,
