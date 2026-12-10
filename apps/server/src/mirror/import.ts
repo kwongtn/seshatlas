@@ -38,6 +38,7 @@ import {
   Timestamp,
   USERNAME_RULE,
   wellFormed,
+  wellFormedDeep,
 } from '@seshatlas/core';
 import { readPackDir } from '@seshatlas/core/node';
 import { and, count, eq } from 'drizzle-orm';
@@ -164,22 +165,27 @@ const RecordsFile = z.object({
 });
 
 /**
- * Validates `raw` and returns it unchanged (typed as the schema's output): parse output would reorder
- * keys of JSON values, and the mirror must survive a round trip byte for byte.
+ * Validates `raw` and returns it (typed as the schema's output): parse output would reorder keys of JSON values, and the mirror must
+ * survive a round trip byte for byte. Cleaned first, in place, by the input rule (ADR-0156): a YAML or JSON escape in a file spells a
+ * NUL or an unpaired surrogate only once parsed, and a value kept as it is stands for a person's typing, which PostgreSQL refuses.
  */
 export function check<S extends z.ZodType>(schema: S, raw: unknown, where: string): z.output<S> {
-  const r = schema.safeParse(raw);
+  const clean = wellFormedDeep(raw);
+  const r = schema.safeParse(clean);
   if (!r.success) {
     const i = r.error.issues[0];
     throw new MirrorError(`${where}: ${i?.path.join('/') || '(root)'}: ${i?.message ?? 'invalid'}`);
   }
-  return raw as z.output<S>;
+  return clean as z.output<S>;
 }
+
+/** A file of the mirror as text, a raw U+0000 dropped (the escapes are cleaned once parsed, in `check`). */
+const readText = async (path: string) => wellFormed(await readFile(path, 'utf8'));
 
 async function yamlFile(dir: string, name: string): Promise<unknown> {
   let text: string;
   try {
-    text = await readFile(join(dir, name), 'utf8');
+    text = await readText(join(dir, name));
   } catch {
     throw new MirrorError(`${name} is missing; is ${dir} a Seshatlas mirror?`);
   }
@@ -364,7 +370,7 @@ export async function importMirror(
   const snapshotIds = new Set<string>();
   for (const folder of ['journal', 'trash'] as const) {
     for (const file of await markdownFiles(dir, folder)) {
-      const raw = parseReadingFile(await readFile(join(dir, file), 'utf8'), file);
+      const raw = parseReadingFile(await readText(join(dir, file)), file);
       const front = check(ReadingFile, raw.front, `${file} front matter`);
       if (seen.has(front.id)) throw new MirrorError(`${file}: reading ${front.id} appears twice`);
       // A stale copy of a purged reading (an old file synced back in) must not resurrect it.
@@ -427,7 +433,7 @@ export async function importMirror(
     await Promise.all(
       (await markdownFiles(dir, 'cases')).map(async (file) => ({
         file,
-        text: await readFile(join(dir, file), 'utf8'),
+        text: await readText(join(dir, file)),
       })),
     ),
     { purged, people: known },
@@ -587,7 +593,7 @@ async function parseEntities(
   const out: ParsedEntity[] = [];
   const seen = new Set<string>();
   for (const file of await markdownFiles(dir, 'entities')) {
-    const raw = parseEntityFile(await readFile(join(dir, file), 'utf8'), file);
+    const raw = parseEntityFile(await readText(join(dir, file)), file);
     // `Entity` is strict: a key it does not know is refused, so a build older than `property` (MM.7.1) or `spellings`
     // (MM.3c.1) cannot read a newer mirror that carries one. Say so before importing a mirror into an older build.
     // `property` on another type is refused too, and `spellings` are normalised on the way in (points removed).

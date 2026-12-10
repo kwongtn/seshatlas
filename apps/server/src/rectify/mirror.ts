@@ -17,6 +17,7 @@ import {
   Sha256Hex,
   shortId,
   Timestamp,
+  wellFormedDeep,
 } from '@seshatlas/core';
 import { asc, eq, getTableColumns } from 'drizzle-orm';
 import { z } from 'zod';
@@ -158,12 +159,13 @@ const VersionHead = z.strictObject({
  * else the parsed value (a hand-written file that leaves out a default still gets a whole object).
  */
 function check<S extends z.ZodType>(schema: S, raw: unknown, where: string): z.output<S> {
-  const r = schema.safeParse(raw);
+  const clean = wellFormedDeep(raw); // the input rule (ADR-0156): an escape in the file spells a NUL or a lone surrogate once parsed
+  const r = schema.safeParse(clean);
   if (!r.success) {
     const i = r.error.issues[0];
     throw new MirrorError(`${where}: ${i?.path.join('/') || '(root)'}: ${i?.message ?? 'invalid'}`);
   }
-  return canonicalJson(r.data) === canonicalJson(raw) ? (raw as z.output<S>) : r.data;
+  return canonicalJson(r.data) === canonicalJson(clean) ? (clean as z.output<S>) : r.data;
 }
 
 export interface ParsedCase {
