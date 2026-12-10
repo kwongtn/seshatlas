@@ -24,12 +24,17 @@
 //   - `jsonArrayHas` on an OBJECT document is false on PostgreSQL, while SQLite's json_each walks the member values; `mentions`
 //     and `entity_ids` are string arrays. `@>` keeps the other edges of json_each: false for a number in the array (5 is not
 //     '5' there either) and true for a string document equal to the value (json_each yields a scalar as one row).
+//   - Two equal keys and JSON5: SQLite's json_extract reads the FIRST of two equal keys and accepts `{id:"x"}`; PostgreSQL's jsonb
+//     keeps the LAST and refuses JSON5. JSON.stringify writes neither, so only a hand-edited SQLite file that a tool moved over
+//     could hold one (the dump preflight parses with JSON.parse, which accepts duplicate keys).
 //   - PostgreSQL's jsonb refuses a string with a `\u0000` or an unpaired surrogate escape ANYWHERE in the document (22P05 or
 //     22P02) where SQLite answers: the cast fails the query, it never answers NULL (a NULL would let `hiddenSql` keep a reading
-//     it should hide). Documents of ids and fixed words cannot hold one. `revisions.snapshot` (the person's text) and
-//     `interpretations.author` (an app's name: `cleanName` keeps unpaired surrogates) can, and one pending row of the second fails
-//     the cap and the connected-apps count for every account, which read all pending rows. Found, not fixed
-//     (docs/handoffs/m11-notes/t3-C.md).
+//     it should hide). Documents of ids and fixed words cannot hold one, but several columns carry a person's or an app's text
+//     (`readings.reader` and `querent` labels, `revisions.snapshot`, `interpretations.author`, the audit `details`). What keeps such
+//     a string out of these queries: the PostgreSQL JSON codec cleans every string VALUE on write (`db/pg-codecs.ts`; object keys
+//     are not reached), the dump preflight refuses a journal that holds one (`dbtool/format.ts`), and a query that reads rows of
+//     several accounts carries a `user_id` condition wherever it can. What is left is a row written before the codec: a SQLite
+//     journal moved over by a tool that does not scan, or a PostgreSQL database that ran before it (docs/handoffs/m11-notes/t3-J.md).
 import { type AnyColumn, type SQL, sql } from 'drizzle-orm';
 import { backend } from './backend.js';
 

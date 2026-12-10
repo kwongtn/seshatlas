@@ -9,7 +9,7 @@ Decision record: [ADR-0139](../adr/0139-pg-schema-generator.md). Index of M11: [
 | `apps/server/src/db/schema.sqlite.ts` | the hand-written SQLite schema, source of truth (renamed from `schema.ts`, ADR-0146) |
 | `apps/server/src/db/schema.ts`, `backend.ts` (+ `backend.test.ts`, 20 tests) | GENERATED switch (`forBackend(sqlite.x, pg.x)` per table; constants and types re-exported) and the once-at-load backend decision; Biome skips the switch |
 | `apps/server/src/db/schema.pg.ts` | GENERATED twin (header says so; Biome skips it) |
-| `apps/server/src/db/pg-codecs.ts` | `jsonText<T>()`: JSON as PostgreSQL `text` |
+| `apps/server/src/db/pg-codecs.ts` | `jsonText<T>()`: JSON as PostgreSQL `text`, the bytes of `JSON.stringify`, except that a string value holding an unpaired surrogate or U+0000 is cleaned on write (`toJsonText`, T3-J: jsonb refuses such a document; object keys are not reached) |
 | `apps/server/drizzle.pg.config.ts`, `apps/server/drizzle-pg/` | the PostgreSQL drizzle-kit config; `0000_baseline.sql` (41 tables) and `meta/` |
 | `scripts/db-generate.mjs` (+ `.test.ts`, 12 tests) | the schema-change procedure in one command; `--check` in `pnpm check` |
 | `apps/server/src/db/schema-pg-parity.test.ts` (43 tests) | proof 1: `getTableConfig` parity per table, and a compile-time row-type parity |
@@ -33,7 +33,7 @@ Decision record: [ADR-0139](../adr/0139-pg-schema-generator.md). Index of M11: [
    `oauth_clients`, `oauth_requests`, `readings`, `settings`): later `ALTER TABLE ADD` appends on SQLite. Copy by name.
 3. **Values**: one row in each of the 41 tables through Drizzle's pg-core builders (parents first), read back equal through
    Drizzle and checked raw through `pg`: bigints at 2^41 + n (raw int8 is a string, Drizzle gives the number), booleans,
-   `0.1 + 0.2` in double precision, JSON with key order `z, a, nested` stored as exactly `JSON.stringify(value)`, Chinese text.
+   `0.1 + 0.2` in double precision, JSON with key order `z, a, nested` stored as exactly `JSON.stringify(value)` (for every value that jsonb accepts: see the codec row above), Chinese text.
    Identity: explicit `seq` 2199023255667 accepted, `setval`, the next default is 2199023255668 (same for `entities`). That second
    row leaves every nullable column null (10 in `readings`, 9 in `entities`, most of them JSON): SQL NULL in a raw read, `null`
    through Drizzle, never the text `'null'`. The scratch database is dropped after each run.
