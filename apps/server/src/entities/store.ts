@@ -303,14 +303,15 @@ export async function reindexEntity(db: Exec, id: string): Promise<void> {
   );
 }
 
-/** Every reading (trashed ones too) where the entity is querent, reader or mentioned. */
-export async function readingIdsOf(db: Exec, entityId: string): Promise<string[]> {
-  // scope: readings naming an entity the caller owns; mentions are checked at write time
+/** Every reading of the account (trashed ones too) where its entity is querent, reader or mentioned. */
+export async function readingIdsOf(db: Exec, userId: string, entityId: string): Promise<string[]> {
+  // The account's own readings, by an equality on this table: PostgreSQL casts every reader it reads to jsonb, and one
+  // account's odd label must not fail another's pages (a semi-join on the entity's owner did not hold the cast back).
   return (
     await db.rawRows<{ id: string }>(
-      sql`SELECT r.id AS id FROM readings r WHERE r.querent_key = ${entityId}
+      sql`SELECT r.id AS id FROM readings r WHERE r.user_id = ${userId} AND (r.querent_key = ${entityId}
           OR ${jsonAt(sql`r.reader`, 'id')} = ${entityId}
-          OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId})`,
+          OR EXISTS (SELECT 1 FROM reading_mentions m WHERE m.reading_id = r.id AND m.entity_id = ${entityId}))`,
     )
   ).map((r) => r.id);
 }
@@ -319,9 +320,10 @@ export async function readingIdsOf(db: Exec, entityId: string): Promise<string[]
 export async function reindexReadingsOf(
   app: AppContext,
   db: Exec,
+  userId: string,
   entityId: string,
 ): Promise<void> {
-  for (const id of await readingIdsOf(db, entityId)) await reindexReading(app, db, id);
+  for (const id of await readingIdsOf(db, userId, entityId)) await reindexReading(app, db, id);
 }
 
 const TYPE_WORD: Readonly<Record<EntityRow['type'], string>> = {
@@ -574,7 +576,7 @@ export async function patchEntity(
     if (body.aliases !== undefined) await writeAliases(tx, row.id, body.aliases);
     await reindexEntity(tx, row.id);
     if (body.name !== undefined || body.aliases !== undefined)
-      await reindexReadingsOf(app, tx, row.id);
+      await reindexReadingsOf(app, tx, row.user_id, row.id);
   });
 }
 
@@ -604,9 +606,10 @@ export async function missingEntities(
   return ids.filter((id) => !live.has(id));
 }
 
-/** Reading counts per entity (live readings where it is querent, reader or mentioned). */
+/** Reading counts per entity of the account (live readings where it is querent, reader or mentioned); `ids` are all the account's. */
 export async function readingCounts(
   db: Exec,
+  userId: string,
   ids: readonly string[],
 ): Promise<Map<string, number>> {
   if (!ids.length) return new Map();
@@ -615,18 +618,18 @@ export async function readingCounts(
     sql`, `,
   );
   const readerId = jsonAt(sql`r.reader`, 'id');
-  // scope: by ids of entities the caller owns
+  // The account's own readings on every arm, by an equality (see readingIdsOf): the cast of `r.reader` never reaches another account's rows.
   return new Map(
     (
       await db.rawRows<{ id: string; n: number }>(
         sql`SELECT entity_id AS id, count(DISTINCT reading_id) AS n FROM (
               SELECT r.querent_key AS entity_id, r.id AS reading_id FROM readings r
-                WHERE r.deleted_at IS NULL AND r.querent_key IN (${list})
+                WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND r.querent_key IN (${list})
               UNION ALL SELECT ${readerId}, r.id FROM readings r
-                WHERE r.deleted_at IS NULL AND ${readerId} IN (${list})
+                WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND ${readerId} IN (${list})
               UNION ALL SELECT m.entity_id, m.reading_id FROM ${readingMentions} m
                 JOIN ${readings} r ON r.id = m.reading_id
-                WHERE r.deleted_at IS NULL AND m.entity_id IN (${list})
+                WHERE r.user_id = ${userId} AND r.deleted_at IS NULL AND m.entity_id IN (${list})
             ) GROUP BY entity_id`,
       )
     ).map((r) => [r.id, r.n]),

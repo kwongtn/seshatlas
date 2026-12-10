@@ -25,7 +25,7 @@ const WHY: readonly TransferRelatedWhy[] = ['link', 'querent', 'reader', 'mentio
  * number of client sessions left behind (a session is a professional record, never part of a transfer, ADR-0117).
  */
 async function travelling(app: AppContext, userId: string, root: EntityRow) {
-  const ids = await readingIdsOf(app.db, root.id);
+  const ids = await readingIdsOf(app.db, userId, root.id);
   const rows = ids.length
     ? await app.db.rows(
         app.db

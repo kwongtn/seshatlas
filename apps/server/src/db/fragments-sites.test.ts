@@ -9,9 +9,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readingCounts, readingIdsOf } from '../entities/store.js';
 import { hiddenSql } from '../mcp/visibility.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { users } from './schema.js';
 
 let s: TestServer;
 let c: TestClient;
+let me: string;
 let blocked: EntityView; // a client with no consent: nothing that names it may leave
 let other: EntityView; // an ordinary person
 const r: Record<string, string> = {};
@@ -30,6 +32,7 @@ beforeAll(async () => {
   s = await testServer();
   c = s.client;
   await c.setup('Ada');
+  me = (await s.ctx.db.row(s.ctx.db.select({ id: users.id }).from(users)))?.id as string;
   blocked = await entity({
     type: 'person',
     name: 'Blocked Bea',
@@ -90,14 +93,14 @@ describe('readings/list.ts: the entity filter finds the readings that name the e
 
 describe('entities/store.ts: readingIdsOf and readingCounts', () => {
   it('readingIdsOf is every reading that names the entity in any role, trashed ones too', async () => {
-    expect((await readingIdsOf(s.ctx.db, blocked.id)).sort()).toEqual(ids(...NAMES_BLOCKED));
-    expect((await readingIdsOf(s.ctx.db, other.id)).sort()).toEqual(
+    expect((await readingIdsOf(s.ctx.db, me, blocked.id)).sort()).toEqual(ids(...NAMES_BLOCKED));
+    expect((await readingIdsOf(s.ctx.db, me, other.id)).sort()).toEqual(
       ids('ok', 'around', 'sharesMention', 'sharesBoth'),
     );
   });
 
   it('readingCounts counts each live reading once, whatever roles the entity has in it', async () => {
-    const counts = await readingCounts(s.ctx.db, [blocked.id, other.id]);
+    const counts = await readingCounts(s.ctx.db, me, [blocked.id, other.id]);
     expect(counts.get(blocked.id)).toBe(LIVE_NAMES_BLOCKED.length); // `both` is one reading in three roles; `trashed` is not counted
     expect(counts.get(other.id)).toBe(4);
   });

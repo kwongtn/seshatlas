@@ -79,7 +79,7 @@ export async function listEntities(
   );
   const page = ids.flatMap((id) => byId.get(id) ?? []);
   const aliases = await aliasesOf(app.db, ids);
-  const readingsOf = await readingCounts(app.db, ids);
+  const readingsOf = await readingCounts(app.db, userId, ids);
   const stories = new Map(
     ids.length
       ? (

@@ -58,7 +58,7 @@ async function setDeleted(req: Req, id: string, deleted: boolean) {
     // A purge that committed since ownEntity read the row leaves nothing to trash or restore: 404, as in serial order (H-H4a-14).
     if (hit.changes !== 1) throw notFound('Entity');
     // A trashed entity's names leave reading search; a restored one's come back.
-    await reindexReadingsOf(req.app, tx, id);
+    await reindexReadingsOf(req.app, tx, uid(req), id);
   });
   return { id, deleted_at };
 }

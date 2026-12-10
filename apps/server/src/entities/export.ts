@@ -30,7 +30,7 @@ export async function exportEntity(req: Req, id: string): Promise<Response> {
   if (!doc) throw new AppError('NOT_FOUND');
   // Links to other entities resolve to their mirror file names, as in the mirror.
   const paths = entityPaths(docs.map((d) => d.row));
-  const related = new Set(await readingIdsOf(app.db, row.id));
+  const related = new Set(await readingIdsOf(app.db, uid(req), row.id));
   const journal = await renderJournal(app, uid(req), paths, (readingId) => related.has(readingId));
   const files: Zippable = {
     'entity.yaml': [Buffer.from(entityYaml(doc.row, doc.parts)), { level: 6 }],

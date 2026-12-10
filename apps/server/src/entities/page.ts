@@ -224,7 +224,7 @@ export async function entityDetail(
       }),
       next_cursor: list.next_cursor,
     },
-    reading_count: (await readingCounts(db, [row.id])).get(row.id) ?? 0,
+    reading_count: (await readingCounts(db, userId, [row.id])).get(row.id) ?? 0,
     related: await related(db, row.id),
     derived_charts,
     chart_states,

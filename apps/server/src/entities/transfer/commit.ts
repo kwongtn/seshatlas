@@ -220,7 +220,7 @@ async function writeEntities(
 
   for (const [id, snaps] of charts) await writeSnapshots(tx, { type: 'entity', id }, snaps);
   for (const id of indexed) await reindexEntity(tx, id);
-  for (const id of renamed) await reindexReadingsOf(app, tx, id);
+  for (const id of renamed) await reindexReadingsOf(app, tx, userId, id);
   return { indexed, renamed };
 }
 
