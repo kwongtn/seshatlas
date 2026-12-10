@@ -24,8 +24,8 @@ person answered 500 (`42P01`, `relation "readings_fts" does not exist`), and eve
    that compares migration levels must compare each backend with its own folder, never one count with the other.
 2. **`pg_trgm` is required by the migration.** It is a trusted extension, so the database owner may create it; `migratePg` already
    needs CREATE on the database. A server that does not ship `pg_trgm` fails migration `0001_search` (ADR-0140 called the index
-   optional for correctness, which still holds: search reads the same rows without it). Every PostgreSQL 19 build of the project's
-   targets (the official image, the main managed offerings) ships it; not checked on managed services (see Not done).
+   optional for correctness, which still holds: search reads the same rows without it). The official `postgres:19` image ships it
+   (every test here ran on it); whether managed PostgreSQL services allow it was not checked (see Not done).
 3. **The interface is `apps/server/src/search/index.ts`; the SQL of both backends stays in `search/fts.ts`.** `index.ts` exports
    `ReadingFields`, `EntityFields`, `indexReading(db, seq, f)`, `indexEntity(db, seq, f)`, `dropReadingIndex(db, seq)`,
    `dropEntityIndex(db, seq)` and `rebuildSearch(app)`; `fts.ts` keeps `ftsRowids`, `matchingRowids`, `tokenize`, `snippet` and
@@ -77,8 +77,9 @@ block of `search/fold.diff.test.ts` onto the adapter (it still drives its own sc
 PostgreSQL offerings allow `pg_trgm`.
 
 ## Tests
-`apps/server/src/search/index.test.ts` (9 tests; 8 on SQLite, where the fold test is PostgreSQL-only): index, replace, drop for
+`apps/server/src/search/index.test.ts` (10 tests; 9 on SQLite, where the fold test is PostgreSQL-only): index, replace, drop for
 both kinds; every field; Chinese tokens of 1, 2 and 4 characters; `%`, `_` and `\` literal in short and long tokens; NUL in a field;
 the 16-token cap; blank queries; the fold on PostgreSQL (case, ß, accents, half-width kana); `rebuildSearch` after the rows were
-dropped and an orphan added, twice. `apps/server/src/db/schema-pg-catalog.test.ts` (3 tests, PostgreSQL). `scripts/db-generate.test.ts`
+dropped and an orphan added, twice; through the routes, a trashed interpretation leaves the index and comes back on restore (P10),
+and a purged reading and person leave no search row (the older P10 and purge tests of the index are sqlite-only). `apps/server/src/db/schema-pg-catalog.test.ts` (3 tests, PostgreSQL). `scripts/db-generate.test.ts`
 (a pairing test for `PG_ONLY`).
