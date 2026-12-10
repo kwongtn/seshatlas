@@ -9,6 +9,10 @@ and "What I did not verify" below. Decision record: [ADR-0145](../adr/0145-db-du
 Brief: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/briefs/L-dbtool.md` (scratch, may be gone; ADR-0145 holds the design).
 Index of M11: [m11-status.md](m11-status.md).
 
+**2026-12-11 (T4-C1): the CLI is built** on this library: `seshatctl db export|import|verify|migrate` ([ADR-0151](../adr/0151-seshatctl-db-commands.md),
+section "The CLI" below, notes [m11-notes/t4-C1.md](m11-notes/t4-C1.md)). The library gained `--clean` (a copy that mends what PostgreSQL refuses), a
+SQLite source handle that is read alone and never migrated, the engine `run.ts`, and the rebuild of the search index by the app's own code.
+
 ## What exists (`apps/server/src/dbtool/`; stages 1 to 3 committed in 19fde12, the PostgreSQL files in the T3-L4 commits)
 
 | File | What |
@@ -24,10 +28,18 @@ Index of M11: [m11-status.md](m11-status.md).
 | `export.ts`, `import.ts` | `exportDump(db, dir, opts)` (counts each table itself before it writes the manifest), `importDump(dir, target, opts)`, `checkDump` |
 | `copy.ts` | `copy(source, target, opts)`, `load` (the engine behind import too), `_seshatlas_migrate`, `resume`/`restart` (a finished copy is never emptied) |
 | `verify.ts` | `verify(source, target, { tables, sampleCheck, sourceDb })` (both reads, and each database's own `SELECT count(*)`), `formatReport` |
-| `fixtures-dbtool.ts` | test fixtures: `fillAllTables(db, rows, schemaModule, only)` (works for the SQLite and the PostgreSQL schema modules), `readOnly(db)`, `dieAtProgress(db, n)`, `firstPageOnly(db)` (a source that answers only the first page of a keyset read: the review's mutation M1 as a fixture) |
-| `fixtures-pg.ts` | test fixtures for a PostgreSQL server: `pgScratch()` (scratch databases `m11l_<pid>_<thread>_<n>` in six locale and encoding kinds, login roles, all dropped after), `pgUrl`, `rowAt`, `list` |
+| `fixtures-dbtool.ts` | test fixtures: `fillAllTables(db, rows, schemaModule, only)` (works for the SQLite and the PostgreSQL schema modules; `readings.mentions` is `[]`, the shape the app's rebuild parses), `readOnly(db)`, `dieAtProgress(db, n)`, `firstPageOnly(db)` (a source that answers only the first page of a keyset read: the review's mutation M1 as a fixture); T4-C1: `fillFolder(folder, rows, plant)` (a data folder with a filled journal and the files of its attachment rows), `realAttachments(db, folder)`, `rawHandle(file)` |
+| `fixtures-pg.ts` | test fixtures for a PostgreSQL server: `pgScratch(adminUrl, prefix = 'm11l_')` (scratch databases `<prefix><pid>_<thread>_<n>` in six locale and encoding kinds, login roles, all dropped after), `pgUrl`, `rowAt`, `list`, `holdServerLock(url)` |
 | `pg.roundtrip.test.ts`, `pg.copy.test.ts`, `pg.verify.test.ts` | the 36 PostgreSQL tests; skipped without `SESHATLAS_TEST_DATABASE_URL`, never read `SESHATLAS_DATABASE_URL` |
 | `index.ts` | the public API |
+| `format.ts` (T4-C1 additions) | `CleanReport`, `mend`, `mendJsonEscapes` and `decodeRow(.., report, clean)`: with `--clean` a non-key text or JSON cell is mended on the copy side (`wellFormed`; JSON by rewriting escapes) and noted by table, row and column; codes `REINDEX ENDPOINT SERVER_RUNNING PREFLIGHT BACKUP` |
+| `sqlite-file.ts` | `openSqliteSource(file)`: a bare better-sqlite3 handle, `query_only` and an exclusive lock, never migrated; `backupTo` (`VACUUM INTO`), `newestMigration`, `buildMigration` |
+| `endpoints.ts` | `endpointOf`, `configFor`, `labelOf`: what `--from` and `--to` name (a data folder, `sqlite`, a URL, `postgres`, a dump), read by the server's own `loadConfig` |
+| `reindex.ts` | `appRebuild(env, dataDir)`: the app's `rebuildSearch` over an app context on the target; refuses a target of the other backend |
+| `run.ts` | the engine of the CLI: `dbMigrate`, `dbExport`, `dbImport`, `dbVerify` (ends, checks, backup first, order of the steps), `formatChecks`; exported by `lib.ts` |
+| `run.test.ts`, `run.pg.test.ts` | the engine on SQLite folders and dumps (17), and on PostgreSQL 19 in the `server-pg` project (7) |
+| `clean.test.ts` | `mend` against an oracle, and `--clean` at the library level |
+| `packages/cli/src/db.ts`, `db.test.ts` | the commands (options, which backend the process loads, printing) and 20 tests as real processes |
 
 API in one place (see ADR-0145 for the decisions): `exportDump`, `importDump`, `checkDump`, `copy`, `preflight`, `fitness`,
 `verify`, `formatReport`, `copyOrder`, `schemaHash`, `dbSource`, `dumpSource`, `DbToolError` (codes `SCHEMA LOCALE INTEGRITY UNFIT
@@ -141,7 +153,7 @@ files takes under 1.5 s. No artificial load was generated.
 
 ## What remains
 
-1. The CLI (`seshatctl db export|import|migrate|verify`), which only calls this library: the open points below are its brief.
+1. (Done 2026-12-11, T4-C1: the CLI, section "The CLI" below; the open points further down say how each was settled.)
 2. The owner's item S2 (review): the 36 PostgreSQL tests are skipped without `SESHATLAS_TEST_DATABASE_URL`, and no job of `corepack pnpm check` or CI sets it,
    so every PostgreSQL-specific path can regress behind a green check. A CI job with a `postgres:19` service running `src/dbtool`, or a switch that turns the
    skip into a failure where the URL is expected. Not touched here (CI is not this track's).
@@ -149,7 +161,34 @@ files takes under 1.5 s. No artificial load was generated.
 4. (Done by the orchestrator, 2026-12-10: ADR-0145's Status line now says it is proved on PostgreSQL 19.)
 5. (Done 2026-12-10: the independent review of `copy.ts`, `source.ts` and `verify.ts`, and its fixes, above.)
 
-## Open points for the CLI agent (`seshatctl db ...`)
+## The CLI (`seshatctl db`), T4-C1, 2026-12-11
+
+Decisions and the list of what it does not do: [ADR-0151](../adr/0151-seshatctl-db-commands.md). What may run beside a server and the refusals in
+order: [m11-cli-matrix.md](m11-cli-matrix.md) section 6. Commits: `f1c6cf92` (`--clean`), `88710217` (ends, checks, backup, the four commands),
+`95b0c5d9` (the app's search rebuild), `537e7bf7` (the commands), then tests (`4d3f94bb`, `1dacf921`, `c52f0081`, `fb091422`).
+
+How the open points below were settled:
+
+| Open point | What the CLI does |
+|---|---|
+| `--dry-run` = `preflight` | the library's checks plus the CLI's (source at this build's migration, no unfinished copy, the dump folder, attachment files, a folder not marked as PostgreSQL's, free disk, the locale of a database that has no tables yet); any failed check refuses with `PREFLIGHT` before the backup; `--dry-run` prints them and the plan, writes nothing, takes no lock, and exits 2 when a check fails |
+| backup, stop the server, free disk, attachment files | `run.ts`: a SQLite source is opened with an exclusive lock and read alone (BUSY is a server); a PostgreSQL end is inspected and locked with the server's own advisory lock for the whole run; the backup is the app's `backup()` archive (SQLite source) or the `--via` dump read back against its checksums (PostgreSQL source); attachments are checked by name and path |
+| `--keep-sessions`, `--resume`, `--restart`, `--via`, `--from`, `--to` | the same names (ADR-0151 decision 2); a PostgreSQL target is created by `migratePg` with the migration login, a source is read by the runtime login; the locale refusal now comes before the tables are made |
+| `--restart` wording | the library's messages name `--resume` and `--restart`; the CLI adds nothing: a finished copy is never emptied and the message says to empty the database by hand |
+| lock for the whole run (N6) | PostgreSQL: `ServerLock` on a session of its own, lost-lock refused at the end; SQLite: the exclusive file lock of the source handle. Two runs into one target at once are refused by the second one's lock or by the progress table |
+| `--batch` | not an option of the CLI (the engine has it for tests); the library's default 500 |
+| `verify` needs `sourceDb` | passed whenever the source is a database; a dump source is read from its files |
+| `reindex(target)` | `rebuildSearch` of the app (track S1) over an app context on the target, in a process whose backend is the target's; the counts are printed |
+| `sampleCheck` | not wired: a sampled read through the app on both ends needs two backends in one process (ADR-0146); every table is compared by checksum instead |
+| a source that `openSqliteDb` migrates (N11), a live source | `sqlite-file.ts`: the source handle is not migrated and not written (the file's hash is the same after a run); a live source is refused (exclusive lock, advisory lock) |
+| age around a dump | not used: the SQLite source's backup is `backup()`'s archive; a `--via` dump is plain text, 0600 in a 0700 folder, and the output says to keep it private |
+| `_seshatlas_migrate` stays | unchanged: it is the record of the run and the target is not "empty" for this tool while it says the run was interrupted |
+
+Evidence (2026-12-11, one worker): `src/dbtool` 90 passed and 44 skipped on SQLite, 71 passed on PostgreSQL 19 (`vitest.pg.config.ts`);
+`packages/cli/src/db.test.ts` 12 passed alone, 20 with `SESHATLAS_TEST_DATABASE_URL`; the standing round trip is its first PostgreSQL test. A run of 200
+rows in each of 40 tables (8,000 rows, a real search rebuild of 200 readings and 200 entities): `migrate` 1.8 s and `verify` 0.9 s, each a whole process.
+
+## Open points for the CLI agent (`seshatctl db ...`), as written before the CLI was built
 
 - `--dry-run` = `preflight(source, target)` (named checks, writes nothing, the fitness scan included); `migrate` should run it first and stop on any failed check; `copy()` itself only runs the cheap ones and stops at the first unfit value.
 - Taking a backup first, stopping the server (the SQLite file or the PostgreSQL advisory lock is held), free disk, and attachment files are the CLI's steps, not the library's.

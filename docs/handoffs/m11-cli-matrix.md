@@ -4,11 +4,13 @@ Written 2026-12-10 by T3-N2b (M11 Tier 3) on branch `m11-t3`. It answers the ope
 run beside a server"). Decisions behind it: [ADR-0148](../adr/0148-boot-and-storage-guards.md) (the boot guards),
 [ADR-0149](../adr/0149-transaction-options.md) (the `setup` and `admins` locks), [ADR-0147](../adr/0147-claims-after-async-conversion.md)
 (check-then-write claims). Tests: `packages/cli/src/postgres.test.ts` (PostgreSQL) and `packages/cli/src/data.test.ts` (SQLite). No command was
-added, removed or renamed.
+added, removed or renamed. **Added 2026-12-11 by T4-C1:** the `db` rows of section 2 and section 6 (`seshatctl db export|import|verify|migrate`,
+[ADR-0151](../adr/0151-seshatctl-db-commands.md); tests `packages/cli/src/db.test.ts`).
 
 ## In short
 - On PostgreSQL every command that exists works, except `backup` (refused: the dump that replaces `VACUUM INTO` is M11.3, not built).
-  `seshatctl db migrate|dump|restore` do not exist yet; the message of guard (a) names `db migrate`.
+  `seshatctl db export|import|verify|migrate` exist (section 6); the message of guard (a) names `db migrate`, which with no option but
+  `--data-dir` moves the SQLite folder to the configured PostgreSQL.
 - **A precondition for everything "beside a server" below: seshatctl is the same build as the server** (`docs/DEPLOY.md`: "a checkout of the same
   version as the image"). Nothing enforces it on SQLite: opening applies the checkout's migrations to the file the server has open. On PostgreSQL
   N8 refuses only when a migration is pending and a server holds the lock, so it catches schema drift and nothing else. On either backend, a
@@ -66,6 +68,10 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | `import mirror <dir>` | works into an empty database; creates the folder; otherwise "The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory." | works, also on a database no server has started on: it migrates it, writes no marker (tested); refused by guard (a) when the database is empty and the folder holds a `db.sqlite` | **no** (note 4) |
 | `import mirror <dir> --as <username>` | works into an instance with accounts: a new member with no passphrase, packs the instance lacks are installed; refused when there is no account yet ("--as adds a mirror to a database that already has accounts; this one has none. Import without --as."), when the username or the id exists, or over the cap | works (tested: into the database imported just before) | only when it printed `0 installed`; otherwise restart the server (note 4); on PostgreSQL also note 1 |
 | `backup [dest] [--no-gzip]` | works: a `VACUUM INTO` snapshot, tarred, gzipped, age-encrypted when `SESHATLAS_BACKUP_AGE_RECIPIENT` is set | **refused**: `seshatctl: backupTo() is SQLite only: on PostgreSQL the portable dump is the backup.` (exit 2; tested). It has already made `<dest>` (default `<data>/backups`) and `<data>/tmp`; no archive is written. | SQLite: yes (that is what it is for). PostgreSQL: not applicable. |
+| `db export <dir> [--from <where>] [--keep-sessions] [--clean] [--dry-run]` | works: the plain dump of a SQLite data folder (the journal is read alone, never migrated or changed); refused while another process has the journal open | works: the dump of the database | **no**: stop the server. SQLite: `db.sqlite is open in another process`; PostgreSQL: refused while a server holds the one-server lock, which the tool then holds itself for the run |
+| `db import <dir> [--to <where>] [--data-dir] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there) | **no**, as above |
+| `db verify [--from <where>] [--to <where>] [--keep-sessions] [--clean]` | works: both ends read in full and every table compared (rows, checksum); the source may be a dump folder; exit 1 when they differ | works the same | **no**, as above (a read, but a server that writes meanwhile makes it differ) |
+| `db migrate [--from <where>] [--to <where>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify; `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
 
 Notes.
 1. **The cap.** `enable`, `import --as` and accepting an invitation count accounts and then write; across two processes on PostgreSQL both can pass
@@ -93,7 +99,7 @@ Notes.
 | (b) | no URL, and the folder has the marker | `This data folder was last used with PostgreSQL (the file <dir>/.storage-backend says so), but SESHATLAS_DATABASE_URL is not set, ...` (also for `import mirror`) |
 | waiting | a URL is set and PostgreSQL does not answer | see section 1 |
 | (f) | the folder has the marker and PostgreSQL has no `users` table | `This data folder was last used with PostgreSQL (...), but the PostgreSQL database that SESHATLAS_DATABASE_URL names has no tables: ...` |
-| (a) | PostgreSQL has no tables and `db.sqlite` holds data | `SESHATLAS_DATABASE_URL points at an empty PostgreSQL database, but this data folder holds a SQLite journal (db.sqlite): run seshatctl db migrate ...` (that command is not built) |
+| (a) | PostgreSQL has no tables and `db.sqlite` holds data | `SESHATLAS_DATABASE_URL points at an empty PostgreSQL database, but this data folder holds a SQLite journal (db.sqlite): run seshatctl db migrate ...` (section 6) |
 | N8 | a migration is pending and a server holds the one-server lock | `A migration is pending on this PostgreSQL database, and a Seshatlas server is running on it (it holds the one-server lock): stop the server first, then run seshatctl again ...` (proved by `db/boot-pg.test.ts`) |
 | N9 | the runtime login may not read the tables | `The login of SESHATLAS_DATABASE_URL may not read the tables of the diary (42501): grant it SELECT, INSERT, UPDATE and DELETE ...` |
 | `backup` | PostgreSQL | `backupTo() is SQLite only: on PostgreSQL the portable dump is the backup.` |
@@ -124,7 +130,7 @@ broader than needed for the rest: nothing has to be stopped for `disable`, `enab
 memory (the login throttle).
 
 ## 5. What is not here
-- `seshatctl db migrate|dump|restore` and a backup of a PostgreSQL deployment (M11.3). The server's nightly backup calls the same `backup()`, which
+- (`seshatctl db export|import|verify|migrate` are section 6.) A backup of a PostgreSQL deployment (M11.3, track C2). The server's nightly backup calls the same `backup()`, which
   refuses on PostgreSQL, so each run is recorded as failed (`runBackup` in `jobs/run.ts`: audit `backup.failed`; read from the code, not run) until
   that exists; the compose file says to snapshot the volume or run `pg_dump`.
 - A tie between a data folder and its database (section 1). Not checked: what an older seshatctl does on a database that a newer build has
@@ -132,6 +138,44 @@ memory (the login throttle).
 - `docs/DEPLOY.md` ("When nobody can log in") still describes SQLite only: it says to run seshatctl against the volume with the container
   stopped (or to restart it afterwards). On PostgreSQL the environment must also carry the database settings, and section 2 says which commands
   need the stop at all.
+
+## 6. `seshatctl db` (ADR-0151)
+Written 2026-12-11 by T4-C1. The four commands move a diary between a SQLite data folder and PostgreSQL, in both directions, or write and read
+its plain dump. They are the one place where **both** storages are named at once, so they do not follow section 1: no guard of ADR-0148 runs
+and no marker is needed, because every end is named on the command line.
+
+- **Ends.** `--from` and `--to` take a data folder (a path holding `db.sqlite`), the word `sqlite` (`--data-dir` or `$SESHATLAS_DATA_DIR`),
+  a `postgres://` URL, or the word `postgres` (the environment: `SESHATLAS_DATABASE_URL` and the settings of section 1; no password on a command
+  line). `migrate` and `verify`: `--from sqlite --to postgres` by default; with one end given, the other is the opposite kind. `export --from` and
+  `import --to` default to what the environment configures. A dump folder (it holds `manifest.json`) is a source of `verify` only.
+- **A server must not run.** SQLite: the journal is opened read-only with an exclusive lock for the whole run (a server that starts meanwhile
+  cannot open it) and never migrated; PostgreSQL: the tool takes the server's own one-server lock for the whole run (`--dry-run` takes none).
+  The check "no server" is the failure to get these locks; an older journal is refused ("start this version once, then run this again").
+- **Before anything is written** (`--dry-run` stops here and prints the plan): the checks of ADR-0151 decision 6, among them every attachment
+  row's file in the data folder, free disk, an empty target of this build's schema and text order, the data-fitness scan, no unfinished copy
+  without `--resume` or `--restart`. **Then the backup, which no flag skips:** SQLite source: the `backup()` archive in `<folder>/backups`;
+  PostgreSQL source: `--via <dir>` is required, and its dump is the backup.
+- **The copy:** the library of ADR-0145 (batches in key order, progress in the target, resume), the search index rebuilt by the app's
+  `rebuildSearch` (never copied), the verify (every table read from both ends again). The sessions are dropped unless `--keep-sessions`.
+  `--clean` mends legacy cells on the copy only and lists them (table, row, column; no value).
+- **Marker.** Never written. Moving a diary into a folder that has `.storage-backend` removes it after a verified copy, and says so.
+- **Output.** Progress on stderr; plan, checks, mended cells, verify table and next steps on stdout. Exit 0; **1** the data differs;
+  **2** a refusal or a failed dry run (`seshatctl: <message>`). No value of the diary and no password is in any message.
+
+| Where | When | Message (start) |
+|---|---|---|
+| options | `--resume` with `--restart` | `use --resume or --restart, not both` |
+| ends | a word without its setting; PostgreSQL not configured; two ends of one kind; a dump named as a database | `--from: pass --data-dir <dir> or set SESHATLAS_DATA_DIR`; `--to: no PostgreSQL is configured: set SESHATLAS_DATABASE_URL ...`; `both ends are SQLite folders: ...` |
+| reverse | a PostgreSQL source with no `--via` | `a PostgreSQL source needs --via <dir>: the dump of it ... is the backup this tool takes (no flag skips it)` |
+| source | no `db.sqlite`; migrated by an older version; open in another process; PostgreSQL with no tables or a pending migration | `... has no db.sqlite (or an empty one)`; `... was last migrated by an older version of Seshatlas: start this version once ...`; `the SQLite journal (db.sqlite) is open in another process ...` |
+| server | a server holds the PostgreSQL lock | `a Seshatlas server is running on PostgreSQL ... (it holds the one-server lock): stop it first, and run this again` |
+| PostgreSQL | login refused, unreachable | `PostgreSQL ..., database ... could not be used (28P01): the login was refused ...`; the wait of section 1 |
+| target | holds the tables of an older version | `... already holds the tables of an older version of Seshatlas, and this tool does not migrate a database that is in use ...` |
+| preflight | any failed check | `refused, nothing was written:` then `FAILED  <check>: ...` lines (checks: source schema, text order, data fitness, target schema, target text order, target empty, no unfinished copy, attachment files, data folder is SQLite's, dump folder is new or empty, free disk) |
+| load | an unfit row appears after the scan; a finished copy given `--restart` | `UNFIT` and `NOT_EMPTY` of ADR-0145, by table and column |
+
+Run through the real binary by `packages/cli/src/db.test.ts`: every row above except "load" and the unfinished copy (engine tests), and the
+standing round trip. What no test reaches is in ADR-0151 "Not done".
 
 ## Evidence
 - `corepack pnpm exec vitest run packages/cli`: SQLite alone, 28 passed and 4 skipped (the PostgreSQL file); with the shared container
