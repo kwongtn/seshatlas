@@ -1,0 +1,143 @@
+# ADR-0157: Purge on PostgreSQL: the delete, then a plain `REPACK` of the tables it touched
+
+Status: accepted, 2026-12-11 (M11.5, agent T4-H5). The shape is the owner's, taken on 2026-12-09 ([m11-status.md](../handoffs/m11-status.md)
+decision 2; plan question 3, option a): delete in one transaction, rewrite the touched tables, say plainly what is not erased. Builds on
+[ADR-0138](0138-db-facade.md) (the facade: one statement at a time per process, `Db.checkpoint()`), [ADR-0149](0149-transaction-options.md)
+(`db.tx`), [ADR-0150](0150-pg-search-tables-and-adapter.md) (the search tables are copies of the text). The facts are measured in
+[m11-pg19-facts.md](../handoffs/m11-pg19-facts.md) section 5; the working notes are [t4-H5.md](../handoffs/m11-notes/t4-H5.md).
+
+## Context
+On SQLite a purge ends in `secure_delete`, FTS5 secure-delete and `wal_checkpoint(TRUNCATE)` (SPEC section 8.3, security review D1): the text
+is gone from the file and its log. PostgreSQL has no `secure_delete` (facts 5.5). A `DELETE` only marks the row dead: its bytes stay in the
+heap, in the TOAST table, in btree pages and in the trigram index until the table is rewritten, and the write-ahead log keeps a copy of
+every change for as long as its segments live. Tier 3 built the delete and nothing after it: `Db.checkpoint()` is a no-op on PostgreSQL, so a
+purge left the deleted text in dead tuples. The purge dialogs on PostgreSQL (`settings.purge.pg.*`, commit d2135078) already say that the
+touched tables are rewritten. This decision makes that true. It is **a downgrade from SQLite** and the owner took it knowingly: PostgreSQL
+can rewrite the files of the tables, and cannot promise the rest (decision 9).
+
+## Decisions
+1. **A plain `REPACK`, after the commit, one table at a time.** The purge deletes in one transaction as before. When it has committed,
+   `checkpointWal(app, kind)` (`readings/purge.ts`, the one place the four purge paths end in) calls `rewriteAfterPurge(app.db, PURGE_TABLES[kind])`
+   (`db/purge-rewrite.ts`). On SQLite `checkpointWal` is the checkpoint it was, with the line it logged, byte for byte (tested for each kind).
+   - **Not `VACUUM (FULL)`:** deprecated in 19, defined as `REPACK` without `USING INDEX`; the same measured result (facts 5.4).
+   - **Not `REPACK (CONCURRENTLY)`:** "not MVCC-safe", it spools every concurrent change in plaintext temp files, needs a logical replication
+     slot, a primary key, and cannot run in a transaction block (facts 5.4).
+   - Measured (facts 5.2, and our byte tests): after a plain `REPACK` with no older snapshot, no file of the touched table holds the text (heap,
+     TOAST, btree, GIN: 0), and the old files are unlinked. **Unlinking is not wiping** (decision 9). The byte tests
+     (`purge-rewrite.test.ts`, `purge-wired.test.ts`, opt-in: `SESHATLAS_TEST_PURGE_CONTAINER`) search every file of the database directory for
+     a marker through the real routes: a reading with the marker in its question, notes, tag, an edit reason, an interpretation and a follow-up
+     is in 10 relations before its purge (`readings`, `readings_search`, `revisions`, `interpretations`, `followups`, `tags`, `reading_tags` and
+     three of their indexes) and in 3 trigram keys of the GIN index; after the purge, in no file and no key. The same for an account deleted with a
+     reading and a person (14 relations before, none after). The write-ahead log still holds the text in both (1 segment): decision 9.
+2. **The tables are listed per kind in one file, with a test that fails when the list is wrong.** `db/purge-tables.ts`: `reading` 14 tables,
+   `entity` 20, `person` 41 (every table but `packs` and `instance_settings`, which hold nothing of a person), `case` 2; the search tables
+   (`readings_search`, `entities_search`) are in the lists because they hold the folded text of a reading and of an entity, with a trigram index.
+   The order is the order of the rewrites: the most text first, so a rewrite that is cut short has done the most. A table name that is not
+   in the lists is never put into a statement (`rewriteAfterPurge` refuses it before any SQL). The drift test (`purge-tables.test.ts`) knows
+   every table of the schema and fails, saying what to do, when: a table is in no list and not in `NOT_REWRITTEN`; a table that the foreign keys
+   of a purge root reach is missing from that kind; a reference without a foreign key (`owner_id`, `entity_id`, the ids of an export record) is
+   missing from the kinds of the records it names; a purge file deletes from or updates a table its lists do not name; on PostgreSQL, the
+   lists differ from the tables of the migrated database. Mutation-checked (notes).
+3. **One table, one transaction, `lock_timeout` 2 s.** Each `REPACK` runs inside its own `db.tx` that first does
+   `set_config('lock_timeout', ..., true)`: the facade gives a statement a connection of its own only through a transaction, and a session
+   `SET` cannot be pinned on a pool. This **deviates from the brief** ("outside a transaction block"): the PostgreSQL 19 documentation
+   refuses only the no-table form, `ANALYZE`, `CONCURRENTLY` and partitioned tables inside a block, and a single-table `REPACK` in a block
+   was run on 19.0; its old files are unlinked at that `COMMIT`. The wait is the smaller of 2 s and the operator's own `lock_timeout`.
+   Why 2 s: the facade runs one statement at a time per process, so while `REPACK` waits for a lock every request of this server waits too
+   (SQLite's checkpoint waits 100 ms for the same reason). 2 s outlasts a statement of an operator's `psql` or `seshatctl`; a reader that holds
+   the table longer (an export) is what the retries are for. An attempt stops at the first table it cannot lock, so it waits once, never once
+   per table.
+4. **Costs, and who waits.** `REPACK` holds `ACCESS EXCLUSIVE` on the table for its run: every request of this server waits (decision 3), and
+   any other session that touches the table. Free disk space of the largest table plus its indexes is needed, one table at a time (the old
+   files are unlinked at each commit, so it is not the sum). Every touched table is rewritten whole whatever was deleted, so the WAL is
+   about the size of the data: **measured** on the perf diary (10 000 readings, 100 000 placements, 114 MB in the tables; PostgreSQL 19.0 in
+   a container on a Mac, `fsync` on, `shared_buffers` 160 MB, three runs, other work on the machine): the 14 tables of a reading purge took
+   529, 552 and 565 ms and wrote 96.0 MB of WAL; all 41 tables of an account purge 512, 562 and 584 ms and 96.4 MB; one reading purged
+   through `POST /api/readings/:id/purge`, the whole request, took 533, 540 and 554 ms. By table: `readings_search` 250 to 293 ms (17.5 MB of
+   WAL), `placements` 108 to 127 ms (31.4 MB), `context_snapshots` 38 to 52 ms (25.8 MB), `revisions` up to 26 ms (10.8 MB), `readings` about
+   20 ms (6.4 MB); every other table 20 ms or less.
+   Every other request of the server waits for those half a second. **Derived, not measured:** the cost grows with the size of the tables
+   (the facts measured 1406 MB of WAL for one 854 MB table), so a diary ten times larger would take seconds and write about a gigabyte per purge.
+   The measurement is repeatable: `SESHATLAS_PERF=1 ... vitest run --config vitest.pg.config.ts src/db/purge-measure.test.ts`
+   (`SESHATLAS_PERF_READINGS` sets the size).
+5. **An older snapshot defeats a rewrite, so it is looked for first.** A session whose snapshot began before the purge committed still
+   sees the deleted rows, and `REPACK` copies them into the new file ("3 of 3 copies stayed", facts 5.2; our byte test shows the same through
+   the module). Before it rewrites anything the module reads the horizon: `pg_stat_activity.backend_xmin` and `backend_xid` (visible to every role,
+   no privilege needed), `pg_prepared_xacts`, `pg_replication_slots.xmin`, each compared with the next transaction id at the moment of the
+   call (`pg_snapshot_xmax(pg_current_snapshot())`, read right after the commit). A holder is a session of this database, or one with no
+   database (a standby's walsender with feedback), other than the one asking, that has a login (the background workers have none); a session in
+   another database does not hold these rows back (tested). If there is one, **nothing is rewritten** (that would stop the server for
+   nothing), `done` is false with the reason `snapshot`, and the retries of decision 6 take over. Reliability: every session that began before
+   the purge's commit has a snapshot older than the bound, so none is missed (tested for `REPEATABLE READ`); a session that began after it
+   is not flagged (tested). It is conservative the other way: a session of another process that holds a transaction id taken between the commit
+   and the call is flagged until it ends, and the check cannot tell what a snapshot reads, so an export that never touches the purged rows
+   still holds the rewrite back. **Not exercised:** a prepared transaction, a replication slot and a standby with feedback (the code reads
+   the same horizon columns; none was run).
+6. **The purge has committed, so a failed rewrite is a warning, never an error of the purge.** `rewriteAfterPurge` does not throw for the
+   database's own failures: it answers `{ done: true }`, or `{ done: false, reason, code? }` with the reason `snapshot`, `lock` (SQLSTATE
+   55P03, the wait ran out), `privilege` (42501) or `error`, and the SQLSTATE. A closed database or a misuse (`IN_TX`: it refuses to run inside a
+   transaction, tested) still throws. `checkpointWal` logs one fixed line per reason (`REWRITE_HELD`) with the code and nothing else: no table,
+   no value, nothing a person wrote (tested). The request answers success either way (tested through the route with a lock held and with an
+   older snapshot open). A held back, locked or failed rewrite is tried again after 1 s, 3 s and 10 s (the schedule of SQLite's checkpoint),
+   from timers that do not keep the process alive, one chain per database, and by the next purge, which also rewrites what an earlier one still owes;
+   the chain ends when it succeeds, when the schedule does, or at its next wake-up after the database closed. `seshatctl` exits right after a
+   purge, so `closeDataDir` waits for the chain (`rewriteSettled`: the 14 s of the schedule and the time of its attempts). A `privilege` failure starts no chain: waiting does not
+   grant it.
+7. **The database login needs `MAINTAIN` on the tables.** The documentation: "To repack a table, one must have the `MAINTAIN` privilege on
+   the table" (the owner has it). A login with `SELECT, INSERT, UPDATE, DELETE` only gets 42501 (tested, with the same login after
+   `GRANT MAINTAIN`: done). The runtime role of the bundled deployment had none (ADR-0153 decision 8 as first accepted), so every rewrite there failed with 42501
+   while the purge answered success: this track found it, and the roles track fixed it (`deploy/postgres-init/roles.sql` grants `MAINTAIN` on
+   the tables and as a default privilege; [ADR-0153](0153-tls-modes-and-roles.md) decision 8 amended; commit 4aedf5a8). The warning for a login that still lacks it
+   says what to grant and points to `docs/POSTGRES.md` (the Roles section). `MAINTAIN` also allows
+   `VACUUM`, `ANALYZE`, `CLUSTER`, `REINDEX` and `LOCK TABLE` on the table; it allows no schema change and reads no row. A boot check can ask
+   for the tables the login may not rewrite (the query is in the notes and in `purge-rewrite.test.ts`).
+8. **What a restart forgets.** The tables a purge still owes are kept in memory. A held back rewrite whose retries ran out, or a server that
+   stops meanwhile, leaves the text in the table files until the next purge in a running process rewrites every table that is still owed;
+   nothing persists the debt. Open (see below).
+9. **What is not erased.** This list has to match the dialog; the first four lines are the dialog's four (`settings.purge.pg.kept.*`, apps/web
+   `i18n/en/settings.ts`), in its words, and the fifth is a line the dialog does not have yet:
+   - "The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for
+     that." Measured after a rewrite: the marker was in 1 WAL segment (facts 5.3: it ages out only when later traffic overwrites it).
+   - "Replicas, log archives, base backups and dumps of the database, and the backups Seshatlas has already written (until newer ones replace them)."
+   - "The database server’s own log and the application’s logs." (Seshatlas logs carry no value, tested; the server's log can carry an
+     error `DETAIL`, facts 6.4.)
+   - "The disk itself: a deleted file is not wiped from the storage medium."
+   - **The planner statistics, not in the dialog.** `ANALYZE` (autovacuum runs it after about 50 changes to a table) stores in `pg_statistic` a
+     sample of each column: up to 100 common values and up to 101 histogram bounds, real values, those under about 1 kB (a name, a tag, a short
+     question; the long texts are skipped). A rewrite does not touch a catalog. Measured (byte test, `ANALYZE tags` before the purge): after the
+     rewrite the only file of the database that still holds the text is `pg_statistic`'s. Running `ANALYZE` on the touched tables right after the
+     `REPACK` **does not remove it from the file**: it replaces the live statistics (the planner and `pg_stats` no longer show the value) but the
+     replaced row stays in the catalog's file as a dead row version, still found after two analyses and a checkpoint (measured with a sample of
+     3 values and of 60). A plain `VACUUM pg_statistic` by a superuser cleared the 3 and left all 60 copies (a vacuum frees the space of a dead
+     row without overwriting it: facts 5.2); what removes it is a rewrite of the catalog, `REPACK pg_statistic`, by a superuser after the
+     `ANALYZE` (new file, 0 copies; measured in a scratch database). The login of the application cannot do it, and should not. What prevents it is
+     `ALTER TABLE ... ALTER COLUMN ... SET STATISTICS 0` on the free-text columns (no sample is ever made: measured, no copy anywhere), which costs
+     the planner its estimates for those columns. Proposed dialog line (key `settings.purge.pg.kept.stats`, under the
+     dialog's lead "The person who runs this server decides when they go"): "The database’s query-planner statistics: a small sample of short
+     values from each column (names, tags, short questions). The next analysis of the table replaces it, but the replaced copy stays in the
+     catalog’s file until that file is rewritten." The dialog's other four lines stay as they are.
+   - **While an older snapshot is open** nothing is rewritten (decision 5); and a rewrite that failed or is owed (decisions 6 and 8) leaves
+     the text in the files. The dialog's sentence is conditional on both: "Once the rewrite has finished, and no older database session is
+     still open, the current files of those tables and their indexes hold no copy of the deleted text". It is true then (tested) and says
+     nothing of the case where the rewrite could not run; the dialog is shown before the purge and cannot know.
+10. **The answer of the purge does not say whether the rewrite finished.** Only the server's log does. A way for the person or the
+    administrator to see "a rewrite is still owed" (a count on `GET /api/settings/storage`) is not built.
+
+## Consequences and open items
+- **Open, owner:** the planner statistics (decision 9): accept them and add the dialog line, or a migration that sets `STATISTICS 0` on the
+  free-text columns (no copy, worse plans on those columns), or a superuser's `ANALYZE` of the touched tables and `REPACK pg_statistic` as an operator step. Running `ANALYZE` on the touched tables
+  right after each rewrite would end the *live* exposure at once (through `pg_stats`, which any role that may read the table can read, and
+  through the planner) and costs one sample read per table; it does not touch the bytes (decision 9), so it is not built.
+- **Open:** a rewrite owed at a restart is forgotten (decision 8). The module already rewrites any list: a boot step or `seshatctl db`
+  command that runs `rewriteAfterPurge(db, PURGE_TABLES.person)` would close it; it needs a record that a purge happened (an audit row
+  exists: `reading.purge` and the others) or just runs after every start.
+- **Open:** the duration on a diary larger than 10 000 readings is derived, not measured (decision 4); the half second is on one machine.
+- The operator's `statement_timeout` applies to `REPACK`: a rewrite that exceeds it fails with 57014 (reason `error`, tried again), and every
+  attempt holds the server for as long as it ran. Not tested.
+- A rewrite that fails halfway (disk full, 53100) rolls back and leaves the old files: the text stays (reason `error`).
+- **Not checked:** a prepared transaction, a replication slot and a standby with feedback as holders of an old snapshot (decision 5); a table
+  with an invalid index (`REPACK` refuses it: reason `error`); a managed service's behaviour of `MAINTAIN` and `REPACK`; a second process:
+  `seshatctl` takes no one-server lock (ADR-0148) and may purge beside a running server, then its `REPACK` and the server's statements wait for
+  each other at the database (the lock and snapshot paths are tested with sessions of their own, not with a second process); a byte search
+  of the files for an entity purge, a case purge, and the `scrub` options (those are proven by the lists and by the new files of every
+  listed table, not by bytes).
