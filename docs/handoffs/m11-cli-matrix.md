@@ -174,8 +174,11 @@ and no marker is needed, because every end is named on the command line.
 | preflight | any failed check | `refused, nothing was written:` then `FAILED  <check>: ...` lines (checks: source schema, text order, data fitness, target schema, target text order, target empty, no unfinished copy, attachment files, data folder is SQLite's, dump folder is new or empty, free disk) |
 | load | an unfit row appears after the scan; a finished copy given `--restart` | `UNFIT` and `NOT_EMPTY` of ADR-0145, by table and column |
 
-Run through the real binary by `packages/cli/src/db.test.ts`: every row above except "load" and the unfinished copy (engine tests), and the
-standing round trip. What no test reaches is in ADR-0151 "Not done".
+Run through the real binary by `packages/cli/src/db.test.ts` (21 tests, 9 of them only with `SESHATLAS_TEST_DATABASE_URL`): every row above and the
+standing round trip, except five things that only the library and engine tests reach: `load`, an unfinished copy (no hook stops a process at the right
+moment), free disk (a stand-in for the disk probe), the text order of a PostgreSQL source, and the wait for a server that does not answer (no `db` test
+waits 60 s; the one-off probe at the end of section 3 ran it through the binary). An older PostgreSQL target, an older source and an
+empty source are one test: each refusal, and nothing written. What no test reaches is in ADR-0151 "Not done".
 
 ## Evidence
 - `corepack pnpm exec vitest run packages/cli`: SQLite alone, 28 passed and 4 skipped (the PostgreSQL file); with the shared container

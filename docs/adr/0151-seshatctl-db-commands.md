@@ -1,7 +1,7 @@
 # ADR-0151: `seshatctl db`: export, import, verify and migrate, in both directions
 
-Status: accepted, 2026-12-11 (M11.3, Tier 4, track C1); built and proved: 17 engine tests on SQLite, 7 on PostgreSQL 19, 20 CLI tests as
-real processes (12 + 8 with PostgreSQL), see "Evidence". It is the CLI that ADR-0145 ("The CLI ... is a later step and only calls this
+Status: accepted, 2026-12-11 (M11.3, Tier 4, track C1); built and proved: 17 engine tests on SQLite, 7 on PostgreSQL 19, 21 CLI tests as
+real processes (12 + 9 with PostgreSQL), see "Evidence". It is the CLI that ADR-0145 ("The CLI ... is a later step and only calls this
 library") and the boot guard (a) of ADR-0148 ("run `seshatctl db migrate`") promised. Plan: `docs/ideas/m11-postgres.md` 3.2 and 3.3.
 Status of the work: `docs/handoffs/m11-dbtool.md`; what may run beside a server: `docs/handoffs/m11-cli-matrix.md`.
 
@@ -91,6 +91,6 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
 
 ## Evidence
 `apps/server/src/dbtool/run.test.ts` (SQLite folders and dumps, 17 tests), `run.pg.test.ts` (PostgreSQL 19, in the `server-pg` project: 7),
-`clean.test.ts`, and `packages/cli/src/db.test.ts` (real processes: 12 on SQLite, 8 more with `SESHATLAS_TEST_DATABASE_URL`, the standing
+`clean.test.ts`, and `packages/cli/src/db.test.ts` (real processes: 12 on SQLite, 9 more with `SESHATLAS_TEST_DATABASE_URL`, the standing
 round trip SQLite -> dump -> PostgreSQL -> dump -> SQLite by export and import and again by migrate and back, 40 tables of 3 rows, every
 checksum equal). Mutations: no backup, and no lock, each fail the first PostgreSQL test. Commands: `docs/handoffs/m11-notes/t4-C1.md`.

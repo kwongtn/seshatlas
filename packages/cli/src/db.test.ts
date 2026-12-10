@@ -539,6 +539,46 @@ describe.skipIf(!url)('seshatctl db with PostgreSQL', () => {
   );
 
   test(
+    'refuses an older database as a target, and an older or an empty one as a source, and writes nothing',
+    async () => {
+      const a = await diary('old-a', 1);
+      const older = await database(true);
+      // what a database that an older version migrated looks like: its newest migration is not in the journal
+      await cluster.ask(
+        older.name,
+        'DELETE FROM drizzle.__drizzle_migrations WHERE created_at = (SELECT max(created_at) FROM drizzle.__drizzle_migrations)',
+      );
+      const asTarget = await ctl(env(older.url), 'migrate', '--data-dir', a);
+      refused(
+        asTarget,
+        /older version of Seshatlas, and this tool does not migrate a database that is in use/,
+      );
+      expect(await count(older.name, 'drizzle.__drizzle_migrations')).toBe(1); // not migrated
+      expect(existsSync(join(a, 'backups'))).toBe(false);
+
+      const back = [
+        'migrate',
+        '--from',
+        'postgres',
+        '--data-dir',
+        at('old-into'),
+        '--via',
+        at('old-via'),
+      ];
+      refused(
+        await ctl(env(older.url), ...back),
+        /was last migrated by an older version of Seshatlas/,
+      );
+      const empty = await database();
+      refused(await ctl(env(empty.url), ...back), /has no tables: there is nothing to read/);
+      expect(existsSync(at('old-into'))).toBe(false); // neither the folder nor the dump was made
+      expect(existsSync(at('old-via'))).toBe(false);
+      expect(await tables(empty.name)).toBe(0);
+    },
+    SLOW,
+  );
+
+  test(
     'refuses a database whose text sorts by language and not by bytes',
     async () => {
       const a = await diary('order-a', 1);
