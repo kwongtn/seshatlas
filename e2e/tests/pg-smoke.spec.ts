@@ -49,10 +49,10 @@ test('a restart on the same data directory opens the same database and the same 
 
 // Track H3 (docs/handoffs/m11-notes/briefs/T4-H3.md) builds the block, its route and the purge wording; track S1 builds the search tables
 // a reading needs to be saved. When both are on main, confirm the names and the copy below (they are written from the brief, not
-// from the page) and change `test.fixme` to `test`.
+// from the page), change `test.fixme` to `test` and delete `waits` (an annotation of type `fixme` would keep a test skipped).
 const waits = (what: string) => ({
   annotation: {
-    type: 'fixme',
+    type: 'waits for',
     description: `${what}: not on main yet, the selectors and copy follow its brief`,
   },
 });
