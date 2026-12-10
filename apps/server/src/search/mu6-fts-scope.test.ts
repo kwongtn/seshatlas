@@ -1,8 +1,11 @@
-// MU.6b (T10): the search index is one table for every account (`readings_fts`, `entities_fts`). Every caller must keep rows, order, counts
-// and snippets inside the asking account, and the one signal the plan accepts (bm25 weighs a word by how rare it is in the WHOLE
-// table) is pinned here so nobody believes it is gone, and notices when it is.
+// MU.6b (T10): the search index is one table for every account (`readings_fts`, `entities_fts`; `readings_search`, `entities_search` on
+// PostgreSQL). Every caller must keep rows, order, counts and snippets inside the asking account, and the one signal the plan accepts on
+// SQLite (bm25 weighs a word by how rare it is in the WHOLE table) is pinned here so nobody believes it is gone, and notices when it is.
+// On PostgreSQL there is no such signal: the order is `searchScore` of the account's own documents (ADR-0140 decision 7), and the
+// test says so the other way round.
 import type { ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { backend } from '../db/backend.js';
 import { pinClock } from '../mcp/fixtures-a.js';
 import { ALL_SCOPES, callTool, localToken } from '../mcp/testing.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
@@ -132,33 +135,78 @@ describe('every full-text caller stays inside the asking account', () => {
   });
 });
 
-describe('the accepted signal (T10): bm25 ranks by how rare a word is in the whole index, so another account changes the ORDER of mine', () => {
-  async function order(otherWord: string): Promise<string[]> {
-    const t = await testServer({ SESHATLAS_MAX_USERS: '10' });
-    try {
-      const a = t.client;
-      await a.setup('Ada');
-      const b = await t.addUser({ name: 'Bea' });
-      const mk = async (c: TestClient, question: string) =>
-        (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard({ question })), 201)).reading
-          .id;
-      const d1 = await mk(a, 'alphaterm alphaterm alphaterm alphaterm betaterm');
-      const d2 = await mk(a, 'alphaterm betaterm betaterm betaterm betaterm');
-      for (let i = 0; i < 25; i++) await mk(b, `${otherWord} filler ${i}`);
-      const list = await a.ok<ReadingPage>(
-        a.get('/api/readings?q=alphaterm%20betaterm&sort=relevance'),
-      );
-      expect(new Set(list.items.map((r) => r.id))).toEqual(new Set([d1, d2])); // never a row of the other account
-      return list.items.map((r) => (r.id === d1 ? 'd1' : 'd2'));
-    } finally {
-      await t.close();
+describe.skipIf(backend === 'pg')(
+  'the accepted signal (T10): bm25 ranks by how rare a word is in the whole index, so another account changes the ORDER of mine',
+  () => {
+    async function order(otherWord: string): Promise<string[]> {
+      const t = await testServer({ SESHATLAS_MAX_USERS: '10' });
+      try {
+        const a = t.client;
+        await a.setup('Ada');
+        const b = await t.addUser({ name: 'Bea' });
+        const mk = async (c: TestClient, question: string) =>
+          (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard({ question })), 201)).reading
+            .id;
+        const d1 = await mk(a, 'alphaterm alphaterm alphaterm alphaterm betaterm');
+        const d2 = await mk(a, 'alphaterm betaterm betaterm betaterm betaterm');
+        for (let i = 0; i < 25; i++) await mk(b, `${otherWord} filler ${i}`);
+        const list = await a.ok<ReadingPage>(
+          a.get('/api/readings?q=alphaterm%20betaterm&sort=relevance'),
+        );
+        expect(new Set(list.items.map((r) => r.id))).toEqual(new Set([d1, d2])); // never a row of the other account
+        return list.items.map((r) => (r.id === d1 ? 'd1' : 'd2'));
+      } finally {
+        await t.close();
+      }
     }
-  }
 
-  it('the rows are the same; their order can follow what the other account wrote (documented, not fixed)', async () => {
-    const [whenBetaCommon, whenAlphaCommon] = [await order('betaterm'), await order('alphaterm')];
-    // Pinned as a signal, not a promise: if a per-account index or time ordering ever replaces bm25, these two become equal and this
-    // test must be turned into "the order does not depend on anyone else" (and the security review row T10 closed).
-    expect(whenBetaCommon).not.toEqual(whenAlphaCommon);
-  }, 60_000);
-});
+    it('the rows are the same; their order can follow what the other account wrote (documented, not fixed)', async () => {
+      const [whenBetaCommon, whenAlphaCommon] = [await order('betaterm'), await order('alphaterm')];
+      // Pinned as a signal, not a promise: if a per-account index or time ordering ever replaces bm25, these two become equal and this
+      // test must be turned into "the order does not depend on anyone else" (and the security review row T10 closed).
+      expect(whenBetaCommon).not.toEqual(whenAlphaCommon);
+    }, 60_000);
+  },
+);
+
+describe.skipIf(backend !== 'pg')(
+  "T10 on PostgreSQL: the order is computed from the account's own documents, so another account changes nothing",
+  () => {
+    /** Ada's two readings in score order (the older one is the shorter text, so it scores higher and is NOT first by date), then Bea's rows. */
+    async function order(
+      otherRows: { word: string; count: number } | undefined,
+    ): Promise<string[]> {
+      const t = await testServer({ SESHATLAS_MAX_USERS: '10' });
+      try {
+        const a = t.client;
+        await a.setup('Ada');
+        const b = await t.addUser({ name: 'Bea' });
+        const mk = async (c: TestClient, question: string) =>
+          (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard({ question })), 201)).reading
+            .id;
+        const short = await mk(a, 'alphaterm betaterm');
+        const long = await mk(a, `alphaterm betaterm${' filler'.repeat(40)}`);
+        for (let i = 0; i < (otherRows?.count ?? 0); i++)
+          await mk(b, `${otherRows?.word} ${otherRows?.word} filler ${i}`);
+        const list = await a.ok<ReadingPage>(
+          a.get('/api/readings?q=alphaterm%20betaterm&sort=relevance'),
+        );
+        expect(new Set(list.items.map((r) => r.id))).toEqual(new Set([short, long])); // never a row of the other account
+        return list.items.map((r) => (r.id === short ? 'short' : 'long'));
+      } finally {
+        await t.close();
+      }
+    }
+
+    it('is the same with no other rows, with the other account writing one of the words, and with it writing the other', async () => {
+      const [alone, betaCommon, alphaCommon] = [
+        await order(undefined),
+        await order({ word: 'betaterm', count: 25 }),
+        await order({ word: 'alphaterm', count: 25 }),
+      ];
+      expect(alone).toEqual(['short', 'long']); // the shorter text scores higher although it is the older reading
+      expect(betaCommon).toEqual(alone);
+      expect(alphaCommon).toEqual(alone);
+    }, 90_000);
+  },
+);
