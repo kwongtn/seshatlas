@@ -114,7 +114,10 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
    `i18n/en/settings.ts`), in its words, and the fifth is a line the dialog does not have yet:
    - "The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for
      that." Measured after a rewrite: the marker was in 1 WAL segment (facts 5.3: it ages out only when later traffic overwrites it).
-   - "Replicas, log archives, base backups and dumps of the database, and the backups Seshatlas has already written (until newer ones replace them)."
+   - "Replicas, log archives, base backups and dumps of the database, and the backups and database exports Seshatlas has written or is still
+     writing (until newer ones replace them)." (Corrected after review R5, N2: a `seshatctl backup` or `db export` in another process that began
+     before the purge keeps the text when it finishes after it, and holds the rewrite back meanwhile. A backup made inside the server holds the
+     gate and cannot overlap a purge.)
    - "The database server’s own log and the application’s logs." (Seshatlas logs carry no value, tested; the server's log can carry an
      error `DETAIL`, facts 6.4.)
    - "The disk itself: a deleted file is not wiped from the storage medium."
@@ -132,10 +135,16 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
      dialog's lead "The person who runs this server decides when they go"): "The database’s query-planner statistics: a small sample of short
      values from each column (names, tags, short questions). The next analysis of the table replaces it, but the replaced copy stays in the
      catalog’s file until that file is rewritten." The dialog's other four lines stay as they are.
-   - **While an older snapshot is open** nothing is rewritten (decision 5); and a rewrite that failed or is owed (decisions 6 and 8) leaves
-     the text in the files. The dialog's sentence is conditional on both: "Once the rewrite has finished, and no older database session is
-     still open, the current files of those tables and their indexes hold no copy of the deleted text". It is true then (tested) and says
-     nothing of the case where the rewrite could not run; the dialog is shown before the purge and cannot know.
+   - **When the rewrite waits or does not run** (decisions 5, 6 and 8) the text stays in the files, with no time limit. The dialog is shown
+     before the purge and cannot know, so its second sentence is conditional ("Once the rewrite has finished, and no older database session is
+     still open, the current files of those tables and their indexes hold no copy of the deleted text": true then, tested). Its first sentence
+     ("then rewrites the tables that held them") promised more than the code keeps, and the dialog said nothing of the cases below; review R5
+     (B2) found three of them. It now goes on to say them, in `settings.purge.pg.erased`: the rewrite can be delayed or fail; if another
+     database session is open it may have to wait and is tried again for a few seconds and at the next deletion on this server; if the server
+     may not rewrite the tables or cannot (no free disk space, a time limit set on the database), it is tried again only at the next deletion
+     on this server; a restart forgets a rewrite that is still waiting; only the server's log says whether one is (decision 10). The words
+     avoid "search index" outside the first sentence (the case dialog has none). The web tests check them in the reading, entity, case and
+     account dialogs and in Simplified Chinese.
 10. **The answer of the purge does not say whether the rewrite finished.** Only the server's log does. A way for the person or the
     administrator to see "a rewrite is still owed" (a count on `GET /api/settings/storage`) is not built.
 

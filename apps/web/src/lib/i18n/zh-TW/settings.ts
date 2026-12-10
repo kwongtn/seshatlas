@@ -239,12 +239,12 @@ export default {
   'settings.purge.count.attachments': '{count, plural, other {# 張照片}}',
   'settings.purge.pg.title': '這份日記存放在 PostgreSQL 中',
   'settings.purge.pg.erased':
-    '刪除會一次性移除{index, select, yes {這些資料行及其在搜尋索引中的條目} other {這些資料行}}，隨後重寫存放過它們的表。重寫完成後，只要沒有更早開啟的資料庫會話仍在執行，這些表及其索引的目前檔案中就不再有已刪除文字的副本。',
+    '刪除會一次性移除{index, select, yes {這些資料行及其在搜尋索引中的條目} other {這些資料行}}，隨後重寫存放過它們的表。重寫完成後，只要沒有更早開啟的資料庫會話仍在執行，這些表及其索引的目前檔案中就不再有已刪除文字的副本。重寫可能被推遲，也可能失敗。如果還有別的資料庫會話處於開啟狀態，重寫可能要等待：它會在接下來的幾秒裡再試，並在這臺伺服器的下一次刪除時再試。如果伺服器無權重寫這些表，或無法重寫（沒有可用的磁碟空間，或資料庫設了時間限制），就只會在這臺伺服器的下一次刪除時再試。重啟會讓仍在等待的重寫被遺忘，是否還有這樣的重寫，只有伺服器的日誌會說明。',
   'settings.purge.pg.keptLead': '下面這些，刪除觸及不到。它們何時清除，由執行這臺伺服器的人決定：',
   'settings.purge.pg.kept.wal':
     '預寫日誌（WAL）：在 PostgreSQL 移除或覆蓋對應的日誌段之前，它會保留每一次改動的副本，而且沒有時間期限。',
   'settings.purge.pg.kept.copies':
-    '資料庫的副本（replica）、日誌歸檔、基礎備份和轉儲檔案，以及 Seshatlas 已經寫出的備份（直到被更新的備份替換）。',
+    '資料庫的副本（replica）、日誌歸檔、基礎備份和轉儲檔案，以及 Seshatlas 已經寫出或仍在寫出的備份和資料庫匯出（直到被更新的備份替換）。',
   'settings.purge.pg.kept.logs': '資料庫伺服器自己的日誌，以及應用的日誌。',
   'settings.purge.pg.kept.medium': '磁碟本身：被刪除的檔案並不會從儲存介質上擦除。',
   'settings.purge.pg.kept.stats':

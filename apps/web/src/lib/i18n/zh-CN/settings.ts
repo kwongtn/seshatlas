@@ -249,16 +249,16 @@ export default {
   'settings.purge.count.followups': '{count, plural, other {# 条回顾}}',
   'settings.purge.count.attachments': '{count, plural, other {# 张照片}}',
 
-  // 四个永久删除对话框（占卜、人物、个案、账户）里关于 PostgreSQL 的说明。键单独成组：`erased` 说的是删除对表做了什么，必须与代码一致；
-  // `kept` 下面几条无论删除怎么做都成立。
+  // 四个永久删除对话框（占卜、人物、个案、账户）里关于 PostgreSQL 的说明。键单独成组：`erased` 说的是删除对表做了什么，以及重写何时不会发生，
+  // 必须与代码一致（ADR-0157 第 5、6、8 条，apps/server 的 db/purge-rewrite.ts）；`kept` 下面几条无论删除怎么做都成立。
   'settings.purge.pg.title': '这份日记存放在 PostgreSQL 中',
   'settings.purge.pg.erased':
-    '删除会一次性移除{index, select, yes {这些数据行及其在搜索索引中的条目} other {这些数据行}}，随后重写存放过它们的表。重写完成后，只要没有更早打开的数据库会话仍在运行，这些表及其索引的当前文件中就不再有已删除文字的副本。',
+    '删除会一次性移除{index, select, yes {这些数据行及其在搜索索引中的条目} other {这些数据行}}，随后重写存放过它们的表。重写完成后，只要没有更早打开的数据库会话仍在运行，这些表及其索引的当前文件中就不再有已删除文字的副本。重写可能被推迟，也可能失败。如果还有别的数据库会话处于打开状态，重写可能要等待：它会在接下来的几秒里再试，并在这台服务器的下一次删除时再试。如果服务器无权重写这些表，或无法重写（没有可用的磁盘空间，或数据库设了时间限制），就只会在这台服务器的下一次删除时再试。重启会让仍在等待的重写被遗忘，是否还有这样的重写，只有服务器的日志会说明。',
   'settings.purge.pg.keptLead': '下面这些，删除触及不到。它们何时清除，由运行这台服务器的人决定：',
   'settings.purge.pg.kept.wal':
     '预写日志（WAL）：在 PostgreSQL 移除或覆盖对应的日志段之前，它会保留每一次改动的副本，而且没有时间期限。',
   'settings.purge.pg.kept.copies':
-    '数据库的副本（replica）、日志归档、基础备份和转储文件，以及 Seshatlas 已经写出的备份（直到被更新的备份替换）。',
+    '数据库的副本（replica）、日志归档、基础备份和转储文件，以及 Seshatlas 已经写出或仍在写出的备份和数据库导出（直到被更新的备份替换）。',
   'settings.purge.pg.kept.logs': '数据库服务器自己的日志，以及应用的日志。',
   'settings.purge.pg.kept.medium': '磁盘本身：被删除的文件并不会从存储介质上擦除。',
   'settings.purge.pg.kept.stats':

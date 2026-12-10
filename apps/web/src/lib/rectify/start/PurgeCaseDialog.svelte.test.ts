@@ -265,6 +265,8 @@ describe('PurgeCaseDialog: where the diary is stored (M11.5)', () => {
     ).toBeInTheDocument();
     expect(d.queryByText(/search index/)).not.toBeInTheDocument();
     for (const kept of [
+      /it is tried again only at the next deletion on this server/,
+      /A restart forgets a rewrite that is still waiting/,
       /The write-ahead log/,
       /Replicas, log archives/,
       /database server’s own log/,

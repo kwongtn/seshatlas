@@ -266,17 +266,17 @@ export default {
   'settings.purge.count.attachments': '{count, plural, one {# photo} other {# photos}}',
 
   // The PostgreSQL note of the four purge dialogs (reading, person, case, account). Keys of its own: `erased` says what the purge does to the
-  // tables and has to follow the code (the rewrite after the delete, decision 2 in docs/handoffs/m11-status.md); the lines under
-  // `kept` are true whatever the purge does.
+  // tables and has to follow the code (the rewrite after the delete and when it does not run: ADR-0157 decisions 5, 6 and 8, apps/server
+  // db/purge-rewrite.ts); the lines under `kept` are true whatever the purge does.
   'settings.purge.pg.title': 'This diary is stored in PostgreSQL',
   'settings.purge.pg.erased':
-    'Deleting removes {index, select, yes {the rows and their entries in the search index} other {the rows}} in one step, then rewrites the tables that held them. Once the rewrite has finished, and no older database session is still open, the current files of those tables and their indexes hold no copy of the deleted text.',
+    'Deleting removes {index, select, yes {the rows and their entries in the search index} other {the rows}} in one step, then rewrites the tables that held them. Once the rewrite has finished, and no older database session is still open, the current files of those tables and their indexes hold no copy of the deleted text. The rewrite can be delayed or fail. If another database session is open, the rewrite may have to wait: it is tried again for a few seconds, and at the next deletion on this server. If the server may not rewrite the tables, or cannot (no free disk space, a time limit set on the database), it is tried again only at the next deletion on this server. A restart forgets a rewrite that is still waiting, and only the server’s log says whether one is.',
   'settings.purge.pg.keptLead':
     'Deleting does not reach the following. The person who runs this server decides when they go:',
   'settings.purge.pg.kept.wal':
     'The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for that.',
   'settings.purge.pg.kept.copies':
-    'Replicas, log archives, base backups and dumps of the database, and the backups Seshatlas has already written (until newer ones replace them).',
+    'Replicas, log archives, base backups and dumps of the database, and the backups and database exports Seshatlas has written or is still writing (until newer ones replace them).',
   'settings.purge.pg.kept.logs': 'The database server’s own log and the application’s logs.',
   'settings.purge.pg.kept.medium':
     'The disk itself: a deleted file is not wiped from the storage medium.',

@@ -422,8 +422,19 @@ describe('Trash and purge', () => {
           /removes the rows and their entries in the search index in one step, then rewrites the tables/,
         ),
       ).toBeInTheDocument();
+      // what it says of the rewrite that waits or does not run (review R5, B2): the note cannot know, so it says when and where to look
+      expect(
+        d.getByText(/the rewrite may have to wait: it is tried again for a few seconds/),
+      ).toBeInTheDocument();
+      expect(
+        d.getByText(/it is tried again only at the next deletion on this server/),
+      ).toBeInTheDocument();
+      expect(
+        d.getByText(/A restart forgets a rewrite that is still waiting, and only the server’s log/),
+      ).toBeInTheDocument();
       expect(d.getByText(/The write-ahead log/)).toBeInTheDocument();
       expect(d.getByText(/Replicas, log archives, base backups and dumps/)).toBeInTheDocument();
+      expect(d.getByText(/has written or is still writing/)).toBeInTheDocument();
       expect(d.getByText(/The database server’s own log/)).toBeInTheDocument();
       expect(d.getByText(/not wiped from the storage medium/)).toBeInTheDocument();
       expect(d.getByText(/query-planner statistics/)).toBeInTheDocument();
@@ -459,6 +470,8 @@ describe('Trash and purge', () => {
       const d = await open(/^永久删除“/, '永久删除这条占卜？');
       expect(d.getByRole('heading', { name: '这份日记存放在 PostgreSQL 中' })).toBeInTheDocument();
       expect(d.getByText(/预写日志（WAL）/)).toBeInTheDocument();
+      expect(d.getByText(/就只会在这台服务器的下一次删除时再试/)).toBeInTheDocument();
+      expect(d.getByText(/重启会让仍在等待的重写被遗忘/)).toBeInTheDocument();
       expect(await axeViolations()).toEqual([]);
     });
 
