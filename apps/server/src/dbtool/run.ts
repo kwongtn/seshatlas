@@ -349,8 +349,16 @@ async function preflightChecks(
   const state = dst?.db ? await runState(dst.db) : undefined;
   if (state && state !== 'done' && !c.o.mode)
     checks.push(check('no unfinished copy', [INTERRUPTED]));
-  if (where.folder)
+  if (where.folder) {
     checks.push(check('attachment files', await missingFiles(source, where.folder)));
+    // a journal in a folder that a server last ran on PostgreSQL is an older copy of a diary that lives there now
+    if (src.endpoint.kind === 'sqlite' && readMarker(where.folder) === 'postgres')
+      checks.push(
+        check("data folder is SQLite's", [
+          `${join(where.folder, MARKER_FILE)} says a server last ran this folder on PostgreSQL, so its db.sqlite is an older copy that would put old data into a new database: delete the marker if you mean to migrate it`,
+        ]),
+      );
+  }
   const size = await src.bytes();
   const need: [string, number, string][] = [];
   if (where.folder) {

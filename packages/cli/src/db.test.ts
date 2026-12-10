@@ -523,6 +523,22 @@ describe.skipIf(!url)('seshatctl db with PostgreSQL', () => {
   );
 
   test(
+    'refuses a folder that a server last ran on PostgreSQL: its journal is an older copy',
+    async () => {
+      const a = await diary('marked-a', 1);
+      writeMarker(a);
+      const p = await database();
+      refused(
+        await ctl(env(p.url), 'migrate', '--data-dir', a),
+        /FAILED {2}data folder is SQLite's: /,
+      );
+      expect(existsSync(join(a, 'backups'))).toBe(false);
+      expect(await tables(p.name)).toBe(0);
+    },
+    SLOW,
+  );
+
+  test(
     'refuses a database whose text sorts by language and not by bytes',
     async () => {
       const a = await diary('order-a', 1);

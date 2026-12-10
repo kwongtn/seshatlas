@@ -220,6 +220,17 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
       expect(existsSync(join(a, 'backups'))).toBe(false);
       expect(await hasTable(s3.db, 'users')).toBe(false);
 
+      // a journal in a folder that a server last ran on PostgreSQL is an older copy: not moved into a new database
+      const marked = await diary(1);
+      writeMarker(marked);
+      const s7 = await fresh();
+      const e7 = await refused(dbMigrate(marked, s7.url, options(marked)));
+      expect(e7.code).toBe('PREFLIGHT');
+      expect(e7.message).toMatch(
+        /FAILED\s+data folder is SQLite's: .*\.storage-backend says a server last ran/,
+      );
+      await untouched(marked, s7);
+
       // a database that is in use and was migrated by an older version is not migrated by this tool
       const old = await fresh(true);
       await old.db.rawExec(
