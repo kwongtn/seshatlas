@@ -1,6 +1,7 @@
 // Trailer extraction (SPEC §10.2 rules 1 and 2). Never throws: a pasted answer is always saved.
 import type { z } from 'zod';
 import { Trailer } from '../domain/trailer.js';
+import { wellFormed, wellFormedDeep } from '../search/well-formed.js';
 import { findFences, type Span, trailerCandidates } from './scan.js';
 
 export interface TrailerExtraction {
@@ -41,7 +42,10 @@ function issues(error: z.ZodError): string {
   return `Trailer does not match the schema: ${shown.join('; ')}${more > 0 ? ` (+${more} more)` : ''}`;
 }
 
-const cap = (s: string) => (s.length > MAX_ERROR_CHARS ? `${s.slice(0, MAX_ERROR_CHARS - 1)}…` : s);
+// The input rule (ADR-0156): the escapes of a trailer are typed text in the markdown, so no cleaner at the request boundary sees them; an
+// error message quotes a key of the parsed object (`Unrecognized key: "..."`), and the cut can split a surrogate pair.
+const cap = (s: string) =>
+  wellFormed(s.length > MAX_ERROR_CHARS ? `${s.slice(0, MAX_ERROR_CHARS - 1)}…` : s);
 
 function without(text: string, span: Span): string {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
@@ -54,7 +58,9 @@ function result(text: string, value: unknown, span: Span, source: 'fence' | 'bra
   const parsed = Trailer.safeParse(value);
   if (!parsed.success)
     return { body: text, structured: null, trailer_error: cap(issues(parsed.error)), source };
-  return { body: without(text, span), structured: parsed.data, trailer_error: null, source };
+  // the parsed value holds what the escapes spelled: a NUL or an unpaired surrogate in a string
+  const structured = wellFormedDeep(parsed.data);
+  return { body: without(text, span), structured, trailer_error: null, source };
 }
 
 /**

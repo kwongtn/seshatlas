@@ -193,6 +193,50 @@ describe('extractTrailer: failures never throw and never lose text (rule 2)', ()
   });
 });
 
+describe('extractTrailer: the input rule (ADR-0156)', () => {
+  // The escapes of a trailer are typed text in the markdown (six characters each), so a cleaner at the request boundary never sees
+  // them; the parsed value and the messages that quote its keys are where a NUL or an unpaired surrogate can show up.
+  it('cleans what the escapes of a trailer spell, in every string, and leaves an honest trailer as it was', () => {
+    const r = extractTrailer(
+      fenced(
+        '{ "seshatlas_trailer": 1, "summary": "a\\u0000b\\ud800c", "themes": ["t\\u0000x", "pair \\ud83d\\ude00 ok"] }',
+      ),
+    );
+    expect(r.trailer_error).toBeNull();
+    expect(r.structured).toEqual({
+      seshatlas_trailer: 1,
+      summary: 'ab\ufffdc',
+      themes: ['tx', 'pair \u{1F600} ok'],
+    });
+    const honest = extractTrailer(fenced(T(', "themes": ["灯塔", "café \u{1F600}"]')));
+    expect(Object.keys(honest.structured ?? {})).toEqual([
+      'seshatlas_trailer',
+      'summary',
+      'themes',
+    ]);
+    expect(honest.structured?.themes).toEqual(['灯塔', 'café \u{1F600}']);
+  });
+
+  it('cleans the message about a key that the schema does not know', () => {
+    const r = extractTrailer(fenced('{ "seshatlas_trailer": 1, "a\\u0000b\\ud800": 1 }'));
+    expect(r.structured).toBeNull();
+    expect(r.trailer_error).toContain('Unrecognized key: "ab\ufffd"');
+    expect(r.trailer_error).not.toContain('\u0000');
+    expect(r.trailer_error).not.toMatch(/\p{Cs}/u);
+  });
+
+  it('does not leave half of a pair where a long message is cut', () => {
+    // five unknown keys of 150 emoji make a message of about 1,500 units that is cut at 499; a pad of one unit moves the cut to the
+    // middle of a pair for one of the two spellings
+    for (const pad of ['', 'x']) {
+      const keys = Array.from({ length: 5 }, (_, i) => `"${pad}${'\u{1F600}'.repeat(150)}${i}": 1`);
+      const r = extractTrailer(fenced(`{ "seshatlas_trailer": 1, ${keys.join(', ')} }`));
+      expect(r.trailer_error?.length).toBeLessThanOrEqual(500);
+      expect(r.trailer_error).not.toMatch(/\p{Cs}/u);
+    }
+  });
+});
+
 describe('extractTrailer: adversarial input stays fast', () => {
   const cases: [string, string][] = [
     ['200k opening braces then a key', `${'{'.repeat(200_000)}"seshatlas_trailer": 1`],
