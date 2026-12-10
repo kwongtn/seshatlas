@@ -1,5 +1,6 @@
 // Internal state shared by one validation run: the usable files, decoded text, issues, and which
 // files a manifest referenced (for FILE_UNREFERENCED).
+import { wellFormedDeep } from '../search/well-formed.js';
 import type { PackContext } from './context.js';
 import { joinPackPath, type PackFileContent, type PackLimits } from './files.js';
 import { issue, type PackIssue, type PackIssueCode, type PackIssueWhere } from './issues.js';
@@ -77,7 +78,8 @@ export function readYaml(run: Run, path: string): Doc | undefined {
     run.issues.push(...parsed.issues);
     return undefined;
   }
-  return { path, value: parsed.value, locate: parsed.locate };
+  // the input rule (ADR-0156): an escape in the file spells a NUL or an unpaired surrogate only once parsed
+  return { path, value: wellFormedDeep(parsed.value), locate: parsed.locate };
 }
 
 /** Parse a JSON file (reporting problems) and mark it used. */
@@ -86,7 +88,7 @@ export function readJson(run: Run, path: string): unknown {
   const text = run.text.get(path);
   if (text === undefined) return undefined;
   try {
-    return JSON.parse(text);
+    return wellFormedDeep(JSON.parse(text)); // as in readYaml
   } catch (e) {
     report(run, 'JSON_PARSE', `Invalid JSON: ${(e as Error).message}`, { file: path });
     return undefined;

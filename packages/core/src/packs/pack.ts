@@ -2,6 +2,7 @@
 // `pack.yaml` wrapper), JSON Schema, per-kind semantics, cross-pack checks.
 import satisfies from 'semver/functions/satisfies.js';
 import validRange from 'semver/ranges/valid.js';
+import { wellFormed } from '../search/well-formed.js';
 import { checkDeck } from './check-deck.js';
 import { checkGuide } from './check-guide.js';
 import { checkMethod, checkPrompts } from './check-other.js';
@@ -195,7 +196,7 @@ function checkFiles(run: Run, files: PackFiles) {
         });
         continue;
       }
-      run.text.set(path, text);
+      run.text.set(path, wellFormed(text)); // a raw NUL is valid UTF-8; the escapes are cleaned once parsed (run.ts)
     }
     run.lower.set(lower, path);
     run.files.set(path, content);
