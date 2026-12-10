@@ -493,6 +493,10 @@ function selfCheck() {
   assert.equal(j('fold', list(), list(row('b'))).verdict, 'known');
   assert.equal(j('fold', list(row('a')), list(row('b'), row('a'))).verdict, 'known');
   assert.equal(j('fold', list(row('a'), row('b')), list(row('b'), row('a'))).verdict, 'DIFFERENT');
+  assert.match(
+    j('order', list(row('a'), row('b')), list(row('a'))).note,
+    /SQLite finds 1 row\(s\) that PostgreSQL does not/,
+  );
   assert.equal(j('fold', list(row('a'), row('b')), list(row('a'))).verdict, 'DIFFERENT');
   assert.equal(j('fold', list(row('a')), list(row('b'))).verdict, 'DIFFERENT');
   // fold: a snippet may differ, another field may not
@@ -511,10 +515,9 @@ function selfCheck() {
     'DIFFERENT',
   );
   assert.equal(j(undefined, list(row('a')), list(row('a'), row('b'))).verdict, 'DIFFERENT');
-  assert.equal(
-    judge(step('fold'), rec(list(row('a'))), rec({ code: 'INTERNAL' }, 500)).verdict,
-    'DIFFERENT',
-  );
+  const refused = judge(step('fold'), rec(list(row('a'))), rec({ code: 'INTERNAL' }, 500));
+  assert.equal(refused.verdict, 'DIFFERENT');
+  assert.match(refused.note, /^status 200 against 500$/);
   assert.equal(judge(step('fold'), rec({}, 500), rec({}, 500)).verdict, 'DIFFERENT');
   assert.equal(judge({ want: 201 }, rec({}, 201), rec({}, 201)).verdict, 'same');
   assert.equal(judge({}, rec({}), { skipped: 'needs r1' }).verdict, 'DIFFERENT');
