@@ -71,6 +71,20 @@ describe('the codec on a string value that jsonb refuses', () => {
     expect(JSON.parse(toJsonText('\ud800'))).toBe('\uFFFD'); // the document is the string
   });
 
+  // each kind alone, so that a gap in the pattern that decides whether to clean cannot hide behind another kind in the same document
+  it.each([
+    ['the first high surrogate', '\ud800', '�'],
+    ['the last high surrogate', '\udbff', '�'],
+    ['the first low surrogate', '\udc00', '�'],
+    ['the last low surrogate', 'x\udfff', 'x�'],
+    ['a high surrogate that ends the text', 'cut \ud83d', 'cut �'],
+    ['U+0000', 'a\0b', 'ab'],
+    ['U+0000 alone', '\0', ''],
+  ])('%s, alone in the document, is cleaned', (_name, sent, kept) => {
+    expect(toJsonText({ a: sent })).toBe(JSON.stringify({ a: kept }));
+    expect(toJsonText([sent])).toBe(JSON.stringify([kept]));
+  });
+
   it("keeps the person's typed backslash-u text beside a string that is cleaned", () => {
     const doc = { typed: 'type \\ud800 here', lone: 'a\ud800', nul: '\0' };
     expect(toJsonText(doc)).toBe(
