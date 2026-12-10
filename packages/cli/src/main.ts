@@ -1,6 +1,7 @@
-// seshatctl: the Seshatlas command line: `pack validate`, `export mirror`, `import mirror`, `backup`, `users`.
+// seshatctl: the Seshatlas command line: `pack validate`, `export mirror`, `import mirror`, `backup`, `users`, `db`.
 import { Command, CommanderError } from 'commander';
 import { addDataCommands } from './data.js';
+import { addDbCommands } from './db.js';
 import { addUsersCommands } from './users.js';
 import { EXIT, exitCode, formatReport, validatePath } from './validate.js';
 
@@ -35,6 +36,7 @@ export function program(): Command {
     });
   addDataCommands(cli);
   addUsersCommands(cli);
+  addDbCommands(cli);
   return cli;
 }
 
