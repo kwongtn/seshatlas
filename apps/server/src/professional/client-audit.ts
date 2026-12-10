@@ -133,7 +133,8 @@ function decodeCursor(raw: string, f: string): Cursor {
     c.f !== f ||
     !Array.isArray(c.k) ||
     typeof c.k[0] !== 'number' ||
-    typeof c.k[1] !== 'string'
+    typeof c.k[1] !== 'string' ||
+    c.k[1].includes('\0') // a NUL means somebody edited the cursor: refused, never cleaned (ADR-0156)
   )
     throw new AppError('BAD_REQUEST', { detail: 'The cursor does not belong to this client' });
   return c;

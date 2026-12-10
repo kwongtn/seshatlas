@@ -47,7 +47,8 @@ export async function openLoops(req: Req, q: z.output<typeof OpenLoopsQuery>) {
   const extra: SQL[] = [lte(predictions.check_in_ms, until)];
   if (q.cursor) {
     const [ms, id] = Buffer.from(q.cursor, 'base64url').toString('utf8').split('|');
-    if (!ms || !id || !/^\d+$/.test(ms))
+    // a NUL means somebody edited the cursor: refused, never cleaned (ADR-0156)
+    if (!ms || !id || !/^\d+$/.test(ms) || id.includes('\0'))
       throw new AppError('BAD_REQUEST', { detail: 'Bad cursor' });
     extra.push(
       sql`(${predictions.check_in_ms} > ${Number(ms)} OR (${predictions.check_in_ms} = ${Number(ms)} AND ${predictions.id} > ${id}))`,

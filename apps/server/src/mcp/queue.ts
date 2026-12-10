@@ -91,7 +91,11 @@ async function view(app: AppContext, row: Row): Promise<PendingItem | undefined>
 const encode = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
 function decode<T>(raw: string): T {
   try {
-    return JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')) as T;
+    // a NUL in any text means somebody edited the cursor: refused, never cleaned (ADR-0156)
+    return JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'), (_key, v: unknown) => {
+      if (typeof v === 'string' && v.includes('\0')) throw new Error('NUL');
+      return v;
+    }) as T;
   } catch {
     throw new AppError('BAD_REQUEST', { detail: 'Invalid cursor' });
   }

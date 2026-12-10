@@ -367,7 +367,8 @@ function decodeCursor(raw: string, hash: string): Cursor {
     c.f !== hash ||
     !Array.isArray(c.k) ||
     !Number.isSafeInteger(c.k[0]) ||
-    typeof c.k[1] !== 'string'
+    typeof c.k[1] !== 'string' ||
+    c.k[1].includes('\0') // a NUL means somebody edited the cursor: refused, never cleaned (ADR-0156)
   )
     throw new AppError('BAD_REQUEST', { detail: 'The cursor does not belong to this query' });
   return c;
