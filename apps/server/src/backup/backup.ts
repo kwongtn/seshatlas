@@ -1,5 +1,7 @@
-// Backups (SPEC §14.2): a `VACUUM INTO` snapshot of the database plus attachments/, thumbs/ and
-// packs/ as one tarball (gzip by default), mode 0600. The session secret, mirror, cache and tmp stay
+// Backups (SPEC §14.2): the database plus attachments/, thumbs/ and packs/ as one tarball (gzip by default), mode 0600.
+// The database is a `VACUUM INTO` snapshot (`db.sqlite`) on SQLite and, on PostgreSQL, the portable dump of one
+// read-only snapshot (`dump/`, ADR-0145, ADR-0152). The last member, `backup-manifest.json`, lists every other one with its
+// sha256: `seshatctl backup verify` reads the archive against it. The session secret, mirror, cache and tmp stay
 // out: the secret lives in the environment in production, the rest is derived. With an `age`
 // recipient configured (SESHATLAS_BACKUP_AGE_RECIPIENT) every archive is encrypted (`.age`, ADR-0025).
 import { createWriteStream, type Dirent } from 'node:fs';
@@ -8,10 +10,13 @@ import { join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { createGzip } from 'node:zlib';
 import { newId } from '@seshatlas/core';
+import { aboutInfo } from '../about.js';
 import type { AppContext } from '../context.js';
+import { exportDump, schemaHash } from '../dbtool/index.js';
 import { exists } from '../fs.js';
 import { encryptTo } from './age.js';
-import { type TarFile, tarStream } from './tar.js';
+import { type BackupManifest, FORMAT, FORMAT_VERSION, MANIFEST } from './manifest.js';
+import { type TarFile, type TarMember, tarStream } from './tar.js';
 
 export interface BackupOptions {
   /** gzip the tarball (default true). */
@@ -87,6 +92,49 @@ async function filesUnder(root: string, prefix: string): Promise<TarFile[]> {
   return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
+/**
+ * The database part of an archive, written under `work`: SQLite's `VACUUM INTO` snapshot, or on PostgreSQL the dump of ONE
+ * REPEATABLE READ READ ONLY transaction (every table and every count of it from one snapshot, whatever commits meanwhile).
+ * Sessions are kept, as the snapshot keeps them. The transaction holds this process's database gate while it runs (ADR-0138):
+ * the server's own statements queue behind it, a `seshatctl backup` from another process does not.
+ */
+async function databasePart(app: AppContext, work: string) {
+  if (app.db.kind === 'sqlite') {
+    const snapshot = join(work, 'db.sqlite');
+    await app.db.backupTo(snapshot);
+    await chmod(snapshot, 0o600);
+    return {
+      backend: 'sqlite' as const,
+      files: [{ path: 'db.sqlite', source: snapshot }],
+      tables: [],
+    };
+  }
+  const dir = join(work, 'dump');
+  const problems = await app.db.integrityCheck(); // the facade refuses it inside a transaction
+  const dump = await app.db.tx(
+    (tx) =>
+      exportDump(
+        {
+          kind: tx.kind,
+          rawRows: tx.rawRows.bind(tx),
+          rawRow: tx.rawRow.bind(tx),
+          integrityCheck: async () => problems,
+        },
+        dir,
+        { keepSessions: true, toolVersion: aboutInfo(app).version },
+      ),
+    { readOnly: true },
+  );
+  return {
+    backend: 'pg' as const,
+    files: ['manifest.json', ...dump.tables.map((t) => t.file)].map((name) => ({
+      path: `dump/${name}`,
+      source: join(dir, name),
+    })),
+    tables: dump.tables.map((t) => ({ name: t.name, rows: t.rows })),
+  };
+}
+
 export async function backup(
   app: AppContext,
   destDir: string = app.paths.backups,
@@ -104,29 +152,53 @@ export async function backup(
   );
   if (await exists(path)) throw new Error(`${path} already exists`);
 
-  const snapshot = join(app.paths.tmp, `backup-${newId()}.sqlite`);
+  // The plaintext snapshot or dump sits in <data>/tmp (0700, files 0600) until the finally block below removes it.
+  const work = join(app.paths.tmp, `backup-${newId()}`);
   const partial = `${path}.${newId()}.tmp`;
   try {
-    await mkdir(app.paths.tmp, { recursive: true, mode: 0o700 });
-    await app.db.backupTo(snapshot);
-    await chmod(snapshot, 0o600);
+    await mkdir(work, { recursive: true, mode: 0o700 });
+    const database = await databasePart(app, work);
     const files: TarFile[] = [
-      { path: 'db.sqlite', source: snapshot },
+      ...database.files,
       ...(await filesUnder(app.paths.attachments, 'attachments')),
       ...(await filesUnder(app.paths.thumbs, 'thumbs')),
       ...(await filesUnder(app.paths.packs, 'packs')),
     ];
+    const done: TarMember[] = [];
+    // The manifest is the last member: taken only after the others have streamed out and been counted by `done`.
+    async function* members(): AsyncGenerator<TarFile> {
+      yield* files;
+      const manifest: BackupManifest = {
+        format: FORMAT,
+        format_version: FORMAT_VERSION,
+        tool_version: aboutInfo(app).version,
+        created_at: new Date(app.clock()).toISOString(),
+        backend: database.backend,
+        schema_hash: schemaHash(),
+        tables: database.tables,
+        files: done,
+      };
+      yield {
+        path: MANIFEST,
+        data: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
+        mtimeMs: app.clock(),
+      };
+    }
     const out = createWriteStream(partial, { mode: 0o600, flags: 'wx' });
-    // The plaintext snapshot sits in <data>/tmp (0600) until the finally block below removes it.
     const zip = gzip ? [createGzip()] : [];
     const seal = encrypted ? [encryptTo(recipients)] : [];
-    await pipeline(tarStream(files), ...zip, ...seal, out);
+    await pipeline(
+      tarStream(members(), (m) => done.push(m)),
+      ...zip,
+      ...seal,
+      out,
+    );
     await rename(partial, path);
-    const result = { path, bytes: (await stat(path)).size, files: files.length, encrypted };
+    const result = { path, bytes: (await stat(path)).size, files: files.length + 1, encrypted };
     app.log.info(result, 'backup written');
     return result;
   } finally {
-    await rm(snapshot, { force: true });
+    await rm(work, { recursive: true, force: true });
     await rm(partial, { force: true });
   }
 }
