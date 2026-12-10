@@ -63,4 +63,15 @@ describe('tagCounts', () => {
     expect(await counts('工')).toEqual([['工作', 1]]);
     expect(await counts('nothing')).toEqual([]);
   });
+
+  it('reads a U+0000 in the text as absent: PostgreSQL text holds none (22021), so the needle is cleaned before it is bound', async () => {
+    const plain = await counts('wor');
+    expect(plain).toEqual([
+      ['work', 2],
+      ['network', 1],
+    ]);
+    for (const nul of ['w\u0000or', 'wor\u0000', '\u0000wor', 'w\u0000o\u0000r\u0000'])
+      expect(await counts(nul), 'a NUL in the needle').toEqual(plain);
+    expect(await counts('\u0000')).toEqual(await counts()); // only NULs is an empty needle, which every name holds
+  });
 });

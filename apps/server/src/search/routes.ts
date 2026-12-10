@@ -30,7 +30,8 @@ import { localeChain, settingsDoc } from '../settings/store.js';
 type ListQuery = z.output<typeof ReadingListQuery>;
 type CardHitView = z.infer<typeof CardHit>;
 
-const fold = (s: string) => s.normalize('NFKC').toLocaleLowerCase();
+// U+0000 goes: PostgreSQL text cannot hold one (22021 on the bound needle), and no tag or card name holds one to be found
+const fold = (s: string) => s.normalize('NFKC').toLocaleLowerCase().replaceAll('\u0000', '');
 
 function listQuery(q: Partial<ListQuery>): ListQuery {
   return { sort: 'occurred_desc', deleted: 'exclude', limit: 30, ...q };
