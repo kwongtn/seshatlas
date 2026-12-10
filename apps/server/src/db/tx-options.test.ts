@@ -739,6 +739,40 @@ describe.skipIf(!url)('lock failures and isolation on PostgreSQL 19', () => {
     }
   });
 
+  // `lockWaitMs` caps the wait; it must never loosen a tighter bound that the operator set on the database (nor be loosened by a looser one)
+  for (const [setting, lockWaitMs] of [
+    ['300ms', 3000],
+    ['3s', 300],
+  ] as const)
+    it(`a lock wait ends at the smaller of the database's lock_timeout (${setting}) and lockWaitMs (${lockWaitMs} ms)`, async () => {
+      const s = await pgScratch([`lock_timeout = '${setting}'`]);
+      const key = TX_LOCK_KEYS.admins;
+      await s.watcher.query('SELECT pg_advisory_lock($1)', [key]);
+      try {
+        const db = await s.more({ lockWaitMs });
+        const t0 = Date.now();
+        const e = await rejection(
+          db.tx(
+            async () => {
+              throw new Error('the body must not run');
+            },
+            { lock: 'admins' },
+          ),
+        );
+        const waited = Date.now() - t0;
+        expect(e).toMatchObject({ name: 'DbError', kind: 'busy', code: '55P03', backend: 'pg' });
+        expect(waited).toBeGreaterThanOrEqual(250);
+        expect(waited).toBeLessThan(1500); // 300 ms, not the 3 s of the other number
+        await s.watcher.query('SELECT pg_advisory_unlock($1)', [key]);
+        const seen = (tx: Exec) =>
+          tx.rawRow<{ v: string }>(sql`SELECT current_setting('lock_timeout') AS v`);
+        expect(await db.tx(seen, { lock: 'admins' })).toEqual({ v: setting }); // the operator's value is back in the body
+      } finally {
+        await s.watcher.query('SELECT pg_advisory_unlock_all()');
+        await s.close();
+      }
+    });
+
   it('a write transaction is READ COMMITTED whatever the database default is; a read-only one is a REPEATABLE READ snapshot', async () => {
     const s = await pgScratch(["default_transaction_isolation = 'repeatable read'"]);
     try {

@@ -110,7 +110,11 @@ const ignore = (): void => {};
 
 /** Options of `openPgDb`: the transaction watch of every backend, and the one bound of this one. */
 export type PgOptions = TxWatch & {
-  /** The longest a transaction waits for its named locks, in milliseconds (ADR-0149). Default 5000, as SQLite's `busy_timeout`. */
+  /**
+   * The longest a transaction waits for each of its named locks, in milliseconds (ADR-0149): per lock name, so a transaction that
+   * names two can wait twice that. A tighter `lock_timeout` that the operator set on the database or role is kept (the smaller of
+   * the two applies; 0 is none). Default 5000, as SQLite's `busy_timeout`.
+   */
   lockWaitMs?: number | undefined;
 };
 
@@ -179,15 +183,18 @@ function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
     // The wait is bounded, as SQLite's busy_timeout bounds its own: a holder that hangs or is suspended would otherwise keep
     // this transaction, its connection and the process's whole gate for as long as it lives, and the watchdog cannot end the
     // wait (its ROLLBACK queues behind the lock on the same client). The bound is `lock_timeout` for the locks only (local to
-    // the transaction), put back before the body so that its own row-lock waits keep the server's setting. 55P03 is `busy`.
+    // the transaction): the smaller of `lockWaitMs` and the operator's own, when it has one (0 is none), so that a tighter setting
+    // is never loosened. Put back before the body so that its own row-lock waits keep the server's setting. 55P03 is `busy`.
     lock: async (s, names) => {
-      const was = (await s.query(`SELECT current_setting('lock_timeout') AS v`)).rows[0]?.v;
-      const set = (value: string) =>
-        s.query(`SELECT set_config('lock_timeout', $1, true)`, [value]);
-      await set(`${lockWaitMs}ms`);
+      const row = (await s.query(`SELECT setting FROM pg_settings WHERE name = 'lock_timeout'`))
+        .rows[0];
+      const was = Number(row?.setting ?? 0); // milliseconds, whatever unit the operator wrote
+      const set = (ms: number) =>
+        s.query(`SELECT set_config('lock_timeout', $1, true)`, [`${ms}ms`]);
+      await set(was > 0 ? Math.min(was, lockWaitMs) : lockWaitMs);
       for (const name of names)
         await s.query('SELECT pg_advisory_xact_lock($1)', [TX_LOCK_KEYS[name]]);
-      await set(typeof was === 'string' ? was : '0');
+      await set(was);
     },
     // When this throws, the facade calls rollback(), which gives the client back.
     commit: async (s) => {
