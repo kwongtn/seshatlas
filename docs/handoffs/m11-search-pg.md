@@ -11,6 +11,8 @@ Decision record: [ADR-0150](../adr/0150-pg-search-tables-and-adapter.md), on top
 | `apps/server/src/search/index.ts` | the interface of the write paths: `ReadingFields`, `EntityFields`, `indexReading`, `indexEntity`, `dropReadingIndex`, `dropEntityIndex`, `rebuildSearch` |
 | `apps/server/src/search/fts.ts` | the SQL of both backends: `ftsRowids` (FTS5 `MATCH`/`LIKE` on SQLite, `strpos`/`LIKE` on the folded `doc` on PostgreSQL), `writeIndex`, the drops, `dropOrphans`, `indexedTextOf` |
 | `apps/server/src/search/index.test.ts` | the adapter on the backend of the project (`server`: SQLite, `server-pg`: PostgreSQL) |
+| `apps/server/src/readings/list.ts` (`relevanceRows`), `search/fts.ts` (`RELEVANCE_CANDIDATES`, `snippet`) | the PostgreSQL relevance order and its cap, the snippet from `matchRanges` (ADR-0150 decision 12) |
+| `apps/server/src/search/{relevance,relevance-cap,snippet,tag-fold}.test.ts`, `relevance-perf.test.ts` | the query side on both backends; the perf test is opt-in (`SESHATLAS_PERF=1`) |
 | `apps/server/scripts/pg-parity.ts`, `src/db/schema-pg-catalog.test.ts` | the search tables are named (`PG_ONLY_TABLES`), left out of the SQLite comparison, and their shape pinned |
 
 ## How a search reads on PostgreSQL
@@ -25,9 +27,14 @@ SELECT s.seq AS rowid, 0 AS rank FROM readings_search s
 ```
 
 The callers join this as they join the FTS5 query (`JOIN (...) f ON f.rowid = r.seq`, `r.seq IN (SELECT rowid ...)`), with their
-user filter (P7). `rank` is 0: relevance on PostgreSQL is `searchScore` in TypeScript, the readings list's job (not built yet; until
-then `sort=relevance` orders by date there). Differences from SQLite are the contract of ADR-0140 decision 9 (the fold finds more:
-accents and case in short tokens, compatibility forms, ß/ss, invisible characters).
+user filter (P7). `rank` is 0: relevance on PostgreSQL is `searchScore` in TypeScript, computed by `readings/list.ts`
+(`relevanceRows`) over the candidates that pass every filter of the list, the user filter among them: the newest
+`RELEVANCE_CANDIDATES` (`search/fts.ts`, 2,000) of them, cut in SQL (`ORDER BY occurred_ms DESC, id DESC LIMIT`), ordered by score,
+then `occurred_ms`, then `id` (all descending) and paged by the offset cursor. A query with at most that many matches is ranked
+exactly; a broader one ranks its newest matches, a page past them is empty, and the date sorts page through every match. Snippets
+mark the ranges of `matchRanges(text, foldTokens(q))` on both backends. ADR-0150 decision 12 has the why and the numbers; the
+numbers of a run are in [m11-notes/t4-S2.md](m11-notes/t4-S2.md). Differences from SQLite are the contract of ADR-0140 decision 9
+(the fold finds more: accents and case in short tokens, compatibility forms, ß/ss, invisible characters).
 
 ## Rebuilding the index
 `rebuildSearch(app)` (`search/index.ts`) re-indexes every reading and entity of every account, 250 per transaction, drops the rows of
