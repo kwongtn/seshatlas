@@ -228,6 +228,19 @@ describe.skipIf(!run)('on PostgreSQL 19', () => {
     allNew(before.tags, (await files('tags')).tags);
   });
 
+  it('ends its retries with the database: a timer that finds it closed throws nothing and logs nothing', async () => {
+    await tag('a');
+    const old = await reader('1');
+    await db.rawExec(sql`DELETE FROM tags`);
+    const log = spy();
+    expect((await rewriteAfterPurge(db, ['tags'], { retryMs: [30, 30], log })).done).toBe(false);
+    await db.close();
+    await rewriteSettled(db); // resolves at the chain's next wake-up
+    expect(log.info).not.toHaveBeenCalled();
+    expect(log.warn).not.toHaveBeenCalled();
+    await old.query('COMMIT');
+  });
+
   it('gives up the wait for a lock, stops at that table, and rewrites the rest later', async () => {
     await tag('a');
     const before = await files('tags', 'users');
@@ -435,12 +448,24 @@ describe.skipIf(!run || !container)('the bytes of the data directory', () => {
 
   it('after an ANALYZE the planner statistics still hold a sample of short values, and neither the rewrite nor a second ANALYZE removes it (ADR-0157)', async () => {
     expect(await purgeWithAnOlderSnapshot('analysed')).toEqual(['pg_statistic']);
-    // the replaced statistics row stays in the catalog's file as a dead row version until the catalog is vacuumed
+    // what the planner and `pg_stats` hold: the sample, still, right after the rewrite
+    const sample = async () =>
+      (
+        await db.rawRows<{ t: string | null }>(
+          sql`SELECT histogram_bounds::text AS t FROM pg_stats WHERE tablename = 'tags' AND attname = 'name'`,
+        )
+      )
+        .map((r) => r.t ?? '')
+        .join();
+    expect(await sample(), 'the live statistics still show the purged value').toContain(lastMarker);
+    // an ANALYZE replaces that row, but the replaced row stays in the catalog's file as a dead row version until the catalog is vacuumed
     await db.rawExec(sql`ANALYZE tags`);
     await db.rawExec(sql`CHECKPOINT`);
-    expect(await holdingNow()).toEqual(['pg_statistic']);
-    // what removes it needs a right on the catalog itself: a superuser (this login is one)
-    await db.rawExec(sql`VACUUM pg_statistic`);
+    expect(await sample(), 'an ANALYZE replaces the live statistics').not.toContain(lastMarker);
+    expect(await holdingNow(), 'the replaced row is still in the file').toEqual(['pg_statistic']);
+    // what removes it needs a right on the catalog itself (a superuser; this login is one) and has to rewrite it: a plain `VACUUM pg_statistic`
+    // cleared three short values here, and left every copy of a sample of 60 values in a probe (docs/handoffs/m11-notes/t4-H5.md)
+    await db.rawExec(sql`REPACK pg_statistic`);
     await db.rawExec(sql`CHECKPOINT`);
     expect(await holdingNow()).toEqual([]);
   });
