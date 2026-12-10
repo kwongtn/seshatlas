@@ -148,4 +148,6 @@ Without `SESHATLAS_TEST_OUTAGE_CONTAINER` the cases that stop a container are sk
 - `354dbacb` locale and encoding refusal, trigram warning, grants sweep, the SQL_ASCII and outage process tests (also H1a's TLS hunks)
 - `daa8144f` leak-http.test.ts
 - `395fbff4` the MAINTAIN warning and the wait on a lost COMMIT
-- the last commit (docs: ADR-0154, the ADR-0148 pointer, `m11-boot.md`, this file)
+- `d43d320a` docs: ADR-0154, the ADR-0148 pointer, `m11-boot.md`, this file
+- `d7456f2e` ADR-0154: why the codeless migration retry is narrow (the migration login has connected three times before the runner)
+- the commit that carries this list (docs only)
