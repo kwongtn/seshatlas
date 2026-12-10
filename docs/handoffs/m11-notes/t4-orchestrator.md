@@ -42,3 +42,18 @@ Known blemish: commit 16f87f25 (C2's one-line lib.ts export) also swept C1's unc
 2. H2 (finish the server mapping of `OUTCOME_UNKNOWN`, the `audit()` call sites), H4 (finish the input rule and ADR-0156; prove a passphrase with a lone surrogate still logs in).
 3. C1 (finish `seshatctl db`; commit its untracked dbtool files first), C2 (CLI backup integration), H1a (roles.sql, compose service, container test, ADR-0153), H1b (notes, ADR-0154), H3 (web text, notes), H5 (phase 1, then phase 2 after S2, S3, H2 finish).
 4. E1 phase 2 (resume after H3 lands: turn the two `fixme` into tests; reading specs on the committed tree), then the docs sweep (`scratchpad/m11/notes/stale-docs-guide.md`), POSTGRES.md sections, independent Opus reviews (search P7/P10 and perf, dbtool and backup, H2 concurrency, H4 credentials, H5 purge), then the full verification and the landing as before.
+
+## Resumed 2026-12-11 (owner: "continue with the agents, but only resume 3 at a time just in case of limits")
+Standing rule from here: never more than 3 agents running at once, and a new agent counts. Every track finished its build work (S1, S2, S3, C1, C2, H1a, H1b, H2, H3, H4, H5, D1, E1, P1); the branch is 111 commits ahead of 24da079c, never pushed, the owner's main untouched.
+
+### Independent reviews (Opus, read-only, notes in this folder)
+- R1 search on PostgreSQL (review-t4-R1.md, 4c8b26c1): 1 blocker (a query that folds to nothing lists every card and tag), 3 should-fix (uncapped relevance candidates, "never repeats or skips" is false across an edit, a stale "DELETE is the erase"), 2 nits. P7 and P10 hold at every site. Assigned to S2 (it knows the code); the candidate cap is a call made without the owner: newest N = 2,000 after the filters, chosen by measurement (7.12 MB and a held root gate for one letter at 10,000 readings before it).
+- R2 input rule and credentials (review-t4-R2.md, cb66fbd0): 0 blocker, 2 should-fix, 4 nits. Credentials are sound (no lockout, no identity collision, both backends). Should-fix: a list cursor that decodes to a NUL is a 500 on PostgreSQL (six decoders; refuse with the existing 400, do not clean); the entity-transfer zip import stores NUL on SQLite and answers 500 on PostgreSQL. Assigned to H4, except `readings/list.ts` (S2's file, S2 does it). H4 also checks the mirror import and the pack, glyph and diagram zips, fixing only what is a few lines at one choke point.
+- R5 the purge rewrite: running. R3 (dbtool, CLI, backup) and R4 (locks, `OUTCOME_UNKNOWN`, boot, TLS, roles): not started yet; they start when a slot frees.
+
+### Still owed to the owner (questions for the final report)
+1. Four commits (5a86c54e, 9ca4d07b, a6cc15e1, 8e6046b6, all C2's) carry the work e-mail as author because a hook refused the environment identity in that agent's shell. Not amended (the rules forbid it). Options: land as is; a `.mailmap` line (no rewrite); or allow one history rewrite of this unlanded branch.
+2. Mirror import: clean the text and count the repairs (my recommendation) or refuse the file.
+3. CI actions are pinned @v4; E1 believes v7 is current (not verified). Owner's call.
+4. PostgreSQL twins of the SQLite-only tests (S3 found 26 files in its paths; the entity-transfer merge test is the one that matters).
+5. An owed purge rewrite is forgotten at a restart (H5); the boot grant sweep refuses a schema shared with another application (H1b; R4 weighs it).
