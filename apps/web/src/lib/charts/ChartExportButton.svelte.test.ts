@@ -318,6 +318,28 @@ describe('Download', () => {
     }
   });
 
+  it('a download whose save may have happened says to look first, not that nothing was saved', async () => {
+    const user = userEvent.setup();
+    const recorded = vi.fn();
+    await setup({
+      onrecorded: recorded,
+      handler: (body) =>
+        body.preview === true
+          ? answer('x-preview.svg')
+          : Promise.reject(new AppError('OUTCOME_UNKNOWN')),
+    });
+    await westernTab(user);
+    const { dialog } = await openDialog(user);
+    await within(dialog).findByRole('img');
+    await user.click(within(dialog).getByRole('button', { name: 'Download SVG' }));
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert).toHaveTextContent('may or may not have been saved: check before you try again');
+    expect(alert).not.toHaveTextContent('Nothing was saved');
+    expect(alert).not.toHaveTextContent('in a moment');
+    expect(clicked).toHaveLength(0);
+    expect(recorded).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['CONSENT_REQUIRED', 'CHARTS_WITHHELD', /A chart carries them|pseudonym|month only|stripped/],
     ['VALIDATION_FAILED', 'EXPORT_TOO_LARGE', /too detailed to save/],

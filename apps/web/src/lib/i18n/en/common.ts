@@ -57,6 +57,8 @@ export default {
     'This reading changed elsewhere since you opened it. Reload to see the latest version.',
   'error.RESPONSE_INVALID': 'The server sent something unexpected.',
   'error.SERVICE_UNAVAILABLE': 'The server is not ready yet. Try again in a moment.',
+  'error.OUTCOME_UNKNOWN':
+    'The connection to the database was lost while saving. The change may or may not have been saved: check before you try again.',
   'error.INTERNAL': 'The server had a problem. Try again in a moment.',
   'error.CONSENT_REQUIRED':
     'Someone named in this reading has not agreed to be shared with a model.',

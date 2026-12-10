@@ -190,6 +190,8 @@ export interface Reason {
   fixes: readonly Fix[];
   /** A refusal of the rules (changing a choice or a setting is the answer); else a failure that may pass (try again). */
   refusal: boolean;
+  /** The save may have happened (a lost COMMIT acknowledgement): the screen never adds that nothing was saved, and a refusal offers no retry. */
+  unsure?: boolean;
   /** A character outside the drawn-text set (ADR-0074): the label, the label or the birth place line, or a chart data pack's name. */
   glyph?: 'label' | 'both' | 'pack';
 }
@@ -283,6 +285,9 @@ export function reasonOf(
   }
   if (found.has('CHART_NOT_COMPUTABLE'))
     return { key: 'charts.export.err.calc', fixes: [], refusal: true };
+  // The record of the file may exist (ADR-0155): its own sentence says to look first; never "try again", never "nothing was saved".
+  if (error.code === 'OUTCOME_UNKNOWN')
+    return { key: 'error.OUTCOME_UNKNOWN', fixes: [], refusal: true, unsure: true };
   if (found.has('EXPORT_TIMEOUT') || error.code === 'SERVICE_UNAVAILABLE')
     return { key: 'charts.export.err.slow', fixes: [], refusal: false };
   if (error.code === 'NETWORK_ERROR')

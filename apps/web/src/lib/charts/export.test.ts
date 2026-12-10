@@ -119,6 +119,14 @@ describe('reasonOf', () => {
     expect(r.key).toBe(key);
     expect(r.fixes).toEqual(fixes);
   });
+  it('a lost COMMIT acknowledgement says its own sentence: no retry, and never that nothing was saved', () => {
+    expect(reasonOf(problem('OUTCOME_UNKNOWN'), gates, 'Ada')).toEqual({
+      key: 'error.OUTCOME_UNKNOWN',
+      fixes: [],
+      refusal: true,
+      unsure: true,
+    });
+  });
   it('knows why a chart stays home and names the person only for the words', () => {
     expect(reasonOf(problem('CONSENT_REQUIRED', 'CHARTS_WITHHELD'), gates, 'Ada').params).toEqual({
       why: 'birth',

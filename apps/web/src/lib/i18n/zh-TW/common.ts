@@ -55,6 +55,8 @@ export default {
   'error.REVISION_CONFLICT': '開啟之後，這次占卜在別處被修改過。請重新載入以檢視最新版本。',
   'error.RESPONSE_INVALID': '伺服器返回了意外的內容。',
   'error.SERVICE_UNAVAILABLE': '伺服器尚未就緒，請稍後再試。',
+  'error.OUTCOME_UNKNOWN':
+    '儲存時與資料庫的連線中斷了。這項更改可能已儲存，也可能沒有：請先檢視，再決定是否重試。',
   'error.INTERNAL': '伺服器出現問題，請稍後再試。',
   'error.CONSENT_REQUIRED': '這次占卜中提到的某人尚未同意與模型分享。',
   'error.INTERPRETATION_IMMUTABLE': '貼上或接收的解讀保留原文，不能修改。你可以評分或移除它。',

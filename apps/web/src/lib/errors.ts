@@ -14,6 +14,8 @@ const KNOWN = new Set<string>([
   'REVISION_CONFLICT',
   'RESPONSE_INVALID',
   'SERVICE_UNAVAILABLE',
+  // The connection was lost at the instant of COMMIT (ADR-0155): the change may be saved. Its sentence says to look first.
+  'OUTCOME_UNKNOWN',
   'INTERNAL',
   'CONSENT_REQUIRED',
   'INTERPRETATION_IMMUTABLE',

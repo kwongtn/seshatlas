@@ -587,7 +587,7 @@
 
       {#if failure}
         <div class="problem wide" role="alert">
-          <p>{t(failure.key, failure.params)} {t('charts.export.notSaved')}</p>
+          <p>{t(failure.key, failure.params)}{#if !failure.unsure} {t('charts.export.notSaved')}{/if}</p>
           {#if failure.fixes.length}
             <p class="fixes">{#each failure.fixes as f (f)}<a href={href(f)} onclick={() => (open = false)}>{fixLabel(f)}</a>{/each}</p>
           {/if}
