@@ -3,6 +3,7 @@
 // request are in `transfer.ts`. Nothing here holds a name: an issue carries a code and numbers, and the web writes the words.
 import { z } from 'zod';
 import { Id } from '../ids.js';
+import { wellFormedDeep } from '../search/well-formed.js';
 import { EntityType } from './entity.js';
 import { PlaceholderName, TransferRole } from './transfer.js';
 
@@ -169,7 +170,8 @@ const OptionsText = z
     let raw: unknown = {};
     if (text !== undefined && text.trim() !== '')
       try {
-        raw = JSON.parse(text);
+        // the input rule (ADR-0156): an escape spells a NUL or a surrogate half only once parsed, and a name is stored
+        raw = wellFormedDeep(JSON.parse(text));
       } catch {
         ctx.addIssue({ code: 'custom', message: 'options is not valid JSON' });
         return z.NEVER;

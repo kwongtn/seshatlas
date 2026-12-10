@@ -26,6 +26,18 @@ describe('TransferImportBody', () => {
     expect(r.options.readings).toBe('skip');
   });
 
+  it('cleans what an escape of the options text spells, like every other input (ADR-0156): a name and a key', () => {
+    const id = newId();
+    const r = TransferImportBody.parse({
+      file,
+      // JSON.stringify writes the NUL and the lone surrogate as escapes: typed text until the options are parsed
+      options: JSON.stringify({
+        decisions: { [`${id}\u0000`]: { action: 'create', name: 'a\u0000b\ud800c \u{1F600}' } },
+      }),
+    });
+    expect(r.options.decisions[id]).toEqual({ action: 'create', name: 'ab�c \u{1F600}' });
+  });
+
   it('refuses unknown keys, bad JSON, a bad action and a dry_run that is not true or false', () => {
     const bad = (options: string) => TransferImportBody.safeParse({ file, options }).success;
     expect(bad('{"nope":1}')).toBe(false);

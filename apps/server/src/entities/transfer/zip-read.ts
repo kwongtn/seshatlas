@@ -24,6 +24,8 @@ import {
   TRANSFER_LIMITS,
   TransferManifest,
   type TransferRole,
+  wellFormed,
+  wellFormedDeep,
   type ZipPolicy,
 } from '@seshatlas/core';
 import { z } from 'zod';
@@ -126,7 +128,7 @@ const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function text(bytes: Uint8Array, reason: TransferInvalidReason, file?: string): string {
   try {
-    return utf8.decode(bytes);
+    return wellFormed(utf8.decode(bytes)); // the input rule (ADR-0156): a raw NUL is valid UTF-8; the decode is fatal, so no lone surrogate
   } catch {
     throw new TransferInvalid(reason, file);
   }
@@ -138,7 +140,8 @@ function parse<S extends z.ZodType>(
   reason: TransferInvalidReason,
   file?: string,
 ): z.output<S> {
-  const r = schema.safeParse(raw);
+  // the input rule (ADR-0156): an escape in the YAML or in a JSON attribute spells a NUL or a surrogate half only once parsed
+  const r = schema.safeParse(wellFormedDeep(raw));
   if (!r.success) throw new TransferInvalid(reason, file);
   return r.data;
 }
