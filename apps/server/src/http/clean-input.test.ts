@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { readJson, readMultipart } from './body.js';
 import {
   CREDENTIAL_FIELDS,
+  CREDENTIAL_QUERY_FIELDS,
   cleanForm,
   cleanJsonBytes,
+  cleanQuery,
   credentialFields,
   ILL_FORMED_ESCAPE,
 } from './clean-input.js';
@@ -107,6 +109,28 @@ describe('cleanForm', () => {
       ['a', '1'],
       ['a', '2'],
     ]);
+  });
+});
+
+describe('cleanQuery', () => {
+  const query = (qs: string) => new URLSearchParams(qs);
+
+  it('drops a NUL from every name and value of a query string', () => {
+    const out = cleanQuery(
+      'GET /api/readings',
+      query('question_category=a%00b&pro%00vider=x&tags=y'),
+    );
+    expect([...out]).toEqual([
+      ['question_category', 'ab'],
+      ['provider', 'x'],
+      ['tags', 'y'],
+    ]);
+  });
+
+  it('leaves the token of the calendar feed as it was sent', () => {
+    const out = cleanQuery('GET /api/feeds/checkins.ics', query('token=abc%00def&x=1%002'));
+    expect(out.get('token')).toBe('abc\u0000def');
+    expect(out.get('x')).toBe('12');
   });
 });
 
@@ -248,6 +272,50 @@ describe('the credential table', () => {
       for (const field of fields)
         expect(fieldNames(route?.body), `${key} has no field "${field}"`).toContain(field);
     }
+  });
+
+  it('names the query field of every route that authenticates by one, and every query field that looks like a credential', () => {
+    /** Query fields that match the pattern and are not credentials, with the reason. */
+    const NOT_QUERY_CREDENTIALS = new Set([
+      'orientation_key', // a card's orientation, a choice
+      'pass', // which pass of a timing chart, a number
+    ]);
+    for (const [key, route] of Object.entries(
+      routes as Record<string, { query?: unknown; auth?: string }>,
+    )) {
+      const listed = CREDENTIAL_QUERY_FIELDS[key as RouteKey] ?? [];
+      if (route.auth === 'feed_token')
+        expect(listed, `${key} authenticates by its query`).toContain('token');
+      for (const field of fieldNames(route.query)) {
+        if (!SECRETISH.test(field) || NOT_QUERY_CREDENTIALS.has(field)) continue;
+        expect(
+          listed,
+          `${key} takes "${field}" in its query: if it is a credential list it in CREDENTIAL_QUERY_FIELDS, else in NOT_QUERY_CREDENTIALS`,
+        ).toContain(field);
+      }
+    }
+  });
+
+  it('lists only query fields that exist', () => {
+    const table = Object.entries(CREDENTIAL_QUERY_FIELDS) as [string, readonly string[]][];
+    expect(table).toHaveLength(1);
+    for (const [key, fields] of table) {
+      const route = (routes as Record<string, { query?: unknown }>)[key];
+      expect(route?.query, `${key} is not a route with a query`).toBeDefined();
+      for (const field of fields)
+        expect(fieldNames(route?.query), `${key} has no query field "${field}"`).toContain(field);
+    }
+  });
+
+  it('has no credential in a path parameter (they are all cleaned)', () => {
+    const NOT_PATH_CREDENTIALS = new Set(['card_key', 'key']); // ids of a card and of an answer, not secrets
+    for (const [key, route] of Object.entries(routes as Record<string, { params?: unknown }>))
+      for (const field of fieldNames(route.params))
+        if (SECRETISH.test(field))
+          expect(
+            NOT_PATH_CREDENTIALS.has(field),
+            `${key} has a path parameter "${field}" that looks like a credential: path parameters are cleaned, so it cannot be one`,
+          ).toBe(true);
   });
 
   it('finds the credential fields of a request by the route the dispatcher matches', () => {

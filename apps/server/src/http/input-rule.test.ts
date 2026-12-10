@@ -163,6 +163,27 @@ describe('a reading', () => {
     expect(JSON.parse(r.author as string).name).toBe(CLEAN);
     holdsNone(r.author);
   });
+
+  it('keeps the trailer of a pasted answer clean: its escapes are typed text until the trailer is parsed', async () => {
+    const id = (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard()), 201)).reading.id;
+    // JSON.stringify writes the NUL and the surrogate halves as escapes: six characters each inside the markdown, so only the parsed value holds them
+    const trailer = { seshatlas_trailer: 1, summary: NASTY, themes: [NASTY] };
+    const body_markdown = `Answer.\n\n\`\`\`json\n${JSON.stringify(trailer)}\n\`\`\`\n`;
+    const made = await c.ok<CreatedInterpretation>(
+      c.post(`/api/readings/${id}/interpretations`, {
+        channel: 'paste',
+        body_markdown,
+        author: { provider: 'anthropic', model: 'claude-test-1' },
+      }),
+      201,
+    );
+    const r = await one(
+      'SELECT body_markdown, structured FROM interpretations WHERE id = ?',
+      made.interpretation.id,
+    );
+    expect(JSON.parse(r.structured as string)).toMatchObject({ summary: CLEAN, themes: [CLEAN] });
+    holdsNone(r.structured);
+  });
 });
 
 describe('a person (an entity)', () => {
@@ -282,6 +303,37 @@ describe('a file with fields (multipart)', () => {
     const stored = (await one('SELECT caption FROM attachments WHERE id = ?', made.id)).caption;
     expect(stored).toBe(`${CLEAN} ${HONEST}`);
     holdsNone(stored);
+  });
+});
+
+describe('a path parameter and a query string (nothing is stored from them)', () => {
+  // A NUL in an id was refused by the id's own format check (422). A NUL in a free-text filter reached the lookup: PostgreSQL
+  // refuses it in a bound value (22021, a 500) and SQLite found nothing (an empty list). The rule drops it, so both backends
+  // answer as they do without it.
+  it('a NUL in an id is dropped: the reading answers as for the id without it', async () => {
+    const id = (await c.ok<ReadingDetail>(c.post('/api/readings', threeCard()), 201)).reading.id;
+    const plain = await c.ok<ReadingDetail>(c.get(`/api/readings/${id}`));
+    const dirty = await c.ok<ReadingDetail>(c.get(`/api/readings/${id}%00`));
+    expect(dirty.reading.id).toBe(plain.reading.id);
+  });
+
+  it('a NUL in a filter is dropped: the list answers as for the filter without it', async () => {
+    await c.ok(c.post('/api/readings', threeCard({ question_category: 'h4-filter' })), 201);
+    const list = (query: string) =>
+      c.ok<{ items: { id: string }[] }>(c.get(`/api/readings?${query}`));
+    const plain = await list('question_category=h4-filter');
+    const dirty = await list('question_category=h4%00-filter');
+    expect(plain.items.length).toBeGreaterThan(0);
+    expect(dirty.items.map((i) => i.id)).toEqual(plain.items.map((i) => i.id));
+  });
+
+  it('the token of the calendar feed is a credential: with a NUL it is another token', async () => {
+    const feed = await c.ok<{ url: string | null }>(c.post('/api/settings/ics-feed'));
+    const token = new URL(feed.url ?? '', 'http://localhost').searchParams.get('token') ?? '';
+    expect(token.length).toBeGreaterThan(15);
+    const at = (t: string) => srv.newClient().get(`/api/feeds/checkins.ics?token=${t}`);
+    expect((await at(encodeURIComponent(token))).status).toBe(200);
+    expect((await at(`${encodeURIComponent(token)}%00`)).status).toBe(404);
   });
 });
 

@@ -38,6 +38,11 @@ export const OAUTH_CREDENTIAL_FIELDS: readonly string[] = [
   'token',
 ];
 
+/** The query fields of an `/api` route that carry a credential, by route key: the token of the calendar feed (`auth: 'feed_token'`). */
+export const CREDENTIAL_QUERY_FIELDS: Readonly<Partial<Record<RouteKey, readonly string[]>>> = {
+  'GET /api/feeds/checkins.ics': ['token'],
+};
+
 /** The credential fields of the body of `request`, by the route the dispatcher matched (the same method and path it matched). */
 export function credentialFields(request: Request): readonly string[] {
   const key = matchRoute(request.method, new URL(request.url).pathname)?.key;
@@ -71,3 +76,11 @@ export function cleanForm(form: URLSearchParams, keep: readonly string[] = []): 
   }
   return out;
 }
+
+/**
+ * The query string of the `/api` route `key` with the rule applied (the dispatcher's call). Nothing is stored from a query, but
+ * PostgreSQL refuses a NUL in a bound value (22021, a 500 where SQLite answers with an empty list), so a NUL is dropped here like
+ * everywhere else; the credential fields of the route are not (`CREDENTIAL_QUERY_FIELDS`).
+ */
+export const cleanQuery = (key: RouteKey, query: URLSearchParams): URLSearchParams =>
+  cleanForm(query, CREDENTIAL_QUERY_FIELDS[key] ?? []);

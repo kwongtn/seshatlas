@@ -130,7 +130,7 @@ describe('GET /api/entities/:id/charts under hostile input', () => {
       '?as_of[]=2026-11-05',
       '?as_of=2026-11-05&as_of=2026-11-06',
       '?as_of=2026-11-05&extra=1',
-      '?as_of=2026-11-05%00',
+      '?as_of=2026-11-05%01', // a NUL is dropped before the check (ADR-0156), so this is a control character that is still refused
       '?as_of=%27%3B%20DROP%20TABLE%20entities%3B--',
     ];
     for (const q of bad) {

@@ -12,6 +12,7 @@ import {
   parseRequest,
   type RouteKey,
   TRANSFER_LIMITS,
+  wellFormedDeep,
 } from '@seshatlas/core';
 import type { Context } from 'hono';
 import { readSession } from '../auth/session.js';
@@ -19,6 +20,7 @@ import type { AppContext } from '../context.js';
 import { type DbError, dbErrorOf, isOutcomeUnknown, isRetryable } from '../db/exec.js';
 import { takeImportSlot } from '../entities/transfer/slot.js';
 import { readJson, readMultipart } from './body.js';
+import { cleanQuery } from './clean-input.js';
 import type { Handlers } from './handlers.js';
 import { type Req, requestFacts } from './request.js';
 import { applySecurityHeaders, checkCsrf } from './security.js';
@@ -178,9 +180,10 @@ export function createDispatcher(app: AppContext, handlers: Handlers) {
               : await readJson(c.req.raw, JSON_LIMIT[key] ?? LIMITS.json_body_bytes);
         // a file upload is not kept for the handlers to look at again (only a JSON body is, by the settings route)
         if (spec.bodyType !== 'multipart') req.rawBody = body;
+        // The input rule (ADR-0156): nothing is stored from a path or a query, but PostgreSQL refuses a NUL in a bound value (a 500).
         const input = parseRequest(key, {
-          params: match.params,
-          query: facts.url.searchParams,
+          params: wellFormedDeep(match.params),
+          query: cleanQuery(key, facts.url.searchParams),
           body,
         });
         // The handler map is indexed by the matched key; RouteInput<K> narrows per entry at definition.
