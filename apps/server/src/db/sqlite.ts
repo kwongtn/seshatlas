@@ -189,10 +189,11 @@ function driver(
     checkpointRetryMs,
     // A purge runs this right after its commit. Another process that is reading (a mirror render, since the render holds no write
     // lock) makes TRUNCATE wait out the whole busy_timeout, freezing the event loop for 5 s, and then answer busy = 1 without an
-    // exception: the purged text stays in the -wal file. So wait only briefly, and say so; the facade retries later.
-    checkpoint: () => {
+    // exception: the purged text stays in the -wal file. So wait only briefly, and say so; the facade retries later. Its last
+    // attempt, at close() (the CLI is about to exit), is `patient` and waits the handle's whole busy_timeout.
+    checkpoint: (patient = false) => {
       const wait = client.pragma('busy_timeout', { simple: true }) as number;
-      client.pragma(`busy_timeout = ${Math.min(wait, CHECKPOINT_BUSY_MS)}`);
+      client.pragma(`busy_timeout = ${patient ? wait : Math.min(wait, CHECKPOINT_BUSY_MS)}`);
       try {
         const [row] = client.pragma('wal_checkpoint(TRUNCATE)') as { busy: number }[];
         return row?.busy === 0;

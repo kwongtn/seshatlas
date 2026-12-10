@@ -880,14 +880,53 @@ describe('checkpoint while another handle reads', () => {
     });
   });
 
-  it('close() ends a pending retry', async () => {
+  it('close() ends a pending retry and makes one last attempt in its place', async () => {
     await twoHandles([60], async ({ server, reading }) => {
+      sqliteClient(server).pragma('busy_timeout = 200'); // the handle's whole wait: 5000 in production
       const pragma = vi.spyOn(sqliteClient(server), 'pragma');
       await reading();
       await add(server, 'cp-b');
       expect(await server.checkpoint()).toBe(false);
       await server.close();
       await nap(200);
+      expect(checkpointCalls(pragma)).toBe(2); // the purge's and the last one of close(); the retry of the timer did not run
+    });
+  });
+
+  // `seshatctl` closes its database right after a purge and its retries die with it: the last attempt at close() is all it has.
+  it('the last attempt of close() waits the whole busy_timeout for a reader, not 100 ms', async () => {
+    await twoHandles([60_000], async ({ wal, server, reading }) => {
+      sqliteClient(server).pragma('busy_timeout = 600'); // 5000 in production
+      await server.checkpoint();
+      await add(server, SECRET);
+      await reading();
+      await server.exec(server.delete(users).where(eq(users.id, SECRET)));
+      expect(await server.checkpoint()).toBe(false); // a retry is pending, a minute away
+      const t0 = Date.now();
+      await server.close();
+      expect(Date.now() - t0).toBeGreaterThanOrEqual(500);
+      expect(readFileSync(wal).includes(SECRET)).toBe(true); // the reader stayed: the purge's warning stands
+    });
+  });
+
+  it('the last attempt of close() empties the log when the reader has ended by then', async () => {
+    await twoHandles([60_000], async ({ wal, server, reading }) => {
+      await server.checkpoint();
+      await add(server, SECRET);
+      const reader = await reading();
+      await server.exec(server.delete(users).where(eq(users.id, SECRET)));
+      expect(await server.checkpoint()).toBe(false);
+      await reader.end(); // before the retry, a minute away, would have run
+      await server.close();
+      expect(statSync(wal).size).toBe(0);
+    });
+  });
+
+  it('close() asks for no checkpoint when nothing was held back', async () => {
+    await twoHandles([60_000], async ({ server }) => {
+      const pragma = vi.spyOn(sqliteClient(server), 'pragma');
+      expect(await server.checkpoint()).toBe(true); // no retry is pending
+      await server.close();
       expect(checkpointCalls(pragma)).toBe(1);
     });
   });

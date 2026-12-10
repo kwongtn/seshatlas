@@ -36,8 +36,11 @@ export interface Driver<S> extends TxOps<S> {
   rawGet(session: S, q: SQL): Maybe<unknown>;
   rawRun(session: S, q: SQL): Maybe<Changes>;
   close(): Maybe<void>;
-  /** True when the log is empty; false when a reader holds it back (never a throw for that). */
-  checkpoint(): Maybe<boolean>;
+  /**
+   * True when the log is empty; false when a reader holds it back (never a throw for that). It waits a moment for that reader,
+   * or, `patient`, the handle's whole busy_timeout (the last attempt, at `close()`).
+   */
+  checkpoint(patient?: boolean): Maybe<boolean>;
   /** Milliseconds to wait before each retry of a checkpoint that answered false: the schedule is the whole of the retrying. */
   readonly checkpointRetryMs?: readonly number[] | undefined;
   backupTo(file: string): Maybe<void>;
@@ -206,6 +209,14 @@ class Root<S> extends Handle<S> {
       .whole('close()', () => {
         this.engine.scope.closed = true;
         cancel(this.retry);
+        // The retries end here, and the process may be about to exit (the CLI closes right after its purge): one last attempt,
+        // waiting the handle's whole busy_timeout, as the last thing before the handle goes. It never fails the close.
+        if (this.mending)
+          try {
+            void this.engine.driver.checkpoint(true);
+          } catch {
+            // the purge committed long ago and warned: closing goes on
+          }
         return this.engine.driver.close();
       })
       .then(
