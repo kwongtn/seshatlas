@@ -167,9 +167,10 @@ describe('SESHATLAS_DATABASE_* (M11)', () => {
     });
   });
 
-  it('takes an explicit SSL setting either way', () => {
+  it('takes an explicit SSL setting: off, require or verify-full', () => {
     const remote = { SESHATLAS_DATABASE_URL: REMOTE };
     expect(load({ ...remote, SESHATLAS_DATABASE_SSL: 'off' }).database?.ssl).toBe('off');
+    expect(load({ ...remote, SESHATLAS_DATABASE_SSL: 'require' }).database?.ssl).toBe('require');
     expect(load({ ...remote, SESHATLAS_DATABASE_SSL: ' verify-full ' }).database?.ssl).toBe(
       'verify-full',
     );
@@ -177,10 +178,31 @@ describe('SESHATLAS_DATABASE_* (M11)', () => {
     expect(load({ ...local, SESHATLAS_DATABASE_SSL: 'verify-full' }).database?.ssl).toBe(
       'verify-full',
     );
-    expect(refusal({ ...remote, SESHATLAS_DATABASE_SSL: 'require' }).message).toContain(
-      'SESHATLAS_DATABASE_SSL: must be verify-full or off',
-    );
+    expect(load({ ...local, SESHATLAS_DATABASE_SSL: 'require' }).database?.ssl).toBe('require');
+    expect(storageSummary(load({ ...remote, SESHATLAS_DATABASE_SSL: 'require' }))).toMatchObject({
+      tls: 'require',
+    });
   });
+
+  // The names are the operator's contract (docs/POSTGRES.md): libpq's other words do not mean here what they mean there
+  it.each(['disable', 'allow', 'prefer', 'verify-ca', 'no-verify', 'true', 'false', 'Verify-Full'])(
+    'refuses %s as an SSL setting, naming the setting and the three it takes',
+    (value) => {
+      const e = refusal({ SESHATLAS_DATABASE_URL: REMOTE, SESHATLAS_DATABASE_SSL: value });
+      expect(e.message).toContain('SESHATLAS_DATABASE_SSL: must be off, require or verify-full');
+      expect(leaks(e)).toEqual([]);
+    },
+  );
+
+  // Fail closed: nothing that merely leaves the setting out can mean "plain" for a server that is not this machine
+  it.each(['', ' ', '\t'])(
+    'treats an SSL setting of %j off-host as verify-full, never as off',
+    (v) => {
+      expect(
+        load({ SESHATLAS_DATABASE_URL: REMOTE, SESHATLAS_DATABASE_SSL: v }).database?.ssl,
+      ).toBe('verify-full');
+    },
+  );
 
   it('takes a CA bundle for verify-full, and refuses one it cannot use', async () => {
     const pem = join(dir, 'ca.pem');
@@ -202,6 +224,15 @@ describe('SESHATLAS_DATABASE_* (M11)', () => {
       SESHATLAS_DATABASE_CA_FILE: pem,
     });
     expect(e3.message).toContain('SESHATLAS_DATABASE_CA_FILE: is used only with');
+    // `require` does not look at the certificate: a CA file beside it would be ignored, so it is refused (libpq reads it as verify-ca)
+    const e4 = refusal({
+      SESHATLAS_DATABASE_URL: REMOTE,
+      SESHATLAS_DATABASE_SSL: 'require',
+      SESHATLAS_DATABASE_CA_FILE: pem,
+    });
+    expect(e4.message).toContain(
+      'SESHATLAS_DATABASE_CA_FILE: is used only with SESHATLAS_DATABASE_SSL=verify-full',
+    );
     // loopback defaults to off, so a CA file there needs verify-full said out loud
     expect(
       refusal({ SESHATLAS_DATABASE_URL: 'postgres://localhost/d', SESHATLAS_DATABASE_CA_FILE: pem })

@@ -75,9 +75,14 @@ export interface DatabaseLogin {
 
 /** The passwords never reach an error message, and the logger redacts them (`*.password` in log.ts). */
 export interface DatabaseConfig extends DatabaseLogin {
-  /** `verify-full`: TLS, certificate and host name checked; `off`: plain TCP (default only for loopback and sockets). */
-  ssl: 'verify-full' | 'off';
-  /** PEM bundle verify-full trusts (`SESHATLAS_DATABASE_CA_FILE`); null = the system's roots. */
+  /**
+   * `verify-full`: TLS, certificate chain and host name checked (the default for any host that is not this machine);
+   * `require`: TLS, but the server is not authenticated (protects against eavesdropping, not against an impersonator);
+   * `off`: plain TCP (the default only for loopback and unix sockets). A TLS mode never falls back to plain: a server that
+   * offers no TLS is refused.
+   */
+  ssl: 'off' | 'require' | 'verify-full';
+  /** PEM bundle verify-full trusts (`SESHATLAS_DATABASE_CA_FILE`); null = the system's roots. Never with `require` or `off`. */
   caFile: string | null;
   poolMax: number;
   /** A separate migration role (`SESHATLAS_DATABASE_MIGRATE_URL`) on the same host, port and database; null = the login above migrates. */
@@ -355,14 +360,17 @@ export function loadConfig(env: Source = process.env): Config {
         'SESHATLAS_DATABASE_MIGRATE_URL: must name the same host, port and database as SESHATLAS_DATABASE_URL',
       );
     const local = main !== undefined && (main.host.startsWith('/') || isLoopback(main.host));
+    // A server that is not this machine is verified unless the operator says otherwise (plan 6.2): leaving the setting out
+    // can never mean "unencrypted". A host that offers no TLS, or a certificate that does not verify, stops the boot.
     const ssl = check(
       'SESHATLAS_DATABASE_SSL',
-      z.enum(['verify-full', 'off'], { error: 'must be verify-full or off' }),
+      z.enum(['off', 'require', 'verify-full'], { error: 'must be off, require or verify-full' }),
       env.SESHATLAS_DATABASE_SSL?.trim(),
       local ? 'off' : 'verify-full',
     );
     const caFile = env.SESHATLAS_DATABASE_CA_FILE?.trim() || null;
-    if (caFile !== null && ssl === 'off')
+    // `require` does not look at the certificate, so a CA file beside it would be ignored: say so instead (libpq reads it as verify-ca)
+    if (caFile !== null && ssl !== 'verify-full')
       problems.push(
         'SESHATLAS_DATABASE_CA_FILE: is used only with SESHATLAS_DATABASE_SSL=verify-full',
       );
