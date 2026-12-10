@@ -3,7 +3,7 @@
 // (neither backend ties a search row to its reading), read back through `ftsRowids` as the callers use it. The rows hold
 // no user id: one account's rows are reached only through the callers' join on readings or entities with their user
 // filter (P7 is the callers' job, proven by search/mu6-fts-scope.test.ts and the cross-user matrix), so nothing here filters.
-import type { ReadingDetail } from '@seshatlas/core';
+import { type EntityView, type ReadingDetail, shortId } from '@seshatlas/core';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { backend } from '../db/backend.js';
@@ -238,5 +238,71 @@ describe('rebuildSearch', () => {
     expect(await rebuildSearch(t.ctx)).toEqual(counts); // again: the same rows, once each
     expect(await look('readings_fts', 'beacon')).toEqual(seqA);
     expect(await look('entities_fts', 'rebuild person')).toHaveLength(1);
+  });
+});
+
+describe('the write paths keep the index in step', () => {
+  let t: TestServer;
+  beforeAll(async () => {
+    t = await testServer();
+    await t.client.setup();
+  }, 60_000);
+  afterAll(() => t.close());
+
+  it('holds live interpretation text only (P10), and nothing of a purged reading or person', async () => {
+    const c = t.client;
+    const tdb = t.ctx.db;
+    const look = async (table: 'readings_fts' | 'entities_fts', q: string) => {
+      const f = ftsRowids(table, q);
+      if (!f) throw new Error('no token');
+      return (await tdb.rawRows(sql`SELECT f.rowid FROM (${f.sql}) f`)).length;
+    };
+    const rows = async () =>
+      (
+        await tdb.rawRows<{ n: number | string }>(
+          pgOnly
+            ? sql`SELECT (SELECT count(*) FROM readings_search) + (SELECT count(*) FROM entities_search) AS n`
+            : sql`SELECT (SELECT count(*) FROM readings_fts) + (SELECT count(*) FROM entities_fts) AS n`,
+        )
+      ).map((r) => Number(r.n))[0];
+    const r = (
+      await c.ok<ReadingDetail>(
+        c.post('/api/readings', threeCard({ question: 'Ask the tide' })),
+        201,
+      )
+    ).reading.id;
+    const i = await c.ok<{ interpretation: { id: string } }>(
+      c.post(`/api/readings/${r}/interpretations`, {
+        channel: 'manual',
+        body_markdown: 'The quokkamark sign',
+      }),
+      201,
+    );
+    expect(await look('readings_fts', 'quokkamark')).toBe(1);
+    await c.ok(c.delete(`/api/interpretations/${i.interpretation.id}`));
+    expect(await look('readings_fts', 'quokkamark')).toBe(0); // a trashed interpretation leaves the index
+    expect(await look('readings_fts', 'tide')).toBe(1);
+    await c.ok(c.post(`/api/interpretations/${i.interpretation.id}/restore`));
+    expect(await look('readings_fts', 'quokkamark')).toBe(1);
+
+    const e = await c.ok<EntityView>(
+      c.post('/api/entities', { type: 'person', name: 'Purgeable Zed' }),
+      201,
+    );
+    expect(await look('entities_fts', 'purgeable')).toBe(1);
+    expect(await rows()).toBe(2);
+    await c.ok(c.delete(`/api/readings/${r}`));
+    await c.ok(c.post(`/api/readings/${r}/purge`, { confirm: shortId(r) }));
+    await c.ok(c.delete(`/api/entities/${e.id}`));
+    await c.ok(
+      c.post(`/api/entities/${e.id}/purge`, {
+        confirm: shortId(e.id),
+        replace_with: 'anonymous',
+        scrub: { mentions: true, plain_names: true },
+      }),
+    );
+    expect(await look('readings_fts', 'quokkamark')).toBe(0);
+    expect(await look('entities_fts', 'purgeable')).toBe(0);
+    expect(await rows()).toBe(0);
   });
 });
