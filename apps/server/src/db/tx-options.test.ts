@@ -140,12 +140,14 @@ describe('the lock keys', () => {
     expect(TX_LOCK_KEYS).toEqual({
       setup: Buffer.from('SeshSetp', 'latin1').readBigInt64BE(0),
       admins: Buffer.from('SeshAdmn', 'latin1').readBigInt64BE(0),
+      room: Buffer.from('SeshRoom', 'latin1').readBigInt64BE(0),
     });
   });
 
   it('are documented with their decimal values and halves (what pg_locks shows)', () => {
     expect(TX_LOCK_KEYS.setup).toBe(6009336169708745840n); // classid 1399157608, objid 1399157872
     expect(TX_LOCK_KEYS.admins).toBe(6009336169406688622n); // classid 1399157608, objid 1097100654
+    expect(TX_LOCK_KEYS.room).toBe(6009336169692622701n); // classid 1399157608, objid 1383034733
   });
 });
 

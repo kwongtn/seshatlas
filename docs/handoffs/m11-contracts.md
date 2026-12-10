@@ -188,7 +188,7 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
 
 ### 4.5 The options of `tx` (ADR-0149)
 
-`TxOptions = { readOnly?: boolean; lock?: TxLock | readonly TxLock[] }`, `TxLock = 'setup' | 'admins'` (the closed list `TX_LOCKS`,
+`TxOptions = { readOnly?: boolean; lock?: TxLock | readonly TxLock[] }`, `TxLock = 'setup' | 'admins' | 'room'` (the closed list `TX_LOCKS`,
 `db/exec.ts`; its order is the one order in which names are taken).
 
 - **`readOnly: true`**: one snapshot that takes no write lock. SQLite: `query_only` plus a deferred `BEGIN` (another process can write
@@ -200,7 +200,7 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   released by the end of the transaction. Only the outermost transaction takes them: a nested `tx` with `lock` is `misuse` `IN_TX`. PostgreSQL: `pg_advisory_xact_lock`; write transactions are `READ COMMITTED` explicitly, so
   the check that is the first statement after the lock sees every commit before the grant. SQLite: nothing (`BEGIN IMMEDIATE` is the
   file's lock). Use it on the outermost transaction of a flow whose check and write must not interleave with another PROCESS
-  (`SETUP_LOCKED`, `ADMINS_LOCKED` in `auth/accounts.ts`); a flow that does not take it has no guarantee across processes. A lock on a
+  (`SETUP_LOCKED`, `ADMINS_LOCKED` in `auth/accounts.ts`, `ROOM_LOCKED` in `auth/invites.ts`, ADR-0155); a flow that does not take it has no guarantee across processes. A lock on a
   read-only transaction is `misuse` `TX_LOCK_READONLY`.
 - **`checkpoint()` answers a boolean** (a consequence of `readOnly` on SQLite): a read-only transaction takes no write lock, so a purge in
   another process can commit while one reads, and then its `wal_checkpoint(TRUNCATE)` cannot empty the log (`busy = 1`, no exception) and

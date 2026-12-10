@@ -39,7 +39,7 @@ export interface Changes {
  * `db/pg-locks.ts`. The ORDER of this list is the one global order in which a transaction takes several of them (so two
  * processes that take two names can never deadlock); append, never reorder.
  */
-export const TX_LOCKS = ['setup', 'admins'] as const;
+export const TX_LOCKS = ['setup', 'admins', 'room'] as const;
 export type TxLock = (typeof TX_LOCKS)[number];
 
 /** The options of `tx` (ADR-0149). A savepoint (`tx` inside a transaction) takes them as described on each field. */

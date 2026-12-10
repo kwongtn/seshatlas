@@ -1,6 +1,7 @@
 # ADR-0149: Transaction options: `readOnly` and the named locks `setup` and `admins`
 
-Status: accepted, 2026-12-10 (M11 Tier 3, agent T3-F). Builds on [ADR-0138](0138-db-facade.md) (the `Db` facade), [ADR-0143](0143-pg-migration-runner.md)
+Status: accepted, 2026-12-10 (M11 Tier 3, agent T3-F); amended the same day by [ADR-0155](0155-facade-items-after-tier-3.md)
+(M11.4): a third name, `room`, for the `SESHATLAS_MAX_USERS` cap. Builds on [ADR-0138](0138-db-facade.md) (the `Db` facade), [ADR-0143](0143-pg-migration-runner.md)
 (the advisory-lock keys), [ADR-0147](0147-claims-after-async-conversion.md) (claims) and [ADR-0148](0148-boot-and-storage-guards.md) (the
 one-server lock). Contract: [m11-contracts.md](../handoffs/m11-contracts.md) sections 2, 4.5 and 5.
 
@@ -15,7 +16,7 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   while a server runs and not by a unique "claimed" row per flow.
 
 ## Decisions
-1. **`tx(fn, opts?: TxOptions)`**, `TxOptions = { readOnly?: boolean; lock?: TxLock | readonly TxLock[] }`, `TxLock = 'setup' | 'admins'`
+1. **`tx(fn, opts?: TxOptions)`**, `TxOptions = { readOnly?: boolean; lock?: TxLock | readonly TxLock[] }`, `TxLock = 'setup' | 'admins' | 'room'`
    (the closed list `TX_LOCKS` in `db/exec.ts`; an unknown name is a plain `Error` before any SQL). Everything else about `tx` is
    unchanged: the gate, the watchdog (`TX_HELD_TOO_LONG`, strict `TX_YIELDED`), the doom rule, `DbError` (no query, no parameters).
 2. **`readOnly`: one snapshot that takes no write lock.**
@@ -87,7 +88,9 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
    | `setup` | `SeshSetp` | 6009336169708745840 | 1399157608 / 1399157872 | `createUser` (`POST /api/setup`): `SETUP_LOCKED`; `mirror/import.ts` `writeRows` when there is no `--as` | `hasPassphrase` (setup), `assertEmpty` (import) |
    | `admins` | `SeshAdmn` | 6009336169406688622 | 1399157608 / 1097100654 | `PATCH /api/people/:id`, `disableAccount` (CLI), `purgeAccount` (so also `deleteAccount`, `DELETE /api/me`, `DELETE /api/people/:id`): `ADMINS_LOCKED` | `assertStillAdmin`, `assertNotLastAdmin` |
 
-   The constants `SETUP_LOCKED` and `ADMINS_LOCKED` are in `auth/accounts.ts` beside the checks they belong to. Adding a name needs a row
+   | `room` | `SeshRoom` | 6009336169692622701 | 1399157608 / 1383034733 | `acceptInvite`, `POST /api/people/invites`, `PATCH /api/people/:id` with `status: 'active'` (with `admins`), `enableAccount` (CLI), `mirror/import.ts` `writeRows` with `--as`: `ROOM_LOCKED` (ADR-0155) | `assertRoom` |
+
+   The constants `SETUP_LOCKED` and `ADMINS_LOCKED` are in `auth/accounts.ts` beside the checks they belong to, `ROOM_LOCKED` in `auth/invites.ts` beside `assertRoom`. Adding a name needs a row
    here, a key in `pg-locks.ts`, and its place at the end of `TX_LOCKS`.
 5. **The read-only sites**: `renderMirror` (so also `exportMirror`: the route, `seshatctl` and the scheduled export; and `accountFiles`, the account export),
    `subjectExport` (its database half), `previewPurge` of entities (which ran as separate statements; it is now one transaction).
@@ -115,8 +118,8 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
 ## Not done, and what a reader must not assume
 - **A lock that is not taken is not a guarantee.** The list above is the list of flows that apply the rule today. A new flow that applies
   `assertNotLastAdmin` or claims the first account must open its transaction with the constant; nothing enforces it.
-- **The `SESHATLAS_MAX_USERS` cap** (`assertRoom`: accepting an invitation, enabling an account, `import --as`) is a count of the same
-  shape. Across two processes it can be exceeded by one. It needs a third name (`room`), which this ADR does not add.
+- **The `SESHATLAS_MAX_USERS` cap** (`assertRoom`) was a count of the same shape that this ADR left open; ADR-0155 adds the third name
+  `room` and the flows that take it.
 - **The wait is bounded, not short.** For up to 5 s per lock name the whole process of the waiter is stuck behind it (one gate): a long
   `seshatctl users delete` makes a server `PATCH /api/people/:id` answer 503 after 5 s. `admins` is also wider than its rule:
   `purgeAccount` takes it for every account purge (a member's, an already disabled one's) and every PATCH takes it, quota-only ones

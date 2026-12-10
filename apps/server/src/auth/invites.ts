@@ -130,8 +130,18 @@ export const openInvites = async (db: Exec, nowMs: number): Promise<LinkRow[]> =
   ).filter((r) => kindOf(r.id) === 'invite');
 
 /**
+ * The options of every transaction that checks the room (`assertRoom`) and then adds an active account or an open invitation.
+ * On PostgreSQL the gate of one process does not order two processes (the server and `seshatctl`): both could count one place
+ * left and both take it. The lock `room` makes the second wait for the first one's commit and count again (ADR-0149). An
+ * accepted invitation adds nothing to the count, but `assertRoom` is two statements: a commit between them would make the
+ * other process count one too few, so it holds the lock as well.
+ */
+export const ROOM_LOCKED = { lock: 'room' } as const;
+
+/**
  * One more account would fit: active accounts plus open invitations plus the new one stay within `SESHATLAS_MAX_USERS`.
  * `except` is the invitation being accepted, which is already counted as that account. With the default of 1 nothing fits.
+ * Call it inside a transaction opened with `ROOM_LOCKED` (a check before it, outside, only refuses early).
  */
 export async function assertRoom(app: AppContext, db: Exec, except?: string): Promise<void> {
   const active =
@@ -215,7 +225,7 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
     // In the transaction: a disable that lands after it also ends this session.
     await endSession(req, tx); // rotate: whatever cookie the browser held dies
     await startSession(req, id, tx);
-  });
+  }, ROOM_LOCKED);
   app.throttle.succeed(keys, false);
   app.log.info({ user: id }, 'invitation accepted');
   return id;

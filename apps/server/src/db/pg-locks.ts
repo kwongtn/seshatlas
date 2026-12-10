@@ -30,8 +30,11 @@ export const SERVER_LOCK_KEY = key('SeshServ');
  *   import into an empty instance.
  * - `admins` = `SeshAdmn` = 6009336169406688622 (classid 1399157608, objid 1097100654): every change that can take the
  *   last active administrator away.
+ * - `room` = `SeshRoom` = 6009336169692622701 (classid 1399157608, objid 1383034733): every flow that checks
+ *   `SESHATLAS_MAX_USERS` and adds an active account or an open invitation (`ROOM_LOCKED`, `auth/invites.ts`).
  */
 export const TX_LOCK_KEYS: Record<TxLock, bigint> = {
   setup: key('SeshSetp'),
   admins: key('SeshAdmn'),
+  room: key('SeshRoom'),
 };

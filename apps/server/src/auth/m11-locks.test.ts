@@ -1,0 +1,86 @@
+// M11.4 (ADR-0155): the account flows that must not interleave with another PROCESS on PostgreSQL. In one process the gate
+// orders them; across two (the server and `seshatctl`, both without a lock of their own) only a named transaction lock does
+// (ADR-0149). Two contexts on one database stand for the two processes; `bothChecked` holds each flow before its first write
+// until the window is proved open, and every test asserts that it was (`raced()`).
+import { eq } from 'drizzle-orm';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { AppContext } from '../context.js';
+import { backend } from '../db/backend.js';
+import type { Exec } from '../db/exec.js';
+import { bothChecked, otherProcess } from '../db/fixtures-tx.js';
+import { invites, users } from '../db/schema.js';
+import { enableAccount } from '../people/cli.js';
+import { type TestServer, testServer } from '../test/harness.js';
+
+let s: TestServer | undefined;
+let other: AppContext | undefined;
+afterEach(async () => {
+  await other?.db.close();
+  other = undefined;
+  await s?.close();
+  s = undefined;
+});
+
+const activeCount = async (db: Exec) =>
+  (await db.rows(db.select({ id: users.id }).from(users).where(eq(users.status, 'active')))).length;
+const openInvites = async (db: Exec) =>
+  (await db.rows(db.select({ id: invites.id }).from(invites))).length;
+
+/** A rejected flow's code: an AppError thrown by a function, or the problem of a route. */
+async function refusal(r: PromiseSettledResult<unknown>): Promise<string | undefined> {
+  if (r.status === 'rejected') return (r.reason as { code?: string }).code;
+  const res = r.value;
+  if (res instanceof Response && res.status !== 200 && res.status !== 201)
+    return ((await res.json()) as { code: string }).code;
+  return undefined;
+}
+
+describe.skipIf(backend !== 'pg')('SESHATLAS_MAX_USERS across two processes (lock room)', () => {
+  /** Ada (set up, admin), the disabled accounts named, a cap of 2, and the second process. */
+  async function boot(disabled: string[]) {
+    s = await testServer({ SESHATLAS_MAX_USERS: '2' });
+    await s.client.setup('Ada');
+    const ids: Record<string, string> = {};
+    for (const name of disabled) ids[name] = (await s.addUser({ name, status: 'disabled' })).userId;
+    other = await otherProcess(s.ctx);
+    other.clock = s.ctx.clock; // the same instant in both processes, so an open invitation is open to both
+    return { server: s, second: other, ids };
+  }
+
+  /** Runs the two flows under the hold; exactly one may take the last place. */
+  async function oneTakesTheRoom(
+    server: TestServer,
+    second: AppContext,
+    flows: () => Promise<unknown>[],
+  ) {
+    const hook = bothChecked([server.ctx.db, second.db], 'room');
+    let settled: PromiseSettledResult<unknown>[];
+    try {
+      settled = await Promise.allSettled(flows());
+    } finally {
+      hook.release();
+    }
+    expect(hook.raced(), `the race was never set up: the hold ended by ${hook.heldUntil()}`).toBe(
+      true,
+    );
+    const codes = await Promise.all(settled.map(refusal));
+    expect(codes.filter((c) => c !== undefined)).toEqual(['MAX_USERS_REACHED']);
+    expect((await activeCount(server.ctx.db)) + (await openInvites(server.ctx.db))).toBe(2);
+  }
+
+  it('the people route enables one account while the operator enables another: one is refused', async () => {
+    const { server, second, ids } = await boot(['Bea', 'Cid']);
+    await oneTakesTheRoom(server, second, () => [
+      server.client.patch(`/api/people/${ids.Bea}`, { status: 'active' }),
+      enableAccount(second, 'cid'),
+    ]);
+  });
+
+  it('an administrator invites while the operator enables an account: one is refused', async () => {
+    const { server, second } = await boot(['Bea']);
+    await oneTakesTheRoom(server, second, () => [
+      server.client.post('/api/people/invites', { role: 'member' }),
+      enableAccount(second, 'bea'),
+    ]);
+  });
+});
