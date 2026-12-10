@@ -4,6 +4,7 @@ import {
   type CardPage,
   type DeckCard,
   epochMs,
+  foldForSearch,
   type LoadedDeck,
   orientationKeys,
   orientationModelFor,
@@ -11,11 +12,10 @@ import {
   parseCardRef,
   type ReadingListQuery,
 } from '@seshatlas/core';
-import { and, count, eq, isNull, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { personalNames } from '../annotations/names.js';
 import type { AppContext } from '../context.js';
-import { textContains } from '../db/fragments.js';
 import { readings, readingTags, tags } from '../db/schema.js';
 import type { Handlers } from '../http/handlers.js';
 import type { Req } from '../http/request.js';
@@ -30,8 +30,9 @@ import { localeChain, settingsDoc } from '../settings/store.js';
 type ListQuery = z.output<typeof ReadingListQuery>;
 type CardHitView = z.infer<typeof CardHit>;
 
-// U+0000 goes: PostgreSQL text cannot hold one (22021 on the bound needle), and no tag or card name holds one to be found
-const fold = (s: string) => s.normalize('NFKC').toLocaleLowerCase().replaceAll('\u0000', '');
+// The fold of full-text search (ADR-0140), for the text typed and the names it is compared with: case, accents and width do not
+// matter, no server locale enters (`toLocaleLowerCase` did), and U+0000 goes (PostgreSQL text cannot hold one, 22021 on a bound needle).
+const fold = foldForSearch;
 
 function listQuery(q: Partial<ListQuery>): ListQuery {
   return { sort: 'occurred_desc', deleted: 'exclude', limit: 30, ...q };
@@ -39,6 +40,22 @@ function listQuery(q: Partial<ListQuery>): ListQuery {
 
 export async function tagCounts(app: AppContext, userId: string, contains?: string) {
   const live = and(eq(readings.user_id, userId), isNull(readings.deleted_at));
+  // The names are compared folded on both sides (café is found by cafe), which SQL cannot do on either backend: the account's
+  // tag names are matched here and the count runs for those names only.
+  // shortcut: the matching names are bound as a list, so one account with tens of thousands of matching tags would meet the
+  // driver's parameter limit; upgrade by counting every tag and filtering the rows here.
+  let names: string[] | undefined;
+  if (contains) {
+    const needle = fold(contains);
+    names = (
+      await app.db.rows(
+        app.db.select({ name: tags.name }).from(tags).where(eq(tags.user_id, userId)),
+      )
+    )
+      .map((t) => t.name)
+      .filter((n) => fold(n).includes(needle));
+    if (!names.length) return [];
+  }
   return await app.db.rows(
     app.db
       .select({
@@ -50,12 +67,7 @@ export async function tagCounts(app: AppContext, userId: string, contains?: stri
       .from(tags)
       .innerJoin(readingTags, eq(readingTags.name, tags.name))
       .innerJoin(readings, and(eq(readings.id, readingTags.reading_id), live))
-      .where(
-        and(
-          eq(tags.user_id, userId),
-          contains ? textContains(tags.name, fold(contains)) : undefined,
-        ),
-      )
+      .where(and(eq(tags.user_id, userId), names ? inArray(tags.name, names) : undefined))
       // (user_id, name) is the key: color and description follow from it, which PostgreSQL asks the GROUP BY to show
       .groupBy(tags.user_id, tags.name)
       .orderBy(sql`count(${readings.id}) DESC`, tags.name),

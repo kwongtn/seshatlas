@@ -1,8 +1,8 @@
 // The tag list and the tag part of global search (search/routes.ts `tagCounts`), on the backend this project runs (SQLite in `server`,
 // PostgreSQL 19 in `server-pg`): tags with the number of live readings that carry them, optionally only those whose name contains a text.
-// Two things differ between the backends and are pinned here: the "contains" test is a literal substring (db/fragments.ts `textContains`,
-// no LIKE wildcards), and PostgreSQL wants the GROUP BY to name the whole key (user_id, name) for the colour and description to follow.
-// `/api/search` also needs full-text search, which PostgreSQL does not have yet, so the function is called directly.
+// Two things are pinned here on both backends: the "contains" test is a literal substring of the folded names (search/routes.ts, never a LIKE
+// pattern: `_` and `%` mean themselves), and PostgreSQL wants the GROUP BY to name the whole key (user_id, name) for the colour and
+// description to follow. The function is called directly; search/tag-fold.test.ts proves the fold through `/api/search`.
 import type { ReadingDetail } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { users } from '../db/schema.js';
