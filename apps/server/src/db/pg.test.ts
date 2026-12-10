@@ -537,7 +537,14 @@ describe('PostgreSQL errors without a server', () => {
       detail: `Key (lower(name))=(${marker}) already exists.`,
     });
     expect(mapPgError(expr)).toMatchObject({ kind: 'unique', columns: undefined });
-    const own = new SyntaxError('Unexpected token in JSON: "connection timeout"');
+    // a JSON parse error quotes the text it choked on: it is not an outage, and it must not carry that text on
+    const corrupt = mapPgError(
+      new SyntaxError(`Unexpected token 'x', "connection timeout ${marker}" is not valid JSON`),
+    );
+    expect(corrupt).toBeInstanceOf(SyntaxError);
+    expect(corrupt).not.toBeInstanceOf(DbError);
+    expect(shown(corrupt)).not.toContain(marker);
+    const own = new TypeError('no driver is involved');
     expect(mapPgError(own)).toBe(own);
   });
 });

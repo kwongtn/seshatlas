@@ -48,7 +48,8 @@ const LOST =
  * A `pg` or Drizzle error becomes a `DbError`. Drizzle's own error carries the statement and its parameters, and
  * PostgreSQL puts values into `detail` and into some messages (`22P02`): none of that is kept. The server's message
  * survives only where it names identifiers and nothing else, class 23 (constraints) and class 42 (the statement does
- * not fit the schema). Anything that is not a driver error comes back unchanged.
+ * not fit the schema). Anything that is not a driver error comes back unchanged, but for a SyntaxError (a stored JSON text
+ * that will not parse), which comes back with a message of our own: V8's quotes the text.
  */
 export function mapPgError(thrown: unknown): unknown {
   const wrapped = thrown instanceof DrizzleQueryError;
@@ -79,6 +80,8 @@ export function mapPgError(thrown: unknown): unknown {
       backend: 'pg',
       message: 'The PostgreSQL server cannot be reached.',
     });
+  // A stored JSON text that will not parse (the codec of pg-codecs.ts): V8's message quotes a piece of it, and a person wrote it
+  if (e instanceof SyntaxError) return new SyntaxError('A stored JSON text could not be read.');
   if (!wrapped) return thrown;
   return new DbError({
     kind: 'other',
