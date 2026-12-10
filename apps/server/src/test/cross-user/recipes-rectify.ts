@@ -81,7 +81,8 @@ export const area: Area = {
       expect: 'same-404-as-unknown',
       attack: (c) => ({ params: { id: c.f.case_trashed } }),
     },
-    // The purge ends with wal_checkpoint(TRUNCATE), which cannot run inside the engine's SAVEPOINT (500), so a wrong confirmation is
+    // The purge ends with `checkpointWal` (SQLite: wal_checkpoint(TRUNCATE); PostgreSQL: a rewrite of the touched tables, ADR-0157),
+    // which cannot run inside the engine's transaction (`IN_TX`, 500), so a wrong confirmation is
     // sent: the owner gets PURGE_CONFIRMATION_MISMATCH (422) after the ownership check, a foreign account must get the unknown
     // id's 404, and nothing is ever deleted.
     'POST /api/rectify/cases/:id/purge': {

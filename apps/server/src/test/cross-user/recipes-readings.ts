@@ -96,8 +96,9 @@ export const area: Area = {
     },
     'POST /api/readings/:id/purge': {
       expect: 'same-404-as-unknown',
-      // The purge ends in `wal_checkpoint(TRUNCATE)`, which cannot run inside the matrix's savepoint (the owner control would
-      // get a 500), so the target is attacked with a body that stops short of the purge itself: a wrong confirmation for the
+      // The purge ends in `checkpointWal` (SQLite: `wal_checkpoint(TRUNCATE)`; PostgreSQL: a rewrite of the touched tables, ADR-0157),
+      // and neither can run inside the matrix's transaction (`IN_TX`: the owner control would get a 500), so the target is attacked
+      // with a body that stops short of the purge itself: a wrong confirmation for the
       // trashed reading, and the right one for a LIVE reading (READING_NOT_DELETED). Without the ownership check the foreign
       // account would see 422 where an unknown id gets 404.
       attack: (c): Attack[] => [

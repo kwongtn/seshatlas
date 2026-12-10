@@ -4,6 +4,7 @@ import { newId } from '@seshatlas/core';
 import { bootAccounts } from './auth/accounts.js';
 import { loadConfig } from './config.js';
 import { type AppContext, createContext } from './context.js';
+import { rewriteSettled } from './db/purge-rewrite.js';
 import { createLogger } from './log.js';
 import { installBuiltins } from './packs/builtin.js';
 
@@ -77,5 +78,6 @@ export async function openDataDir(dataDir: string, env: Env = process.env): Prom
 }
 
 export async function closeDataDir(app: AppContext): Promise<void> {
+  await rewriteSettled(app.db); // PostgreSQL: a purge held back by an older session is tried again before the process ends (ADR-0157); SQLite: nothing
   await app.db.close();
 }

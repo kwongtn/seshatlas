@@ -6,6 +6,8 @@ import { removeUnreferencedFiles } from '../attachments/files.js';
 import { deleteSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/exec.js';
+import { REWRITE_HELD, rewriteAfterPurge } from '../db/purge-rewrite.js';
+import { PURGE_TABLES, type PurgeKind } from '../db/purge-tables.js';
 import {
   attachments,
   auditEvents,
@@ -107,13 +109,23 @@ export async function deleteReadingRows(
 }
 
 /**
- * The WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. A reader in another process that began before the
- * purge (an export, `seshatctl`) can hold it back: the purge has committed, so that is not an error (a retry would find nothing to
- * purge), but the purged text is still readable in the -wal file until a later checkpoint empties it (the database asks for one by
- * itself: three retries here, and one when a read-only transaction ends, in whichever process), so say so. The line carries
- * nothing of the purged rows.
+ * What a purge does once its delete has committed, so that the purged text does not stay in the storage. `kind` names the tables it touched
+ * (`PURGE_TABLES`, db/purge-tables.ts). The purge has committed, so none of this is an error of it: a rewrite that is held back or fails is a
+ * warning, and the line carries nothing of the purged rows (no table, no value).
+ *  - SQLite: the WAL still holds the pre-purge pages; fold the zeroed ones in and empty it. A reader in another process that began before the
+ *    purge (an export, `seshatctl`) can hold it back: the purged text is still readable in the -wal file until a later checkpoint empties it (the
+ *    database asks for one by itself: three retries here, and one when a read-only transaction ends, in whichever process), so say so.
+ *  - PostgreSQL: the delete left the old row versions in the files of the tables it touched. Those tables are rewritten, one at a time, into new
+ *    files (db/purge-rewrite.ts, ADR-0157). An older snapshot of another session defeats that, so then nothing is rewritten, the warning says
+ *    so, and the rewrite is tried again after 1 s, 3 s and 10 s (and by the next purge).
  */
-export async function checkpointWal(app: AppContext): Promise<void> {
+export async function checkpointWal(app: AppContext, kind: PurgeKind): Promise<void> {
+  if (app.db.kind === 'pg') {
+    const rewritten = await rewriteAfterPurge(app.db, PURGE_TABLES[kind], { log: app.log });
+    if (!rewritten.done)
+      app.log.warn(rewritten.code ? { code: rewritten.code } : {}, REWRITE_HELD[rewritten.reason]);
+    return;
+  }
   if (!(await app.db.checkpoint()))
     app.log.warn(
       'the write-ahead log still holds purged text: a reader in another process holds it back; the first checkpoint after that read ends empties it',
@@ -161,6 +173,6 @@ export async function purgeReading(
     return { purged, files };
   });
   await removeUnreferencedFiles(app, files);
-  await checkpointWal(app);
+  await checkpointWal(app, 'reading');
   return { id: row.id, purged };
 }

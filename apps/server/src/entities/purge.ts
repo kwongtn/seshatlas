@@ -690,7 +690,7 @@ export async function purgeEntity(
     return { row, p, files };
   });
   await removeUnreferencedFiles(app, files);
-  await checkpointWal(app); // the WAL still holds the pre-purge pages: empty it (and warn when a reader holds it back)
+  await checkpointWal(app, 'entity'); // the purged text is still in the storage (SQLite's WAL, PostgreSQL's table files): empty or rewrite it (and warn when a reader holds it back)
   return {
     id: row.id,
     replaced_with: p.replacement,

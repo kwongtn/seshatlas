@@ -174,7 +174,7 @@ export async function purgeAccount(
   // After any export already writing this folder (it swaps its finished tree in last): else the person's journal would come back.
   await inQueue(() => removeMirrorOf(app, account.id, folder));
   clearChartCache(); // computed charts kept in memory hold birth data (ADR-0047)
-  await checkpointWal(app);
+  await checkpointWal(app, 'person');
   app.log.info({ user: userId, ...purged }, 'account purged');
   return purged;
 }

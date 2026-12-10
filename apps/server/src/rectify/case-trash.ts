@@ -124,7 +124,7 @@ export const caseTrashHandlers = {
       );
       return counts;
     });
-    await checkpointWal(app); // the WAL still holds the pre-purge pages: empty it, as the reading purge does
+    await checkpointWal(app, 'case'); // the purged text is still in the storage: empty or rewrite it, as the reading purge does
     return { id: params.id, purged };
   },
 } satisfies Partial<Handlers>;
