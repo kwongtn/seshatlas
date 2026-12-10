@@ -103,6 +103,7 @@ const EXPECTED = [
   'own    GET /api/sessions',
   'own    GET /api/settings',
   'own    GET /api/settings/charts',
+  'admin  GET /api/settings/storage',
   'own    GET /api/spreads',
   'own    GET /api/spreads/:ref',
   'own    GET /api/stats',

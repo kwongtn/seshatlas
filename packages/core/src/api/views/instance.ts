@@ -34,3 +34,33 @@ export const InstanceSettingsInput = z.strictObject({
   mcp_available: InstanceSettings.shape.mcp_available.optional(),
 });
 export type InstanceSettingsInput = z.input<typeof InstanceSettingsInput>;
+
+/**
+ * `GET /api/settings/storage` (M11.4): where the diary lives, for an administrator. Never a user, a password, a connection
+ * string or a path: a PostgreSQL host, port and database name are the most it names (`storageSummary` in the server's config).
+ */
+export const StorageInfo = z.discriminatedUnion('backend', [
+  z.object({
+    backend: z.literal('sqlite'),
+    /** The size of the database file in bytes; null when it cannot be read. */
+    file_bytes: z.int().min(0).nullable(),
+  }),
+  z.object({
+    backend: z.literal('postgres'),
+    host: z.string(),
+    port: z.int().min(0).max(65_535),
+    database: z.string(),
+    /** `SESHATLAS_DATABASE_SSL` as configured (`verify-full`, `off`, ...): any string, so a new mode never breaks the answer. */
+    tls: z.string(),
+    pool_max: z.int().min(1),
+    /** The database answered while this request was served. The fields below are null when it did not. */
+    reachable: z.boolean(),
+    /** `19.0`, from `server_version_num`. */
+    server_version: z.string().nullable(),
+    /** How many migrations the database has applied; null when the login may not read the journal. */
+    migrations: z.int().min(0).nullable(),
+    /** Some session holds the one-server lock of this database (ADR-0143); the server holds it from boot, so false means none does. */
+    server_lock_held: z.boolean().nullable(),
+  }),
+]);
+export type StorageInfo = z.infer<typeof StorageInfo>;

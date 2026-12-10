@@ -318,6 +318,7 @@ export const area: Area = {
     'POST /api/backups/run': ADMIN('writing a backup'),
     'POST /api/mirror/export': ADMIN('the plain-file mirror writer'),
     'GET /api/instance-settings': ADMIN('the instance settings'),
+    'GET /api/settings/storage': ADMIN('the storage block'),
     'PUT /api/instance-settings': {
       ...ADMIN('changing the instance settings'),
       attack: () => ({ json: { backup_keep: 3 } }),

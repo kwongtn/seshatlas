@@ -51,6 +51,8 @@ export const SessionInfo = z.discriminatedUnion('state', [
     permission_request_count: z.int().min(0).optional(),
     /** An administrator reset this passphrase with a link and the person has not dismissed the notice yet (MU.2). */
     reset_notice: z.object({ at: z.string() }).optional(),
+    /** Where the diary is stored (M11). Only the engine, never a host or a login. Absent on an older server: the dialogs then take SQLite. */
+    storage: z.enum(['sqlite', 'postgres']).optional(),
   }),
 ]);
 export type SessionInfo = z.infer<typeof SessionInfo>;

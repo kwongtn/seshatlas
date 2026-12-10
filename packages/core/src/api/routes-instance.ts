@@ -1,6 +1,6 @@
 // Instance routes (MU.1, docs/handoffs/mu-contracts.md section 4, ADR-0116). Spread into `routes` (routes.ts). Admin only:
 // the dispatcher answers 403 ADMIN_ONLY to every other role, before the handler runs.
-import { InstanceSettings, InstanceSettingsInput } from './views/instance.js';
+import { InstanceSettings, InstanceSettingsInput, StorageInfo } from './views/instance.js';
 
 export const instanceRoutes = {
   'GET /api/instance-settings': {
@@ -19,6 +19,15 @@ export const instanceRoutes = {
     access: 'admin',
     body: InstanceSettingsInput,
     response: InstanceSettings,
+    errors: ['ADMIN_ONLY'],
+  },
+  'GET /api/settings/storage': {
+    summary:
+      'Where the diary is stored (M11): the database engine and, on PostgreSQL, its host, TLS mode, version, migrations and one-server lock. Never a user, a password or a path.',
+    auth: 'session',
+    csrf: false,
+    access: 'admin',
+    response: StorageInfo,
     errors: ['ADMIN_ONLY'],
   },
 } as const;

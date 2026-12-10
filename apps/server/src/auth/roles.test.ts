@@ -23,6 +23,7 @@ it('the admin routes are the ones the instance owns', () => {
     'GET /api/instance-settings',
     'GET /api/people',
     'GET /api/people/invites',
+    'GET /api/settings/storage',
     'PATCH /api/people/:id',
     'POST /api/backups/run',
     'POST /api/chart-diagrams/validate',

@@ -62,6 +62,8 @@ export async function sessionInfo(req: Req): Promise<SessionInfo> {
     pending_count: await pendingCount(app, req.session.userId),
     permission_request_count: await permissionRequestCount(app, req.session.userId),
     ...(reset ? { reset_notice: reset } : {}),
+    // where the diary lives: the purge dialogs say what a delete leaves behind on PostgreSQL (M11.5)
+    storage: app.db.kind === 'pg' ? 'postgres' : 'sqlite',
   };
 }
 

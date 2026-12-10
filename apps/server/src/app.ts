@@ -43,6 +43,7 @@ import { rectifyHandlers } from './rectify/routes.js';
 import { searchHandlers } from './search/routes.js';
 import { instanceHandlers } from './settings/instance-routes.js';
 import { settingsHandlers } from './settings/routes.js';
+import { storageHandlers } from './settings/storage.js';
 import { statsHandlers } from './stats/routes.js';
 
 export const handlers: Handlers = {
@@ -78,6 +79,7 @@ export const handlers: Handlers = {
   ...reportHandlers,
   ...lifecycleHandlers,
   ...instanceHandlers,
+  ...storageHandlers,
   ...peopleHandlers,
   ...accountHandlers,
 };
