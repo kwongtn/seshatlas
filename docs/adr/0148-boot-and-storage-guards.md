@@ -47,7 +47,9 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
       could not: `CREATE SCHEMA IF NOT EXISTS` needs CREATE on the database even when the schema is there (42501).
    7. The runtime login reads one table (`SELECT 1 FROM users LIMIT 0`) before the pool opens. A role that was never granted the tables
       the migration role made would otherwise start and answer 500 to everything; it is refused with exit 78, the code 42501 and the
-      grants to give.
+      grants to give. (Amended by [ADR-0154](0154-pg-leaks-and-boot-checks.md), 2026-12-11: the sweep covers every table of the schema,
+      SELECT, INSERT, UPDATE and DELETE, and the refusal names the tables; the read of `users` stays behind it. The start also refuses a
+      database that is not UTF8 or not in byte order, and `waitForPg` waits on a COMMIT whose reply was lost.)
    8. `openPgDb`; then, for the server only, the marker; then `db.close()` is wrapped to release the lock after the pool. A marker
       that cannot be written (EACCES, ENOSPC) ends the start with a message that names the data folder, after the pool is closed.
    SQLite checks the marker first (guard b: no URL but `<data>/.storage-backend` says `postgres`: exit 78, "this folder was last
