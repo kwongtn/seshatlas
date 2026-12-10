@@ -316,7 +316,7 @@ import type { TransferImportOptions, TransferImportReport } from '@seshatlas/cor
 import { is, Table } from 'drizzle-orm';
 import * as schema from '../../db/schema.js';
 import type { TestClient, TestServer } from '../../test/harness.js';
-import { rowsOf } from '../../test/raw.js';
+import { searchRows, searchTable } from '../../test/search-tables.js';
 
 export function importForm(
   bytes: Uint8Array,
@@ -360,8 +360,8 @@ export async function exportZip(
 }
 
 /**
- * Every row of every table (the sessions of the test client move with every request, so they are left out), and on SQLite
- * both search indexes (PostgreSQL has none until M11.2).
+ * Every row of every table (the sessions of the test client move with every request, so they are left out) and of both
+ * search indexes: the FTS5 tables on SQLite, `entities_search` and `readings_search` on PostgreSQL.
  */
 export async function dump(s: TestServer): Promise<Record<string, unknown[]>> {
   const out: Record<string, unknown[]> = {};
@@ -370,9 +370,8 @@ export async function dump(s: TestServer): Promise<Record<string, unknown[]>> {
       out[name] = (await s.ctx.db.rows(
         s.ctx.db.select().from(t as typeof schema.users),
       )) as unknown[];
-  if (s.ctx.db.kind === 'sqlite')
-    for (const fts of ['entities_fts', 'readings_fts'])
-      out[fts] = await rowsOf(s.ctx.db, `SELECT rowid, * FROM ${fts}`);
+  for (const kind of ['entities', 'readings'] as const)
+    out[searchTable(kind)] = await searchRows(s.ctx.db, kind);
   return out;
 }
 
