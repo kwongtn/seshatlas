@@ -116,13 +116,16 @@ function owedBy(db: Db): Owed {
 /**
  * Sessions, prepared transactions and replication slots that hold the horizon at or before `bound` (an xid): a snapshot older than the
  * purge. `backend_xmin` and `backend_xid` of every session are visible to every role (a session of another role shows nothing else), so
- * no privilege is needed. Another database does not hold this one's rows back (checked); a session without a user name is a background
- * process (the autovacuum workers hold no horizon); a walsender with `hot_standby_feedback` has no database, and does.
+ * no privilege is needed. Another database does not hold this one's rows back (checked); a walsender with `hot_standby_feedback` has no
+ * database, and does. A session is never skipped for its name: a background process has no user name, and an autovacuum worker that is
+ * running an ANALYZE holds a snapshot all that time, so a `REPACK` that starts meanwhile copies the deleted rows into the new file (review
+ * R5, B1, checked). A process with no horizon has no `backend_xmin` and no `backend_xid`, and drops out by itself. The price: a lazy
+ * autovacuum VACUUM (which `REPACK` ignores) is counted too, a `snapshot` that the retries absorb unless it outlasts them (ADR-0157, 5).
  */
 async function holders(db: Db, bound: string): Promise<number> {
   const row = await db.rawRow<{ n: number }>(sql`
     SELECT (SELECT count(*) FROM pg_stat_activity a
-             WHERE a.pid <> pg_backend_pid() AND a.usename IS NOT NULL
+             WHERE a.pid <> pg_backend_pid()
                AND (a.datname = current_database() OR a.datname IS NULL)
                AND (age(a.backend_xmin) > age(${bound}::xid) OR age(a.backend_xid) > age(${bound}::xid)))
          + (SELECT count(*) FROM pg_prepared_xacts p

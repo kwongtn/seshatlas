@@ -65,16 +65,30 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
    the module). Before it rewrites anything the module reads the horizon: `pg_stat_activity.backend_xmin` and `backend_xid` (visible to every role,
    no privilege needed), `pg_prepared_xacts`, `pg_replication_slots.xmin`, each compared with the next transaction id at the moment of the
    call (`pg_snapshot_xmax(pg_current_snapshot())`, read right after the commit). A holder is a session of this database, or one with no
-   database (a standby's walsender with feedback), other than the one asking, that has a login (the background workers have none); a session in
-   another database does not hold these rows back (tested). If there is one, **nothing is rewritten** (that would stop the server for
-   nothing), `done` is false with the reason `snapshot`, and the retries of decision 6 take over. Reliability: every session whose snapshot predates the purge's commit has a horizon below the
-   bound, so none is missed (tested for `REPEATABLE READ`, and for a snapshot of another role: the view needs no privilege). The bound is read
-   at the call, a few milliseconds after the commit, so the check errs on the safe side: a session that took its snapshot between the commit
-   and the call is flagged when another transaction finished in between (tested only for the case where none did, which is not flagged), and
-   the tables are held back until it ends. The check cannot tell what a snapshot reads either, so an export that never touches the purged rows
-   holds the rewrite back too; that is also what `REPACK` does, which copies a deleted row whenever any session's horizon is that old, whatever
-   the session reads. **Not exercised:** a prepared transaction, a replication slot and a standby with feedback (the code reads
-   the same horizon columns; none was run).
+   database (a standby's walsender with feedback), other than the one asking; a session in another database does not hold these rows back
+   (tested). If there is one, **nothing is rewritten** (that would stop the server for nothing), `done` is false with the reason `snapshot`,
+   and the retries of decision 6 take over.
+   - **No session is skipped for its name** (corrected after review R5, B1: the first version skipped the ones with no user name, "the
+     background workers have none", and that is false). An autovacuum worker has no user name and, while it runs an `ANALYZE`, holds a
+     snapshot: with one running, a `REPACK` copied the deleted rows (3 line pointers in the new file, 1 without the worker; the reviewer saw the
+     marker 3 times in the file), and the check said nothing. An unprivileged login sees that worker's `backend_xmin`, with the user name and
+     `backend_type` empty, so the name cannot narrow the check either. A process with no horizon has no `backend_xmin` and no `backend_xid` and
+     drops out by itself.
+   - **The price, accepted:** a lazy autovacuum `VACUUM` (which `REPACK` ignores: measured, 1 line pointer during one) shows a `backend_xmin` too
+     and is counted, so a rewrite that meets one is held back for nothing. The retries (1, 3 and 10 s) absorb a short one; a `VACUUM` of a
+     large table, which can run for minutes under the default cost delay, can outlast the 14 s, and then the rewrite is owed until the next deletion
+     (decision 8) and the log says so (decision 6).
+   - Tested (`purge-rewrite.test.ts`): with `pg_stat_activity` shadowed, for the pool of the test only, by a view that adds a process with no user
+     name and an old horizon (any server), and with a real worker: a table whose `autovacuum_analyze_*` and cost settings keep one analysing,
+     on a server with `autovacuum_naptime` of 2 s or less (a container of its own; it skips elsewhere). Both fail when the filter is put back.
+   - **Reliability:** every session whose snapshot predates the purge's commit has a horizon below the
+     bound, so none is missed (tested for `REPEATABLE READ`, and for a snapshot of another role: the view needs no privilege). The bound is read
+     at the call, a few milliseconds after the commit, so the check errs on the safe side: a session that took its snapshot between the commit
+     and the call is flagged when another transaction finished in between (tested only for the case where none did, which is not flagged), and
+     the tables are held back until it ends. The check cannot tell what a snapshot reads either, so an export that never touches the purged rows
+     holds the rewrite back too; that is also what `REPACK` does, which copies a deleted row whenever any session's horizon is that old, whatever
+     the session reads. **Not exercised:** a prepared transaction, a replication slot and a standby with feedback (the code reads
+     the same horizon columns; none was run).
 6. **The purge has committed, so a failed rewrite is a warning, never an error of the purge.** `rewriteAfterPurge` does not throw for the
    database's own failures: it answers `{ done: true }`, or `{ done: false, reason, code? }` with the reason `snapshot`, `lock` (SQLSTATE
    55P03, the wait ran out), `privilege` (42501) or `error`, and the SQLSTATE. A closed database or a misuse (`IN_TX`: it refuses to run inside a

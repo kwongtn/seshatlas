@@ -4,6 +4,7 @@
 // another session ends the wait and leaves what was not reached owed; no line it logs carries a table or a value. The last part reads the
 // bytes of the data directory and needs a container (SESHATLAS_TEST_PURGE_CONTAINER): see its comment.
 import { execFile } from 'node:child_process';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { sql } from 'drizzle-orm';
 import pg from 'pg'; // the sessions that hold snapshots and locks: they must be outside the facade, and outside its gate
@@ -189,6 +190,94 @@ describe.skipIf(!run)('on PostgreSQL 19', () => {
       await elsewhere.db.close();
       await elsewhere.drop();
     }
+  });
+
+  it('is held back by a process with no user name that holds an older snapshot: an autovacuum worker that runs an ANALYZE is one (review R5, B1)', async () => {
+    // `pg_stat_activity` as it shows such a worker (no user name, a horizon from before the purge), put in front of the catalog's by the
+    // search path of a pool of its own: the module's query is the one that runs, only the rows it reads differ. The real worker is the next test.
+    await db.rawExec(sql`CREATE SCHEMA shadow`);
+    await db.rawExec(sql`CREATE VIEW shadow.pg_stat_activity AS
+      SELECT pid, datname, usename, backend_xmin, backend_xid FROM pg_catalog.pg_stat_activity
+      UNION ALL SELECT -1, current_database()::name, NULL::name, '3'::xid, NULL::xid`);
+    const url = new URL(scratch.url);
+    url.searchParams.set('options', '-c search_path=shadow,pg_catalog,public');
+    const shadowed = await openPgDb({ connectionString: url.toString(), max: 1 });
+    try {
+      await tag('a');
+      await tag('b');
+      await db.rawExec(sql`DELETE FROM tags WHERE name = 'a'`);
+      const before = await files('tags');
+
+      expect(await rewriteAfterPurge(shadowed, ['tags'], { retryMs: [] })).toEqual({
+        done: false,
+        reason: 'snapshot',
+      });
+      expect(await files('tags'), 'nothing was rewritten').toEqual(before);
+
+      await db.rawExec(sql`DROP SCHEMA shadow CASCADE`); // the process is gone
+      expect(await rewriteAfterPurge(shadowed, [], { retryMs: [] })).toEqual({ done: true });
+      allNew(before.tags, (await files('tags')).tags);
+    } finally {
+      forgetRewrites(shadowed);
+      await shadowed.close();
+    }
+  });
+
+  // The real thing needs a server whose autovacuum wakes every second or two (`-c autovacuum_naptime=1`; the default is a minute), and nothing
+  // else running in it: a container of its own (docs/handoffs/m11-notes/t4-H5.md, "after review R5"). Anywhere else it skips.
+  it('is held back by a running autovacuum ANALYZE, whose snapshot would make a rewrite copy the deleted rows (review R5, B1)', async (ctx) => {
+    const naptime = (
+      await db.rawRow<{ s: number }>(
+        sql`SELECT setting::int AS s FROM pg_settings WHERE name = 'autovacuum_naptime'`,
+      )
+    )?.s;
+    if (naptime === undefined || naptime > 2)
+      return ctx.skip(`autovacuum_naptime is ${naptime} s here, a test needs 2 s or less`);
+    await db.rawExec(sql`CREATE EXTENSION IF NOT EXISTS pageinspect`);
+    // `big` keeps a worker analysing for about a minute (a page costs 100 ms) and is never vacuumed, so the only worker is an ANALYZE
+    await db.rawExec(sql`CREATE TABLE big (id int, pad text) WITH (
+      autovacuum_analyze_threshold = 1, autovacuum_analyze_scale_factor = 0,
+      autovacuum_vacuum_cost_delay = 100, autovacuum_vacuum_cost_limit = 1,
+      autovacuum_vacuum_threshold = 2147483647, autovacuum_vacuum_scale_factor = 0, autovacuum_vacuum_insert_threshold = -1)`);
+    await db.rawExec(
+      sql`INSERT INTO big SELECT g, repeat('x', 100) FROM generate_series(1, 50000) g`,
+    );
+    const workers = () =>
+      db.rawRows<{ pid: number }>(sql`
+        SELECT pid FROM pg_stat_activity
+         WHERE datname = current_database() AND query LIKE 'autovacuum: ANALYZE%' AND backend_xmin IS NOT NULL`);
+    try {
+      for (let i = 0; !(await workers()).length; i++) {
+        if (i > 300) throw new Error('no autovacuum worker analysed the table in 30 s');
+        await sleep(100);
+      }
+      await tag('a');
+      await tag('b');
+      await db.rawExec(sql`DELETE FROM tags WHERE name = 'a'`); // the purge, committed after the worker took its snapshot
+      const before = await files('tags');
+
+      expect(await rewriteAfterPurge(db, ['tags'], { retryMs: [] })).toEqual({
+        done: false,
+        reason: 'snapshot',
+      });
+      expect(await files('tags'), 'nothing was rewritten').toEqual(before);
+      // the premise: a rewrite now does copy the deleted row (2 line pointers: it and the live one), and the check would have said `done`
+      await db.tx((tx) => tx.rawExec(sql`REPACK tags`));
+      expect(await items('tags')).toBe(2);
+    } finally {
+      await db.rawExec(sql`ALTER TABLE big SET (autovacuum_enabled = false)`);
+      for (let i = 0; i < 300; i++) {
+        const gone = await db.rawRows<{ pid: number }>(sql`
+          SELECT pid, pg_cancel_backend(pid) FROM pg_stat_activity
+           WHERE datname = current_database() AND backend_type = 'autovacuum worker'`);
+        if (!gone.length) break;
+        await sleep(100);
+      }
+    }
+    expect(await rewriteAfterPurge(db, [], { retryMs: [] }), 'the worker is gone').toEqual({
+      done: true,
+    });
+    expect(await items('tags'), 'only the live row is in the new file').toBe(1);
   });
 
   it('tries again by itself when the snapshot ends, and says so once', async () => {
