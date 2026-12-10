@@ -52,9 +52,13 @@ function decodeCursor(raw: string, sort: ListQuery['sort'], hash: string): Curso
   } catch {
     c = undefined;
   }
+  // The cursor is made by the server, so a U+0000 in its key means it was edited (and PostgreSQL text cannot hold one: 22021 on the bound id).
   const keysetOk =
     c?.k === undefined ||
-    (Array.isArray(c.k) && Number.isSafeInteger(c.k[0]) && typeof c.k[1] === 'string');
+    (Array.isArray(c.k) &&
+      Number.isSafeInteger(c.k[0]) &&
+      typeof c.k[1] === 'string' &&
+      !c.k[1].includes('\u0000'));
   const offsetOk = c?.o === undefined || (Number.isSafeInteger(c.o) && c.o >= 0);
   if (!c || c.s !== sort || c.f !== hash || !keysetOk || !offsetOk)
     throw new AppError('BAD_REQUEST', { detail: 'The cursor does not belong to this query' });
