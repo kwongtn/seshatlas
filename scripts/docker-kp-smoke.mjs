@@ -12,7 +12,7 @@
 // twelve cusps with the lords pinned below; without the place, or with the place withheld, the planets only and no cusp mark.
 //   docker build -f deploy/Dockerfile -t seshatlas:mm5c .
 //   node scripts/docker-kp-smoke.mjs --image seshatlas:mm5c [--port 18797]
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

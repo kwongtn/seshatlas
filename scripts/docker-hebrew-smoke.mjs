@@ -5,7 +5,7 @@
 // sunset, that `angel_dating: quinaries` dates one of the 72 names (or answers a typed refusal), and that switching off removes the state.
 //   docker build -f deploy/Dockerfile --build-arg WITH_WEB=0 -t seshatlas:mm3b .
 //   node scripts/docker-hebrew-smoke.mjs --image seshatlas:mm3b
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

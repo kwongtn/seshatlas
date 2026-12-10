@@ -7,7 +7,7 @@
 // refused, and the chart does not change with the setting.
 //   docker build -f deploy/Dockerfile -t seshatlas:mm3a .
 //   node scripts/docker-mesoamerican-smoke.mjs --image seshatlas:mm3a
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

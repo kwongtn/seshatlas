@@ -17,7 +17,7 @@
 //   then stops the container, removes its volume and the scratch data.
 //   docker build -f deploy/Dockerfile -t seshatlas:cp3 .
 //   corepack pnpm exec tsx scripts/docker-diagram-pack-smoke.mjs --image seshatlas:cp3 [--port 18801]
-// Needs docker (OrbStack on this Mac) and the repository's dependencies (it imports the pixel check of the route test and sharp).
+// Needs docker (kiri on this Mac) and the repository's dependencies (it imports the pixel check of the route test and sharp).
 // The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

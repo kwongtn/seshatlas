@@ -7,7 +7,7 @@
 // A file the build does not emit, an import the bundle misses, or a native module that will not load in a thread fails here.
 //   docker build -f deploy/Dockerfile --build-arg WITH_WEB=0 -t seshatlas:mre .
 //   node scripts/docker-mre-smoke.mjs --image seshatlas:mre
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

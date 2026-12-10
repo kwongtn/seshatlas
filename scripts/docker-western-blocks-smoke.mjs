@@ -9,7 +9,7 @@
 // the very same payload and text again.
 //   docker build -f deploy/Dockerfile --build-arg WITH_WEB=0 -t seshatlas:mm4b .   (or without the build argument, for the web app too)
 //   node scripts/docker-western-blocks-smoke.mjs --image seshatlas:mm4b
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

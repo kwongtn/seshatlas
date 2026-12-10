@@ -10,7 +10,7 @@
 // back. Settings are re-read before each PUT (a PUT with an old copy resets the chart settings).
 //   docker build -f deploy/Dockerfile -t seshatlas:wave4 .
 //   node scripts/docker-wave4-smoke.mjs --image seshatlas:wave4 [--port 18810] [--name seshatlas-wave4-smoke]
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1. No dependency: the
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1. No dependency: the
 // pack zip is a stored (uncompressed) zip written here.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

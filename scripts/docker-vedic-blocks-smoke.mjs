@@ -10,7 +10,7 @@
 // very same payload and texts as before, byte for byte.
 //   docker build -f deploy/Dockerfile -t seshatlas:mm5bd .
 //   node scripts/docker-vedic-blocks-smoke.mjs --image seshatlas:mm5bd [--port 18799]
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

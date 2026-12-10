@@ -3,7 +3,7 @@
 // an exported SVG in it, and reads the grey palette, the footer tag and the export record's style from the bytes.
 //   docker build -f deploy/Dockerfile -t seshatlas:m77 .
 //   node scripts/docker-chart-style-smoke.mjs --image seshatlas:m77
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

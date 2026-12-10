@@ -13,7 +13,7 @@
 // the switch is off.
 //   docker build -f deploy/Dockerfile -t seshatlas:mm5a .
 //   node scripts/docker-vedic-smoke.mjs --image seshatlas:mm5a [--port 18796]
-// Needs docker (OrbStack on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
+// Needs docker (kiri on this Mac). The secrets are throwaway values for a container that lives for a minute on 127.0.0.1.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
