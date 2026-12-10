@@ -71,13 +71,14 @@ writes outside the caller's transaction.
 - `db/commit-lost.test.ts`: under a real PostgreSQL facade, the client's `COMMIT` throws `ECONNRESET` before it reaches the server
   (the row is absent) or after the server committed (the row is there): both are `outcome_unknown`, not retryable, and the next
   transaction commits; a statement that loses its connection stays `unavailable`. On both backends the route answers 503
-  `OUTCOME_UNKNOWN` without Retry-After and logs one warning. The OAuth and MCP cases are in their `storage-unavailable.test.ts`.
-  Every case failed on the old code (`unavailable`, or a 500).
+  `OUTCOME_UNKNOWN` without Retry-After and logs one warning. The driver and HTTP cases failed on the old code (`unavailable`, or
+  a 500). The OAuth and MCP cases (their `storage-unavailable.test.ts`) follow from the same predicate and were not run red.
 - `auth/m11-audit.test.ts` (both backends): the audit write fails as in an outage; the session revocations, the consent text and the
   annotation changes answer 503 and leave nothing changed. Each failed on the old code (the change had committed).
 
 ## Not done, and what a reader must not assume
 - `room` holds only for flows that take it; a new flow that calls `assertRoom` must open its transaction with `ROOM_LOCKED`.
-  `import --as` is covered by its lock and by reading, not by a two-process test of its own.
+  `import --as` and `acceptInvite` are covered by their lock and by reading, not by a two-process test of their own (the accept's
+  case, a commit between the two statements of `assertRoom`, cannot be held open with `bothChecked`).
 - `OUTCOME_UNKNOWN` tells the client to look; nothing on the server tells it what happened. An idempotency key per request would.
 - A correct login during an outage has already counted a throttle failure (ADR-0148, unchanged).
