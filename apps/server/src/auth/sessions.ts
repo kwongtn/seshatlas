@@ -64,29 +64,35 @@ export const sessionHandlers = {
     const target = mine.find((r) => publicSessionId(app, r.token_hash) === params.id);
     if (!target) throw new AppError('NOT_FOUND', { detail: 'Session not found' });
     if (target.token_hash === req.session?.tokenHash) throw new AppError('SESSION_CURRENT');
-    await app.db.exec(
-      app.db
-        .delete(sessions)
-        .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req)))),
-    );
-    await audit(app, {
-      userId: uid(req),
-      actor: 'user',
-      action: 'session.revoked',
-      target_type: 'session',
-      details: { count: 1 },
+    // The revocation and its audit row are one transaction (ADR-0155): `audit` writes through `app.db`, which joins it here.
+    await app.db.tx(async (tx) => {
+      await tx.exec(
+        tx
+          .delete(sessions)
+          .where(and(eq(sessions.token_hash, target.token_hash), eq(sessions.user_id, uid(req)))),
+      );
+      await audit(app, {
+        userId: uid(req),
+        actor: 'user',
+        action: 'session.revoked',
+        target_type: 'session',
+        details: { count: 1 },
+      });
     });
     return { id: params.id };
   },
 
   'POST /api/sessions/revoke-others': async (_i, req) => {
-    const revoked = await revokeOtherSessions(req);
-    await audit(req.app, {
-      userId: uid(req),
-      actor: 'user',
-      action: 'session.revoked',
-      target_type: 'session',
-      details: { count: revoked },
+    const revoked = await req.app.db.tx(async (tx) => {
+      const n = await revokeOtherSessions(req, tx);
+      await audit(req.app, {
+        userId: uid(req),
+        actor: 'user',
+        action: 'session.revoked',
+        target_type: 'session',
+        details: { count: n },
+      });
+      return n;
     });
     return { revoked };
   },
