@@ -9,6 +9,8 @@ import {
   detectLanguage,
   exportContent,
   extractTrailer,
+  foldForSearch,
+  foldTokens,
   initialInterpretationStatus,
   newId,
   type Reading,
@@ -36,7 +38,7 @@ import {
   readingDetail,
   readingSummaries,
 } from '../readings/views.js';
-import { matchingRowids, tokenize } from '../search/fts.js';
+import { matchingRowids } from '../search/fts.js';
 import { userNow } from '../time.js';
 import {
   atomically,
@@ -117,9 +119,7 @@ export async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Prom
     where.push(sql`(r.occurred_ms < ${m} OR (r.occurred_ms = ${m} AND r.id < ${id}))`);
   }
   const wantTags = (a.tags ?? []).map((t) => t.toLowerCase());
-  const tokens = q
-    ? [...tokenize(q).long, ...tokenize(q).short].map((t) => t.normalize('NFC').toLowerCase())
-    : [];
+  const tokens = q ? foldTokens(q) : [];
   const reds = new Map<RedactionProfile, Redactor>();
   const red = async (p: RedactionProfile) =>
     reds.get(p) ?? (reds.set(p, await ctx.redactor(p)).get(p) as Redactor);
@@ -149,10 +149,11 @@ export async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Prom
         const seen = r.tags.map((t) => rd.text(t).toLowerCase());
         if (!wantTags.every((t) => seen.includes(t))) continue;
       }
-      // Same for words: with redaction on, a term has to match the redacted text, not only the stored one.
+      // Same for words: with redaction on, a term has to match the redacted text, not only the stored one (folded as the
+      // search folds, so the tokens of foldTokens are found in it as they were in the stored text).
       if (tokens.length && profile !== 'none') {
-        const hay = rd
-          .text(
+        const hay = foldForSearch(
+          rd.text(
             [
               r.question,
               r.context_notes,
@@ -162,8 +163,8 @@ export async function searchReadings(ctx: Ctx, a: Args<'search_readings'>): Prom
                 .join(' '),
               ...(await acceptedInterpretations(app.db, r.id)).map((i) => i.body_markdown),
             ].join('\n'),
-          )
-          .toLowerCase();
+          ),
+        );
         if (!tokens.every((t) => hay.includes(t))) continue;
       }
       kept.push({ r, profile, ms: row.ms });
