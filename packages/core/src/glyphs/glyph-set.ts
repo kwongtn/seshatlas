@@ -4,6 +4,7 @@
 // untrusted text: it is parsed with the safe YAML of the packs, and no message here echoes what the file said.
 import { z } from 'zod';
 import { parseYaml } from '../packs/yaml.js';
+import { wellFormedDeep } from '../search/well-formed.js';
 
 /** The set the person gets when `charts.mesoamerican.glyph_set` is null or absent. */
 export const BUILTIN_GLYPH_SET_ID = 'mesoamerican-daysign';
@@ -125,8 +126,11 @@ export function parseGlyphSetManifest(yamlText: string): ParsedGlyphSetManifest 
       ok: false,
       problems: ['set.yaml is not valid YAML (one document, no tags, few aliases).'],
     };
-  if (hasReservedKey(y.value)) return { ok: false, problems: ['set.yaml: uses a reserved key.'] };
-  const r = GlyphSetManifest.safeParse(y.value);
+  // the input rule (ADR-0156): an escape in the YAML spells a NUL or an unpaired surrogate only once parsed; first, so that a key
+  // which becomes `__proto__` once cleaned is still caught below
+  const value = wellFormedDeep(y.value);
+  if (hasReservedKey(value)) return { ok: false, problems: ['set.yaml: uses a reserved key.'] };
+  const r = GlyphSetManifest.safeParse(value);
   if (r.success) return { ok: true, manifest: r.data };
   const problems = r.error.issues.map((i) => {
     const where = typeof i.path[0] === 'string' ? i.path[0] : 'set.yaml';

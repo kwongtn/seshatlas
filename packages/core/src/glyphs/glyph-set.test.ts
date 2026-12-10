@@ -101,6 +101,20 @@ describe('the manifest', () => {
     expect(glyphSetProblems(m)).toEqual(['glyphs: has a key that the pack does not know.']);
   });
 
+  it('cleans an escape of a NUL or of an unpaired surrogate, and keeps an honest text (ADR-0156)', () => {
+    const m = parsed(
+      manifestText({ name: '"a\\0b\\ud800c"', licence: '"CC\\0-1.0 \\ud83d\\ude00"' }),
+    );
+    expect(m.name).toBe('ab\ufffdc');
+    expect(m.licence).toBe('CC-1.0 \u{1F600}');
+  });
+
+  it('still refuses a key that is __proto__ only once its NUL is cleaned', () => {
+    expect(refused(manifestText({ extra: '{"__proto__\\0": 1}' }))).toEqual([
+      'set.yaml: uses a reserved key.',
+    ]);
+  });
+
   it('refuses __proto__, constructor and prototype as keys, as a 21st key beside all twenty (the YAML reader keeps them as own keys, Zod would drop them unseen)', () => {
     const twenty = GLYPH_KEYS.map((k) => `  ${k}: ${k}.svg`);
     for (const k of ['__proto__', 'constructor', 'prototype'])
