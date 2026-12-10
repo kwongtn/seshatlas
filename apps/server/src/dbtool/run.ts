@@ -30,7 +30,7 @@ import { appRebuild, type Rebuild } from './reindex.js';
 import { catalogLines, schemaDiff, schemaLines } from './schema-hash.js';
 import { countRows, dbSource, dumpSource } from './source.js';
 import { buildMigration, openSqliteSource, type SqliteSource } from './sqlite-file.js';
-import { type VerifyReport, verify } from './verify.js';
+import { differingTables, type VerifyReport, verify } from './verify.js';
 
 export interface DbRunOptions {
   /** The environment as the person set it: the CLI changes its own `process.env` to the target's backend, this is the original. */
@@ -318,6 +318,48 @@ async function dumpFolderProblems(dir: string, c: Ctx): Promise<string[]> {
     : [];
 }
 
+/**
+ * `--resume` reuses the dump that an earlier run left in the `--via` folder, and an interrupted run may be resumed days later: the
+ * dump is compared with the source as it is now, table by table, before the backup and the copy. Undefined when no dump is reused.
+ * The advice depends on what the target holds: only an unfinished copy can be emptied (`--restart`), a finished one never is.
+ */
+async function reusedDumpProblems(
+  source: SourceDb,
+  dst: End | undefined,
+  dir: string,
+  c: Ctx,
+): Promise<string[] | undefined> {
+  if (c.o.mode !== 'resume' || !existsSync(join(dir, 'manifest.json'))) return undefined;
+  let manifest: Manifest;
+  try {
+    manifest = (await checkDump(dir, { keepSessions: c.keepSessions })).manifest;
+  } catch (e) {
+    if (e instanceof DbToolError) return [e.message];
+    throw e;
+  }
+  const differ = await differingTables(
+    dumpSource(dir, manifest),
+    dbSource(source, c.clean),
+    copyOrder({ keepSessions: c.keepSessions }),
+    c.o.batch,
+  );
+  if (!differ.length) return [];
+  const names =
+    differ.length > 8
+      ? `${differ.slice(0, 8).join(', ')} and ${differ.length - 8} more`
+      : differ.join(', ');
+  const state = dst?.db ? await runState(dst.db) : undefined;
+  const advice =
+    state === 'done'
+      ? 'the target holds a finished copy of that dump, which this tool never empties: empty the database by hand, then run again with a new --via folder'
+      : state
+        ? 'the target holds a copy that was loaded from that dump: run again with --restart and a new --via folder'
+        : 'give a new --via folder (this one holds the dump of an earlier run)';
+  return [
+    `the dump in ${dir} differs from the source in: ${names}; the source changed after it was written. ${advice}`,
+  ];
+}
+
 /** A target with no tables: its schema is made by this version; its locale can be judged now, and must be before anything is made. */
 async function newTarget(dst: End): Promise<Check[]> {
   return [
@@ -371,6 +413,8 @@ async function preflightChecks(
   if (where.dumpDir) {
     need.push([where.dumpDir, 2 * size, 'the dump']);
     checks.push(check('dump folder is new or empty', await dumpFolderProblems(where.dumpDir, c)));
+    const stale = await reusedDumpProblems(source, dst, where.dumpDir, c);
+    if (stale) checks.push(check('the dump to resume is the source as it is now', stale));
   }
   checks.push(check('free disk', await diskProblems(need)));
   return checks;
@@ -411,7 +455,7 @@ async function dumpTo(db: SourceDb, dir: string, c: Ctx): Promise<Manifest> {
   const { o } = c;
   if (o.mode === 'resume' && existsSync(join(dir, 'manifest.json'))) {
     c.say(
-      `the dump in ${dir} is reused (--resume); its files are read again against their checksums`,
+      `the dump in ${dir} is reused (--resume): it holds the source as it is now, and its files are read again against their checksums`,
     );
     return (await checkDump(dir, { keepSessions: c.keepSessions })).manifest;
   }
@@ -505,6 +549,37 @@ function dropMarker(folder: string, notes: string[]): void {
 }
 
 /**
+ * The target against the source database read again, after a load that went through the dump in `dir`: the target must hold what
+ * the source holds now, not only what the dump held. The report is that comparison, plus a check that the target holds the dump.
+ */
+async function verifyAgainstSource(
+  source: SourceDb,
+  target: Db,
+  dump: VerifyReport,
+  dir: string,
+  c: Ctx,
+): Promise<VerifyReport> {
+  c.say('reading the source again and comparing it with the target');
+  const live = await verify(dbSource(source, c.clean), target, {
+    tables: copyOrder({ keepSessions: c.keepSessions }),
+    batch: c.o.batch,
+    sourceDb: source,
+  });
+  const differ = [
+    ...dump.tables.filter((t) => !t.ok).map((t) => t.table),
+    ...dump.checks.filter((k) => !k.ok).map((k) => k.name),
+  ];
+  live.checks.push(
+    check(
+      `the target holds the dump in ${dir}`,
+      differ.length ? [`differs in: ${differ.join(', ')}`] : [],
+    ),
+  );
+  live.ok = live.ok && !differ.length;
+  return live;
+}
+
+/**
  * `seshatctl db migrate`: SQLite to PostgreSQL, or PostgreSQL to SQLite (the reverse path, the same tool with the ends swapped).
  * `from` and `to` are endpoints (endpoints.ts), both given.
  */
@@ -562,13 +637,17 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
     };
     c.say(`copying ${via ? `from the dump in ${via}` : `from ${labelOf(a)}`} to ${labelOf(b)}`);
     const result = via ? await importDump(via, target, load) : await copy(source, target, load);
+    // a load that went through a dump is also compared with the source as it is now: the dump can be older than the source
+    const report = via
+      ? await verifyAgainstSource(source, target, result.report, via, c)
+      : result.report;
     lostLock(src, dst);
     const notes: string[] = [];
     if (!result.loaded)
       notes.push(
         'the target already held a finished copy: it was verified again, nothing was loaded',
       );
-    if (result.report.ok) {
+    if (report.ok) {
       if (dst.endpoint.kind === 'sqlite') dropMarker(folder, notes);
       notes.push(
         forward
@@ -577,12 +656,12 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
       );
     }
     return {
-      ok: result.report.ok,
+      ok: report.ok,
       checks,
       plan: [],
       cleaned: c.clean?.lines() ?? [],
       backup: saved,
-      report: result.report,
+      report,
       ...(c.search ? { search: c.search } : {}),
       notes,
     };

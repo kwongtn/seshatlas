@@ -16,10 +16,12 @@ import { MARKER_FILE, writeMarker } from '../db/storage-guards.js';
 import { Cluster } from '../test/pg-cluster.js';
 import { prefixFromEnv } from '../test/pg-scratch.js';
 import { hasTable, pgSchema } from './backend.js';
+import { TABLES, type TableSpec } from './columns.js';
 import { copy } from './copy.js';
 import { dieAtProgress, fillAllTables, fillFolder, readOnly } from './fixtures-dbtool.js';
-import { holdServerLock, pgScratch, pgUrl } from './fixtures-pg.js';
+import { holdServerLock, pgScratch, pgUrl, rowAt } from './fixtures-pg.js';
 import { DbToolError, type Manifest } from './format.js';
+import { importDump } from './import.js';
 import { appRebuild } from './reindex.js';
 import { type DbRunOptions, dbExport, dbMigrate, dbVerify } from './run.js';
 import { formatReport, type VerifyReport } from './verify.js';
@@ -281,6 +283,153 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
         expect((await dbVerify(a, s.url, options())).ok).toBe(true);
       }
       expect(rebuilt).toEqual(['pg', 'pg']); // once for each finished load, never for a refused one
+    });
+
+    describe('a dump that --resume reuses (review R3, B1)', () => {
+      const snapshots = TABLES.find((t) => t.name === 'context_snapshots') as TableSpec;
+      /** The source moves on after a dump of it was written: a cell changed everywhere and one row gone. */
+      const moveOn = async (a: string) => {
+        const lite = await openSqliteDb(join(a, 'db.sqlite'));
+        try {
+          await lite.rawExec(sql`UPDATE readings SET question = 'asked again'`);
+          await lite.rawExec(sql`DELETE FROM context_snapshots WHERE ${rowAt(snapshots)}`);
+        } finally {
+          await lite.close();
+        }
+      };
+      const stale = (advice: RegExp) =>
+        new RegExp(
+          `FAILED\\s+the dump to resume is the source as it is now: the dump in \\S+ differs from the source in: (?=[^;]*\\breadings\\b)[^;]*\\bcontext_snapshots\\b[^;]*; the source changed after it was written\\. ${advice.source}`,
+        );
+      const via = async () => join(await folder(), 'via');
+
+      it('is refused when the source has moved on, by what the target holds, before the backup and any write', async () => {
+        // a target that has nothing yet
+        const a = await diary(3);
+        const dump = await via();
+        await dbExport(a, dump, options(a));
+        await moveOn(a);
+        const s = await fresh();
+        const e = await refused(dbMigrate(a, s.url, options(a, { via: dump, mode: 'resume' })));
+        expect(e.code).toBe('PREFLIGHT');
+        expect(e.message).toMatch(stale(/give a new --via folder/));
+        expect(e.message).not.toMatch(/readings.*[^\w]asked again/);
+        expect(existsSync(join(a, 'backups'))).toBe(false); // refused before the backup
+        expect(await hasTable(s.db, 'users')).toBe(false);
+        expect(await cluster.holders(s.name)).toEqual([]);
+        // the dry run says it too
+        const dry = await dbMigrate(
+          a,
+          s.url,
+          options(a, { via: dump, mode: 'resume', dryRun: true }),
+        );
+        expect(dry.ok).toBe(false);
+        expect(dry.checks.filter((k) => !k.ok).map((k) => k.name)).toEqual([
+          'the dump to resume is the source as it is now',
+        ]);
+
+        // a target that holds a copy of the old dump that was cut short: --restart with a new folder is the way
+        const a2 = await diary(3);
+        const old = await via();
+        await dbExport(a2, old, options(a2));
+        const s2 = await fresh(true);
+        await expect(importDump(old, dieAtProgress(s2.db, 6))).rejects.toThrow(
+          'killed by the test',
+        );
+        await moveOn(a2);
+        const e2 = await refused(dbMigrate(a2, s2.url, options(a2, { via: old, mode: 'resume' })));
+        expect(e2.message).toMatch(
+          stale(
+            /the target holds a copy that was loaded from that dump: run again with --restart and a new --via folder/,
+          ),
+        );
+        const again = await dbMigrate(
+          a2,
+          s2.url,
+          options(a2, { via: await via(), mode: 'restart' }),
+        );
+        expect(again.ok, asserted(again)).toBe(true);
+
+        // a target that holds a finished copy of it: never emptied, so the advice is to empty it by hand
+        const a3 = await diary(3);
+        const done = await via();
+        const s3 = await fresh();
+        expect((await dbMigrate(a3, s3.url, options(a3, { via: done }))).ok).toBe(true);
+        await moveOn(a3);
+        const e3 = await refused(dbMigrate(a3, s3.url, options(a3, { via: done, mode: 'resume' })));
+        expect(e3.message).toMatch(
+          stale(
+            /the target holds a finished copy of that dump, which this tool never empties: empty the database by hand/,
+          ),
+        );
+      });
+
+      it('is reused when the source is what it was, and the move is verified against the source and against the dump', async () => {
+        const a = await diary(2);
+        const dump = await via();
+        const first = await dbExport(a, dump, options(a));
+        const s = await fresh();
+        const r = await dbMigrate(a, s.url, options(a, { via: dump, mode: 'resume' }));
+        expect(r.ok, asserted(r)).toBe(true);
+        expect(said.some((l) => /is reused \(--resume\)/.test(l))).toBe(true);
+        expect(said.some((l) => /reading the source again/.test(l))).toBe(true);
+        expect(r.report?.checks.map((k) => k.name)).toContain(
+          `the target holds the dump in ${dump}`,
+        );
+        expect(r.report?.tables).toHaveLength(40);
+        // the dump in the folder is the one that was there, and it is the source's
+        expect(sums((await dbExport(a, join(await folder(), 'x'), options(a))).manifest)).toEqual(
+          sums(first.manifest),
+        );
+      });
+
+      it('on the way back too: a PostgreSQL source that has moved on is refused, and one that moves on during the run is not called verified', async () => {
+        const a = await diary(3);
+        const s = await fresh();
+        expect((await dbMigrate(a, s.url, options(a))).ok).toBe(true);
+        const target = async () => {
+          const b = await folder();
+          await cp(join(a, 'attachments'), join(b, 'attachments'), { recursive: true });
+          return b;
+        };
+        const purge = () =>
+          s.db.rawExec(sql`DELETE FROM context_snapshots WHERE ${rowAt(snapshots)}`);
+
+        // the dump of an earlier run, and then a row is purged on PostgreSQL: resuming from that dump would bring the row back
+        const old = await via();
+        await dbExport(s.url, old, options(a));
+        await purge();
+        const b = await target();
+        const e = await refused(dbMigrate(s.url, b, options(b, { via: old, mode: 'resume' })));
+        expect(e.code).toBe('PREFLIGHT');
+        expect(e.message).toMatch(
+          /FAILED\s+the dump to resume is the source as it is now: .*differs from the source in: [^;]*\bcontext_snapshots\b/,
+        );
+        expect(existsSync(join(b, 'db.sqlite'))).toBe(false);
+        expect(await cluster.holders(s.name)).toEqual([]);
+
+        // a row is purged after the dump was written and loaded, before the end: the end reads the source again and says so
+        const b2 = await target();
+        const r = await dbMigrate(
+          s.url,
+          b2,
+          options(b2, {
+            via: await via(),
+            rebuild: async () => {
+              await purge();
+              return { readings: 0, entities: 0 };
+            },
+          }),
+        );
+        expect(r.ok, asserted(r)).toBe(false);
+        expect(
+          r.report?.tables.filter((t) => !t.ok).map((t) => [t.table, t.sourceRows, t.targetRows]),
+        ).toEqual([['context_snapshots', 1, 2]]);
+        expect(
+          r.report?.checks.find((k) => k.name.startsWith('the target holds the dump'))?.ok,
+        ).toBe(true);
+        expect(r.notes.join('\n')).not.toContain('next:');
+      });
     });
 
     it('a wrong password is refused and named nowhere', async () => {

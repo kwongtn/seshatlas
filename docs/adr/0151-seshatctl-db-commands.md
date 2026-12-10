@@ -41,7 +41,8 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
 6. **Preflight, all before the first write** (`preflightChecks`; `--dry-run` prints them and what would be copied and writes nothing,
    not even the lock): the library's (source schema hash, text order, data fitness, target schema, empty, text order), plus: the source
    at this build's last migration (checked when it is opened), no unfinished copy in the target without `--resume` or `--restart`
-   (said before the backup, which can take minutes), the dump folder new or empty, every attachment row's file in the data folder
+   (said before the backup, which can take minutes), the dump folder new or empty (or, with `--resume`, a dump that is the source as it is
+   now: compared table by table, review R3 B1), every attachment row's file in the data folder
    (`migrate` only), a data folder that no server has marked as PostgreSQL's (its `db.sqlite` would be an older copy), free disk for the
    backup, the dump and the new journal (approximate, one folder at a time). Refusal is `PREFLIGHT`
    with every failed check and, for the files, the first 20 rows named by table and ordinal in key order; a dry run whose check fails
@@ -50,7 +51,9 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
    snapshot, the attachments, thumbnails and packs, tarred, gzipped, age-encrypted when a recipient is configured) into
    `<folder>/backups`. A PostgreSQL source: `--via <dir>` is required (`BACKUP` without it, before any connection), and the dump of the
    source, written and read back against its checksums first, is the backup. `--via` on a SQLite source also keeps the dump and loads
-   from it. A dump is plain text holding everything the diary holds: 0600 files in a 0700 folder, whatever the umask (the command
+   from it. A load that goes through a dump is verified twice: the target against the dump, and against the source read again (the dump
+   can be older than the source; review R3 B1), and `--resume` reuses the dump in the folder only after it was compared with the source
+   as it is now. A dump is plain text holding everything the diary holds: 0600 files in a 0700 folder, whatever the umask (the command
    sets 077 for itself), and the output says to keep it as private as the diary.
 8. **Legacy rows: refuse and name, or `--clean`.** Without it a cell PostgreSQL refuses (a NUL, a lone surrogate, a JSON document
    whose string or key holds one as an escape) stops the run, named by table, ordinal in key order, key column (when opaque) and

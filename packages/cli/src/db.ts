@@ -181,7 +181,7 @@ export function addDbCommands(cli: Command): void {
 
   db.command('migrate')
     .description(
-      'copy the diary from SQLite to PostgreSQL (default), or back with --from postgres --to sqlite; a backup is written first and the copy is verified',
+      'copy the diary from SQLite to PostgreSQL (default), or back with --from postgres --to sqlite; a backup is written first, and the target is then compared with the source read again (with --via also with the dump; --resume with --via first checks that dump against the source)',
     )
     .option('--from <where>', `the source: ${WHERE} (default: sqlite)`)
     .option('--to <where>', `the target: ${WHERE} (default: postgres)`)

@@ -71,7 +71,7 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | `db export <dir> [--from <where>] [--keep-sessions] [--clean] [--dry-run]` | works: the plain dump of a SQLite data folder (the journal is read alone, never migrated or changed); refused while another process has the journal open | works: the dump of the database | **no**: stop the server. SQLite: `db.sqlite is open in another process`; PostgreSQL: refused while a server holds the one-server lock, which the tool then holds itself for the run |
 | `db import <dir> [--to <where>] [--data-dir] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there) | **no**, as above |
 | `db verify [--from <where>] [--to <where>] [--keep-sessions] [--clean]` | works: both ends read in full and every table compared (rows, checksum); the source may be a dump folder; exit 1 when they differ | works the same | **no**, as above (a read, but a server that writes meanwhile makes it differ) |
-| `db migrate [--from <where>] [--to <where>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify; `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
+| `db migrate [--from <where>] [--to <where>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify against the source read again (with `--via`: also against the dump); `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
 
 Notes.
 1. **The cap.** `enable`, `import --as` and accepting an invitation count accounts and then write; across two processes on PostgreSQL both can pass
@@ -155,9 +155,14 @@ and no marker is needed, because every end is named on the command line.
   row's file in the data folder, free disk, an empty target of this build's schema and text order, the data-fitness scan, no unfinished copy
   without `--resume` or `--restart`. **Then the backup, which no flag skips:** SQLite source: the `backup()` archive in `<folder>/backups`;
   PostgreSQL source: `--via <dir>` is required, and its dump is the backup.
-- **The copy:** the library of ADR-0145 (batches in key order, progress in the target, resume), the search index rebuilt by the app's
-  `rebuildSearch` (never copied), the verify (every table read from both ends again). The sessions are dropped unless `--keep-sessions`.
-  `--clean` mends legacy cells on the copy only and lists them (table, row, column; no value).
+- **The copy, and what is verified against what:** the library of ADR-0145 (batches in key order, progress in the target, resume), the
+  search index rebuilt by the app's `rebuildSearch` (never copied). Then every table is read from both ends again and compared (rows and
+  checksum): the target against the source database as it is at that moment. With `--via` the target is loaded from the dump, so it is
+  compared with the dump (its files against their manifest) **and** with the source read again; the report shows the source comparison and a
+  line for the dump. `--resume` with `--via` reuses the dump in the folder only after comparing it with the source as it is now: any
+  difference is the refusal `the dump to resume is the source as it is now` (before the backup; a dry run shows it), naming the tables, with
+  the way on by what the target holds (`--restart` with a new `--via` folder, or a new folder, or, for a finished copy, an empty database).
+  The sessions are dropped unless `--keep-sessions`. `--clean` mends legacy cells on the copy only and lists them (table, row, column; no value).
 - **Marker.** Never written. Moving a diary into a folder that has `.storage-backend` removes it after a verified copy, and says so.
 - **Output.** Progress on stderr; plan, checks, mended cells, verify table and next steps on stdout. Exit 0; **1** the data differs;
   **2** a refusal or a failed dry run (`seshatctl: <message>`). No value of the diary and no password is in any message.
@@ -171,7 +176,7 @@ and no marker is needed, because every end is named on the command line.
 | server | a server holds the PostgreSQL lock | `a Seshatlas server is running on PostgreSQL ... (it holds the one-server lock): stop it first, and run this again` |
 | PostgreSQL | login refused, unreachable | `PostgreSQL ..., database ... could not be used (28P01): the login was refused ...`; the wait of section 1 |
 | target | holds the tables of an older version | `... already holds the tables of an older version of Seshatlas, and this tool does not migrate a database that is in use ...` |
-| preflight | any failed check | `refused, nothing was written:` then `FAILED  <check>: ...` lines (checks: source schema, text order, data fitness, target schema, target text order, target empty, no unfinished copy, attachment files, data folder is SQLite's, dump folder is new or empty, free disk) |
+| preflight | any failed check | `refused, nothing was written:` then `FAILED  <check>: ...` lines (checks: source schema, text order, data fitness, target schema, target text order, target empty, no unfinished copy, attachment files, data folder is SQLite's, dump folder is new or empty, the dump to resume is the source as it is now, free disk) |
 | load | an unfit row appears after the scan; a finished copy given `--restart` | `UNFIT` and `NOT_EMPTY` of ADR-0145, by table and column |
 
 Run through the real binary by `packages/cli/src/db.test.ts` (21 tests, 9 of them only with `SESHATLAS_TEST_DATABASE_URL`): every row above and the

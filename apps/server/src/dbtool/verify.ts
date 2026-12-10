@@ -40,6 +40,28 @@ async function digest(source: RowSource, spec: TableSpec, size: number) {
   }
 }
 
+/**
+ * The tables whose rows differ between two sources, by name: each side is read in full for its digest and nothing else is said (a
+ * side that cannot be read counts as different). `--resume` of a migration that goes through a dump compares the dump with the
+ * source as it is now, before anything is written.
+ */
+export async function differingTables(
+  a: RowSource,
+  b: RowSource,
+  tables: readonly TableSpec[],
+  batch?: number | undefined,
+): Promise<string[]> {
+  const size = batchSize(batch);
+  const differ: string[] = [];
+  for (const spec of tables) {
+    const x = await digest(a, spec, size);
+    const y = await digest(b, spec, size);
+    if ('error' in x || 'error' in y || x.rows !== y.rows || x.checksum !== y.checksum)
+      differ.push(spec.name);
+  }
+  return differ;
+}
+
 export async function verify(
   source: RowSource,
   target: SourceDb,

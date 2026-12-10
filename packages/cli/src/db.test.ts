@@ -539,6 +539,35 @@ describe.skipIf(!url)('seshatctl db with PostgreSQL', () => {
   );
 
   test(
+    '--resume with --via refuses a dump that the source has moved on from, by table, before the backup; a new folder goes through',
+    async () => {
+      const a = await diary('stale-a', 2);
+      const dump = at('stale-via');
+      expect((await lite('export', dump, '--from', a)).code).toBe(0);
+      const raw = rawHandle(join(a, 'db.sqlite')); // the source moves on after the dump was written
+      try {
+        raw.prepare("UPDATE readings SET question = 'asked again'").run();
+      } finally {
+        raw.close();
+      }
+      const p = await database();
+      const out = await ctl(env(p.url), 'migrate', '--data-dir', a, '--via', dump, '--resume');
+      refused(
+        out,
+        /FAILED {2}the dump to resume is the source as it is now: the dump in \S+ differs from the source in: [^;]*\breadings\b[^;]*; the source changed after it was written\. give a new --via folder/,
+      );
+      expect(existsSync(join(a, 'backups'))).toBe(false);
+      expect(await tables(p.name)).toBe(0);
+
+      const fresh = await ctl(env(p.url), 'migrate', '--data-dir', a, '--via', at('stale-via-2'));
+      expect(fresh.code, fresh.stderr).toBe(0);
+      expect(fresh.stdout).toMatch(/^ok {6}the target holds the dump in /m);
+      expect(fresh.stdout).toMatch(/verify: the target holds the same data$/m);
+    },
+    SLOW,
+  );
+
+  test(
     'refuses an older database as a target, and an older or an empty one as a source, and writes nothing',
     async () => {
       const a = await diary('old-a', 1);
