@@ -1,5 +1,5 @@
 // PostgreSQL scratch databases for the dbtool tests (ADR-0145, stage 4). Gated by the caller on SESHATLAS_TEST_DATABASE_URL.
-// Every database is named `m11l_<pid>_<thread>_<n>` (test infrastructure: the process id and a counter, never a random
+// Every database is named `<prefix><pid>_<thread>_<n>` (the prefix is `m11l_` unless a file gives its own) (test infrastructure: the process id and a counter, never a random
 // number), gets the builtin C.UTF-8 locale unless a test asks for another, is migrated with `migratePg` and opened with
 // `openPgDb`, and is dropped WITH (FORCE) when the file is done. Nothing here reads SESHATLAS_DATABASE_URL: dbtool never
 // uses the backend switch (ADR-0145 decision 1), and the PostgreSQL tests must not depend on it.
@@ -43,7 +43,7 @@ export interface ScratchPg {
 }
 
 /** One per test file: `start()` in beforeAll, `create()` in the tests, `stop()` in afterAll (and `drop()` in afterEach). */
-export function pgScratch(adminUrl = pgUrl as string) {
+export function pgScratch(adminUrl = pgUrl as string, prefix = 'm11l_') {
   let admin: pg.Client | undefined;
   let n = 0;
   const names: string[] = [];
@@ -68,7 +68,7 @@ export function pgScratch(adminUrl = pgUrl as string) {
     /** A new login role that is not a superuser; dropped by `drop()` after the databases. */
     async role(label: string): Promise<PgRole> {
       const role = {
-        user: `m11l_${label}_${process.pid}_${threadId}_${++n}`,
+        user: `${prefix}${label}_${process.pid}_${threadId}_${++n}`,
         password: 'm11l-test',
       };
       await (admin as pg.Client).query(
@@ -93,7 +93,7 @@ export function pgScratch(adminUrl = pgUrl as string) {
       migrate = true,
       owner?: PgRole,
     ): Promise<ScratchPg | undefined> {
-      const name = `m11l_${process.pid}_${threadId}_${++n}`;
+      const name = `${prefix}${process.pid}_${threadId}_${++n}`;
       try {
         await (admin as pg.Client).query(
           `CREATE DATABASE "${name}" TEMPLATE template0 ENCODING '${locale === 'ascii' ? 'SQL_ASCII' : 'UTF8'}' ${LOCALES[locale]}${owner ? ` OWNER "${owner.user}"` : ''}`,

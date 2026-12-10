@@ -19,7 +19,7 @@ import { exists } from '../fs.js';
 import { createLogger, type Logger } from '../log.js';
 import { hasTable, localeProblem, PROGRESS_TABLE, type Reader } from './backend.js';
 import { TABLES } from './columns.js';
-import { copy, type LoadOptions, type Progress } from './copy.js';
+import { copy, INTERRUPTED, type LoadOptions, type Progress, runState } from './copy.js';
 import { configFor, type Endpoint, type Env, endpointOf, labelOf } from './endpoints.js';
 import { exportDump } from './export.js';
 import { type Check, check, filledTables, preflight, type SourceDb } from './fitness.js';
@@ -51,6 +51,8 @@ export interface DbRunOptions {
   via?: string | undefined;
   /** Tests stand in for the app's search rebuild. */
   rebuild?: Rebuild | undefined;
+  /** The clock of the backup's file name (one archive a second); tests advance their own. */
+  clock?: (() => number) | undefined;
 }
 
 export interface DbRunResult {
@@ -321,6 +323,10 @@ async function preflightChecks(
     ...library,
   ];
   if (dst && !dst.db) checks.push(check('target is new: its schema is made by this version', []));
+  // judged here and not by the load, which would refuse it only after the backup: that is minutes of copying for a typo
+  const state = dst?.db ? await runState(dst.db) : undefined;
+  if (state && state !== 'done' && !c.o.mode)
+    checks.push(check('no unfinished copy', [INTERRUPTED]));
   if (where.folder)
     checks.push(check('attachment files', await missingFiles(source, where.folder)));
   const size = await src.bytes();
@@ -400,7 +406,7 @@ async function backupOf(src: SqliteSource, folder: string, c: Ctx): Promise<stri
     config,
     db: src,
     log: c.log,
-    clock: Date.now,
+    clock: c.o.clock ?? Date.now,
     paths: dataPaths(folder),
   } as unknown as AppContext;
   return (await backup(app, undefined, {})).path;

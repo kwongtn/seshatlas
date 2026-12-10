@@ -66,6 +66,18 @@ const createProgress = (db: Db) =>
     sql`CREATE TABLE IF NOT EXISTS ${P} (table_name text PRIMARY KEY NOT NULL, last_key text, rows_done bigint NOT NULL, batch_hash text, state text NOT NULL)`,
   );
 
+/** What is said of a target that holds an unfinished copy and was given neither option. */
+export const INTERRUPTED =
+  'an earlier copy into this target was interrupted: run again with --resume to continue it after its last committed batch, or with --restart to empty what it loaded and copy again';
+
+/** The state (`copying`, `done`) of the run that an earlier call of this tool left in `db`; undefined when there is none. */
+export async function runState(db: Reader): Promise<string | undefined> {
+  if (!(await hasTable(db, PROGRESS_TABLE))) return undefined;
+  return (
+    await db.rawRow<{ state: string }>(sql`SELECT state FROM ${P} WHERE table_name = ${META}`)
+  )?.state;
+}
+
 async function readProgress(db: Db): Promise<Map<string, Step>> {
   if (!(await hasTable(db, PROGRESS_TABLE))) return new Map();
   const rows = await db.rawRows<{
@@ -180,11 +192,7 @@ export async function load(
         'INTERRUPTED',
         'the target holds an unfinished copy made by another version of the tool or with other options: run again with --restart, which empties what that copy loaded, and nothing else',
       );
-    if (opts.mode !== 'resume')
-      throw new DbToolError(
-        'INTERRUPTED',
-        'an earlier copy into this target was interrupted: run again with --resume to continue it after its last committed batch, or with --restart to empty what it loaded and copy again',
-      );
+    if (opts.mode !== 'resume') throw new DbToolError('INTERRUPTED', INTERRUPTED);
   }
   if (!progress.size) {
     const filled = await filledTables(target);

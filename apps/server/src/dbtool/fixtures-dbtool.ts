@@ -13,13 +13,19 @@ import {
   getTableConfig as sqliteTableConfig,
 } from 'drizzle-orm/sqlite-core';
 import type { Db, Exec, TxOptions } from '../db/exec.js';
+import { openSqliteDb, sqliteClient } from '../db/sqlite.js';
 import { PROGRESS_TABLE, sqliteSchema } from './backend.js';
 import { type AnyColumn, columnKind } from './columns.js';
 import { copyOrder } from './order.js';
 
 type AnyTable = SQLiteTable | PgTable;
 
+/** Columns that the app itself parses (the rebuild of the search index reads them): the shape it expects, not the generic document. */
+const SHAPED: Record<string, unknown> = { 'readings.mentions': [] };
+
 function sample(col: AnyColumn, table: string, n: number): unknown {
+  const shaped = SHAPED[`${table}.${col.name}`];
+  if (shaped !== undefined) return shaped;
   if (col.enumValues?.length) return col.enumValues[0];
   switch (columnKind(table, col)) {
     case 'text':
@@ -187,4 +193,24 @@ export async function realAttachments(db: Db, folder: string): Promise<string[]>
     written.push(file);
   }
   return written;
+}
+
+/**
+ * A data folder as a diary leaves it: a SQLite journal with `rows` rows in every table, and the files that its attachment rows
+ * name. `plant` gets the raw handle before the journal is closed, to put in what a test needs (a refused cell, a missing migration).
+ */
+export async function fillFolder(
+  folder: string,
+  rows = 2,
+  plant?: (raw: ReturnType<typeof sqliteClient>) => void,
+): Promise<void> {
+  await mkdir(folder, { recursive: true });
+  const db = await openSqliteDb(join(folder, 'db.sqlite'));
+  try {
+    await fillAllTables(db, rows);
+    await realAttachments(db, folder);
+    plant?.(sqliteClient(db));
+  } finally {
+    await db.close();
+  }
 }

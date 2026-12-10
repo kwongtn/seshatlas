@@ -11,9 +11,9 @@ import { join } from 'node:path';
 import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { disk } from '../attachments/files.js';
-import { openSqliteDb, sqliteClient } from '../db/sqlite.js';
+import { openSqliteDb } from '../db/sqlite.js';
 import { MARKER_FILE, writeMarker } from '../db/storage-guards.js';
-import { dieAtProgress, fillAllTables, realAttachments } from './fixtures-dbtool.js';
+import { dieAtProgress, fillFolder } from './fixtures-dbtool.js';
 import { DbToolError } from './format.js';
 import { importDump } from './import.js';
 import { type DbRunOptions, dbExport, dbImport, dbMigrate, dbVerify } from './run.js';
@@ -38,14 +38,10 @@ const scratch = async () => {
   return d;
 };
 
-/** A data folder: a SQLite journal with `rows` rows in every table, and the files that its attachment rows name. */
+/** A new data folder, filled. */
 async function diary(rows = 2, plant?: (raw: Database.Database) => void) {
   const folder = await scratch();
-  const db = await openSqliteDb(join(folder, 'db.sqlite'));
-  await fillAllTables(db, rows);
-  await realAttachments(db, folder);
-  plant?.(sqliteClient(db));
-  await db.close();
+  await fillFolder(folder, rows, plant);
   return folder;
 }
 
