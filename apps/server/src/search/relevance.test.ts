@@ -1,7 +1,7 @@
 // The readings search through the routes (readings/list.ts, search/fts.ts), on the backend this project runs: SQLite ranks by bm25 in
 // SQL, PostgreSQL scores the candidates in TypeScript (`searchScore`, ADR-0140 decision 7). What must hold on both: every token
-// must match, nothing of another account or of the trash, a total order with an offset cursor that never repeats or skips a
-// reading, a re-index after an edit, and the folded snippet. What only PostgreSQL does (its fold finds more, ADR-0140 decision 9)
+// must match, nothing of another account or of the trash, a total order with an offset cursor that, while the matching set and the
+// scores do not change, never repeats or skips a reading, a re-index after an edit, and the folded snippet. What only PostgreSQL does (its fold finds more, ADR-0140 decision 9)
 // is marked.
 import { type ReadingDetail, shortId } from '@seshatlas/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -75,7 +75,7 @@ describe('the order of a relevance search', () => {
     expect(date.items.map((r) => r.id)).toEqual([r4, r3, r2, r1]);
   });
 
-  it('breaks a tie by recency and then by id, and its pages never repeat or skip a reading, at any page size', async () => {
+  it('breaks a tie by recency and then by id, and, while nothing changes, its pages never repeat or skip a reading, at any page size', async () => {
     const t = 'zebratie';
     const hi: string[] = [];
     for (const day of ['01', '02'])

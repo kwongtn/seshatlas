@@ -156,7 +156,8 @@ const dropRow = async (db: Exec, table: Table, seq: number) =>
 
 /**
  * Drops one reading's search row (`rowid` = readings.seq); FTS5 secure-delete then erases its tokens. On PostgreSQL the
- * DELETE is the erase: the dead row version is reclaimed by (auto)vacuum, as for every other table.
+ * DELETE only marks the row dead, and a vacuum frees its space without overwriting it: the erase of a purge is the rewrite
+ * (REPACK) of `readings_search` and `entities_search` that follows it (ADR-0157, db/purge-tables.ts).
  */
 export const dropReadingIndex = async (db: Exec, seq: number) =>
   await dropRow(db, 'readings_fts', seq);

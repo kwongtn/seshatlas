@@ -169,8 +169,9 @@ async function snippetFields(
 /**
  * PostgreSQL relevance order (ADR-0140 decision 7): there is no `bm25`, so the candidates (the readings that pass EVERY filter,
  * the user's among them, and hold every token) are fetched with their folded document, scored in TypeScript by `searchScore`
- * and ordered by score, then recency, then id: a total order, so an offset cursor never repeats or skips a reading. `where`
- * is the caller's, built by `filterConditions(userId, ...)` (P7): the user filter is part of the candidate query.
+ * and ordered by score, then recency, then id: a total order, so while the matching set and the scores do not change (no
+ * reading written or edited between two pages) an offset cursor never repeats or skips a reading. `where` is the caller's,
+ * built by `filterConditions(userId, ...)` (P7): the user filter is part of the candidate query.
  */
 async function relevanceRows(
   app: AppContext,
