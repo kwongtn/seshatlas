@@ -33,3 +33,51 @@ jobs:
             e2e/playwright-report
             e2e/test-results
           retention-days: 7
+  check-pg:
+    # The portable server tests on PostgreSQL 19 only (`pnpm test:pg`: the server-pg project, apps/server/vitest.pg.config.ts). The
+    # database is the repository's own throwaway container (scripts/pg.mjs: postgres:19, builtin C.UTF-8, data on tmpfs, fsync off),
+    # the one local runs use. Two workers on purpose: the config's 40% is one on a runner with 2 to 4 CPUs, and one worker is slow.
+    # The outage tests stop and start PostgreSQL and need a container of their own (SESHATLAS_TEST_OUTAGE_CONTAINER,
+    # docs/handoffs/m11-boot.md): they stay skipped here.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Start PostgreSQL 19
+        run: |
+          url=$(node scripts/pg.mjs up)
+          echo "::add-mask::$url"
+          echo "SESHATLAS_TEST_DATABASE_URL=$url" >> "$GITHUB_ENV"
+      - run: pnpm test:pg --maxWorkers=2
+  e2e-pg:
+    # The Playwright smoke on PostgreSQL 19: a short list of specs, every server on a database of its own (e2e/README.md, "On PostgreSQL").
+    # The same container as check-pg, one per job.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @seshatlas/e2e exec playwright install --with-deps chromium
+      - name: Start PostgreSQL 19
+        run: |
+          url=$(node scripts/pg.mjs up)
+          echo "::add-mask::$url"
+          echo "E2E_DATABASE_URL=$url" >> "$GITHUB_ENV"
+      - run: pnpm e2e
+        env:
+          E2E_PG: '1'
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-pg-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
