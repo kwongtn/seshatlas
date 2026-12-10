@@ -26,7 +26,11 @@ export type DbToolCode =
   | 'DUMP'
   | 'FORMAT_VERSION'
   | 'LOAD'
-  | 'REINDEX';
+  | 'REINDEX'
+  | 'ENDPOINT'
+  | 'SERVER_RUNNING'
+  | 'PREFLIGHT'
+  | 'BACKUP';
 
 /** A refusal of the tool. The message names tables, columns, files and counts, never a value. */
 export class DbToolError extends Error {

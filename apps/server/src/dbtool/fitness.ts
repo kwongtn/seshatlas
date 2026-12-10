@@ -19,7 +19,12 @@ export type SourceDb = Reader & Pick<Db, 'integrityCheck'>;
  */
 export async function fitness(
   db: SourceDb,
-  opts: { keepSessions?: boolean; limit?: number; batch?: number; clean?: CleanReport } = {},
+  opts: {
+    keepSessions?: boolean | undefined;
+    limit?: number | undefined;
+    batch?: number | undefined;
+    clean?: CleanReport | undefined;
+  } = {},
 ): Promise<string[]> {
   const limit = opts.limit ?? 100;
   const problems = [...(await db.integrityCheck())];
@@ -54,7 +59,7 @@ export interface Check {
   problems: string[];
 }
 
-const check = (name: string, problems: (string | undefined)[]): Check => {
+export const check = (name: string, problems: (string | undefined)[]): Check => {
   const found = problems.filter((p): p is string => !!p);
   return { name, ok: found.length === 0, problems: found };
 };
@@ -65,8 +70,12 @@ const check = (name: string, problems: (string | undefined)[]): Check => {
  */
 export async function preflight(
   source: SourceDb,
-  target?: Db,
-  opts: { keepSessions?: boolean; limit?: number; clean?: CleanReport } = {},
+  target?: Reader & Pick<Db, 'ping'>,
+  opts: {
+    keepSessions?: boolean | undefined;
+    limit?: number | undefined;
+    clean?: CleanReport | undefined;
+  } = {},
 ): Promise<Check[]> {
   const want = schemaLines();
   const checks = [

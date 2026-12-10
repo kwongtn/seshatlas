@@ -22,26 +22,26 @@ export interface Progress {
 
 export interface LoadOptions {
   /** Copy the `sessions` table too (default: dropped; everyone logs in again). */
-  keepSessions?: boolean;
-  batch?: number;
+  keepSessions?: boolean | undefined;
+  batch?: number | undefined;
   /**
    * `resume` continues an interrupted run after its last committed batch; `restart` deletes what an earlier, unfinished run
    * of the tool loaded and starts again, only while every table it names still holds exactly the rows it counted. Without
    * either an interrupted run is refused. A finished copy is never emptied: the target may hold newer work, so another copy
    * goes into an empty database.
    */
-  mode?: 'resume' | 'restart';
+  mode?: 'resume' | 'restart' | undefined;
   /** Counts only, never a value. Throwing from it stops the copy (the batch already committed stays). */
-  onProgress?: (p: Progress) => void;
+  onProgress?: ((p: Progress) => void) | undefined;
   /** Rebuilds the derived search data in the target after the load (the search track's code). */
-  reindex?: (target: Db) => Promise<void>;
-  sampleCheck?: SampleCheck;
+  reindex?: ((target: Db) => Promise<void>) | undefined;
+  sampleCheck?: SampleCheck | undefined;
   /**
    * `--clean`: a cell of a database source that PostgreSQL would refuse and `wellFormed` can mend is mended in the copy (never
    * in the source) and noted here by table, row and column. Not part of the progress meta: a run that stopped on a refused cell
    * continues with it. Verify reads the source through the same mending, so it compares the copy with the mended source.
    */
-  clean?: CleanReport;
+  clean?: CleanReport | undefined;
 }
 
 export interface CopyResult {

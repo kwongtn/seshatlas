@@ -3,7 +3,7 @@ export { PROGRESS_TABLE } from './backend.js';
 export { type CopyResult, copy, type LoadOptions, type Progress } from './copy.js';
 export { type ExportOptions, exportDump } from './export.js';
 export { type Check, fitness, preflight } from './fitness.js';
-export { DbToolError, type Manifest } from './format.js';
+export { CleanReport, DbToolError, type Manifest } from './format.js';
 export { checkDump, importDump } from './import.js';
 export { copyOrder, DERIVED, SESSIONS } from './order.js';
 export { schemaHash } from './schema-hash.js';

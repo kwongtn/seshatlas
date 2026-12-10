@@ -32,6 +32,11 @@
       "reason": "The portable SQL fragments (M11.2): the one place that writes SQLite's json_extract, json_each and instr beside their PostgreSQL spellings, so no call site writes either. db/fragments.test.ts runs every fragment on both backends."
     },
     {
+      "file": "apps/server/src/dbtool/sqlite-file.ts",
+      "patterns": ["pragma", "raw-statement", "vacuum"],
+      "reason": "The SQLite journal of a data folder as a source that is only read (ADR-0151): a bare better-sqlite3 handle with query_only and an exclusive lock, so that a copy starts from the file as the server left it and a running server is refused. The PostgreSQL source is the Db facade (db/pg.ts)."
+    },
+    {
       "file": "apps/server/src/dbtool/backend.ts",
       "patterns": ["fts-table", "sqlite-internal"],
       "reason": "The dump and copy tool reads the LIVE catalog to check a database against the schema hash (sqlite_master for the table list and to skip FTS5 virtual tables and their shadow tables, which are derived data) and sqlite_sequence for the identity check. Its PostgreSQL twin is information_schema and pg_sequence_last_value in the same file (ADR-0145)."

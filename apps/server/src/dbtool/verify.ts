@@ -42,10 +42,10 @@ async function digest(source: RowSource, spec: TableSpec, size: number) {
 
 export async function verify(
   source: RowSource,
-  target: Db,
+  target: SourceDb,
   opts: {
     tables: readonly TableSpec[];
-    batch?: number;
+    batch?: number | undefined;
     sampleCheck?: SampleCheck | undefined;
     /** The source as a database, for `sampleCheck` (absent when the source is a dump). */
     sourceDb?: SourceDb | undefined;
@@ -89,8 +89,11 @@ export async function verify(
     check('target integrity and foreign keys', await target.integrityCheck()),
     check('identity sequences', await sequenceProblems(target, opts.tables)),
   ];
-  if (opts.sampleCheck && opts.sourceDb)
-    checks.push(check('sampled round trips', await opts.sampleCheck(opts.sourceDb, target)));
+  if (opts.sampleCheck && opts.sourceDb) {
+    // the app's data layer needs the whole facade: a target that is only read through a bare handle cannot be sampled
+    if (!('tx' in target)) throw new RangeError('dbtool: sampleCheck needs a target that is a Db');
+    checks.push(check('sampled round trips', await opts.sampleCheck(opts.sourceDb, target as Db)));
+  }
   return {
     ok: tables.every((t) => t.ok) && checks.every((c) => c.ok),
     tables,

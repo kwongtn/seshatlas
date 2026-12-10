@@ -25,7 +25,7 @@ export class OrderError extends Error {
  * copied table references one that is not copied.
  */
 export function copyOrder(
-  opts: { keepSessions?: boolean } = {},
+  opts: { keepSessions?: boolean | undefined } = {},
   specs: readonly TableSpec[] = TABLES,
 ): TableSpec[] {
   const chosen = specs.filter(

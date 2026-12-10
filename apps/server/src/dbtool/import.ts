@@ -11,7 +11,7 @@ import { DEFAULT_BATCH, dumpSource } from './source.js';
 import { verify } from './verify.js';
 
 /** The dump's manifest, checked against this tool's schema and against the bytes of its files. */
-export async function checkDump(dir: string, opts: { keepSessions?: boolean } = {}) {
+export async function checkDump(dir: string, opts: { keepSessions?: boolean | undefined } = {}) {
   const manifest: Manifest = await readManifest(join(dir, 'manifest.json'));
   if (manifest.schema_hash !== schemaHash())
     throw new DbToolError(

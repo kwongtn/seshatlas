@@ -20,13 +20,13 @@ import { assertSchema, schemaHash } from './schema-hash.js';
 import { batchSize, countRows, dbBatches } from './source.js';
 
 export interface ExportOptions {
-  keepSessions?: boolean;
-  batch?: number;
+  keepSessions?: boolean | undefined;
+  batch?: number | undefined;
   /** Written into the manifest (the CLI passes its build's version). */
-  toolVersion?: string;
-  onProgress?: (p: Progress) => void;
+  toolVersion?: string | undefined;
+  onProgress?: ((p: Progress) => void) | undefined;
   /** `--clean`: the dump holds the mended form of a cell PostgreSQL would refuse (ADR-0151); the cells are noted here. */
-  clean?: CleanReport;
+  clean?: CleanReport | undefined;
 }
 
 /** A new folder, or an existing empty one, readable by the owner only. */
