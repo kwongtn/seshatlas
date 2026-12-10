@@ -67,11 +67,13 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
    call (`pg_snapshot_xmax(pg_current_snapshot())`, read right after the commit). A holder is a session of this database, or one with no
    database (a standby's walsender with feedback), other than the one asking, that has a login (the background workers have none); a session in
    another database does not hold these rows back (tested). If there is one, **nothing is rewritten** (that would stop the server for
-   nothing), `done` is false with the reason `snapshot`, and the retries of decision 6 take over. Reliability: every session that began before
-   the purge's commit has a snapshot older than the bound, so none is missed (tested for `REPEATABLE READ`); a session that began after it
-   is not flagged (tested). It is conservative the other way: a session of another process that holds a transaction id taken between the commit
-   and the call is flagged until it ends, and the check cannot tell what a snapshot reads, so an export that never touches the purged rows
-   still holds the rewrite back. **Not exercised:** a prepared transaction, a replication slot and a standby with feedback (the code reads
+   nothing), `done` is false with the reason `snapshot`, and the retries of decision 6 take over. Reliability: every session whose snapshot predates the purge's commit has a horizon below the
+   bound, so none is missed (tested for `REPEATABLE READ`, and for a snapshot of another role: the view needs no privilege). The bound is read
+   at the call, a few milliseconds after the commit, so the check errs on the safe side: a session that took its snapshot between the commit
+   and the call is flagged when another transaction finished in between (tested only for the case where none did, which is not flagged), and
+   the tables are held back until it ends. The check cannot tell what a snapshot reads either, so an export that never touches the purged rows
+   holds the rewrite back too; that is also what `REPACK` does, which copies a deleted row whenever any session's horizon is that old, whatever
+   the session reads. **Not exercised:** a prepared transaction, a replication slot and a standby with feedback (the code reads
    the same horizon columns; none was run).
 6. **The purge has committed, so a failed rewrite is a warning, never an error of the purge.** `rewriteAfterPurge` does not throw for the
    database's own failures: it answers `{ done: true }`, or `{ done: false, reason, code? }` with the reason `snapshot`, `lock` (SQLSTATE

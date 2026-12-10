@@ -511,6 +511,21 @@ describe.skipIf(!run || !container)('the bytes of the data directory', () => {
       expect(REWRITE_HELD.privilege).toContain('docs/POSTGRES.md');
       await db.rawExec(sql.raw(`GRANT MAINTAIN ON ALL TABLES IN SCHEMA public TO ${role}`));
       expect(await lacking()).toEqual([]);
+      // the horizon is read across roles, with no right of its own: a snapshot of the superuser's login, older than a purge by this login, holds
+      // the rewrite back; when it ends, the tables that the refusal above left owed are rewritten with it
+      const old = new pg.Client({ connectionString: scratch.url });
+      old.on('error', () => undefined);
+      await old.connect();
+      sessions.push(old);
+      await old.query('BEGIN ISOLATION LEVEL REPEATABLE READ');
+      await old.query('SELECT 1');
+      await app.rawExec(sql`INSERT INTO tags (user_id, name) VALUES ('u1', 'b')`);
+      await app.rawExec(sql`DELETE FROM tags`);
+      expect(await rewriteAfterPurge(app, ['tags'], { retryMs: [] })).toEqual({
+        done: false,
+        reason: 'snapshot',
+      });
+      await old.query('COMMIT');
       expect(await rewriteAfterPurge(app, [], { retryMs: [] })).toEqual({ done: true });
     } finally {
       forgetRewrites(app);

@@ -166,6 +166,8 @@ function failure(e: unknown): DbError | undefined {
 /** One attempt over everything owed. Resolves; it throws only for what is not the database's failure (a closed database, a bug). */
 async function attempt(db: Db, o: Owed, lockMs: number): Promise<RewriteResult> {
   const epoch = o.epoch;
+  // `person` is every table a purge can list, and so the order of a merged rewrite: purge-tables.test.ts fails when a kind names a table it lacks
+  // (such a table would stay owed for good, and this attempt would still answer done)
   const todo = PURGE_TABLES.person.filter((t) => o.tables.has(t));
   if (!todo.length) return { done: true };
   try {
