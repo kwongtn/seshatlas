@@ -5,9 +5,14 @@ import { defineConfig, devices } from '@playwright/test';
 const webkit = process.env.E2E_WEBKIT === '1';
 // Firefox is not part of the default run; MRE kernel parity (tests/mre-parity.spec.ts) is its one user: `E2E_FIREFOX=1 ... --project=firefox`.
 const firefox = process.env.E2E_FIREFOX === '1';
+// E2E_PG=1 (README "On PostgreSQL"): every server gets a PostgreSQL 19 database of its own (harness/pg.ts) and only these specs run;
+// the others read the SQLite file or run seshatctl.
+const pg = process.env.E2E_PG === '1';
+const PG_SPECS = ['auth', 'recording', 'search', 'revisions', 'settings', 'pg-smoke'];
 
 export default defineConfig({
   testDir: './tests',
+  ...(pg ? { testMatch: PG_SPECS.map((name) => `**/${name}.spec.ts`) } : {}),
   globalSetup: './harness/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

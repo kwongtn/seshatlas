@@ -177,6 +177,9 @@ export const test = base.extend<Fixtures>({
         contentType: 'text/plain',
       });
       await testInfo.attach('data-dir', { body: server.dataDir, contentType: 'text/plain' });
+      // E2E_PG=1: the database is kept like the data dir (its name only, never the URL, which holds a password).
+      if (server.database)
+        await testInfo.attach('database', { body: server.database, contentType: 'text/plain' });
     } else {
       await removeDir(server.dataDir);
     }

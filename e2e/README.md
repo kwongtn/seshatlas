@@ -15,7 +15,8 @@ E2E_WEBKIT=1 corepack pnpm e2e --project=webkit   # Safari's engine (install web
 corepack pnpm e2e --headed --workers=1            # watch it
 ```
 
-It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Chromium only).
+It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Chromium only), and a short list on PostgreSQL in the
+`e2e-pg` job ("On PostgreSQL" below).
 
 ## How the harness works
 
@@ -58,8 +59,41 @@ It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Ch
 | `ops-backups.spec.ts` | Settings: Back up now (0600 archive, listed), the nightly schedule saves and sticks, a bad count is refused; with an `age` key the archive is encrypted and `seshatctl backup decrypt` restores it; where you are logged in (a second device, log one out, log everywhere else out); axe and no sideways scroll for the new sections in en/zh-CN x light/dark |
 | `gaps-web.spec.ts` | the per-entity zip downloads for an entry in the trash and is refused cross-site; the statistics "asked for" filter finds a person beyond the first hundred (by alias, keyboard, name kept in the address); the `@` list opens under the caret's line (hard and soft wraps, Chinese, a scrolling field) and below the field on a phone |
 | `et-transfer.spec.ts` | entity transfer (ADR-0117): export an entry with one connected entry brought along and one replaced by a named placeholder (the zip holds the placeholder, not the real name); import it into the same account, read the check (existing ids merge, the stand-in is created, axe), switch one decision to a new id, import and open the result; a subject-access zip is refused in words |
+| `pg-smoke.spec.ts` | only with `E2E_PG=1` ("On PostgreSQL"): the server runs on a PostgreSQL database of its own and writes no SQLite file; a restart on the same data directory opens the same database and diary. Two more are written and marked `fixme` until the Storage block of Settings (M11.4) and the new purge wording (M11.5) are on main: the block names PostgreSQL and holds no login, and the purge confirmation says what the database does not erase |
 
 Tests marked `fixme` name the finding that blocks them (today only E2E-010 in `offline.spec.ts`, WebKit). The nightly run itself is proven with a fake clock in `apps/server/src/jobs/scheduler.test.ts`: a browser test would have to wait for 03:30.
+
+## On PostgreSQL
+
+The harness can run on PostgreSQL 19 (M11.5): every server gets a database of its own on a cluster you name, and a short list of
+specs runs. Loopback only: a server asked to reach a database on another host wants TLS (`SESHATLAS_DATABASE_SSL`), which the harness
+does not set up.
+
+```sh
+corepack pnpm pg:up                                                          # the throwaway container of the server-pg tests, 127.0.0.1:55433, data in RAM
+E2E_PG=1 E2E_DATABASE_URL=$(corepack pnpm --silent pg:url) corepack pnpm e2e   # the list below, instead of the whole suite
+```
+
+- `E2E_DATABASE_URL` is the superuser URL of database `postgres` on that cluster (it holds a password: the harness never prints it).
+  `E2E_PG=1` without it fails at once, and so does a cluster that does not answer; neither falls back to SQLite quietly. The server
+  itself is checked too: `startServer` reads the `listening` line and fails the test when the server is not on its own database.
+- `harness/pg.ts` names the database from the data directory (`seshatlas-e2e-Ab3dE9` becomes `e2e_Ab3dE9`), creates it before the
+  server's first start (a restart on the same directory reuses it) and gives the server `SESHATLAS_DATABASE_URL`. The `pg` driver is
+  not a dependency of `e2e`: it is resolved from `apps/server`.
+- A passing test drops its database with its data directory (`removeDir`). **A failed test keeps both**, like on SQLite, and attaches
+  the database name (`database`) to the report. Drop one by hand with
+  `corepack pnpm pg:psql -c 'DROP DATABASE "e2e_Ab3dE9" WITH (FORCE)'`; `corepack pnpm pg:reset` drops every database of that
+  container but `postgres` (do not run it while another run uses the container).
+- A boot on PostgreSQL takes about 4 s (the migrations and the built-in packs go into a fresh database), so a test takes a few seconds
+  longer than on SQLite. The `e2e-pg` job of CI runs the list (Chromium only) next to `check-pg`, which runs the server tests
+  (`corepack pnpm test:pg`) on the same container recipe (`scripts/pg.mjs`).
+
+What runs (`PG_SPECS` in `playwright.config.ts`): `auth`, `recording`, `search`, `revisions`, `settings` and `pg-smoke`. The ordinary
+specs are unchanged; they are the ones that use only the browser and the API.
+
+What it does not cover: the other specs, which read the SQLite file or run `seshatctl` (`mirror`, `p10`, `ops-backups`, `orientation` and
+the rest; they have no PostgreSQL twin yet); TLS, least-privilege roles and a database outage (the server tests own those:
+`docs/handoffs/m11-boot.md`); the Docker image (`scripts/docker-pg-smoke.mjs`); other browsers.
 
 ## Add a test
 

@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REPO, WEB_BUILD } from './paths.js';
+import { adminUrl, databaseName, databaseUrl, dropDatabase, ensureDatabase } from './pg.js';
 
 /** Operator-chosen setup code (SESHATLAS_SETUP_TOKEN, ADR-0014): the production path, not a bypass. */
 export const SETUP_CODE = 'e2e-setup-code-0001';
@@ -15,10 +16,15 @@ const SESSION_SECRET = 'e2e-session-secret-not-for-production-use';
 export interface Server {
   url: string;
   dataDir: string;
+  /** The PostgreSQL database of this server (E2E_PG=1, `harness/pg.ts`); null on SQLite. */
+  database: string | null;
   /** Every line the server printed (pino JSON), for failure reports. */
   logs: string[];
   stop(): Promise<void>;
 }
+
+/** What the `listening` line says about storage (`apps/server/src/main.ts`): SQLite, or PostgreSQL and the database. */
+type Storage = { backend?: string; database?: string };
 
 const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
 
@@ -30,6 +36,9 @@ export async function startServer(
   opts: { dataDir?: string; env?: Record<string, string> } = {},
 ): Promise<Server> {
   const dataDir = opts.dataDir ?? (await newDataDir());
+  // E2E_PG=1: the server's own database, made before its first start (one that exists is reused: a restart on the same directory).
+  const database = adminUrl() === null ? null : databaseName(dataDir);
+  if (database !== null) await ensureDatabase(dataDir);
   const env: Record<string, string> = {
     PATH: process.env.PATH ?? '',
     HOME: process.env.HOME ?? '',
@@ -46,6 +55,7 @@ export async function startServer(
     SESHATLAS_FIELD_KEY: Buffer.from('seshatlas-e2e-field-key-0001'.padEnd(32, 'x')).toString(
       'base64',
     ),
+    ...(database === null ? {} : { SESHATLAS_DATABASE_URL: databaseUrl(dataDir) }),
     ...opts.env,
   };
   const child = spawn(process.execPath, [tsxCli, 'src/main.ts'], {
@@ -54,6 +64,7 @@ export async function startServer(
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const logs: string[] = [];
+  const seen: { storage: Storage | undefined } = { storage: undefined }; // set from the callback below
   const port = await new Promise<number>((resolve, reject) => {
     let buf = '';
     const onData = (chunk: Buffer) => {
@@ -64,8 +75,11 @@ export async function startServer(
         buf = buf.slice(nl + 1);
         logs.push(line);
         try {
-          const entry = JSON.parse(line) as { msg?: string; port?: number };
-          if (entry.msg === 'listening' && typeof entry.port === 'number') resolve(entry.port);
+          const entry = JSON.parse(line) as { msg?: string; port?: number; storage?: Storage };
+          if (entry.msg === 'listening' && typeof entry.port === 'number') {
+            seen.storage = entry.storage;
+            resolve(entry.port);
+          }
         } catch {
           // not JSON (a stack trace on stderr): kept in logs
         }
@@ -78,7 +92,24 @@ export async function startServer(
       reject(new Error(`server exited (${code}) before listening:\n${logs.join('\n')}`)),
     );
   });
-  return { url: `http://127.0.0.1:${port}`, dataDir, logs, stop: () => stop(child) };
+  const server = {
+    url: `http://127.0.0.1:${port}`,
+    dataDir,
+    database,
+    logs,
+    stop: () => stop(child),
+  };
+  // Under E2E_PG=1 every spec of the list relies on this: a server that quietly fell back to SQLite would make the run a false green.
+  if (
+    database !== null &&
+    (seen.storage?.backend !== 'postgres' || seen.storage.database !== database)
+  ) {
+    await server.stop();
+    throw new Error(
+      `E2E_PG=1 but the server did not start on its PostgreSQL database ${database} (it reports: ${seen.storage?.backend ?? 'no storage'})`,
+    );
+  }
+  return server;
 }
 
 function stop(child: ChildProcess): Promise<void> {
@@ -89,8 +120,13 @@ function stop(child: ChildProcess): Promise<void> {
   });
 }
 
+/** Removes a data directory and, under E2E_PG=1, the database of that directory: a test that failed keeps both, never called for it. */
 export async function removeDir(dir: string): Promise<void> {
-  await rm(dir, { recursive: true, force: true });
+  try {
+    await dropDatabase(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 /** Runs `seshatctl <args>` from source (packages/cli), as an operator would. Throws on a non-zero exit. */
