@@ -104,8 +104,8 @@ kept in `docs/handoffs/m11-notes/briefs/` (they were written for the 2026-12-09 
    the full check, the A/B performance run and the Docker boot.
 2. Tier 2, done and on main: the rest of Stage 3 of G (`m11-stage3-backlog.md` 1b lists each fix with its commit; ADR-0147 is the rule; the
    fixers' notes are `m11-notes/t2-*.md`).
-3. Tier 3, done and on main (2026-12-10, by fast-forward of the scratch branch `m11-t3`: 120 commits after cb013e2, 211 files, +15,595 and
-   -1,133 lines, 4,463 of the added lines in docs). The tracks are the rows N2, N3, F, N2b, C, J, K, R and L above. In short: the server boots
+3. Tier 3, done and on main (2026-12-10, by fast-forward of the scratch branch `m11-t3`: about 125 commits after cb013e2, about 215 files, about 16,000 lines added and
+   1,200 removed, about 4,500 of the added lines in docs). The tracks are the rows N2, N3, F, N2b, C, J, K, R and L above. In short: the server boots
    on PostgreSQL 19 (or refuses with a message that names the file to delete or the grant to give), answers an outage with 503 and keeps
    serving when the database returns, **but cannot save a reading, an interpretation or a person yet (the M11.2 row)**; the `server-pg` project runs the portable suite and every `m11-claims.test.ts` on PostgreSQL; the
    cross-process claims of backlog section 4 are closed by `db.tx(fn, { lock })` (ADR-0149); the dbtool is proved on PostgreSQL; and the raw SQL
@@ -129,6 +129,10 @@ kept in `docs/handoffs/m11-notes/briefs/` (they were written for the 2026-12-09 
      before it has done so would win the lock: ADR-0148), and a data folder marked PostgreSQL without the URL exits 78. It removes its
      containers, volumes and network. **It found what no test had:** saving a reading answers 500 on a real database, so the smoke keeps
      that check behind `--reading` for when M11.2 has landed.
+   - The destructive outage tests, which `test:pg` skips (they stop and start PostgreSQL): `db/boot-process.test.ts` passes 17 of 17 against a
+     PostgreSQL 19 container of its own that keeps its data over a stop (recipe in `m11-boot.md`), and `db/boot-pg.test.ts`,
+     `db/storage-guards.test.ts` and `http/storage-unavailable.test.ts` pass 97 of 97 on the shared container. A first try with a tmpfs container
+     failed the stop-and-start test, as `m11-boot.md` warns: the data is gone when the container stops.
    - **Not rerun:** Playwright e2e (`corepack pnpm e2e`), a soak on PostgreSQL, a real non-local database host and TLS.
 4. Tier 4 (next; starts only on the owner's word; plan section 11, `docs/ideas/m11-postgres.md`):
    - M11.2, the full-text search twin, which comes first because nothing can be saved on PostgreSQL without it: the search tables
