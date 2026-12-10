@@ -5,6 +5,7 @@
 import { sql } from 'drizzle-orm';
 import { backend } from '../db/backend.js';
 import type { Exec } from '../db/exec.js';
+import { ftsRowids } from '../search/fts.js';
 
 export type SearchKind = 'readings' | 'entities';
 
@@ -51,6 +52,17 @@ export async function ownerSeqs(db: Exec, kind: SearchKind): Promise<number[]> {
   // scope: every account's rows, on purpose: the index has no owner column to compare with
   return (
     await db.rawRows<{ seq: number | string }>(sql`SELECT seq FROM ${sql.raw(kind)} ORDER BY seq`)
+  ).map((r) => Number(r.seq));
+}
+
+/** The `seq` of every row that holds every token of `q`, as `ftsRowids` hands it to the callers; none when `q` has no token. */
+export async function searchFinds(db: Exec, kind: SearchKind, q: string): Promise<number[]> {
+  const found = ftsRowids(kind === 'readings' ? 'readings_fts' : 'entities_fts', q);
+  if (!found) return [];
+  return (
+    await db.rawRows<{ seq: number | string }>(
+      sql`SELECT f.rowid AS seq FROM (${found.sql}) f ORDER BY f.rowid`,
+    )
   ).map((r) => Number(r.seq));
 }
 

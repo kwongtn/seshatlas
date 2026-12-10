@@ -1,10 +1,12 @@
-// sqlite-only: raw SQLite handle (sqliteClient)
 // P10 / SPEC §15 "Human presence": an agent's interpretation is pending, creates no prediction or check-in,
 // is on no surface, and only the person (cookie session + CSRF) can accept or reject it.
 import type { EntityView, ReadingDetail } from '@seshatlas/core';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { sqliteClient } from '../db/sqlite.js';
+import { jsonAt } from '../db/fragments.js';
 import { type TestClient, type TestServer, testServer, threeCard } from '../test/harness.js';
+import { rowsOf } from '../test/raw.js';
+import { searchFinds, searchRowOf } from '../test/search-tables.js';
 import {
   addPending,
   countOf,
@@ -87,20 +89,20 @@ async function appSurfaces(token: string): Promise<string[]> {
   ];
 }
 
-const ftsInterpretations = (id: string) =>
-  (
-    sqliteClient(srv.ctx.db)
-      .prepare(
-        'SELECT f.interpretations AS t FROM readings_fts f JOIN readings r ON r.seq = f.rowid WHERE r.id = ?',
+/** The interpretation text the index holds for a reading (empty while only pending or rejected items exist). */
+const ftsInterpretations = async (id: string) =>
+  (await searchRowOf(srv.ctx.db, 'readings', id))?.interpretations;
+/** How many readings the index finds for `q`. */
+const ftsHits = async (q: string) => (await searchFinds(srv.ctx.db, 'readings', q)).length;
+/** The pending items of one client (the per-client cap counts these). */
+const waitingOf = async (clientId: string) =>
+  Number(
+    (
+      await srv.ctx.db.rawRows<{ n: number | string }>(
+        sql`SELECT count(*) AS n FROM interpretations WHERE status = 'pending' AND ${jsonAt(sql`author`, 'client_id')} = ${clientId}`,
       )
-      .get(id) as { t: string }
-  ).t;
-const ftsHits = (q: string) =>
-  (
-    sqliteClient(srv.ctx.db)
-      .prepare('SELECT count(*) AS n FROM readings_fts WHERE readings_fts MATCH ?')
-      .get(q) as { n: number }
-  ).n;
+    )[0]?.n,
+  );
 
 beforeAll(async () => {
   srv = await testServer();
@@ -183,9 +185,13 @@ describe('add_interpretation queues a pending item', () => {
   it('links the answer to the exact bundle the app read (provenance), only its own', async () => {
     const bundle = await callTool(srv.app, writer.token, 'get_context_bundle', { reading_id: R });
     const hash = /"bundle_hash": "(sha256:[0-9a-f]{64})"/.exec(bundle.text)?.[1] as string;
-    const exp = sqliteClient(srv.ctx.db)
-      .prepare('SELECT id, reading_revision FROM export_records WHERE bundle_hash = ?')
-      .get(hash) as { id: string; reading_revision: number };
+    const exp = (
+      await rowsOf<{ id: string; reading_revision: number }>(
+        srv.ctx.db,
+        'SELECT id, reading_revision FROM export_records WHERE bundle_hash = ?',
+        hash,
+      )
+    )[0] as { id: string; reading_revision: number };
     const mine = await addPending(srv, writer.token, R, 'With a bundle hash.', {
       bundle_hash: hash,
     });
@@ -218,8 +224,8 @@ describe('a pending item is on no surface', () => {
       (await owner.ok<{ items: unknown[] }>(owner.get(`/api/readings?q=${MARK}`))).items,
     ).toEqual([]);
     expect(JSON.stringify(await owner.ok(owner.get(`/api/search?q=${MARK}`)))).not.toContain(R);
-    expect(ftsInterpretations(R)).toBe('');
-    expect(ftsHits(MARK)).toBe(0);
+    expect(await ftsInterpretations(R)).toBe('');
+    expect(await ftsHits(MARK)).toBe(0);
     const list = await owner.ok<{
       items: { id: string; interpretation_count: number; open_prediction_count: number }[];
     }>(owner.get('/api/readings?q=beacon'));
@@ -365,7 +371,7 @@ describe('rejecting', () => {
       expect(v, k).not.toContain(MARK);
     }
     for (const text of await appSurfaces(writer.token)) expect(text).not.toContain(MARK);
-    expect(ftsInterpretations(R)).toBe('');
+    expect(await ftsInterpretations(R)).toBe('');
     expect(await countOf(srv, 'predictions')).toBe(0);
     const q = await owner.ok<{ items: { id: string }[] }>(owner.get('/api/pending'));
     expect(q.items.map((i) => i.id)).not.toContain(id);
@@ -461,7 +467,7 @@ describe('accepting', () => {
     );
     expect(list.items.find((i) => i.id === accepted)).toMatchObject({ interpretation_count: 1 });
     expect(JSON.stringify(await owner.ok(owner.get(`/api/search?q=${MARK}`)))).toContain(accepted);
-    expect(ftsInterpretations(accepted)).toContain(MARK);
+    expect(await ftsInterpretations(accepted)).toContain(MARK);
     // The app now reads it (as an accepted item of channel mcp).
     const got = parse<{
       interpretations: { id: string; channel: string; body_markdown: string }[];
@@ -511,8 +517,8 @@ describe('accepting', () => {
     expect(accepted.interpretation.body_markdown).toBe('Edited wording hazelmarten.');
     expect(accepted.predictions.map((p) => p.text)).toEqual(['original prediction']);
     expect((await interpretationRow(srv, a)).body_markdown).toBe('Edited wording hazelmarten.');
-    expect(ftsHits('hazelmarten')).toBe(1);
-    expect(ftsHits('opalfoxglove')).toBe(0);
+    expect(await ftsHits('hazelmarten')).toBe(1);
+    expect(await ftsHits('opalfoxglove')).toBe(0);
 
     const r2 = await reading({ question: 'Edit path two' });
     const b = (
@@ -532,6 +538,20 @@ describe('accepting', () => {
     );
     expect(own.predictions.map((p) => p.text)).toEqual(['final prediction']);
     expect((await interpretationRow(srv, b)).body_markdown).toBe('Final wording.');
+  });
+
+  it('indexes the accepted item only: a waiting item of the same reading stays out when the other is accepted', async () => {
+    const r = await reading({ question: 'Sibling path' });
+    const waiting = (await addPending(srv, writer.token, r, 'Waiting: pinewarbler.')).id;
+    const taken = (await addPending(srv, writer.token, r, 'Taken: coppersparrow.')).id;
+    await owner.ok(owner.post(`/api/interpretations/${taken}/accept`, {}));
+    expect(await ftsInterpretations(r)).toContain('coppersparrow');
+    expect(await ftsInterpretations(r)).not.toContain('pinewarbler');
+    expect(await ftsHits('coppersparrow')).toBe(1);
+    expect(await ftsHits('pinewarbler')).toBe(0);
+    const found = await owner.ok<{ items: unknown[] }>(owner.get('/api/readings?q=pinewarbler'));
+    expect(found.items).toEqual([]);
+    expect(await interpretationRow(srv, waiting)).toMatchObject({ status: 'pending' });
   });
 });
 
@@ -643,13 +663,7 @@ describe('the per-client cap', () => {
     expect(over.isError).toBe(true);
     expect(JSON.parse(over.text)).toMatchObject({ error: 'UNAVAILABLE' });
     expect(JSON.parse(over.text).message).toMatch(/waiting for review/);
-    expect(
-      await countOf(
-        srv,
-        "interpretations WHERE status = 'pending' AND json_extract(author, '$.client_id') = ?",
-        capped.id,
-      ),
-    ).toBe(100);
+    expect(await waitingOf(capped.id)).toBe(100);
     expect((await addPending(srv, bystander.token, target, 'Still fine.')).isError).toBe(false);
     // Reviewing one frees a slot.
     await owner.ok(owner.post(`/api/interpretations/${hundredth.id}/reject`, {}));
