@@ -109,6 +109,20 @@ function pgRowids(table: Table, q: string): { sql: SQL; ranked: boolean } | unde
 }
 
 /**
+ * How many matches the PostgreSQL relevance order scores (ADR-0140 decision 7, ADR-0150 decision 12): the newest ones, after
+ * every filter. `searchScore` runs in TypeScript over each candidate's whole folded `doc`, so a request costs the candidates'
+ * text, and the fetch holds the root gate: no write of any account starts meanwhile. Measured on 10,000 readings whose documents
+ * average 16.7 KB, worst p95 of three 1 or 2 character words that most readings hold: 10,000 candidates take 349 ms, 3,000 take
+ * 137, 2,000 take 103 to 112 (three runs) and 1,000 take 90; a selective 2-character word costs 115 whatever the cap (`strpos`
+ * has no index), and 2,000 is the largest round number that keeps the broad words under that. A query with at most this many
+ * matches is ranked exactly; a broader one ranks its newest matches, and the date sorts still page through every match. SQLite
+ * ranks in SQL (`bm25`, LIMIT) and has no cap.
+ * shortcut: a count of readings, not of bytes: this many readings of 100 KB each would still move 200 MB; upgrade by bounding the
+ * running sum of `octet_length(doc)` in the candidate statement.
+ */
+export const RELEVANCE_CANDIDATES = 2_000;
+
+/**
  * Replaces the search row of `seq` with `values`, in the column order of its FTS5 table (FTS). SQLite: the FTS5 row deleted and
  * inserted again, in one transaction (a savepoint under the caller's). PostgreSQL: one upsert, which two concurrent
  * reindexes of one row cannot break (a DELETE then INSERT can meet a unique violation under READ COMMITTED); the text

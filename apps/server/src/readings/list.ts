@@ -19,7 +19,13 @@ import type { AppContext } from '../context.js';
 import { backend } from '../db/backend.js';
 import { jsonAt } from '../db/fragments.js';
 import { readings } from '../db/schema.js';
-import { indexedTextOf, matchingRowids, type SnippetView, snippet } from '../search/fts.js';
+import {
+  indexedTextOf,
+  matchingRowids,
+  RELEVANCE_CANDIDATES,
+  type SnippetView,
+  snippet,
+} from '../search/fts.js';
 import { castSearchText } from './method-context.js';
 import { cardNames, toReading } from './store.js';
 
@@ -168,10 +174,12 @@ async function snippetFields(
 
 /**
  * PostgreSQL relevance order (ADR-0140 decision 7): there is no `bm25`, so the candidates (the readings that pass EVERY filter,
- * the user's among them, and hold every token) are fetched with their folded document, scored in TypeScript by `searchScore`
- * and ordered by score, then recency, then id: a total order, so while the matching set and the scores do not change (no
- * reading written or edited between two pages) an offset cursor never repeats or skips a reading. `where` is the caller's,
- * built by `filterConditions(userId, ...)` (P7): the user filter is part of the candidate query.
+ * the user's among them, and hold every token; the newest `RELEVANCE_CANDIDATES` of them, cut in SQL after the filters) are
+ * fetched with their folded document, scored in TypeScript by `searchScore` and ordered by score, then recency, then id: a total
+ * order, so while the matching set and the scores do not change (no reading written or edited between two pages) an offset
+ * cursor never repeats or skips a reading. A page past the candidates is empty, and `next_cursor` ends at the last of them: the
+ * list never claims more than it ranked. `where` is the caller's, built by `filterConditions(userId, ...)` (P7): the user filter
+ * is part of the candidate query.
  */
 async function relevanceRows(
   app: AppContext,
@@ -185,7 +193,8 @@ async function relevanceRows(
   // scope: where[] is filterConditions(userId, ...) built by the caller
   const found = await app.db.rawRows<{ id: string; occurred_ms: number | string; doc: string }>(
     sql`SELECT r.id AS id, r.occurred_ms AS occurred_ms, d.doc AS doc FROM ${from}
-        JOIN readings_search d ON d.seq = r.seq WHERE ${sql.join(where, sql` AND `)}`,
+        JOIN readings_search d ON d.seq = r.seq WHERE ${sql.join(where, sql` AND `)}
+        ORDER BY r.occurred_ms DESC, r.id DESC LIMIT ${RELEVANCE_CANDIDATES}`,
   );
   return found
     .map((r) => ({
