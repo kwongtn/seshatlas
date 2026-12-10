@@ -20,10 +20,11 @@ const GETS = (Object.entries(routes) as [RouteKey, (typeof routes)[RouteKey]][])
   .map(([key]) => key);
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
-/** Ids, instants and tokens differ between two servers by construction; everything else must not. */
+/** Ids, instants, tokens and the scratch database's name differ between two servers by construction; everything else must not. */
 const plain = (text: string) =>
   text
     .replace(UUID, '<id>')
+    .replace(/"database":"[^"]*"/g, '"database":"<db>"') // GET /api/settings/storage on PostgreSQL names the database
     .replace(/"id":"[0-9a-f]{32}"/g, '"id":"<sid>"')
     .replace(/"csrf_token":"[^"]*"/g, '"csrf_token":"<t>"')
     .replace(/\d{4}-\d\d-\d\dT[\d:.]+(Z|[+-]\d\d:\d\d)/g, '<time>')
@@ -89,7 +90,7 @@ describe('a one-person instance with SESHATLAS_MAX_USERS=10 answers like one wit
       (Object.entries(routes) as [RouteKey, (typeof routes)[RouteKey]][]).filter(
         ([, s]) => accessOf(s) === 'admin',
       ).length,
-    ).toBe(18);
+    ).toBe(19); // 18 and GET /api/settings/storage (caf2f2e5)
     const refused = await one.client.post('/api/people/invites', { role: 'member' });
     expect(refused.status).toBe(409);
     expect(((await refused.json()) as { code: string }).code).toBe('MAX_USERS_REACHED');
