@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '../db/exec.js';
 import { localeProblem, type Reader } from './backend.js';
 import { TABLES } from './columns.js';
+import type { CleanReport } from './format.js';
 import { copyOrder } from './order.js';
 import { catalogLines, schemaDiff, schemaLines } from './schema-hash.js';
 import { dbBatches } from './source.js';
@@ -18,7 +19,7 @@ export type SourceDb = Reader & Pick<Db, 'integrityCheck'>;
  */
 export async function fitness(
   db: SourceDb,
-  opts: { keepSessions?: boolean; limit?: number; batch?: number } = {},
+  opts: { keepSessions?: boolean; limit?: number; batch?: number; clean?: CleanReport } = {},
 ): Promise<string[]> {
   const limit = opts.limit ?? 100;
   const problems = [...(await db.integrityCheck())];
@@ -27,6 +28,7 @@ export async function fitness(
     for await (const _ of dbBatches(db, spec, {
       size: opts.batch,
       report: (p) => problems.push(p),
+      clean: opts.clean,
     }))
       if (problems.length >= limit) break;
   }
@@ -64,7 +66,7 @@ const check = (name: string, problems: (string | undefined)[]): Check => {
 export async function preflight(
   source: SourceDb,
   target?: Db,
-  opts: { keepSessions?: boolean; limit?: number } = {},
+  opts: { keepSessions?: boolean; limit?: number; clean?: CleanReport } = {},
 ): Promise<Check[]> {
   const want = schemaLines();
   const checks = [

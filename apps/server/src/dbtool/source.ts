@@ -10,6 +10,7 @@ import { compareKeys, Digest, keyOf } from './checksum.js';
 import type { TableSpec } from './columns.js';
 import {
   type Backend,
+  type CleanReport,
   DbToolError,
   decodeLine,
   decodeRow,
@@ -49,6 +50,8 @@ export interface BatchOptions {
   ordinal?: number | undefined;
   /** Collect problems instead of throwing at the first (the fitness scan). */
   report?: ((problem: string) => void) | undefined;
+  /** `--clean`: mend what PostgreSQL would refuse, once per cell noted here (a database read only; ADR-0151). */
+  clean?: CleanReport | undefined;
 }
 
 export interface RowSource {
@@ -122,7 +125,7 @@ export async function* dbBatches(
       });
     }
     const rows = raw.map((r) => {
-      const row = decodeRow(spec, r, db.kind, ++ordinal, opts.report);
+      const row = decodeRow(spec, r, db.kind, ++ordinal, opts.report, opts.clean);
       check(row, ordinal);
       return row;
     });
@@ -207,9 +210,10 @@ export async function* dumpBatches(
   if (batch.length) yield batch;
 }
 
-export const dbSource = (db: Reader): RowSource => ({
+/** The rows of a database; with `clean` every read of it, the copy's and verify's, mends the same cells (ADR-0151). */
+export const dbSource = (db: Reader, clean?: CleanReport): RowSource => ({
   backend: db.kind,
-  batches: (spec, opts) => dbBatches(db, spec, opts),
+  batches: (spec, opts) => dbBatches(db, spec, clean ? { ...opts, clean } : opts),
 });
 
 export const dumpSource = (dir: string, manifest: Manifest): RowSource => ({

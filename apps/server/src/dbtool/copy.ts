@@ -6,8 +6,8 @@ import { type Db, isDbError } from '../db/exec.js';
 import { afterLoad, hasTable, localeProblem, PROGRESS_TABLE, type Reader } from './backend.js';
 import { keyOf, sha256Hex } from './checksum.js';
 import type { TableSpec } from './columns.js';
-import { filledTables } from './fitness.js';
-import { DbToolError, encodeLine, type Row, toParam } from './format.js';
+import { filledTables, type SourceDb } from './fitness.js';
+import { type CleanReport, DbToolError, encodeLine, type Row, toParam } from './format.js';
 import { copyOrder } from './order.js';
 import { assertSchema, schemaHash } from './schema-hash.js';
 import { batchSize, DEFAULT_BATCH, dbSource, type RowSource } from './source.js';
@@ -36,6 +36,12 @@ export interface LoadOptions {
   /** Rebuilds the derived search data in the target after the load (the search track's code). */
   reindex?: (target: Db) => Promise<void>;
   sampleCheck?: SampleCheck;
+  /**
+   * `--clean`: a cell of a database source that PostgreSQL would refuse and `wellFormed` can mend is mended in the copy (never
+   * in the source) and noted here by table, row and column. Not part of the progress meta: a run that stopped on a refused cell
+   * continues with it. Verify reads the source through the same mending, so it compares the copy with the mended source.
+   */
+  clean?: CleanReport;
 }
 
 export interface CopyResult {
@@ -235,7 +241,11 @@ export async function assertTextOrder(db: Reader, role: 'source' | 'target'): Pr
  * Copies `source` into `target` (`seshatctl db migrate`, either direction) and verifies. The target must be empty or
  * hold this tool's progress table. `report.ok` false means the target is not ready.
  */
-export async function copy(source: Db, target: Db, opts: LoadOptions = {}): Promise<CopyResult> {
+export async function copy(
+  source: SourceDb,
+  target: Db,
+  opts: LoadOptions = {},
+): Promise<CopyResult> {
   await assertSchema(source, 'source');
   await assertSchema(target, 'target');
   await assertTextOrder(source, 'source');
@@ -244,8 +254,8 @@ export async function copy(source: Db, target: Db, opts: LoadOptions = {}): Prom
   if (integrity.length)
     throw new DbToolError('INTEGRITY', `the source fails its own checks: ${integrity.join('; ')}`);
   const tables = copyOrder(opts);
-  const loaded = await load(dbSource(source), target, tables, opts);
-  const report = await verify(dbSource(source), target, {
+  const loaded = await load(dbSource(source, opts.clean), target, tables, opts);
+  const report = await verify(dbSource(source, opts.clean), target, {
     tables,
     batch: opts.batch ?? DEFAULT_BATCH,
     sampleCheck: opts.sampleCheck,

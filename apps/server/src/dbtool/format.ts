@@ -2,6 +2,7 @@
 // the checks every value passes on its way out of a database or a dump file. No message here ever carries a value:
 // rows are named by table, ordinal and their opaque id columns only.
 import { readFile } from 'node:fs/promises';
+import { wellFormed } from '@seshatlas/core';
 import { z } from 'zod';
 import type { Kind, TableSpec } from './columns.js';
 
@@ -24,7 +25,8 @@ export type DbToolCode =
   | 'EXISTS'
   | 'DUMP'
   | 'FORMAT_VERSION'
-  | 'LOAD';
+  | 'LOAD'
+  | 'REINDEX';
 
 /** A refusal of the tool. The message names tables, columns, files and counts, never a value. */
 export class DbToolError extends Error {
@@ -108,6 +110,49 @@ export const neutral = (kind: Kind, v: unknown, from: Backend | 'dump'): Value =
 export const toParam = (backend: Backend, kind: Kind, v: Value): Value =>
   kind === 'bool' && backend === 'sqlite' && v !== null ? (v ? 1 : 0) : v;
 
+/**
+ * An escaped NUL or an unpaired surrogate escape inside a JSON string or key, found left to right: `\\u0000` (an escaped
+ * backslash, then text) is consumed as the backslash pair it is, never read as an escape. A valid pair (high escape then low
+ * escape) is kept, a lone half becomes `\ufffd`, an escaped NUL goes: what `wellFormed` does to a string, written on the
+ * escapes so that every other byte of the document stays as it was.
+ */
+const ILL_FORMED_ESCAPE =
+  /\\u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})|\\u(d[89a-f][0-9a-f]{2})|\\u0000|\\[\s\S]/gi;
+
+/** The JSON text with its ill-formed escapes mended; the same text when it holds none. */
+export const mendJsonEscapes = (json: string): string =>
+  json.replace(ILL_FORMED_ESCAPE, (m, hi?: string, _lo?: string, lone?: string) =>
+    hi ? m : lone ? '\\ufffd' : m.toLowerCase() === '\\u0000' ? '' : m,
+  );
+
+/**
+ * What `--clean` makes of a cell PostgreSQL would refuse (ADR-0151): `wellFormed` of the packages/core search code (an unpaired
+ * surrogate becomes U+FFFD, U+0000 goes) on text, and on a JSON document the same for every string and key, written as an
+ * edit of the offending escapes only. Undefined when the cell is not text. The caller decides whether the result is fit.
+ */
+export function mend(kind: Kind, v: unknown): string | undefined {
+  if (typeof v !== 'string' || (kind !== 'text' && kind !== 'json-text')) return undefined;
+  const text = wellFormed(v);
+  return kind === 'json-text' ? mendJsonEscapes(text) : text;
+}
+
+/**
+ * The cells `--clean` mended, each named once by its row and column (never by value): the copy reads the source twice (the load,
+ * then verify) and both reads mend alike, so the same cell is added again and is kept once.
+ */
+export class CleanReport {
+  private readonly cells = new Set<string>();
+  add(line: string): void {
+    this.cells.add(line);
+  }
+  get size(): number {
+    return this.cells.size;
+  }
+  lines(): string[] {
+    return [...this.cells];
+  }
+}
+
 /** Key columns whose values are generated identifiers, not anything a person wrote (tag names, aliases, token hashes). */
 const OPAQUE_COLUMN = /^(?:id|seq)$|_id$/;
 const OPAQUE_VALUE = /^[\w.:-]{1,64}$/;
@@ -124,17 +169,30 @@ export function rowRef(spec: TableSpec, row: readonly unknown[] | undefined, ord
   return `${spec.name} row ${ordinal} in key order (${parts.join(', ')})`;
 }
 
-/** One row read from a database, checked and made neutral. `report` collects problems instead of throwing. */
+/**
+ * One row read from a database, checked and made neutral. `report` collects problems instead of throwing. With `clean`, a cell
+ * that is text, is not part of the key and that `mend` makes fit is mended and noted in `clean` instead of refused: a key is
+ * what rows are ordered, resumed and matched by, so a key that needs mending stays a refusal.
+ */
 export function decodeRow(
   spec: TableSpec,
   raw: Record<string, unknown>,
   from: Backend,
   ordinal: number,
   report?: (problem: string) => void,
+  clean?: CleanReport,
 ): Row {
   const row = spec.columns.map((c) => raw[c.name]);
   return spec.columns.map((c, i) => {
-    const problem = problemOf(c.kind, c.notNull, row[i], from);
+    let problem = problemOf(c.kind, c.notNull, row[i], from);
+    if (problem && clean && !spec.key.includes(c.name)) {
+      const fixed = mend(c.kind, row[i]);
+      if (fixed !== undefined && !problemOf(c.kind, c.notNull, fixed, from)) {
+        clean.add(`${rowRef(spec, row, ordinal)}: ${c.name}`);
+        row[i] = fixed;
+        problem = undefined;
+      }
+    }
     if (problem) {
       const msg = `${rowRef(spec, row, ordinal)}: ${c.name} ${problem}`;
       if (!report) throw new DbToolError('UNFIT', msg);

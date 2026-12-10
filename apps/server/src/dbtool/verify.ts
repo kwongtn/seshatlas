@@ -5,12 +5,13 @@
 import { type Db, isDbError } from '../db/exec.js';
 import { type Reader, sequenceProblems } from './backend.js';
 import type { TableSpec } from './columns.js';
+import type { SourceDb } from './fitness.js';
 import { DbToolError } from './format.js';
 import { catalogLines, schemaDiff, schemaLines } from './schema-hash.js';
 import { batchSize, countRows, dbSource, digestOf, type RowSource } from './source.js';
 
 /** Where the app-level sampled round trips plug in later (plan 3.2 step 5): problems found, empty when equal. */
-export type SampleCheck = (source: Db, target: Db) => Promise<string[]>;
+export type SampleCheck = (source: SourceDb, target: Db) => Promise<string[]>;
 
 export interface TableCheck {
   table: string;
@@ -47,7 +48,7 @@ export async function verify(
     batch?: number;
     sampleCheck?: SampleCheck | undefined;
     /** The source as a database, for `sampleCheck` (absent when the source is a dump). */
-    sourceDb?: Db | undefined;
+    sourceDb?: SourceDb | undefined;
   },
 ): Promise<VerifyReport> {
   const size = batchSize(opts.batch);

@@ -7,6 +7,7 @@ import { TABLES } from './columns.js';
 import { assertTextOrder, type Progress } from './copy.js';
 import type { SourceDb } from './fitness.js';
 import {
+  type CleanReport,
   DbToolError,
   encodeLine,
   FORMAT,
@@ -24,6 +25,8 @@ export interface ExportOptions {
   /** Written into the manifest (the CLI passes its build's version). */
   toolVersion?: string;
   onProgress?: (p: Progress) => void;
+  /** `--clean`: the dump holds the mended form of a cell PostgreSQL would refuse (ADR-0151); the cells are noted here. */
+  clean?: CleanReport;
 }
 
 /** A new folder, or an existing empty one, readable by the owner only. */
@@ -56,7 +59,7 @@ export async function exportDump(
     const max = identities.map((): number | null => null);
     const out = await open(join(dir, file), 'wx', 0o600);
     try {
-      for await (const batch of dbBatches(db, spec, { size })) {
+      for await (const batch of dbBatches(db, spec, { size, clean: opts.clean })) {
         let text = '';
         for (const row of batch) {
           const line = encodeLine(row);
