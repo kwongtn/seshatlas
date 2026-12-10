@@ -658,11 +658,14 @@ describe('a commit that fails', () => {
     // the transaction fails after its last write
     const db = s.ctx.db;
     const original = db.tx.bind(db);
-    (db as unknown as { tx: unknown }).tx = (fn: (tx: Exec) => Promise<unknown>) =>
+    (db as unknown as { tx: unknown }).tx = (
+      fn: (tx: Exec) => Promise<unknown>,
+      opts?: Parameters<typeof original>[1],
+    ) =>
       original(async (tx) => {
         await fn(tx);
         throw new Error('boom');
-      });
+      }, opts);
     try {
       const res = await importZip(c, zip, {}, false);
       expect(res.status).toBe(500);

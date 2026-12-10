@@ -154,7 +154,7 @@ async function before<T>(
   const original = db().tx.bind(db());
   let fired = 0;
   const holder = db() as unknown as { tx: unknown };
-  const hooked = async (fn: never) => {
+  const hooked = async (fn: never, opts?: never) => {
     fired++;
     // the request that `during` runs is not hooked; the next transaction of `go` is, until `times` are used
     holder.tx = original;
@@ -163,7 +163,7 @@ async function before<T>(
     } finally {
       holder.tx = fired < times ? hooked : original;
     }
-    return await original(fn);
+    return await original(fn, opts);
   };
   holder.tx = hooked;
   try {
