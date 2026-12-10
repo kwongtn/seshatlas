@@ -3,13 +3,14 @@
 // (RFC 7009). They sit outside `/api`: no cookie session, no CSRF, form or JSON bodies as the RFCs say.
 
 import { timingSafeEqual } from 'node:crypto';
-import { AppError, DEFAULT_OAUTH_SCOPES, GRANTABLE_SCOPES } from '@seshatlas/core';
+import { AppError, DEFAULT_OAUTH_SCOPES, GRANTABLE_SCOPES, wellFormed } from '@seshatlas/core';
 import type { Context, Hono } from 'hono';
 import { sha256Hex } from '../auth/crypto.js';
 import { coarsenIp } from '../auth/device.js';
 import type { AppContext } from '../context.js';
 import { readLimited } from '../http/body.js';
-import { STORAGE_UNAVAILABLE_DETAIL, storageOutage } from '../http/dispatch.js';
+import { cleanForm, OAUTH_CREDENTIAL_FIELDS } from '../http/clean-input.js';
+import { outcomeUnknown, STORAGE_UNAVAILABLE_DETAIL, storageOutage } from '../http/dispatch.js';
 import { requestFacts } from '../http/request.js';
 import { applySecurityHeaders } from '../http/security.js';
 import { mcpState } from '../settings/mcp.js';
@@ -117,7 +118,10 @@ async function readForm(c: Context, limit: number): Promise<URLSearchParams> {
       throw new OAuthFailure('invalid_request', 'The request body is too large.');
     throw e;
   }
-  const form = new URLSearchParams(new TextDecoder().decode(bytes));
+  const form = cleanForm(
+    new URLSearchParams(new TextDecoder().decode(bytes)),
+    OAUTH_CREDENTIAL_FIELDS,
+  );
   const seen = new Set<string>();
   for (const k of form.keys()) {
     if (seen.has(k))
@@ -154,7 +158,7 @@ async function authenticateClient(
     let user: string;
     let pass: string;
     try {
-      user = decodeURIComponent(u);
+      user = wellFormed(decodeURIComponent(u)); // the input rule (ADR-0156): an id; the password below is a credential
       pass = decodeURIComponent(p);
     } catch {
       throw new OAuthFailure('invalid_client', 'Malformed client credentials.');
@@ -231,11 +235,14 @@ export function mountOAuth(web: Hono, app: AppContext): void {
         res = (await mcpState(app)).enabled ? await fn(c) : mcpOffResponse();
       } catch (e) {
         const outage = storageOutage(app, c, e);
+        const unknown = outage ? undefined : outcomeUnknown(app, c, e);
         if (outage)
           // RFC 6749 section 5.2; also when the switch itself could not be read. Nothing here says what was or was not written.
           res = oauthError('temporarily_unavailable', STORAGE_UNAVAILABLE_DETAIL, 503, {
             'retry-after': String(outage.retryAfterS),
           });
+        // a COMMIT that lost its connection (ADR-0155): the same wire form, no Retry-After, and it says the outcome is unknown
+        else if (unknown) res = oauthError('temporarily_unavailable', unknown.message, 503);
         else {
           app.log.error({ err: e, path: new URL(c.req.url).pathname }, 'oauth endpoint failed');
           res = oauthError('server_error', 'Something went wrong on the server.', 500);
@@ -338,7 +345,7 @@ export function mountOAuth(web: Hono, app: AppContext): void {
       if (!e) return errorPage('This server does not accept remote connections yet.', 404);
       const limit = limited(app, c, 'token', 120, 60_000);
       if (limit) return errorPage('Too many requests. Wait a minute and try again.', 429);
-      const q = new URL(c.req.url).searchParams;
+      const q = cleanForm(new URL(c.req.url).searchParams); // the input rule (ADR-0156): `state` is stored
       const seen = new Set<string>();
       for (const k of q.keys()) {
         if (seen.has(k)) return errorPage('The request repeats a parameter.', 400);

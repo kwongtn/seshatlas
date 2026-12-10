@@ -92,6 +92,19 @@ describe('the endpoint while the database cannot be reached', () => {
     },
   );
 
+  it('is a 503 WITHOUT Retry-After when a COMMIT lost its connection: the outcome is unknown (ADR-0155)', async () => {
+    const restore = failing(failure('outcome_unknown', 'ECONNRESET'));
+    const res = await rpc(s.app, token, 'tools/list');
+    restore();
+    expect(res.status, res.raw).toBe(503);
+    expect(res.headers.get('retry-after')).toBeNull(); // a blind retry may repeat what was saved
+    const body = JSON.parse(res.raw) as { error: { code: number; message: string } };
+    expect(body.error.code).toBe(-32603);
+    expect(body.error.message).toMatch(/may or may not have been saved/);
+    expect(res.raw).not.toMatch(/database failed|ECONN/);
+    expect(lines.filter((l) => /outcome is unknown/.test(String(l.msg)))).toHaveLength(1);
+  });
+
   it('answers again, with the same token, the moment the database does', async () => {
     const restore = failing(failure('unavailable', 'ECONNREFUSED'));
     expect((await rpc(s.app, token, 'tools/list')).status).toBe(503);

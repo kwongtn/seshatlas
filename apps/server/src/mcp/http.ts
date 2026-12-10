@@ -12,9 +12,10 @@ import {
 import { AppError } from '@seshatlas/core';
 import type { Context, Hono } from 'hono';
 import type { AppContext } from '../context.js';
-import { isRetryable } from '../db/exec.js';
+import { isOutcomeUnknown, isRetryable } from '../db/exec.js';
 import { readLimited } from '../http/body.js';
-import { STORAGE_UNAVAILABLE_DETAIL, storageOutage } from '../http/dispatch.js';
+import { cleanJsonBytes } from '../http/clean-input.js';
+import { outcomeUnknown, STORAGE_UNAVAILABLE_DETAIL, storageOutage } from '../http/dispatch.js';
 import { requestFacts } from '../http/request.js';
 import { applySecurityHeaders } from '../http/security.js';
 import { endpointsFor, mcpOffResponse, oauthEndpoints, oauthState } from '../oauth/issuer.js';
@@ -57,14 +58,15 @@ function rpcError(
 
 /**
  * A database outage met where the SDK would answer with a 500 of its own: its bearer gate (an error from the verifier) and its
- * factory (an error from building the server). The SDK swallows the error, so the request keeps it here (retryable ones
- * only, so every other error keeps its answer) and `serve` throws it again, where one place answers it.
+ * factory (an error from building the server). The SDK swallows the error, so the request keeps it here (retryable ones and
+ * a COMMIT whose outcome is unknown only, so every other error keeps its answer) and `serve` throws it again, where one place
+ * answers it.
  */
 interface Kept {
   error?: unknown;
 }
 function keep(kept: Kept | undefined, e: unknown): never {
-  if (kept && isRetryable(e)) kept.error = e;
+  if (kept && (isRetryable(e) || isOutcomeUnknown(e))) kept.error = e;
   throw e;
 }
 
@@ -119,6 +121,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
       res = await serve(c, facts.origin);
     } catch (e) {
       const outage = storageOutage(app, c, e);
+      const unknown = outage ? undefined : outcomeUnknown(app, c, e);
       if (outage)
         // the request did not complete, and nothing here says what was or was not written (ADR-0148)
         res = rpcError(
@@ -127,6 +130,8 @@ export function mountMcp(web: Hono, app: AppContext): void {
           { 'retry-after': String(outage.retryAfterS) },
           ProtocolErrorCode.InternalError,
         );
+      // a COMMIT that lost its connection (ADR-0155): the same wire form, no Retry-After, and it says the outcome is unknown
+      else if (unknown) res = rpcError(503, unknown.message, {}, ProtocolErrorCode.InternalError);
       else {
         app.log.error({ err: e }, 'mcp request failed');
         res = rpcError(500, 'Something went wrong on the server.');
@@ -192,7 +197,7 @@ export function mountMcp(web: Hono, app: AppContext): void {
     if (request.method === 'POST') {
       let bytes: Uint8Array;
       try {
-        bytes = await readLimited(request, MAX_BODY);
+        bytes = cleanJsonBytes(await readLimited(request, MAX_BODY)); // the input rule (ADR-0156)
       } catch (e) {
         if (e instanceof AppError) return rpcError(413, 'The request is too large.');
         throw e;

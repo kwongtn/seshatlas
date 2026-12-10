@@ -52,9 +52,11 @@ describe('the id fields of the author', () => {
       (args: Record<string, unknown>) => callTool(srv.app, appA.token, 'add_interpretation', args),
       (args: Record<string, unknown>) => modernTool(srv, appA.token, 'add_interpretation', args),
     ];
+    // the input rule (ADR-0156) drops a NUL and repairs a surrogate at the boundary, so what is refused here is the id that is
+    // still not an id afterwards; an id that was only a NUL away from valid has a test of its own below
     for (const send of shapes)
       for (const field of ['provider', 'model'])
-        for (const bad of [HIGH, LOW, '\0', `a${HIGH}`, 'claude\0']) {
+        for (const bad of [HIGH, LOW, '\0', `a${HIGH}`]) {
           const r = await send({
             reading_id: target,
             body_markdown: 'An answer.',
@@ -74,7 +76,7 @@ describe('the name of the author', () => {
       [`a${HIGH}b`, `a${FFFD}b`],
       [`end${HIGH}`, `end${FFFD}`],
       [`two${HIGH}${HIGH}`, `two${FFFD}${FFFD}`],
-      ['a\0b', 'a b'],
+      ['a\0b', 'ab'], // the NUL is dropped at the boundary; a control character that is not a NUL still becomes a space
       ['pair 😀 ok', 'pair \u{1F600} ok'],
       ['Test Agent', 'Test Agent'],
     ];
@@ -102,6 +104,18 @@ describe('the name of the author', () => {
         .items.length;
     expect(await queue(appA.id)).toBe(8);
     expect(await queue(appB.id)).toBe(1);
+  });
+});
+
+describe('an id of the author that was only a NUL away from valid', () => {
+  it('is stored without the NUL (the input rule, ADR-0156)', async () => {
+    for (const field of ['provider', 'model']) {
+      const r = await addPending(srv, appA.token, target, 'An answer.', {
+        author: author({ [field]: 'claude\0' }),
+      });
+      expect(r.reply?.status).toBe('pending');
+      expect(JSON.parse((await interpretationRow(srv, r.id)).author)[field]).toBe('claude');
+    }
   });
 });
 

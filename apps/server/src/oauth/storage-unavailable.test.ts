@@ -103,6 +103,19 @@ describe.each(ENDPOINTS)('/oauth/%s while the database cannot be reached', (_nam
     await unavailable(res, '1');
   });
 
+  it('is a 503 temporarily_unavailable WITHOUT Retry-After when a COMMIT lost its connection: the outcome is unknown', async () => {
+    await start();
+    const restore = failing(failure('outcome_unknown', 'ECONNRESET'));
+    const res = await call();
+    restore();
+    const body = await expectOAuthError(res, 503, 'temporarily_unavailable');
+    expect(body.error_description).toMatch(/may or may not have been saved/);
+    expect(res.headers.get('retry-after')).toBeNull(); // a blind retry may repeat what was saved
+    expect(res.headers.get('location')).toBeNull();
+    expect(JSON.stringify(body)).not.toMatch(/database failed|ECONN/);
+    expect(lines.filter((l) => /outcome is unknown/.test(String(l.msg)))).toHaveLength(1);
+  });
+
   it.each([
     ['a facade misuse', failure('misuse', 'DB_CLOSED')],
     ['an error nobody classified', new Error(`broken ${MARK}`)],
