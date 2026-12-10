@@ -265,6 +265,22 @@ export default {
   'settings.purge.count.followups': '{count, plural, one {# follow-up} other {# follow-ups}}',
   'settings.purge.count.attachments': '{count, plural, one {# photo} other {# photos}}',
 
+  // The PostgreSQL note of the three purge dialogs (reading, person, case). Keys of its own: `erased` says what the purge does to the
+  // tables and has to follow the code (the rewrite after the delete, decision 2 in docs/handoffs/m11-status.md); the lines under
+  // `kept` are true whatever the purge does.
+  'settings.purge.pg.title': 'This diary is stored in PostgreSQL',
+  'settings.purge.pg.erased':
+    'Deleting removes {index, select, yes {the rows and their entries in the search index} other {the rows}} in one step, then rewrites the tables that held them. Once the rewrite has finished, and no older database session is still open, the current files of those tables and their indexes hold no copy of the deleted text.',
+  'settings.purge.pg.keptLead':
+    'Deleting does not reach the following. The person who runs this server decides when they go:',
+  'settings.purge.pg.kept.wal':
+    'The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for that.',
+  'settings.purge.pg.kept.copies':
+    'Replicas, log archives, base backups and dumps of the database, and the backups Seshatlas has already written (until newer ones replace them).',
+  'settings.purge.pg.kept.logs': 'The database server’s own log and the application’s logs.',
+  'settings.purge.pg.kept.medium':
+    'The disk itself: a deleted file is not wiped from the storage medium.',
+
   'settings.context.title': 'Calendar and sky',
   'settings.context.lead':
     'Facts computed for each reading’s time and saved with it: the 农历 date and the moon. Calculations, never interpretations.',

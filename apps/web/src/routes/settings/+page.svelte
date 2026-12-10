@@ -26,11 +26,12 @@
   import SavedFiltersSection from '#lib/settings/SavedFiltersSection.svelte';
   import SessionsSection from '#lib/settings/SessionsSection.svelte';
   import SettingsSection from '#lib/settings/SettingsSection.svelte';
+  import StorageSection from '#lib/settings/StorageSection.svelte';
   import { settings } from '#lib/settings.svelte.js';
   import { resolve } from '$app/paths';
 
-  // What only an administrator runs (instance backups and the mirror); the server refuses a member with ADMIN_ONLY, this hides it (MU.3).
-  const ADMIN_SECTIONS = new Set(['mirror', 'backups', 'nightly']);
+  // What only an administrator runs (instance storage, backups and the mirror); the server refuses a member with ADMIN_ONLY, this hides it (MU.3).
+  const ADMIN_SECTIONS = new Set(['storage', 'mirror', 'backups', 'nightly']);
 
   // untrack: load() reads settings.current, and a save must not re-run this (it would remount every section).
   const loaded = resource(() => untrack(() => settings.load()));
@@ -53,6 +54,7 @@
     { id: 'apps', label: t('settings.apps.title') },
     { id: 'passphrase', label: t('settings.passphrase.title') },
     { id: 'sessions', label: t('ops.sessions.title') },
+    { id: 'storage', label: t('ops.storage.title') },
     { id: 'mirror', label: t('settings.mirror.title') },
     { id: 'backups', label: t('ops.backups.title') },
     { id: 'nightly', label: t('ops.nightly.title') },
@@ -235,6 +237,7 @@
         <PeopleLink />
         <AccountSection />
         {#if isAdmin()}
+          <StorageSection />
           <MirrorSection />
           <BackupsSection />
         {/if}

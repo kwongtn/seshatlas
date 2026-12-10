@@ -14,6 +14,7 @@ import SettingsPage from '../../routes/settings/+page.svelte';
 import { axeViolations } from '../../test/axe.js';
 import { installFakeApi } from '../../test/fake-api.js';
 import * as fx from '../../test/fixtures.js';
+import { session } from '../api/client.svelte.js';
 import { i18n, setUiLocale } from '../i18n/index.svelte.js';
 import { settings } from '../settings.svelte.js';
 import { toasts } from '../toast.svelte.js';
@@ -44,6 +45,7 @@ beforeAll(() => {
 
 afterEach(() => {
   settings.reset();
+  session.reset();
   toasts.clear();
   i18n.locale = 'en';
 });
@@ -398,6 +400,62 @@ describe('Trash and purge', () => {
     });
     expect(screen.getByText('The trash is empty')).toBeInTheDocument();
     expect(await axeViolations()).toEqual([]);
+  });
+
+  describe('where the diary is stored (M11.5)', () => {
+    const open = async (opener = /^Delete forever: /, title = 'Delete this reading forever?') => {
+      const user = userEvent.setup();
+      installFakeApi({ 'GET /api/readings': () => ({ items: [trashed], next_cursor: null }) });
+      render(Trash);
+      await user.click(await screen.findByRole('button', { name: opener }));
+      return within(screen.getByRole('dialog', { name: title }));
+    };
+
+    it('on PostgreSQL says what is removed and what is not, above the field where the code is typed', async () => {
+      session.set(fx.loggedInOnPostgres);
+      const d = await open();
+      expect(
+        d.getByRole('heading', { name: 'This diary is stored in PostgreSQL' }),
+      ).toBeInTheDocument();
+      expect(
+        d.getByText(
+          /removes the rows and their entries in the search index in one step, then rewrites the tables/,
+        ),
+      ).toBeInTheDocument();
+      expect(d.getByText(/The write-ahead log/)).toBeInTheDocument();
+      expect(d.getByText(/Replicas, log archives, base backups and dumps/)).toBeInTheDocument();
+      expect(d.getByText(/The database server’s own log/)).toBeInTheDocument();
+      expect(d.getByText(/not wiped from the storage medium/)).toBeInTheDocument();
+      // before the person confirms: the note precedes the code field in the page
+      const note = d.getByRole('region', { name: 'This diary is stored in PostgreSQL' });
+      expect(
+        note.compareDocumentPosition(d.getByRole('textbox', { name: 'Reading code' })) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(await axeViolations()).toEqual([]);
+    });
+
+    it('in Simplified Chinese too', async () => {
+      i18n.locale = 'zh-CN';
+      session.set(fx.loggedInOnPostgres);
+      const d = await open(/^永久删除“/, '永久删除这条占卜？');
+      expect(d.getByRole('heading', { name: '这份日记存放在 PostgreSQL 中' })).toBeInTheDocument();
+      expect(d.getByText(/预写日志（WAL）/)).toBeInTheDocument();
+      expect(await axeViolations()).toEqual([]);
+    });
+
+    it.each([
+      ['an older server that says nothing', fx.loggedIn],
+      ['a server on SQLite', fx.loggedInOnSqlite],
+    ])('on %s the dialog is as it was: no word about PostgreSQL', async (_name, info) => {
+      session.set(info);
+      const d = await open();
+      expect(
+        d.getByText(/This removes the reading and everything attached to it/),
+      ).toBeInTheDocument();
+      expect(d.queryByText(/PostgreSQL|write-ahead/)).not.toBeInTheDocument();
+      expect(d.queryByRole('region')).not.toBeInTheDocument();
+    });
   });
 
   it('restores a reading and takes it off the list', async () => {

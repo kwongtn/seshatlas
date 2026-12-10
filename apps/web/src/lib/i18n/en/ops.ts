@@ -42,6 +42,41 @@ export default {
   'ops.nightly.keepHint': 'Older archives are deleted after each new backup. Between 1 and 60.',
   'ops.nightly.keepInvalid': 'Enter a whole number from 1 to 60.',
 
+  'ops.storage.title': 'Storage',
+  'ops.storage.lead':
+    'Where this server keeps your diary. Whoever runs the server chooses it when the server starts, so it is shown here and cannot be changed in the browser.',
+  'ops.storage.engine': 'Database',
+  'ops.storage.sqlite': 'SQLite',
+  'ops.storage.postgres': 'PostgreSQL {version}',
+  'ops.storage.postgresUnknown': 'PostgreSQL',
+  'ops.storage.sqliteMeaning':
+    'Your diary is one file in the data folder, next to your photos and packs. A backup copies them together.',
+  'ops.storage.fileSize': 'Database file',
+  'ops.storage.fileUnknown': 'Not readable',
+  'ops.storage.postgresMeaning':
+    'Your diary is in a PostgreSQL database that this server connects to. Your photos and packs stay as files in the data folder.',
+  'ops.storage.server': 'Server',
+  'ops.storage.port': 'Port',
+  'ops.storage.databaseName': 'Database name',
+  'ops.storage.tls': 'Connection',
+  'ops.storage.tls.off': 'Not encrypted',
+  'ops.storage.tls.require': 'Encrypted, but the server’s certificate is not checked',
+  'ops.storage.tls.verify-full': 'Encrypted, and the server’s certificate and name are checked',
+  'ops.storage.pool': 'Connection pool',
+  'ops.storage.poolSize': '{count, plural, one {Up to # connection} other {Up to # connections}}',
+  'ops.storage.schema': 'Schema',
+  'ops.storage.migrations':
+    '{count, plural, one {# migration applied} other {# migrations applied}}',
+  'ops.storage.migrationsUnknown': 'Not readable with this login',
+  'ops.storage.lock': 'One-server lock',
+  'ops.storage.lockHeld': 'Held: a second server cannot start on this database',
+  'ops.storage.lockFree': 'Not held: nothing stops a second server from starting on this database',
+  'ops.storage.status': 'Status',
+  'ops.storage.reachable': 'Reachable',
+  'ops.storage.unreachable': 'Not reachable right now',
+  'ops.storage.backup':
+    'Your readings are not in the data folder, so copying the folder does not back them up. A backup here is a portable dump of the diary, written by the nightly job or by “seshatctl backup”, not a database file.',
+
   'ops.sessions.title': 'Where you are logged in',
   'ops.sessions.lead':
     'Every browser or device that is logged in. If you do not recognise one, log it out and change your passphrase.',

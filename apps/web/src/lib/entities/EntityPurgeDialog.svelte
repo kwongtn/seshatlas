@@ -16,6 +16,7 @@
   import { errorMessage } from '../errors.js';
   import { loadArea, t } from '../i18n/index.svelte.js';
   import { clearOfflineData } from '../offline.js';
+  import PurgeStorageNote from '../settings/PurgeStorageNote.svelte';
   import ChoiceList from './ChoiceList.svelte';
 
   interface Props {
@@ -251,6 +252,8 @@
             <p class="warning">{t('entities.purge.scrubWarning')}</p>
           {/if}
         </fieldset>
+
+        <PurgeStorageNote index />
 
         <p class="code-line">{t('entities.purge.codeLead')} <code>{code}</code></p>
         <TextInput

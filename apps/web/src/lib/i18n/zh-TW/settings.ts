@@ -237,6 +237,16 @@ export default {
   'settings.purge.count.predictions': '{count, plural, other {# 條預測}}',
   'settings.purge.count.followups': '{count, plural, other {# 條回顧}}',
   'settings.purge.count.attachments': '{count, plural, other {# 張照片}}',
+  'settings.purge.pg.title': '這份日記存放在 PostgreSQL 中',
+  'settings.purge.pg.erased':
+    '刪除會一次性移除{index, select, yes {這些資料行及其在搜尋索引中的條目} other {這些資料行}}，隨後重寫存放過它們的表。重寫完成後，只要沒有更早開啟的資料庫會話仍在執行，這些表及其索引的目前檔案中就不再有已刪除文字的副本。',
+  'settings.purge.pg.keptLead': '下面這些，刪除觸及不到。它們何時清除，由執行這臺伺服器的人決定：',
+  'settings.purge.pg.kept.wal':
+    '預寫日誌（WAL）：在 PostgreSQL 移除或覆蓋對應的日誌段之前，它會保留每一次改動的副本，而且沒有時間期限。',
+  'settings.purge.pg.kept.copies':
+    '資料庫的副本（replica）、日誌歸檔、基礎備份和轉儲檔案，以及 Seshatlas 已經寫出的備份（直到被更新的備份替換）。',
+  'settings.purge.pg.kept.logs': '資料庫伺服器自己的日誌，以及應用的日誌。',
+  'settings.purge.pg.kept.medium': '磁碟本身：被刪除的檔案並不會從儲存介質上擦除。',
   'settings.context.title': '曆法與天象',
   'settings.context.lead':
     '按每次占卜的時間計算並隨之儲存的資訊：農曆日期與月相。只是計算，從不解讀。',

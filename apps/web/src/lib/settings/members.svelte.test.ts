@@ -23,24 +23,26 @@ const page = () => {
     'GET /api/spreads': () => [fx.spread('three-card')],
     'GET /api/prompts': () => ({ items: [], default_ref: null }) as never,
     'GET /api/backups': () => new Response('{}', { status: 501 }),
+    'GET /api/settings/storage': () => ({ backend: 'sqlite', file_bytes: 2048 }),
   });
   render(SettingsPage);
 };
 
-const sections = () => ['mirror', 'backups'].map((id) => document.getElementById(id));
+const sections = () => ['storage', 'mirror', 'backups'].map((id) => document.getElementById(id));
 
 describe('the settings page', () => {
-  it('hides Backups, the nightly schedule and the mirror from a member, in the page and in its index', async () => {
+  it('hides Storage, Backups, the nightly schedule and the mirror from a member, in the page and in its index', async () => {
     session.set(fx.loggedInAs('mei', 'member'));
     page();
     const index = await screen.findByRole('navigation', { name: 'Settings sections' });
     expect(await screen.findByRole('textbox', { name: 'Your name' })).toBeInTheDocument();
-    expect(sections()).toEqual([null, null]);
+    expect(sections()).toEqual([null, null, null]);
     const links = within(index)
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'));
     expect(links).toContain('#passphrase');
-    for (const id of ['#mirror', '#backups', '#nightly']) expect(links).not.toContain(id);
+    for (const id of ['#storage', '#mirror', '#backups', '#nightly'])
+      expect(links).not.toContain(id);
   });
 
   for (const [label, info] of [
@@ -52,11 +54,11 @@ describe('the settings page', () => {
       page();
       const index = await screen.findByRole('navigation', { name: 'Settings sections' });
       expect(await screen.findByRole('textbox', { name: 'Your name' })).toBeInTheDocument();
-      expect(sections().map((s) => s?.tagName)).toEqual(['SECTION', 'SECTION']);
+      expect(sections().map((s) => s?.tagName)).toEqual(['SECTION', 'SECTION', 'SECTION']);
       const links = within(index)
         .getAllByRole('link')
         .map((a) => a.getAttribute('href'));
-      for (const id of ['#mirror', '#backups', '#nightly']) expect(links).toContain(id);
+      for (const id of ['#storage', '#mirror', '#backups', '#nightly']) expect(links).toContain(id);
     });
 });
 

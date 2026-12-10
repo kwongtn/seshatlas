@@ -49,9 +49,10 @@ describe('which API answers the service worker keeps', () => {
       expect(isCachedApi(p), p).toBe(true);
   });
 
-  it('never keeps instance or account data (MU): instance settings, backups, people and invitations, the own export and account routes', () => {
+  it('never keeps instance or account data (MU): instance settings, the storage block, backups, people and invitations, the own export and account routes', () => {
     for (const p of [
       '/api/instance-settings',
+      '/api/settings/storage',
       '/api/instance',
       '/api/backups',
       '/api/people',
@@ -67,7 +68,13 @@ describe('which API answers the service worker keeps', () => {
   });
 
   it('keeps the neighbours of those paths by name: /api/methods and /api/mcp/* (but the status) are not /api/me', () => {
-    for (const p of ['/api/methods', '/api/methods/abc/data', '/api/mcp/clients', '/api/peoples'])
+    for (const p of [
+      '/api/methods',
+      '/api/methods/abc/data',
+      '/api/mcp/clients',
+      '/api/peoples',
+      '/api/settings/charts', // a neighbour of /api/settings/storage
+    ])
       expect(isCachedApi(p), p).toBe(true);
   });
 

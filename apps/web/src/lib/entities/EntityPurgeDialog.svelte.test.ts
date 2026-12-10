@@ -11,6 +11,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
 import { type Handlers, installFakeApi } from '../../test/fake-api.js';
+import * as fx from '../../test/fixtures.js';
+import { session } from '../api/client.svelte.js';
 import { i18n } from '../i18n/index.svelte.js';
 import { polyfillDialog } from '../llm/test-fixtures.svelte.js';
 import { clearOfflineData } from '../offline.js';
@@ -93,6 +95,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   i18n.locale = 'en';
+  session.reset();
 });
 
 describe('EntityPurgeDialog', () => {
@@ -372,5 +375,57 @@ describe('EntityPurgeDialog', () => {
       unmount();
     }
     expect(i18n.locale).toBe('zh-CN');
+  });
+});
+
+describe('where the diary is stored (M11.5)', () => {
+  it('on PostgreSQL says what is removed and what is not, above the field where the short id is typed', async () => {
+    session.set(fx.loggedInOnPostgres);
+    setup();
+    const d = within(dialog());
+    expect(
+      await d.findByRole('heading', { name: 'This diary is stored in PostgreSQL' }),
+    ).toBeInTheDocument();
+    expect(
+      d.getByText(
+        /removes the rows and their entries in the search index in one step, then rewrites the tables/,
+      ),
+    ).toBeInTheDocument();
+    for (const kept of [
+      /The write-ahead log/,
+      /Replicas, log archives/,
+      /database server’s own log/,
+      /storage medium/,
+    ])
+      expect(d.getByText(kept)).toBeInTheDocument();
+    const note = d.getByRole('region', { name: 'This diary is stored in PostgreSQL' });
+    expect(
+      note.compareDocumentPosition(d.getByRole('textbox', { name: 'Short id' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it('in Simplified Chinese too', async () => {
+    i18n.locale = 'zh-CN';
+    session.set(fx.loggedInOnPostgres);
+    setup();
+    expect(
+      await within(screen.getByRole('dialog', { name: '永久删除' })).findByRole('heading', {
+        name: '这份日记存放在 PostgreSQL 中',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['an older server that says nothing', fx.loggedIn],
+    ['a server on SQLite', fx.loggedInOnSqlite],
+  ])('on %s the dialog is as it was: no word about PostgreSQL', async (_name, info) => {
+    session.set(info);
+    setup();
+    const d = within(dialog());
+    await d.findByText('This will change 3 readings and 4 earlier revisions.');
+    expect(d.queryByText(/PostgreSQL|write-ahead/)).not.toBeInTheDocument();
+    expect(d.queryByRole('region', { name: /PostgreSQL/ })).not.toBeInTheDocument();
   });
 });

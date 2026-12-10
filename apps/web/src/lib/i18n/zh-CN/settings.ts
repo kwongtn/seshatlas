@@ -249,6 +249,19 @@ export default {
   'settings.purge.count.followups': '{count, plural, other {# 条回顾}}',
   'settings.purge.count.attachments': '{count, plural, other {# 张照片}}',
 
+  // 三个永久删除对话框（占卜、人物、个案）里关于 PostgreSQL 的说明。键单独成组：`erased` 说的是删除对表做了什么，必须与代码一致；
+  // `kept` 下面几条无论删除怎么做都成立。
+  'settings.purge.pg.title': '这份日记存放在 PostgreSQL 中',
+  'settings.purge.pg.erased':
+    '删除会一次性移除{index, select, yes {这些数据行及其在搜索索引中的条目} other {这些数据行}}，随后重写存放过它们的表。重写完成后，只要没有更早打开的数据库会话仍在运行，这些表及其索引的当前文件中就不再有已删除文字的副本。',
+  'settings.purge.pg.keptLead': '下面这些，删除触及不到。它们何时清除，由运行这台服务器的人决定：',
+  'settings.purge.pg.kept.wal':
+    '预写日志（WAL）：在 PostgreSQL 移除或覆盖对应的日志段之前，它会保留每一次改动的副本，而且没有时间期限。',
+  'settings.purge.pg.kept.copies':
+    '数据库的副本（replica）、日志归档、基础备份和转储文件，以及 Seshatlas 已经写出的备份（直到被更新的备份替换）。',
+  'settings.purge.pg.kept.logs': '数据库服务器自己的日志，以及应用的日志。',
+  'settings.purge.pg.kept.medium': '磁盘本身：被删除的文件并不会从存储介质上擦除。',
+
   'settings.context.title': '历法与天象',
   'settings.context.lead':
     '按每次占卜的时间计算并随之保存的信息：农历日期与月相。只是计算，从不解读。',

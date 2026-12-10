@@ -196,6 +196,17 @@ export const loggedInAs = (username: string, role: 'admin' | 'member' = 'member'
   user: { name: 'Mei', ui_locale: 'en', username, role },
 });
 
+/** A logged-in session of a server whose diary is in PostgreSQL (M11): the purge dialogs then say what a delete leaves behind. */
+export const loggedInOnPostgres: SessionInfo = {
+  state: 'logged_in',
+  csrf_token: 'csrf-test-token-0123456789',
+  user: { name: 'Mei', ui_locale: 'en' },
+  storage: 'postgres',
+};
+
+/** The same on SQLite: a server of this version says so; an older one says nothing (`loggedIn`), and the dialogs treat both alike. */
+export const loggedInOnSqlite: SessionInfo = { ...loggedInOnPostgres, storage: 'sqlite' };
+
 /** The login screen; `usernameRequired` is what the server says once two or more accounts can log in. */
 export const loggedOut = (usernameRequired?: boolean): SessionInfo => ({
   state: 'logged_out',

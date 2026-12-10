@@ -11,7 +11,9 @@ import { settings as appSettings } from '#lib/settings.svelte.js';
 import Trash from '../../../routes/rectify/+page.svelte';
 import { axeViolations } from '../../../test/axe.js';
 import { type Handlers, installFakeApi } from '../../../test/fake-api.js';
+import * as fx from '../../../test/fixtures.js';
 import { settings } from '../../../test/fixtures.js';
+import { session } from '../../api/client.svelte.js';
 import PurgeCaseDialog from './PurgeCaseDialog.svelte';
 
 vi.mock('$app/state', () => import('#lib/llm/test-fixtures.svelte.js'));
@@ -74,6 +76,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   i18n.locale = 'en';
+  session.reset();
 });
 
 describe('PurgeCaseDialog', () => {
@@ -246,5 +249,53 @@ describe('the trash view', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'Cancel' }));
     expect(api.callsTo('POST /api/rectify/cases/:id/purge')).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'My grandmother' })).toBeInTheDocument();
+  });
+});
+
+describe('PurgeCaseDialog: where the diary is stored (M11.5)', () => {
+  it('on PostgreSQL says what is removed and what is not, and mentions no search index (a case has none)', async () => {
+    session.set(fx.loggedInOnPostgres);
+    setup();
+    const d = within(dialog());
+    expect(
+      await d.findByRole('heading', { name: 'This diary is stored in PostgreSQL' }),
+    ).toBeInTheDocument();
+    expect(
+      d.getByText(/Deleting removes the rows in one step, then rewrites the tables that held them/),
+    ).toBeInTheDocument();
+    expect(d.queryByText(/search index/)).not.toBeInTheDocument();
+    for (const kept of [
+      /The write-ahead log/,
+      /Replicas, log archives/,
+      /database server’s own log/,
+      /storage medium/,
+    ])
+      expect(d.getByText(kept)).toBeInTheDocument();
+    const note = d.getByRole('region', { name: 'This diary is stored in PostgreSQL' });
+    expect(
+      note.compareDocumentPosition(d.getByRole('textbox', { name: 'Short id' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(await axeViolations()).toEqual([]);
+  });
+
+  it('in Simplified Chinese too', async () => {
+    i18n.locale = 'zh-CN';
+    session.set(fx.loggedInOnPostgres);
+    setup();
+    expect(
+      await screen.findByRole('heading', { name: '这份日记存放在 PostgreSQL 中' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['an older server that says nothing', fx.loggedIn],
+    ['a server on SQLite', fx.loggedInOnSqlite],
+  ])('on %s the dialog is as it was: no word about PostgreSQL', async (_name, info) => {
+    session.set(info);
+    setup();
+    const d = within(dialog());
+    await d.findByText('Its 2 saved versions.');
+    expect(d.queryByText(/PostgreSQL|write-ahead/)).not.toBeInTheDocument();
   });
 });

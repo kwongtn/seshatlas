@@ -8,6 +8,7 @@
   import TextInput from '../components/TextInput.svelte';
   import { errorMessage } from '../errors.js';
   import { t } from '../i18n/index.svelte.js';
+  import PurgeStorageNote from './PurgeStorageNote.svelte';
 
   interface Props {
     open: boolean;
@@ -91,6 +92,7 @@
         <p class="which serif">{title}</p>
         <p>{t('settings.purge.body')}</p>
         <p>{t('settings.purge.tombstone')}</p>
+        <PurgeStorageNote index />
         <p class="code-line">{t('settings.purge.codeLead')} <code>{code}</code></p>
         <TextInput
           label={t('settings.purge.input')}

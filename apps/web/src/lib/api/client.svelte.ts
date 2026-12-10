@@ -154,6 +154,14 @@ export function isAdmin(): boolean {
   return info?.state === 'logged_in' && info.user.role !== 'member';
 }
 
+/**
+ * Where the diary is stored (M11): the purge dialogs say what a delete leaves behind on PostgreSQL. A server that says nothing
+ * (an older one, a logged-out screen) is SQLite, whose dialogs read as they always did.
+ */
+export function storageEngine(): 'sqlite' | 'postgres' {
+  return info?.state === 'logged_in' ? (info.storage ?? 'sqlite') : 'sqlite';
+}
+
 /** The login name of the person, when the server sent one. */
 export function usernameOf(): string | undefined {
   return info?.state === 'logged_in' ? info.user.username : undefined;

@@ -9,6 +9,7 @@
   import TextInput from '../../components/TextInput.svelte';
   import { errorMessage } from '../../errors.js';
   import { t } from '../../i18n/index.svelte.js';
+  import PurgeStorageNote from '../../settings/PurgeStorageNote.svelte';
 
   interface Props {
     open?: boolean;
@@ -106,6 +107,8 @@
         {#if item.status === 'adopted'}
           <p class="warning">{t('rectify.start.purge.adoptedNote')}</p>
         {/if}
+
+        <PurgeStorageNote />
 
         <p class="code-line">{t('rectify.start.purge.codeLead')} <code>{code}</code></p>
         <TextInput
