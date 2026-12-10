@@ -138,7 +138,7 @@ describe('save', () => {
     const cases: [Record<string, unknown>, string][] = [
       [{ latin: '' }, '/body/spellings/latin'],
       [{ latin: 'x'.repeat(201) }, '/body/spellings/latin'],
-      [{ latin: 'Al\u0000ex' }, '/body/spellings/latin'],
+      [{ latin: 'Al\u0001ex' }, '/body/spellings/latin'], // a NUL would be dropped at the boundary (ADR-0156)
       [{ hebrew: 'שלוםx' }, '/body/spellings/hebrew'],
       [{ hebrew: 'של-ום' }, '/body/spellings/hebrew'],
       [{ hebrew: 'ְ' }, '/body/spellings/hebrew'],
