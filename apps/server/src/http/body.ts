@@ -1,5 +1,6 @@
-// Request bodies, bounded before parsing (docs/IMPLEMENTATION.md §6 "Input").
-import { AppError } from '@seshatlas/core';
+// Request bodies, bounded before parsing (docs/IMPLEMENTATION.md §6 "Input"), and cleaned by the input rule once parsed (ADR-0156).
+import { AppError, wellFormed, wellFormedDeep } from '@seshatlas/core';
+import { credentialFields, ILL_FORMED_ESCAPE } from './clean-input.js';
 
 /** Reads at most `limit` bytes; PAYLOAD_TOO_LARGE as soon as the stream (or Content-Length) exceeds it. */
 export async function readLimited(request: Request, limit: number): Promise<Uint8Array> {
@@ -36,11 +37,16 @@ export async function readJson(request: Request, limit: number): Promise<unknown
   if (mediaType(request) !== 'application/json')
     throw new AppError('UNSUPPORTED_MEDIA_TYPE', { detail: 'Send application/json' });
   const bytes = await readLimited(request, limit);
+  let text: string;
+  let value: unknown;
   try {
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    value = JSON.parse(text);
   } catch {
     throw new AppError('BAD_REQUEST', { detail: 'The body is not valid JSON' });
   }
+  // The input rule (ADR-0156): no U+0000 and no unpaired surrogate reaches a handler, except in a credential.
+  return ILL_FORMED_ESCAPE.test(text) ? wellFormedDeep(value, credentialFields(request)) : value;
 }
 
 /** Multipart fields as an object: files as `File`, other fields as strings (first value wins). */
@@ -60,7 +66,8 @@ export async function readMultipart(
     throw new AppError('BAD_REQUEST', { detail: 'The multipart body could not be read' });
   }
   const out: Record<string, unknown> = Object.create(null);
-  for (const [key, value] of form.entries()) {
+  for (const [name, value] of form.entries()) {
+    const key = wellFormed(name); // the input rule (ADR-0156): a text field and its name; a file is left as it is
     if (key in out)
       throw new AppError('VALIDATION_FAILED', {
         errors: [
@@ -71,7 +78,7 @@ export async function readMultipart(
           },
         ],
       });
-    out[key] = value;
+    out[key] = typeof value === 'string' ? wellFormed(value) : value;
   }
   return out;
 }
