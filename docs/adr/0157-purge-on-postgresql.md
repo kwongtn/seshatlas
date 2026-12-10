@@ -38,6 +38,14 @@ can rewrite the files of the tables, and cannot promise the rest (decision 9).
    of a purge root reach is missing from that kind; a reference without a foreign key (`owner_id`, `entity_id`, the ids of an export record) is
    missing from the kinds of the records it names; a purge file deletes from or updates a table its lists do not name; on PostgreSQL, the
    lists differ from the tables of the migrated database. Mutation-checked (notes).
+   The scan reads six files and misses a writer that lives elsewhere (the helpers `reindexReading`, `reindexEntity` and `dropEntityIndex`, the
+   search index) or is added later (review R5, S3). A second test, on PostgreSQL (`purge-wired.test.ts`, "every table a purge writes is in the
+   list of its kind"), runs each kind of purge against a fixture that reaches those helpers (an entity that is named in a reading, a card note,
+   another entry, a story and a link note, and has an alias, a story, a link, a consent record and a case with a saved version; the scrub on) with a
+   trigger on every table that records each UPDATE, DELETE and TRUNCATE, cascades included, and asserts that every table written is in the kind's
+   list. It fails for a writer the scan cannot read (a table name that is built, not written), which the scan lets through. Triggers rather than
+   `pg_stat_user_tables`, which was the first idea: each backend of the pool flushes its counts lazily, so there is no moment at which a read is
+   certain to see them. What the fixture does not reach (a photo, a client report, an export record) is not detected.
 3. **One table, one transaction, `lock_timeout` 2 s.** Each `REPACK` runs inside its own `db.tx` that first does
    `set_config('lock_timeout', ..., true)`: the facade gives a statement a connection of its own only through a transaction, and a session
    `SET` cannot be pinned on a pool. This **deviates from the brief** ("outside a transaction block"): the PostgreSQL 19 documentation

@@ -1,7 +1,8 @@
 // The four purge paths and what they do once the delete has committed (ADR-0157; `checkpointWal` in readings/purge.ts, the one place every
 // purge ends in). SQLite: the checkpoint it always was, with the line it always logged. PostgreSQL: every table of the kind's list
 // (db/purge-tables.ts) is rewritten into new files and no other table is; a purge that cannot rewrite still answers success, and the one line
-// it logs carries no table and no value.
+// it logs carries no table and no value. The last part records every table each kind of purge writes (triggers) and checks it is in the
+// kind's list: the dynamic twin of the drift test in purge-tables.test.ts.
 import { execFile } from 'node:child_process';
 import { Writable } from 'node:stream';
 import { promisify } from 'node:util';
@@ -393,4 +394,300 @@ describe.skipIf(backend !== 'pg')('the four purges on PostgreSQL', () => {
     for (const t of PURGE_TABLES.reading)
       expect(after[t]?.[0], `${t} was rewritten once the snapshot ended`).not.toBe(before[t]?.[0]);
   }, 30_000);
+});
+
+// What the drift test (purge-tables.test.ts) cannot see: a writer outside the six files it reads (the helpers that re-index a reading or an
+// entity, the search index) or one that is added later. On PostgreSQL every UPDATE, DELETE and TRUNCATE of a table of this scratch database
+// is recorded by a trigger, cascades included, while each kind of purge runs against a fixture that reaches every helper; the tables it wrote
+// must be in the kind's list (ADR-0157 decision 2). Triggers and not `pg_stat_user_tables`: the statistics are flushed lazily by each backend
+// of the pool, so there is no moment at which a read is certain to see them (review R5, S3). Its own server: the triggers must not reach the
+// lock, snapshot and byte tests above.
+describe.skipIf(backend !== 'pg')('every table a purge writes is in the list of its kind', () => {
+  let s: TestServer;
+  let ada: TestClient;
+
+  beforeAll(async () => {
+    s = await testServer({ SESHATLAS_MAX_USERS: '10' });
+    ada = s.client;
+    await ada.setup('Ada');
+    const db = s.ctx.db;
+    await db.rawExec(
+      sql`CREATE TABLE zz_writes (tbl text NOT NULL, op text NOT NULL, PRIMARY KEY (tbl, op))`,
+    );
+    await db.rawExec(sql`CREATE FUNCTION zz_log() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN INSERT INTO zz_writes VALUES (TG_TABLE_NAME, TG_OP) ON CONFLICT DO NOTHING; RETURN NULL; END $$`);
+    const names = await db.rawRows<{ n: string }>(
+      sql`SELECT tablename AS n FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'zz_writes'`,
+    );
+    for (const { n } of names) {
+      await db.rawExec(
+        sql.raw(
+          `CREATE TRIGGER zz_row AFTER UPDATE OR DELETE ON "${n}" FOR EACH ROW EXECUTE FUNCTION zz_log()`,
+        ),
+      );
+      await db.rawExec(
+        sql.raw(
+          `CREATE TRIGGER zz_truncate AFTER TRUNCATE ON "${n}" FOR EACH STATEMENT EXECUTE FUNCTION zz_log()`,
+        ),
+      );
+    }
+  }, 60_000);
+  afterEach(() => forgetRewrites(s.ctx.db));
+  afterAll(() => s.close());
+
+  const db = () => s.ctx.db;
+  /** The tables written while `purge` ran, with the operations. */
+  async function writes(purge: () => Promise<unknown>): Promise<string[]> {
+    await db().rawExec(sql`TRUNCATE zz_writes`);
+    await purge();
+    const rows = await db().rawRows<{ tbl: string; ops: string }>(
+      sql`SELECT tbl, string_agg(op, '+' ORDER BY op) AS ops FROM zz_writes GROUP BY tbl ORDER BY tbl`,
+    );
+    console.info(`[purge-writes] ${rows.map((r) => `${r.tbl}(${r.ops})`).join(' ')}`);
+    return rows.map((r) => r.tbl);
+  }
+
+  /**
+   * The kind's list must name every table `written` holds. `seen` is what the fixture has to reach for the detector to prove anything: the
+   * cascades (the children of a row a purge deletes) and the tables that only a helper writes. A table in `written` and in no list is a
+   * writer the drift test did not see: it leaves old row versions that no rewrite removes.
+   */
+  function check(kind: PurgeKind, written: string[], seen: string[]) {
+    expect(written, `the fixture of the ${kind} purge reaches what the detector must see`).toEqual(
+      expect.arrayContaining(seen),
+    );
+    const listed: readonly string[] = PURGE_TABLES[kind];
+    expect(
+      written.filter((t) => !listed.includes(t)),
+      `tables the ${kind} purge writes that PURGE_TABLES.${kind} (db/purge-tables.ts) does not name: add them, or the text they hold stays in their files`,
+    ).toEqual([]);
+  }
+
+  it('sees an UPDATE, a DELETE and a TRUNCATE of any table', async () => {
+    const user = await db().rawRow<{ id: string }>(sql`SELECT id FROM users LIMIT 1`);
+    await db().rawExec(sql`INSERT INTO tags (user_id, name) VALUES (${user?.id}, 'zqwdetector')`);
+    expect(await writes(() => db().rawExec(sql`UPDATE tags SET description = 'x'`))).toEqual([
+      'tags',
+    ]);
+    expect(await writes(() => db().rawExec(sql`DELETE FROM tags`))).toEqual(['tags']);
+    expect(await writes(() => db().rawExec(sql`TRUNCATE tags`))).toEqual(['tags']);
+    expect(await writes(() => db().rawExec(sql`SELECT 1`)), 'a read writes nothing').toEqual([]);
+  });
+
+  it('a reading purge writes the reading tables, the cascades under them and no others', async () => {
+    const r = await ada.ok<ReadingDetail>(
+      ada.post('/api/readings', threeCard({ question: 'Zqw reading', tags: ['Zqwtag'] })),
+      201,
+    );
+    const id = r.reading.id;
+    await ada.ok(
+      ada.patch(`/api/readings/${id}`, {
+        expected_revision: 1,
+        question: 'Zqw edited',
+        reason: 'Zqw',
+      }),
+    );
+    const i = await ada.ok<{ interpretation: { id: string } }>(
+      ada.post(`/api/readings/${id}/interpretations`, {
+        channel: 'manual',
+        body_markdown: 'Zqw body',
+      }),
+      201,
+    );
+    await ada.ok(
+      ada.post(`/api/interpretations/${i.interpretation.id}/predictions`, {
+        text: 'Zqw prediction',
+        horizon: { kind: 'relative', relative: 'later' },
+      }),
+      201,
+    );
+    await ada.ok(
+      ada.post(`/api/readings/${id}/followups`, { outcome: 'happened', text: 'Zqw follow-up' }),
+      201,
+    );
+    await ada.ok(ada.delete(`/api/readings/${id}`));
+    const written = await writes(() =>
+      ada.ok(ada.post(`/api/readings/${id}/purge`, { confirm: shortId(id) })),
+    );
+    check('reading', written, [
+      'readings',
+      'readings_search', // the index helper
+      'placements', // cascades
+      'revisions',
+      'interpretations',
+      'predictions',
+      'followups',
+      'reading_tags',
+      'tags', // sweepTags
+    ]);
+  });
+
+  it('an entity purge with the scrub on writes the entity tables, what its helpers write, and no others', async () => {
+    // a person who is named in another entry, in a reading, a story, a link note and a case, and has a link, an alias, a story and a case of
+    // their own: every statement of the purge and every helper it calls (reindexReading, reindexEntity, dropEntityIndex, applyCasePurge)
+    const lou = await ada.ok<EntityView>(
+      ada.post('/api/entities', {
+        type: 'person',
+        name: 'Zqwlou Vega',
+        aliases: ['Zqwlouie'],
+        summary: 'Zqwlouie is a friend',
+        relationship: 'friend of Zqwlouie',
+      }),
+      201,
+    );
+    const pal = await ada.ok<EntityView>(
+      ada.post('/api/entities', {
+        type: 'person',
+        name: 'Zqwpal Rae',
+        summary: 'knows Zqwlouie well',
+        relationship: 'neighbour of Zqwlouie',
+      }),
+      201,
+    );
+    await ada.ok(
+      ada.put(`/api/entities/${lou.id}/links`, {
+        links: [{ entity_id: pal.id, relation: 'friend', note: 'met through Zqwlouie' }],
+      }),
+    );
+    await ada.ok(
+      ada.put(`/api/entities/${pal.id}/links`, {
+        links: [{ entity_id: lou.id, relation: 'friend', note: 'Zqwlouie again' }],
+      }),
+    );
+    for (const [entity, text] of [
+      [lou.id, 'the story of Zqwlouie'],
+      [pal.id, 'Zqwlouie came by'],
+    ] as const)
+      await ada.ok(
+        ada.post(`/api/entities/${entity}/stories`, { date: '2020-01-01', text, tags: [] }),
+        201,
+      );
+    await ada.ok(
+      ada.post(`/api/entities/${lou.id}/consent`, {
+        llm_export: true,
+        redaction_min: 'pseudonymize',
+        note: 'Zqwlouie agreed',
+      }),
+    );
+    const r = await ada.ok<ReadingDetail>(
+      ada.post(
+        '/api/readings',
+        threeCard({
+          question: 'Does @Zqwlou Vega know? Zqwlouie might.',
+          context_notes: 'Zqwlouie asked',
+          placements: threeCard().placements.map((p, n) =>
+            n === 0 ? { ...p, note: 'Zqwlouie felt this card' } : p,
+          ),
+          querent: { type: 'entity', id: lou.id },
+          mentions: [lou.id],
+        }),
+      ),
+      201,
+    );
+    const id = r.reading.id;
+    await ada.ok(
+      ada.patch(`/api/readings/${id}`, { expected_revision: 1, question: 'Does Zqwlouie know?' }),
+    );
+    const i = await ada.ok<{ interpretation: { id: string } }>(
+      ada.post(`/api/readings/${id}/interpretations`, {
+        channel: 'manual',
+        body_markdown: 'Zqwlouie hides something.',
+      }),
+      201,
+    );
+    await ada.ok(
+      ada.post(`/api/interpretations/${i.interpretation.id}/predictions`, {
+        text: 'Zqwlouie calls on Friday.',
+        horizon: { kind: 'relative', relative: 'after Zqwlouie returns' },
+      }),
+      201,
+    );
+    await ada.ok(
+      ada.post(`/api/readings/${id}/followups`, {
+        outcome: 'did_not',
+        text: 'Zqwlouie did not call.',
+      }),
+      201,
+    );
+    const c = await ada.ok<CaseView>(
+      ada.post('/api/rectify/cases', { title: 'The case of Zqwlouie', entity_id: lou.id }),
+      201,
+    );
+    await ada.ok(
+      ada.patch(`/api/rectify/cases/${c.id}`, {
+        answers: {
+          'events#1': {
+            state: 'answered',
+            value: {
+              kind: 'event',
+              category: 'marriage',
+              date: '2010-05',
+              note: 'Zqwlouie married',
+            },
+          },
+        },
+      }),
+    );
+    await ada.ok(ada.post(`/api/rectify/cases/${c.id}/revisions`, { reason: 'manual' }), 201); // a saved version with the name in it
+    await ada.ok(ada.delete(`/api/entities/${lou.id}`));
+
+    const written = await writes(() =>
+      ada.ok(
+        ada.post(`/api/entities/${lou.id}/purge`, {
+          confirm: shortId(lou.id),
+          replace_with: 'placeholder',
+          scrub: { mentions: true, plain_names: true },
+        }),
+      ),
+    );
+    check('entity', written, [
+      'entities',
+      'entity_aliases', // cascades
+      'entity_stories',
+      'entity_links',
+      'consent_records',
+      'readings', // the scrub
+      'revisions',
+      'placements',
+      'interpretations',
+      'predictions',
+      'followups',
+      'rectification_cases', // applyCasePurge
+      'rectification_case_revisions',
+      'readings_search', // reindexReading
+      'entities_search', // dropEntityIndex and reindexEntity
+    ]);
+  });
+
+  it('a case purge writes the two case tables and no others', async () => {
+    const c = await ada.ok<CaseView>(ada.post('/api/rectify/cases', { title: 'Zqwcase' }), 201);
+    await ada.ok(ada.post(`/api/rectify/cases/${c.id}/revisions`, { reason: 'manual' }), 201); // a saved version
+    await ada.ok(ada.delete(`/api/rectify/cases/${c.id}`));
+    const written = await writes(() =>
+      ada.ok(ada.post(`/api/rectify/cases/${c.id}/purge`, { confirm: shortId(c.id) })),
+    );
+    check('case', written, ['rectification_cases', 'rectification_case_revisions']);
+  });
+
+  it('deleting an account writes only tables of the person list', async () => {
+    const bea = await s.addUser({ name: 'Bea' });
+    await bea.ok(bea.post('/api/readings', threeCard({ question: 'Zqwperson' })), 201);
+    await bea.ok(bea.post('/api/entities', { type: 'person', name: 'Zqwbea Friend' }), 201);
+    await bea.ok(bea.post('/api/rectify/cases', { title: 'Zqwbea case' }), 201);
+    const written = await writes(() =>
+      bea.ok(
+        bea.request('DELETE', '/api/me', { json: { passphrase: PASSPHRASE, confirm: 'bea' } }),
+      ),
+    );
+    check('person', written, [
+      'users',
+      'sessions', // cascades from users
+      'settings',
+      'readings',
+      'readings_search',
+      'entities',
+      'entities_search',
+      'rectification_cases',
+    ]);
+  });
 });
