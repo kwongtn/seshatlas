@@ -9,7 +9,7 @@ import {
   accountByUsername,
   assertNotLastAdmin,
 } from '../auth/accounts.js';
-import { assertRoom } from '../auth/invites.js';
+import { assertRoom, ROOM_LOCKED } from '../auth/invites.js';
 import { hashPassphrase } from '../auth/passphrase.js';
 import type { AppContext } from '../context.js';
 import type { Exec } from '../db/exec.js';
@@ -103,7 +103,7 @@ export async function enableAccount(app: AppContext, username: string): Promise<
         .where(eq(users.id, a.id)),
     );
     await operatorAudit(app, tx, a.id, 'account.enabled');
-  });
+  }, ROOM_LOCKED);
 }
 
 /**

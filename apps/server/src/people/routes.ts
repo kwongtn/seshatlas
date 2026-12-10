@@ -11,6 +11,7 @@ import {
   issueLink,
   kindOf,
   linkOf,
+  ROOM_LOCKED,
 } from '../auth/invites.js';
 import { acceptReset, issueReset } from '../auth/reset.js';
 import { sessionInfo } from '../auth/routes.js';
@@ -74,7 +75,7 @@ export const peopleHandlers = {
         details: { role: body.role },
       });
       return i;
-    });
+    }, ROOM_LOCKED);
     return {
       id: issued.id,
       role: body.role,
@@ -135,6 +136,9 @@ export const peopleHandlers = {
     if (!before) throw notFound();
     const steppedUp = body.role !== undefined && body.role !== before.role;
     if (steppedUp) await stepUp(req, body.passphrase);
+    // `room` too when the change can enable the account: the one way `assertRoom` runs here (ADR-0155)
+    const locks =
+      body.status === 'active' ? ({ lock: ['admins', 'room'] } as const) : ADMINS_LOCKED;
     await app.db.tx(async (tx) => {
       await assertStillAdmin(tx, req.session);
       const u = await accountById(tx, params.id);
@@ -168,7 +172,7 @@ export const peopleHandlers = {
           await act('account.disabled', { sessions: gone.sessions, tokens: gone.tokens });
         } else await act('account.enabled');
       }
-    }, ADMINS_LOCKED);
+    }, locks);
     return await personView(app, (await accountById(app.db, params.id)) ?? before, adminId);
   },
 

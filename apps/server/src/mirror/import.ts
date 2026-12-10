@@ -44,7 +44,7 @@ import { and, count, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { attachmentPath } from '../attachments/files.js';
 import { hasAnyUser, SETUP_LOCKED } from '../auth/accounts.js';
-import { assertRoom } from '../auth/invites.js';
+import { assertRoom, ROOM_LOCKED } from '../auth/invites.js';
 import { verifiedEntitySnapshots } from '../context/charts.js';
 import { freshSnapshots, writeSnapshots } from '../context/snapshots.js';
 import type { AppContext } from '../context.js';
@@ -838,8 +838,8 @@ async function writeRows(
   installedPacks: readonly string[],
 ): Promise<void> {
   // An import into an empty instance claims the first account like the setup does, so it takes the same lock: on PostgreSQL
-  // the recheck below is then exact against a setup in another process (ADR-0149). `--as` adds an account and claims nothing.
-  const lock = as === undefined ? SETUP_LOCKED : undefined;
+  // the recheck below is then exact against a setup in another process (ADR-0149). `--as` adds an account: it takes the room.
+  const lock = as === undefined ? SETUP_LOCKED : ROOM_LOCKED;
   await app.db.tx(async (tx) => {
     const userId = prefs.user?.id ?? '';
     if (as === undefined)
