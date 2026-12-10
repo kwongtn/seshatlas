@@ -118,8 +118,9 @@ const nap = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, m
  * raced, and `raced()` says so, with or without the lock. A test asserts `raced()`, so a late second flow, a hook that never ran
  * and a lock that was never contended all fail it loudly instead of passing for want of a race.
  *
- * SQLite has no `pg_locks` and needs none: its lock is `BEGIN IMMEDIATE`, so the second flow's transaction fails with `busy` and
- * never arrives; the hold there lasts until the cap.
+ * For PostgreSQL tests only. On SQLite the second flow's transaction fails `busy` at `BEGIN IMMEDIATE` and never arrives, so the
+ * hold would end by the cap (after `capMs` of timers, which strict mode reports as `TX_YIELDED`) and `raced()` would be false: the
+ * SQLite lock is tested with two handles in `tx-options.test.ts` ("lock on SQLite").
  */
 export function bothChecked(
   dbs: readonly Db[],
