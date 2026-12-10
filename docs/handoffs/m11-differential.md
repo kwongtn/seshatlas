@@ -88,11 +88,37 @@ decomposed ガ) are not in the corpus. To add a known difference add a rule to `
  5  POST /api/readings: tarot, three cards, tags                      201                   500 INTERNAL          DIFFERENT  status 201 against 500
  6  GET /api/readings/:id                                             200                   not run               DIFFERENT  not run: needs r1, which postgres never got
  7  POST /api/readings: I Ching cast                                  201                   500 INTERNAL          DIFFERENT  status 201 against 500
- ...
+ 8  POST /api/readings/:id/interpretations: manual                    201                   not run               DIFFERENT  not run: needs r1, which postgres never got
+ 9  POST /api/readings/:id/interpretations: pasted, with an author    201                   not run               DIFFERENT  not run: needs r2, which postgres never got
+10  GET /api/readings (the list)                                      200                   200                   DIFFERENT  $.items[0]: {"cards":[],"cast":{"lines":[7,7,7,7,7,7],"technique":"three-coin"},"c against (absent)
 11  GET /api/readings?q=lighthouse                                    200                   500 INTERNAL          DIFFERENT  status 200 against 500
- ...
+12  GET /api/readings?q=cafe (accent)                                 200                   500 INTERNAL          DIFFERENT  status 200 against 500
+13  GET /api/readings?q=灯塔 (two Han characters)                       200                   500 INTERNAL          DIFFERENT  status 200 against 500
+14  GET /api/readings?q=strasse (ß = ss)                              200                   500 INTERNAL          DIFFERENT  status 200 against 500
+15  GET /api/readings?q=É (one character)                             200                   500 INTERNAL          DIFFERENT  status 200 against 500
+16  GET /api/search?q=lighthouse (relevance)                          200                   500 INTERNAL          DIFFERENT  status 200 against 500
+17  GET /api/tags                                                     200                   200                   DIFFERENT  $[0]: {"color":null,"count":2,"description":null,"name":"work"} against (absent)
+18  PATCH /api/readings/:id (a core field: revision 2)                200                   not run               DIFFERENT  not run: needs r1, which postgres never got
+19  POST /api/readings: a second tarot reading                        201                   500 INTERNAL          DIFFERENT  status 201 against 500
+20  DELETE /api/readings/:id (trash)                                  200                   not run               DIFFERENT  not run: needs r3, which postgres never got
+21  GET /api/readings?deleted=only (the trash)                        200                   200                   DIFFERENT  $.items[0]: {"cards":[{"card_ref":"rws-1909/cups-06","name":"Six of Cups","orienta against (absent)
+22  POST /api/readings/:id/restore                                    200                   not run               DIFFERENT  not run: needs r3, which postgres never got
+23  DELETE /api/readings/:id (trash again)                            200                   not run               DIFFERENT  not run: needs r3, which postgres never got
+24  POST /api/readings/:id/purge                                      200                   not run               DIFFERENT  not run: needs r3, which postgres never got
+25  GET /api/readings/:id (purged)                                    404 NOT_FOUND         not run               DIFFERENT  not run: needs r3, which postgres never got
+26  GET /api/readings?q=durian (purged: no hit)                       200                   500 INTERNAL          DIFFERENT  status 200 against 500
 27  POST /api/entities: a person with aliases                         201                   500 INTERNAL          DIFFERENT  status 201 against 500
- ...
+28  POST /api/entities: a project                                     201                   500 INTERNAL          DIFFERENT  status 201 against 500
+29  PUT /api/entities/:id/links                                       200                   not run               DIFFERENT  not run: needs e1, which postgres never got
+30  POST /api/entities/:id/stories                                    201                   not run               DIFFERENT  not run: needs e1, which postgres never got
+31  GET /api/entities/:id (the page)                                  200                   not run               DIFFERENT  not run: needs e1, which postgres never got
+32  GET /api/entities (the list)                                      200                   200                   DIFFERENT  $.items[0]: {"aliases":["LP"],"consent_status":"not_required","created_at":"dddd-d against (absent)
+33  GET /api/entities?q=emile (accent)                                200                   500 INTERNAL          DIFFERENT  status 200 against 500
+34  GET /api/entities?q=张 (one Han character)                         200                   500 INTERNAL          DIFFERENT  status 200 against 500
+35  POST /api/readings: querent and mentions are entities             201                   not run               DIFFERENT  not run: needs e1, which postgres never got
+36  GET /api/readings?q=mille (an alias)                              200                   500 INTERNAL          DIFFERENT  status 200 against 500
+37  GET /api/stats                                                    200                   200                   DIFFERENT  $.card_frequency.groups[0]: {"cards":[{"card_refs":["rws-1909/cups-07"],"count":1,"expected":0.076 against (absent)
+38  POST /api/mirror/export                                           200                   200                   DIFFERENT  $.counts.entities: 2 against 0
 39  POST /api/login                                                   200                   200                   same
 40  GET /api/sessions                                                 200                   200                   same
 
