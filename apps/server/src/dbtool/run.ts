@@ -648,7 +648,8 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
   const c = start(o);
   const from = resolve(dir);
   const b = endpointOf(to, '--to', { env: o.env, dataDir: o.dataDir });
-  await checkDump(from, { keepSessions: c.keepSessions }); // a dump that is not whole is refused before anything is opened
+  // a dump that is not whole is refused before anything is opened
+  const { manifest } = await checkDump(from, { keepSessions: c.keepSessions });
   const dst = await openEnd(b, 'write', c);
   try {
     const checks = [
@@ -683,6 +684,11 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
         'the target already held a finished copy: it was verified again, nothing was loaded',
       );
     if (result.report.ok && b.kind === 'sqlite') dropMarker(b.folder, notes);
+    const sessions = manifest.tables.find((t) => t.name === 'sessions')?.rows ?? 0;
+    if (result.report.ok && sessions && !c.keepSessions)
+      notes.push(
+        `the dump holds ${sessions} login sessions, which were not loaded: everyone logs in again (--keep-sessions loads them)`,
+      );
     if (result.report.ok) {
       // a dump carries rows; the files of the attachments come with the data folder, so say which are not in this one
       const gone = await missingFiles(target, folder);

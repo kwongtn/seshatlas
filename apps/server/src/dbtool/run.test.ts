@@ -199,6 +199,21 @@ describe('export, import and verify', () => {
     expect(done.notes.filter((n) => n.startsWith('attachments row'))).toHaveLength(2);
   });
 
+  it('says when the dump holds sessions that were not loaded, and loads them when asked', async () => {
+    const dump = join(await scratch(), 'dump');
+    await dbExport(await diary(2), dump, options(undefined, { keepSessions: true }));
+    const b = join(await scratch(), 'b');
+    const without = await dbImport(dump, b, options(b));
+    expect(without.ok, asserted(without)).toBe(true);
+    expect(without.notes.join('\n')).toMatch(/holds 2 login sessions, which were not loaded/);
+    expect(cell(b, 'SELECT count(*) FROM sessions')).toBe(0);
+    const c = join(await scratch(), 'c');
+    const kept = await dbImport(dump, c, options(c, { keepSessions: true }));
+    expect(kept.ok, asserted(kept)).toBe(true);
+    expect(kept.notes.join('\n')).not.toContain('login sessions');
+    expect(cell(c, 'SELECT count(*) FROM sessions')).toBe(2);
+  });
+
   it('refuses a dump that is not whole before anything is opened', async () => {
     const dump = join(await scratch(), 'dump');
     await dbExport(await diary(1), dump, options());
