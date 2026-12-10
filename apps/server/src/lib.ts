@@ -10,6 +10,22 @@ import { installBuiltins } from './packs/builtin.js';
 export { accountByUsername, resolveAccount } from './auth/accounts.js';
 export { AgeError, decryptBackup } from './backup/age.js';
 export { type BackupOptions, type BackupResult, backup } from './backup/backup.js';
+export {
+  type BackupVerdict,
+  renderVerdict,
+  type VerifyBackupOptions,
+  verifyBackup,
+} from './backup/verify.js';
+export { formatReport } from './dbtool/verify.js';
+export {
+  type DbRunOptions,
+  type DbRunResult,
+  dbExport,
+  dbImport,
+  dbMigrate,
+  dbVerify,
+  formatChecks,
+} from './dbtool/run.js';
 export { createLocalMcpToken } from './mcp/cli.js';
 export { exportAccountToDir } from './me/export.js';
 export { exportMirror } from './mirror/export.js';
