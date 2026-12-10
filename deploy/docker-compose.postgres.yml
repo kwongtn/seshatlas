@@ -1,11 +1,23 @@
-# PostgreSQL 19 beside Seshatlas, as an OVERRIDE of docker-compose.yml, not a replacement (ADR-0142; plan: docs/ideas/m11-postgres.md 6.3).
+# PostgreSQL 19 beside Seshatlas, as an OVERRIDE of docker-compose.yml, not a replacement (ADR-0142, ADR-0153; guide: docs/POSTGRES.md).
 # For operators. The throwaway container of `corepack pnpm pg:up` (RAM, fsync off, a published port) shares none of these settings.
-#   cd deploy
-#   mkdir -p secrets && openssl rand -hex 32 | tr -d '\n' > secrets/database_password && chmod 600 secrets/database_password
+#   cd deploy && mkdir -p secrets && chmod 700 secrets
+#   for n in admin owner app; do openssl rand -hex 32 | tr -d '\n' > secrets/database_${n}_password; done
+#   printf 'postgres://seshatlas_owner:%s@postgres:5432/seshatlas' "$(cat secrets/database_owner_password)" > secrets/database_migrate_url
+#   chmod 600 secrets/*
 #   SESHATLAS_DOMAIN=journal.example.com docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d --build
 # Give every later `docker compose` command the same two -f flags, or put COMPOSE_FILE=docker-compose.yml:docker-compose.postgres.yml
-# in deploy/.env. Like secrets/session_secret, the file must be readable by uid 1000 inside the seshatlas container once the app reads it
-# (on Linux, if your user is not uid 1000: `sudo chown 1000 secrets/database_password`); the postgres container reads it as root.
+# in deploy/.env. Like secrets/session_secret, database_app_password and database_migrate_url must be readable by uid 1000 inside the
+# seshatlas container (on Linux, if your user is not uid 1000: `sudo chown 1000` them); the other containers read their files as root.
+#
+# Three roles; the application is none of them a superuser (docs/POSTGRES.md, "Roles"):
+#   postgres          the bootstrap superuser of the official image. Only `postgres` and `postgres-roles` ever use it; its password
+#                     is database_admin_password, and nothing needs to remember it (inside the container the socket is trusted).
+#   seshatlas_owner   owns the database; the app migrates through it (SESHATLAS_DATABASE_MIGRATE_URL_FILE) and uses it for nothing else.
+#   seshatlas_app     what the server runs as: SELECT, INSERT, UPDATE and DELETE on the tables, no CREATE, ALTER or DROP.
+# The roles are made, and their passwords set from the secret files, by the one-shot service `postgres-roles` (deploy/postgres-init/),
+# on every `up`: it is safe to repeat, and changing a password file and running `up` again is how a password is changed. The app starts
+# only once it has finished. (The official image's initdb.d scripts would run once, as the postgres user, which cannot read a secret
+# file that root or you own: ADR-0153.)
 #
 # RUNS, BUT NOT FOR A REAL DIARY YET. The server reads SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE (ADR-0148): at start it
 # waits up to 60 s for PostgreSQL, takes the one-server lock, migrates, and refuses (exit 78, with the reason in `docker compose logs
@@ -21,26 +33,29 @@
 # runs). Do not move a diary to it yet, and do not expect to write one on it.
 #
 # What it gives: one PostgreSQL 19 on an internal network (no published port, no route out), its data in the postgres-data volume,
-# the password in a secret file, and the app started only once PostgreSQL answers. The app connects as the bootstrap role `seshatlas`,
-# which is a superuser in the official image; a least-privilege role and TLS settings come with M11.4. `seshatctl backup` does not
-# cover PostgreSQL until M11.3: snapshot the volume or run pg_dump yourself (see docs/POSTGRES.md once it is written).
+# the passwords in secret files, and the app started only once PostgreSQL answers and the roles are in place. TLS is off on that
+# internal link on purpose, and on for any other server (docs/POSTGRES.md, "TLS"). `seshatctl backup` does not cover PostgreSQL
+# until M11.3: snapshot the volume or run pg_dump yourself (docs/POSTGRES.md).
 services:
   postgres:
     # The major version only, like the node and caddy images. Pin with POSTGRES_IMAGE=postgres:19@sha256:<digest> in deploy/.env.
     image: ${POSTGRES_IMAGE:-postgres:19}
     restart: unless-stopped
     environment:
-      POSTGRES_USER: seshatlas
+      POSTGRES_USER: postgres
       POSTGRES_DB: seshatlas
-      POSTGRES_PASSWORD_FILE: /run/secrets/database_password
+      POSTGRES_PASSWORD_FILE: /run/secrets/database_admin_password
       # Text compares in byte order, like SQLite, and case follows the Unicode rules. initdb runs once, on an empty volume, so this
       # cannot be changed later without a new cluster. (PostgreSQL 19 has no `lc_collate` setting: read pg_database.datlocprovider.)
       POSTGRES_INITDB_ARGS: "--locale-provider=builtin --builtin-locale=C.UTF-8 --encoding=UTF8"
     secrets:
-      - database_password
+      - database_admin_password
     volumes:
       # The 18+ image keeps its data in /var/lib/postgresql/19/docker and declares /var/lib/postgresql as the volume: mount that
       # directory, not .../data (a mount on .../data would leave the cluster in an anonymous volume).
+      # Disk: a purge rewrites the touched table with REPACK (docs/handoffs/m11-pg19-facts.md 5.7). While it runs this volume needs
+      # free space of at least that table plus its indexes, and the table is locked (ACCESS EXCLUSIVE) until it ends: nothing can read
+      # or write it meanwhile. Leave room for the biggest table before you purge.
       - postgres-data:/var/lib/postgresql
     networks:
       - database
@@ -49,42 +64,76 @@ services:
     healthcheck:
       # Over TCP on purpose: while the image sets up an empty volume, a temporary server answers on the socket only, and the app
       # must not start against that one.
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "seshatlas", "-d", "seshatlas"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "seshatlas"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s # the first start runs initdb
     # Docker's default /dev/shm is 64 MB, which a parallel query or a large sort can fill ("could not resize shared memory segment").
     shm_size: 256mb
-    # 128 MB of shared buffers plus a few pooled connections (the app's pool is 4) is far below this; a purge's VACUUM (FULL) works
-    # in reclaimable page cache. A runaway query is stopped here instead of swapping the host. Raise it if you raise shared_buffers.
+    # 128 MB of shared buffers plus a few pooled connections (the app's pool is 4) is far below this. A REPACK (see the volume above)
+    # works in reclaimable page cache and rebuilds the table's indexes on disk, so it is the disk it needs, not this limit. A runaway
+    # query is stopped here instead of swapping the host. Raise it if you raise shared_buffers.
     mem_limit: 1g
     # A clean shutdown writes a checkpoint; Docker's 10 s could kill it into crash recovery on a slow disk.
     stop_grace_period: 30s
 
+  # Makes the two application roles and sets their passwords (deploy/postgres-init/roles.sql), then exits. Same image as the server, so
+  # psql is the same version. It reads the secret files as root.
+  postgres-roles:
+    image: ${POSTGRES_IMAGE:-postgres:19}
+    restart: "no"
+    entrypoint: ["/bin/sh", "/postgres-init/apply-roles.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: seshatlas
+      PGCONNECT_TIMEOUT: "10"
+    secrets:
+      - database_admin_password
+      - database_owner_password
+      - database_app_password
+    volumes:
+      - ./postgres-init:/postgres-init:ro
+    networks:
+      - database
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   seshatlas:
     environment:
-      # Read at start (ADR-0148; see the top of this file for what is still missing). The password is never part of the URL: it comes
-      # from the secret file.
-      SESHATLAS_DATABASE_URL: postgres://seshatlas@postgres:5432/seshatlas
-      SESHATLAS_DATABASE_PASSWORD_FILE: /run/secrets/database_password
-      # The `database` network is internal (no route out) and holds only these two containers, so TLS is switched off for this one
+      # Read at start (ADR-0148). The passwords are never part of a URL in this file: the app's comes from its secret file, and the
+      # owner's sits in the migration URL file, which holds the whole URL.
+      SESHATLAS_DATABASE_URL: postgres://seshatlas_app@postgres:5432/seshatlas
+      SESHATLAS_DATABASE_PASSWORD_FILE: /run/secrets/database_app_password
+      SESHATLAS_DATABASE_MIGRATE_URL_FILE: /run/secrets/database_migrate_url
+      # The `database` network is internal (no route out) and holds only these containers, so TLS is switched off for this one
       # link, on purpose: a host that is not loopback otherwise defaults to verify-full and the bundled server has no certificate.
       # Any other PostgreSQL server (another host, a managed service) keeps verify-full and gets its CA with SESHATLAS_DATABASE_CA_FILE.
       SESHATLAS_DATABASE_SSL: "off"
     secrets:
-      - database_password
+      - database_app_password
+      - database_migrate_url
     depends_on:
       postgres:
         condition: service_healthy
+      postgres-roles:
+        condition: service_completed_successfully
     # Listing a network turns the implicit `default` off, so it is named again (Caddy reaches the app there).
     networks:
       - default
       - database
 
 secrets:
-  database_password:
-    file: ./secrets/database_password
+  database_admin_password:
+    file: ./secrets/database_admin_password
+  database_owner_password:
+    file: ./secrets/database_owner_password
+  database_app_password:
+    file: ./secrets/database_app_password
+  database_migrate_url:
+    file: ./secrets/database_migrate_url
 
 volumes:
   postgres-data:
