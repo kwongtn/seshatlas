@@ -61,16 +61,16 @@ M9 (Professional, ADR-0115; the contract is `docs/handoffs/m9-contracts.md`):
 | `SESHATLAS_FIELD_KEY` / `_FILE` | none | 32 random bytes as base64 (`openssl rand -base64 32`); AES-256-GCM key for a client's contact (SPEC §14.4). Absent is allowed: a contact then cannot be saved (`409 FIELD_KEY_REQUIRED`) and a stored one shows as locked. A value that is not 32 bytes of base64 stops the boot, without echoing it. The key is never logged and never stored in the database, the mirror or a backup (they carry the ciphertext): **lose the key and the contacts are gone**, the rest is unaffected. See `docs/DEPLOY.md` |
 
 M11 (optional PostgreSQL 19; plan `docs/ideas/m11-postgres.md`). The settings are read and checked at boot, and a malformed one
-stops it without echoing the value; the server does not connect to PostgreSQL yet (later M11 steps wire it in). Each setting
-below the URL needs the URL: set alone, it stops the boot.
+stops it without echoing the value. With the URL set the diary lives in PostgreSQL: `docs/POSTGRES.md` is the operator guide and says
+what is not supported yet. Each setting below the URL needs the URL: set alone, it stops the boot.
 
 | Variable | Default | Notes |
 |---|---|---|
 | `SESHATLAS_DATABASE_URL` / `_FILE` | unset = SQLite in the data dir, as before | `postgres://user@host:5432/database` (or `postgresql://`); host and database name are required, the port defaults to 5432. A unix socket: `postgres://user@/database?host=/run/postgresql`. No other query parameters: TLS is `SESHATLAS_DATABASE_SSL`, the password can be `SESHATLAS_DATABASE_PASSWORD`. Percent-encode special characters in the user and password |
 | `SESHATLAS_DATABASE_PASSWORD` / `_FILE` | none | the password, when it is not in the URL. In both places stops the boot |
-| `SESHATLAS_DATABASE_SSL` | `verify-full`; `off` for `localhost`, `127.x.x.x`, `::1` and a unix socket | `verify-full` (TLS, certificate and host name checked) or `off` (plain). `off` for any other host only when set, e.g. on the internal network of `deploy/docker-compose.postgres.yml` |
-| `SESHATLAS_DATABASE_CA_FILE` | none (the system's roots) | PEM bundle that `verify-full` trusts; must be readable at boot; refused with `off` |
-| `SESHATLAS_DATABASE_MIGRATE_URL` / `_FILE` | none (the main login migrates) | a separate role for migrations, with its own user and password; must name the same host, port and database as the main URL |
+| `SESHATLAS_DATABASE_SSL` | `verify-full`; `off` for `localhost`, `127.x.x.x`, `::1` and a unix socket | `verify-full` (TLS, certificate and host name checked, against `SESHATLAS_DATABASE_CA_FILE` or the system's roots), `require` (TLS, certificate not checked: it keeps out an eavesdropper, not a server in the middle) or `off` (plain). Anything else (libpq's `disable`, `prefer`, `verify-ca`, ...) stops the boot; a blank value is the default. A TLS mode never falls back to plain: a server that offers no TLS, or a certificate that is not trusted, stops the boot (exit 78). `off` for any other host only when set, e.g. on the internal network of `deploy/docker-compose.postgres.yml` |
+| `SESHATLAS_DATABASE_CA_FILE` | none (the system's roots) | PEM bundle that `verify-full` trusts instead of the system's roots; must be readable at boot; refused with `require` or `off` |
+| `SESHATLAS_DATABASE_MIGRATE_URL` / `_FILE` | none (the main login migrates) | a separate role for migrations (the owner role: it makes the tables, the main login only reads and writes them; `deploy/postgres-init/roles.sql` makes the pair, see `docs/POSTGRES.md`), with its own user and password; must name the same host, port and database as the main URL |
 | `SESHATLAS_DATABASE_POOL_MAX` | `4` | connections in the pool, 1 to 100 |
 
 ## Layout

@@ -647,9 +647,27 @@ describe.skipIf(!NAME)('TLS and the two roles, against a PostgreSQL 19 of its ow
             `SELECT string_agg(c.relname, ',' ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
               WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
                 AND NOT (has_table_privilege('${APP}', c.oid, 'SELECT') AND has_table_privilege('${APP}', c.oid, 'INSERT')
-                         AND has_table_privilege('${APP}', c.oid, 'UPDATE') AND has_table_privilege('${APP}', c.oid, 'DELETE'))`,
+                         AND has_table_privilege('${APP}', c.oid, 'UPDATE') AND has_table_privilege('${APP}', c.oid, 'DELETE')
+                         AND has_table_privilege('${APP}', c.oid, 'MAINTAIN'))`,
           ),
         ).toBe('');
+        // and nothing more on a table: not TRUNCATE, not REFERENCES, not TRIGGER; on a sequence USAGE and SELECT, not UPDATE
+        expect(
+          await admin(
+            `SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
+                AND (has_table_privilege('${APP}', c.oid, 'TRUNCATE') OR has_table_privilege('${APP}', c.oid, 'REFERENCES')
+                     OR has_table_privilege('${APP}', c.oid, 'TRIGGER'))`,
+          ),
+        ).toBe('0');
+        expect(
+          await admin(
+            `SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname = 'public' AND c.relkind = 'S'
+                AND (NOT (has_sequence_privilege('${APP}', c.oid, 'USAGE') AND has_sequence_privilege('${APP}', c.oid, 'SELECT'))
+                     OR has_sequence_privilege('${APP}', c.oid, 'UPDATE'))`,
+          ),
+        ).toBe('0');
         expect(
           await admin(
             "SELECT count(*) FROM pg_class WHERE relname IN ('readings_search', 'entities_search')",
@@ -676,6 +694,24 @@ describe.skipIf(!NAME)('TLS and the two roles, against a PostgreSQL 19 of its ow
         );
       });
 
+      it('may REPACK a table it did not make (MAINTAIN, which a purge needs), and with that still cannot ALTER, DROP or CREATE', async () => {
+        expect(await as('runtime', 'REPACK users')).toBe('ok');
+        expect(await as('runtime', 'REPACK readings_search')).toBe('ok'); // a table of 0001_search, made after the job
+        await admin(`REVOKE MAINTAIN ON users FROM ${APP}`);
+        try {
+          expect(await as('runtime', 'REPACK users')).toBe('42501'); // it is the grant that does it
+        } finally {
+          await admin(`GRANT MAINTAIN ON users TO ${APP}`);
+        }
+        expect(await as('runtime', 'REPACK users')).toBe('ok');
+        for (const text of [
+          'ALTER TABLE users ADD COLUMN m11h1a_extra int',
+          'DROP TABLE users',
+          'CREATE TABLE m11h1a_new (id int)',
+        ])
+          expect(await as('runtime', text)).toBe('42501');
+      });
+
       it('a table that a later migration makes is granted by itself, with its sequence', async () => {
         expect(
           await as('migrate', 'CREATE TABLE m11h1a_later (id serial PRIMARY KEY, v text)'),
@@ -684,6 +720,7 @@ describe.skipIf(!NAME)('TLS and the two roles, against a PostgreSQL 19 of its ow
           expect(await as('runtime', "INSERT INTO m11h1a_later (v) VALUES ('a')")).toBe('ok'); // nextval needs USAGE on the sequence
           expect(await as('runtime', "UPDATE m11h1a_later SET v = 'b'")).toBe('ok');
           expect(await as('runtime', 'DELETE FROM m11h1a_later')).toBe('ok');
+          expect(await as('runtime', 'REPACK m11h1a_later')).toBe('ok'); // MAINTAIN is a default privilege too
           expect(await as('runtime', 'ALTER TABLE m11h1a_later ADD COLUMN w int')).toBe('42501');
         } finally {
           await as('migrate', 'DROP TABLE m11h1a_later');

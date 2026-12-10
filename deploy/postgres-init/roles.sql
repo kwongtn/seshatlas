@@ -2,7 +2,8 @@
 --
 --   OWNER  makes the tables: it owns the database, the migrations run as it (SESHATLAS_DATABASE_MIGRATE_URL), it may CREATE,
 --          ALTER and DROP. Not a superuser.
---   APP    is what the server runs as (SESHATLAS_DATABASE_URL): SELECT, INSERT, UPDATE and DELETE on the tables, nothing else.
+--   APP    is what the server runs as (SESHATLAS_DATABASE_URL): SELECT, INSERT, UPDATE and DELETE on the tables, and MAINTAIN
+--          (VACUUM, ANALYZE, REINDEX, REPACK: a purge rewrites the tables it touched with REPACK, which needs it, ADR-0157).
 --          It cannot CREATE, ALTER or DROP anything, create a temporary table or an extension, or touch another database.
 --
 -- Run it as a role that may create roles and give a database away (the bootstrap superuser, or the admin of a managed service
@@ -57,10 +58,13 @@ GRANT USAGE ON SCHEMA drizzle TO :"app_role";
 
 -- What exists now (a second run, tables someone made by hand) ...
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"app_role";
+-- MAINTAIN is not a right to change the schema or to read rows: it lets the role VACUUM, ANALYZE, REINDEX, REPACK and LOCK a table.
+GRANT MAINTAIN ON ALL TABLES IN SCHEMA public TO :"app_role";
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :"app_role";
 GRANT SELECT ON ALL TABLES IN SCHEMA drizzle TO :"app_role";
 -- ... and what the owner makes from now on.
 ALTER DEFAULT PRIVILEGES FOR ROLE :"owner_role" IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO :"app_role";
+ALTER DEFAULT PRIVILEGES FOR ROLE :"owner_role" IN SCHEMA public GRANT MAINTAIN ON TABLES TO :"app_role";
 ALTER DEFAULT PRIVILEGES FOR ROLE :"owner_role" IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO :"app_role";
 ALTER DEFAULT PRIVILEGES FOR ROLE :"owner_role" IN SCHEMA drizzle GRANT SELECT ON TABLES TO :"app_role";
 
