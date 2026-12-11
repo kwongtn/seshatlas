@@ -107,8 +107,18 @@ promise the rest (decision 9).
      and the call is flagged when another transaction finished in between (tested only for the case where none did, which is not flagged), and
      the tables are held back until it ends. The check cannot tell what a snapshot reads either, so an export that never touches the purged rows
      holds the rewrite back too; that is also what `REPACK` does, which copies a deleted row whenever any session's horizon is that old, whatever
-     the session reads. **Not exercised:** a prepared transaction, a replication slot and a standby with feedback (the code reads
-     the same horizon columns; none was run).
+     the session reads.
+   - **The other holders are exercised** (review R6, `review-t4-R6.md` "Checked and sound" item 1, on a container of its own with prepared
+     transactions and a streaming standby; the measure was `REPACK` and `heap_page_items`). `holders()` reads exactly these columns:
+     `pg_stat_activity.backend_xmin` and `backend_xid` for this database and for no database (the walsender), `pg_prepared_xacts.transaction`
+     for this database, and `pg_replication_slots.xmin`. A **prepared transaction** is counted through `pg_prepared_xacts` (also by an
+     unprivileged role); a `REPACK` run by hand meanwhile left 3 line pointers in the new file, and 1 after `COMMIT PREPARED`. A **standby with
+     `hot_standby_feedback` and no slot** is counted through the walsender's own row (`datname` NULL, `backend_xmin` below the bound; 3 line
+     pointers). **The same standby through a physical slot** is counted through the slot's `xmin` (the walsender's `backend_xmin` is NULL then;
+     the 2 deleted rows were kept). A logical slot holds only `catalog_xmin`, which does not matter for the tables of the diary, and is not
+     read. The prepared transaction is also a test of ours (`purge-rewrite.test.ts`: a container of its own with
+     `max_prepared_transactions` above 0, opt-in through `SESHATLAS_TEST_PURGE_CONTAINER`; it fails when the `pg_prepared_xacts` part of the
+     query is removed); the standby and the slot are the reviewer's run only, because a test would need a second server.
 6. **The purge has committed, so a failed rewrite is a warning, never an error of the purge.** `rewriteAfterPurge` does not throw for the
    database's own failures: it answers `{ done: true }`, or `{ done: false, reason, code? }` with the reason `snapshot`, `lock` (SQLSTATE
    55P03, the wait ran out), `privilege` (42501), `timeout` (57014), `disk` (53100) or `error`, and the SQLSTATE (`reasonOf` maps one to the
@@ -126,15 +136,39 @@ promise the rest (decision 9).
      (decision 3) for that long, 1 + 3 attempts per purge, none finishing; on a full disk each retry wrote the table's WAL again before it
      failed. Now the attempt that fails this way is the caller's one warning, a chain that was already running (it began with a `snapshot` or a
      `lock`) ends at such a result with the fixed line of that reason instead of "gave up", and the tables stay owed for the next purge. Each line
-     names the setting (`statement_timeout`) or the space and points to `docs/POSTGRES.md`; none carries a table or a value.
+     names the setting (`statement_timeout`) or the space and points to `docs/POSTGRES.md`; none carries a table or a value. Since review R6
+     (S1) the line says "purged text (of this purge or of an earlier one) is still in the files of at least one table": the purge that logs it
+     may have rewritten all of its own tables, and the stuck one may belong to an older purge (next bullet).
+   - **A table that cannot be rewritten does not hold up the others** (review R6, S1; `attempt`). `attempt` used to walk the owed tables in
+     `PURGE_TABLES.person` order, which starts with `readings_search`, and to end at the first failure. With a table that retrying does not
+     help (a time limit shorter than its `REPACK`, no `MAINTAIN` on it, a full disk) every later purge, of any kind, stalled the server for the
+     limit and rewrote none of its own tables, not even a case purge's two small ones, for as long as the setting stayed (the reviewer ran it:
+     a pool with `statement_timeout=300`, another session holding `ACCESS SHARE` on `readings_search`). Now:
+     1. The tables of the newest call come first, the older debt after them, each group in `person` order (a stable sort by the number of the
+        call that last owed the table). What a person has just asked to be gone is rewritten before a debt that may be stuck.
+     2. A failure for which `retryHelps` is false (`privilege`, `timeout`, `disk`) leaves that table owed and the attempt **goes on** with the
+        others. Each table is tried once in an attempt: the stuck one is not tried again in it.
+     3. A failure that waiting can end (`snapshot`, `lock`, `error`) stops the attempt at once, as before: the next try is soon.
+     4. The answer is the first failure of the kind in 2, if there was one, **even when the attempt ended on a failure of the kind in 3**. So
+        no retry chain starts then: each retry would meet the stuck table and pay its limit again. The table that failed in 3 stays owed for the
+        next purge, like the stuck one. (Reasoned and tested through a renamed table that fails with 42P01 after a table the limit stopped.)
+     5. **The price:** the stuck table is tried at the end of every purge that owes it, so a time limit stalls the server for the limit, once
+        per table it stops, on every purge, for as long as the setting stays. Only the largest table is expected to exceed a limit that a
+        deployment chose to be short, so it is one limit in practice; a limit that stops several tables costs one limit for each. A missing
+        privilege fails at once and costs nothing.
+     Tested (`purge-rewrite.test.ts`, three tests, each red on the old code or with its part removed): after a reading purge ended with 57014
+     on `readings_search`, the reading's other tables have new files and `readings_search` has not; a case purge then rewrites its own two tables
+     while the debt stays owed, in one limit of waiting, not more; with a lock held on the old debt the newer call's tables are rewritten
+     before it; and a 42P01 after a stuck table answers with the limit and starts no chain.
    - **A full volume of the write-ahead log stops the whole database.** A rewrite writes about the size of the touched tables to the WAL
      (decision 4). The file of a relation that cannot grow is an ordinary error (`disk`, 53100: the transaction rolls back and the new files are
      removed), but when the file system that holds `pg_wal` fills up PostgreSQL does a PANIC shutdown: "No committed transactions will be lost, but
      the database will remain offline until you free some space" (PostgreSQL documentation, "Setting Up WAL Archiving"). A purge can bring that
      about on a small WAL volume, and more easily when WAL archiving fails or a replication slot lags, because those keep the segments that the
      rewrites add. The module cannot see the free space of a disk from SQL, so it does not check it; the operator keeps headroom of about the size
-     of the instance's tables on that volume. That is the reason a full disk gets no retry, and it goes into `docs/POSTGRES.md` (the proposal
-     is in the notes).
+     of the instance's tables on that volume. That is the reason a full disk gets no retry of the table that failed. The attempt in which it
+     failed goes on with the other tables (previous bullet), each of which needs only the space of its own files and is tried once; the next
+     try of the table that failed is the next purge. This goes into `docs/POSTGRES.md`.
 7. **The database login needs `MAINTAIN` on the tables.** The documentation: "To repack a table, one must have the `MAINTAIN` privilege on
    the table" (the owner has it). A login with `SELECT, INSERT, UPDATE, DELETE` only gets 42501 (tested, with the same login after
    `GRANT MAINTAIN`: done). The runtime role of the bundled deployment had none (ADR-0153 decision 8 as first accepted), so every rewrite there failed with 42501
@@ -205,14 +239,16 @@ promise the rest (decision 9).
 - **Open:** the duration on an instance larger than 10 000 readings is derived, not measured (decision 4: per instance, 5.5 s and 1 GB of WAL per
   purge at 100 000); the half second is on one machine.
 - The operator's `statement_timeout` applies to `REPACK`: a rewrite that exceeds it fails with 57014 (reason `timeout`, no retries; decision
-  6) and has held the server for as long as the limit, once per purge. Tested with the limit set for the pool of the test (a connection option,
+  6) and has held the server for as long as the limit, once per table it stops in every purge that reaches that table (decision 6, review R6 S1: the
+  purge's other tables are still rewritten). Tested with the limit set for the pool of the test (a connection option,
   so no role is made): the rewrite waits for a lock that is held and the limit ends the wait, first as the first attempt and then as the retry
   of a chain, which ends with the warning of its reason (`purge-rewrite.test.ts`). Not tested: a limit that stops a rewrite in the middle of
   the copy (the same code path, a longer stall).
 - A rewrite that fails halfway (disk full, 53100) rolls back and leaves the old files: the text stays (reason `disk`, no retries). Not run with
   a full disk (one cannot be made on the shared container): the mapping of the SQLSTATE and the no-retry rule are tested as functions
   (`reasonOf`, `retryHelps`), and the chain's ending by the same code path as the time limit.
-- **Not checked:** a prepared transaction, a replication slot and a standby with feedback as holders of an old snapshot (decision 5); a table
+- **Not checked by a test of ours:** a replication slot and a standby with feedback as holders of an old snapshot (decision 5: the reviewer ran
+  them, review R6; a test needs a second server); **not checked at all:** a table
   with an invalid index (`REPACK` refuses it: reason `error`); a managed service's behaviour of `MAINTAIN` and `REPACK`; a second process:
   `seshatctl` takes no one-server lock (ADR-0148) and may purge beside a running server, then its `REPACK` and the server's statements wait for
   each other at the database (the lock and snapshot paths are tested with sessions of their own, not with a second process); a byte search

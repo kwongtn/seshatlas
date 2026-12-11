@@ -271,6 +271,8 @@ work on PostgreSQL. The record is [ADR-0152](adr/0152-backup-on-postgresql.md) a
   dump is the database as of one moment. A `seshatctl backup` from another process blocks no writer and waits for none. The nightly job
   inside the server holds that process's own database gate while it dumps, so its other statements wait for the length of the dump: a
   diary of 92,061 rows dumped in about a second, a bigger one is not measured. If that shows, run `seshatctl backup` from cron instead.
+- That one snapshot also keeps autovacuum from removing dead rows for as long as the dump runs, and holds back the rewrite of a purge
+  meanwhile (see "Purge").
 - Login sessions are in the dump, as they are in the SQLite snapshot.
 - Not in the archive: the search tables (the import rebuilds them), indexes (the restore builds them), the database itself, its roles,
   grants and extensions (you make those: "Setup" and "Roles"), and, as on SQLite, `mirror/`, `cache/`, `tmp/`, `glyph-sets/` and the
@@ -427,6 +429,8 @@ What the run does, in order:
 - **The comparison:** every table of both ends is read again and compared (rows and checksum). The target must hold the same data as the
   source read again; with `--via` it is compared with the dump too. A PostgreSQL source or end is read in ONE `REPEATABLE READ READ ONLY`
   snapshot. The report says `verify: the target holds the same data`. Exit 0 ok; 1 the data differs (the table says where); 2 a refusal.
+- **A snapshot has a price.** `db export`, `db migrate` and `db verify` read a PostgreSQL database in one snapshot, which also keeps
+  autovacuum from removing dead rows for as long as the run lasts, and holds back the rewrite of a purge meanwhile (see "Purge").
 - **A dump is plain text.** `db export`, and `--via`, write a folder of NDJSON files (0600, in a 0700 folder) that holds everything the diary
   holds, whatever `SESHATLAS_BACKUP_AGE_RECIPIENT` says (that key encrypts the archive of `seshatctl backup`, not this folder). The command
   says so on its progress line and at the end. The tool never deletes it: keep it as private as the diary, or delete it once the copy is
@@ -515,7 +519,8 @@ and not `REPACK (CONCURRENTLY)` (it spools every concurrent change in plain temp
   archiving each purge adds about the size of the tables to the archive. The server cannot see the free space of a disk from SQL, so it
   does not check.
 - **`statement_timeout`:** a limit shorter than the largest table's `REPACK` stops the rewrite (57014) after the limit every time, and
-  each attempt held the server for that long; so a rewrite stopped this way is not retried (below). Raise or lift the limit for the
+  each attempt held the server for that long; so a rewrite stopped this way is not retried (below). The purge's other tables are still
+  rewritten, and the stuck one stalls the server for the limit again at every later purge until you raise it. Raise or lift the limit for the
   application's login (`ALTER ROLE <login> SET statement_timeout = 0`).
 
 **When the rewrite waits or does not run.** The purge has committed, so the request answers success whether or not the rewrite
@@ -527,15 +532,23 @@ finished. The dialog says so before you confirm.
   **autovacuum `ANALYZE`** (it holds a snapshot: review R5 found a rewrite that copied the deleted rows because of one, and fixed
   it). A lazy autovacuum `VACUUM` also holds it back, though `REPACK` would ignore it: a delay for nothing, absorbed by the retries
   unless the vacuum of a large table runs for minutes. To see who holds one: `SELECT pid, usename, backend_type, state, xact_start,
-  backend_xmin FROM pg_stat_activity WHERE backend_xmin IS NOT NULL` (a background worker has no user name). A prepared transaction, a replication slot and a standby with
-  `hot_standby_feedback` are read from the same columns and were **not exercised**.
+  backend_xmin FROM pg_stat_activity WHERE backend_xmin IS NOT NULL` (a background worker has no user name). The server reads
+  `backend_xmin` and `backend_xid` of `pg_stat_activity` (the sessions of this database, and a standby's walsender, which has no
+  database), `pg_prepared_xacts.transaction` and `pg_replication_slots.xmin`. The holders that are not ordinary sessions were run (review
+  R6): a **prepared transaction** is counted (a `REPACK` by hand meanwhile copied the deleted rows, and did not after `COMMIT
+  PREPARED`), and so is a **standby with `hot_standby_feedback`**, through its walsender's row when it has no slot and through the slot's
+  `xmin` when it has one. A logical slot holds only `catalog_xmin`, which does not concern the diary's tables. The prepared transaction
+  is also in the tests; the standby and the slot are not (a test would need a second server).
 - **A lock holds it back.** The wait for a table lock is the smaller of 2 s and your own `lock_timeout`; an attempt stops at the first
   table it cannot lock.
 - **Tried again.** A rewrite held back by a snapshot or a lock (or failed for another reason) is tried again after 1 s, 3 s and 10 s,
   and at the next purge on this server, which also rewrites whatever an earlier one still owes.
 - **Not tried again:** a login without `MAINTAIN` (42501), a time limit of the database (57014) and a full disk (53100). Waiting changes
   none of them, and a retry costs what the attempt cost (it would write the log again). The server logs one warning that names the
-  setting or the space, and the tables stay owed until the next purge.
+  setting or the space, and the tables stay owed until the next purge. The attempt goes on with the purge's other tables, each tried once, and
+  tries the newest purge's tables before an older debt: a table that cannot be rewritten does not keep a later purge from rewriting its own
+  (review R6), but it costs its wait again at every purge that reaches it. When a failure that waiting could end (a lock, say) stops the
+  attempt after such a table, the answer is the stuck table's and no retry starts, because each retry would meet it again.
 - **A restart forgets a rewrite that is still owed.** The debt is in memory only (ADR-0157 decision 8, open). Until the next purge in a
   running process the text stays in the table files, with no time limit. To finish by hand, as the table owner or a role with `MAINTAIN`,
   with no older session open: `REPACK <table>;` for each table of that purge (the lists are in `purge-tables.ts`).
