@@ -1,7 +1,7 @@
 # ADR-0151: `seshatctl db`: export, import, verify and migrate, in both directions
 
-Status: accepted, 2026-12-11 (M11.3, Tier 4, track C1); built and proved: 17 engine tests on SQLite, 7 on PostgreSQL 19, 21 CLI tests as
-real processes (12 + 9 with PostgreSQL), see "Evidence". It is the CLI that ADR-0145 ("The CLI ... is a later step and only calls this
+Status: accepted, 2026-12-11 (M11.3, Tier 4, track C1); built and proved: 18 engine tests on SQLite, 14 on PostgreSQL 19, 23 CLI tests as
+real processes (13 + 10 with PostgreSQL), see "Evidence"; amended after review R3 (see "After review R3"). It is the CLI that ADR-0145 ("The CLI ... is a later step and only calls this
 library") and the boot guard (a) of ADR-0148 ("run `seshatctl db migrate`") promised. Plan: `docs/ideas/m11-postgres.md` 3.2 and 3.3.
 Status of the work: `docs/handoffs/m11-dbtool.md`; what may run beside a server: `docs/handoffs/m11-cli-matrix.md`.
 
@@ -48,7 +48,8 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
    at this build's last migration (checked when it is opened), no unfinished copy in the target without `--resume` or `--restart`
    (said before the backup, which can take minutes), the dump folder new or empty (or, with `--resume`, a dump that is the source as it is
    now: compared table by table, review R3 B1), every attachment row's file in the data folder
-   (`migrate` only), a data folder that no server has marked as PostgreSQL's (its `db.sqlite` would be an older copy), free disk for the
+   (`migrate` only), a data folder that no server has marked as PostgreSQL's (its `db.sqlite` would be an older copy; `export` runs it
+   too, with a message that does not advise deleting the marker, and `verify` only notes it: review R3 N4), free disk for the
    backup, the dump and the new journal (approximate, one folder at a time). Refusal is `PREFLIGHT`
    with every failed check and, for the files, the first 20 rows named by table and ordinal in key order; a dry run whose check fails
    is a result, with exit 2.
@@ -96,12 +97,29 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
 - **An interrupted copy** is proved on both ends in the engine (`run.pg.test.ts`, `run.test.ts`) and not through a process: nothing can
   stop a process at the right moment without a hook in the product.
 - `--clean` mends a text to a form that can collide with another row under a unique index (two tag names that differ only by a NUL);
-  the load then fails with a unique violation naming the table and columns, and no value.
+  the load then fails with a unique violation naming the table and columns, and (review R3 N1) the cells `--clean` mended in that
+  table, by row and column and never by value, with the way on. It is not a preflight: the 13 unique indexes (partial ones too) would each
+  have to be re-implemented over the mended values for a failure that the database reports exactly.
 - The check "every attachment file exists" is by name and path, not by size or content; `export` does not run it.
 - The default for legacy rows is the owner's decision.
 
+## After review R3 (2026-12-12, T4-C1)
+`docs/handoffs/m11-notes/review-t4-R3.md` found two blockers, one should-fix and six nits; what changed, with the test that fails when it is
+reverted, is in `docs/handoffs/m11-notes/t4-C1.md` ("After review R3"):
+- **B1** `--resume` with `--via` reuses a dump only after comparing it with the source as it is now, and a load through a dump is verified
+  against the source read again as well as against the dump (decisions 6 and 7). **B2** a PostgreSQL source is read in one `REPEATABLE READ READ ONLY`
+  snapshot by export, migrate and verify (decision 5). **B3** `backup decrypt` says both ways to restore; `migrate --via` says its dump is plain
+  text, on the progress line and in the notes (decision 7).
+- **S1** (ADR-0152 area) `backup verify --restore-to` a database that holds data says it is no scratch database, on both archive kinds; **R4 S3**
+  its PostgreSQL login follows the server's TLS rules (ADR-0153 decision 2).
+- **N1** the late unique failure after `--clean` names the mended cells; **N2** the lost-lock message advises `--resume` only where a run resumes;
+  **N3** `db import --to postgres --dry-run` wants `--data-dir` as the real run does, before the database is opened; **N4** `export` refuses a
+  folder with the PostgreSQL marker and `verify` notes it (the coordinator asked for a refusal on both: a verify only reads, and a comparison of
+  an old copy with the database that replaced it is a use, so it is a note); **N5** the `--from` and `--to` help says a URL password shows in
+  the process list; **N6** the verdict of `--restore-to` says the kept scratch has no search index.
+
 ## Evidence
-`apps/server/src/dbtool/run.test.ts` (SQLite folders and dumps, 17 tests), `run.pg.test.ts` (PostgreSQL 19, in the `server-pg` project: 7),
-`clean.test.ts`, and `packages/cli/src/db.test.ts` (real processes: 12 on SQLite, 9 more with `SESHATLAS_TEST_DATABASE_URL`, the standing
+`apps/server/src/dbtool/run.test.ts` (SQLite folders and dumps, 18 tests), `run.pg.test.ts` (PostgreSQL 19, in the `server-pg` project: 14),
+`clean.test.ts`, and `packages/cli/src/db.test.ts` (real processes: 13 on SQLite, 10 more with `SESHATLAS_TEST_DATABASE_URL`, the standing
 round trip SQLite -> dump -> PostgreSQL -> dump -> SQLite by export and import and again by migrate and back, 40 tables of 3 rows, every
 checksum equal). Mutations: no backup, and no lock, each fail the first PostgreSQL test. Commands: `docs/handoffs/m11-notes/t4-C1.md`.

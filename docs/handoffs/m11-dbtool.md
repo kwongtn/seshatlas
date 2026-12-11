@@ -74,7 +74,7 @@ Before the review fixes it was 80 (49 + 31, 10 to 14 s), run on a container of i
 cd apps/server
 SESHATLAS_TEST_DATABASE_URL="$(node ../../scripts/pg.mjs url)" corepack pnpm exec vitest run --project server src/dbtool --reporter=verbose
 ```
-That command runs the library's PostgreSQL files and skips, without a word, `run.pg.test.ts` (the CLI's engine, 7 tests): the process
+That command runs the library's PostgreSQL files and skips, without a word, `run.pg.test.ts` (the CLI's engine, 14 tests): the process
 backend of the `server` project is SQLite, and that file runs only under `vitest.pg.config.ts` (`--config vitest.pg.config.ts`, see "The CLI" below).
 - Round trip: SQLite -> PostgreSQL -> SQLite, 41 tables of 5 rows in batches of 2 (every page after the first is the keyset `WHERE (a, b) > ($1, $2)`),
   the three exports have equal table checksums and schema hash; PostgreSQL filled by its own builders -> SQLite -> a second PostgreSQL and straight to a
@@ -186,8 +186,14 @@ How the open points below were settled:
 | age around a dump | not used: the SQLite source's backup is `backup()`'s archive; a `--via` dump is plain text, 0600 in a 0700 folder, and the output says to keep it private |
 | `_seshatlas_migrate` stays | unchanged: it is the record of the run and the target is not "empty" for this tool while it says the run was interrupted |
 
-Evidence (2026-12-11, one worker): `src/dbtool` 90 passed and 44 skipped on SQLite, 71 passed on PostgreSQL 19 (`vitest.pg.config.ts`);
-`packages/cli/src/db.test.ts` 12 passed alone, 21 with `SESHATLAS_TEST_DATABASE_URL`; the standing round trip is its first PostgreSQL test. A run of 200
+**After review R3 (2026-12-12):** a reused `--via` dump is compared with the source before the backup; a PostgreSQL source is one snapshot; `migrate --via` says
+its dump is plain text; `db export` refuses a folder with the PostgreSQL marker and `db verify` notes it; a dry run of `db import` wants `--data-dir`;
+`--clean` collisions name the mended cells; `--restore-to` follows the server's TLS rules. Decisions: [ADR-0151](../adr/0151-seshatctl-db-commands.md)
+"After review R3"; what each change is proved by: [m11-notes/t4-C1.md](m11-notes/t4-C1.md).
+
+Evidence (2026-12-12, one worker, after review R3): `src/dbtool` 91 passed and 51 skipped on SQLite (no PostgreSQL URL), and `src/dbtool` with `src/backup` 97 passed on
+PostgreSQL 19 (`vitest.pg.config.ts`); `packages/cli/src/db.test.ts` 13 passed alone, 23 with `SESHATLAS_TEST_DATABASE_URL`. The earlier run
+(2026-12-11): `src/dbtool` 90 passed and 44 skipped on SQLite, 71 passed on PostgreSQL 19; the standing round trip is its first PostgreSQL test. A run of 200
 rows in each of 40 tables (8,000 rows, a real search rebuild of 200 readings and 200 entities): `migrate` 1.8 s and `verify` 0.9 s, each a whole process.
 
 ## Open points for the CLI agent (`seshatctl db ...`), as written before the CLI was built

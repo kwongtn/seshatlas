@@ -58,7 +58,7 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 |---|---|---|---|
 | `pack validate <path>` | works; opens no storage, needs no folder | the same | yes |
 | `backup decrypt <file> --identity <key> [--out <file>]` | works; opens no storage | the same; archives of either backend decrypt alike (the result of a PostgreSQL one holds `dump/`: restore it with `db import`, [m11-backup.md](m11-backup.md)) | yes |
-| `backup verify <file> [--identity <key>] [--restore-to <scratch>]` | works; opens no data folder; `--restore-to` opens only the scratch (a new SQLite file or an empty PostgreSQL database that is not the live one); exit 0 whole, 1 warnings only, 2 a problem or an error | the same | yes |
+| `backup verify <file> [--identity <key>] [--restore-to <scratch>]` | works; opens no data folder; `--restore-to` opens only the scratch (a new SQLite file or an empty PostgreSQL database that is not the live one, reached with the server's own TLS rules: `SESHATLAS_DATABASE_SSL`, a remote host is verified by default); exit 0 whole, 1 warnings only, 2 a problem or an error | the same | yes |
 | `export mirror <dir> [--user]` | works; replaces a mirror in `<dir>`, refuses a `<dir>` that is not one; with several accounts `--user` is required: "There is more than one account: say whose mirror to write." | works the same (tested with two accounts, with and without `--user`) | yes: one read-only snapshot of the rows (ADR-0149); photos copied after it are not part of it. Not into the server's own `<data>/mirror`. |
 | `users export <username> <dir>` | works; `<dir>` must not exist; no size limit | works (tested) | yes, as above |
 | `users list` | works | works | yes |
@@ -71,7 +71,7 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | `import mirror <dir> --as <username>` | works into an instance with accounts: a new member with no passphrase, packs the instance lacks are installed; refused when there is no account yet ("--as adds a mirror to a database that already has accounts; this one has none. Import without --as."), when the username or the id exists, or over the cap | works (tested: into the database imported just before) | only when it printed `0 installed`; otherwise restart the server (note 4); on PostgreSQL also note 1 |
 | `backup [dest] [--no-gzip]` | works: a `VACUUM INTO` snapshot + attachments, thumbs and packs + `backup-manifest.json`, tarred, gzipped, age-encrypted when `SESHATLAS_BACKUP_AGE_RECIPIENT(_FILE)` is set | works: the dbtool dump of one read-only snapshot (`dump/`, sessions included) in the same archive; needs the data folder with `.storage-backend` and the environment's database; errors are the library's (`SCHEMA`, `LOCALE`, `UNFIT` ...) printed as `seshatctl: ...`, exit 2 | yes on both (PostgreSQL: a read-only snapshot blocks no writer) |
 | `db export <dir> [--from <where>] [--data-dir <dir>] [--keep-sessions] [--clean] [--dry-run]` | works: the plain dump of a SQLite data folder (the journal is read alone, never migrated or changed); refused while another process has the journal open | works: the dump of the database | **no**: stop the server. SQLite: `db.sqlite is open in another process`; PostgreSQL: refused while a server holds the one-server lock, which the tool then holds itself for the run |
-| `db import <dir> [--to <where>] [--data-dir <dir>] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there) | **no**, as above |
+| `db import <dir> [--to <where>] [--data-dir <dir>] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there; a dry run too, before the database is opened) | **no**, as above |
 | `db verify [--from <where>] [--to <where>] [--data-dir <dir>] [--keep-sessions] [--clean]` | works: both ends read in full and every table compared (rows, checksum); the source may be a dump folder; exit 1 when they differ | works the same | **no**, as above (a read; a PostgreSQL end is one snapshot, and a server that writes after it began makes the next run differ) |
 | `db migrate [--from <where>] [--to <where>] [--data-dir <dir>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify against the source read again (with `--via`: also against the dump); `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
 
@@ -144,8 +144,9 @@ its plain dump. They are the one place where **both** storages are named at once
 and no marker is needed, because every end is named on the command line.
 
 - **Ends.** `--from` and `--to` take a data folder (a path holding `db.sqlite`), the word `sqlite` (`--data-dir` or `$SESHATLAS_DATA_DIR`),
-  a `postgres://` URL, or the word `postgres` (the environment: `SESHATLAS_DATABASE_URL` and the settings of section 1; no password on a command
-  line). `migrate` and `verify`: `--from sqlite --to postgres` by default; with one end given, the other is the opposite kind. `export --from` and
+  a `postgres://` URL, or the word `postgres` (the environment: `SESHATLAS_DATABASE_URL` and the settings of section 1). A URL is read like the
+  server's own: TLS is `SESHATLAS_DATABASE_SSL`, and its password shows in the process list, so leave it out and set `SESHATLAS_DATABASE_PASSWORD` or
+  `SESHATLAS_DATABASE_PASSWORD_FILE` (the `--from` and `--to` help says so). `migrate` and `verify`: `--from sqlite --to postgres` by default; with one end given, the other is the opposite kind. `export --from` and
   `import --to` default to what the environment configures. A dump folder (it holds `manifest.json`) is a source of `verify` only.
 - **A server must not run.** SQLite: the journal is opened read-only with an exclusive lock for the whole run (a server that starts meanwhile
   cannot open it) and never migrated; PostgreSQL: the tool takes the server's own one-server lock for the whole run (`--dry-run` takes none)
@@ -181,18 +182,18 @@ and no marker is needed, because every end is named on the command line.
 | server | a server holds the PostgreSQL lock | `a Seshatlas server is running on PostgreSQL ... (it holds the one-server lock): stop it first, and run this again` |
 | PostgreSQL | login refused, unreachable | `PostgreSQL ..., database ... could not be used (28P01): the login was refused ...`; the wait of section 1 |
 | target | holds the tables of an older version | `... already holds the tables of an older version of Seshatlas, and this tool does not migrate a database that is in use ...` |
-| preflight | any failed check | `refused, nothing was written:` then `FAILED  <check>: ...` lines (checks: source schema, text order, data fitness, target schema, target text order, target empty, no unfinished copy, attachment files, data folder is SQLite's, dump folder is new or empty, the dump to resume is the source as it is now, free disk) |
-| load | an unfit row appears after the scan; a finished copy given `--restart` | `UNFIT` and `NOT_EMPTY` of ADR-0145, by table and column |
+| preflight | any failed check | `refused, nothing was written:` then `FAILED  <check>: ...` lines (checks: source schema, text order, data fitness, target schema, target text order, target empty, no unfinished copy, attachment files, data folder is SQLite's (for `export` too, which does not advise deleting the marker; `verify` only notes it), dump folder is new or empty, the dump to resume is the source as it is now, free disk) |
+| load | an unfit row appears after the scan; a finished copy given `--restart`; with `--clean`, two rows made equal | `UNFIT` and `NOT_EMPTY` of ADR-0145, by table and column; `LOAD` unique, then the mended cells of that table by row and column |
 
-Run through the real binary by `packages/cli/src/db.test.ts` (21 tests, 9 of them only with `SESHATLAS_TEST_DATABASE_URL`): every row above and the
+Run through the real binary by `packages/cli/src/db.test.ts` (23 tests, 10 of them only with `SESHATLAS_TEST_DATABASE_URL`): every row above and the
 standing round trip, except five things that only the library and engine tests reach: `load`, an unfinished copy (no hook stops a process at the right
 moment), free disk (a stand-in for the disk probe), the text order of a PostgreSQL source, and the wait for a server that does not answer (no `db` test
 waits 60 s; the one-off probe at the end of section 3 ran it through the binary). An older PostgreSQL target, an older source and an
 empty source are one test: each refusal, and nothing written. What no test reaches is in ADR-0151 "Not done".
 
 ## Evidence
-- `corepack pnpm exec vitest run packages/cli`: SQLite alone, 28 passed and 4 skipped (the PostgreSQL file); with the shared container
-  (`SESHATLAS_TEST_DATABASE_URL=$(corepack pnpm --silent pg:url)`), 32 passed in 5 files. Without the new folder rule (only `db.sqlite`
+- `corepack pnpm exec vitest run packages/cli`: SQLite alone, 43 passed and 15 skipped (PostgreSQL-only tests; 2026-12-12, after review R3); with the shared container
+  (`SESHATLAS_TEST_DATABASE_URL=$(corepack pnpm --silent pg:url)`), 58 passed in 7 files. Without the new folder rule (only `db.sqlite`
   accepted) three of the new tests fail: the SQLite marker test and the first two PostgreSQL tests.
 - `packages/cli/src/postgres.test.ts` (4 tests, about 31 s): each command above run as a real process (tsx) in a scrubbed environment against a
   scratch database (`SESHATLAS_TEST_DATABASE_URL`, prefix `m11b_`), in a folder with only the marker; checks that no `db.sqlite` appears, that
