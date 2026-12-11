@@ -55,6 +55,13 @@ const oauthError = (
   extra: Record<string, string> = {},
 ) => json({ error, error_description: description }, status, extra);
 
+/**
+ * A write whose connection was lost after it was sent (ADR-0155). RFC 6749 error-description grammar: printable ASCII, no quote,
+ * no backslash. It names the consequence of a blind retry, because a client keys on `error` and cannot look at the database.
+ */
+const OUTCOME_UNKNOWN_DETAIL =
+  'The connection to the database was lost while saving, so the result is unknown. Do not repeat this request blindly: a code or refresh token sent again after a change that was saved counts as reuse and ends the grant.';
+
 /** A fixed-text page for errors that must not redirect (bad client or redirect URI). Echoes nothing. */
 function errorPage(message: string, status: number): Response {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Seshatlas</title></head><body><h1>This connection request cannot continue</h1><p>${message}</p><p>Nothing was shared. You can close this tab.</p></body></html>`;
@@ -241,8 +248,8 @@ export function mountOAuth(web: Hono, app: AppContext): void {
           res = oauthError('temporarily_unavailable', STORAGE_UNAVAILABLE_DETAIL, 503, {
             'retry-after': String(outage.retryAfterS),
           });
-        // a COMMIT that lost its connection (ADR-0155): the same wire form, no Retry-After, and it says the outcome is unknown
-        else if (unknown) res = oauthError('temporarily_unavailable', unknown.message, 503);
+        // a write whose outcome is unknown (ADR-0155): never the outage's "retry later" code, and no Retry-After
+        else if (unknown) res = oauthError('server_error', OUTCOME_UNKNOWN_DETAIL, 503);
         else {
           app.log.error({ err: e, path: new URL(c.req.url).pathname }, 'oauth endpoint failed');
           res = oauthError('server_error', 'Something went wrong on the server.', 500);
