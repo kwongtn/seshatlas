@@ -28,7 +28,7 @@ const KEEP = [
   'copy the login sessions too (default: dropped, everyone logs in again)',
 ] as const;
 const WHERE =
-  'a data folder, a postgres:// URL, or the word sqlite (--data-dir) or postgres (the environment)';
+  'a data folder, a postgres:// URL (leave its password out, it shows in the process list: set SESHATLAS_DATABASE_PASSWORD or SESHATLAS_DATABASE_PASSWORD_FILE), or the word sqlite (--data-dir) or postgres (the environment)';
 
 const out = (line: string) => process.stdout.write(`${line}\n`);
 const progress = (line: string) => process.stderr.write(`${line}\n`);
