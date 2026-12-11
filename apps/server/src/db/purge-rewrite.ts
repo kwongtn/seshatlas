@@ -87,19 +87,20 @@ type Failed = Extract<RewriteResult, { done: false }>;
 
 /**
  * What the caller logs when `done` is false, one fixed sentence per reason: nothing of what was purged, no table, no value. It says what is
- * true: the purge has committed, the text is still in the files of the touched tables, and what will happen next.
+ * true: the purge has committed, purged text is still in the files of a table (every line but `snapshot` says: of this purge or of an earlier
+ * one, in at least one table), and what will happen next. scripts/docker-pg-smoke.mjs matches the words "is still in the files of".
  */
 export const REWRITE_HELD: Record<RewriteReason, string> = {
   snapshot:
     'the purged text is still in the files of the touched tables: another database session holds an older snapshot (an export, a report, an open transaction). The tables are rewritten again shortly, and by the next purge, once it has ended',
-  lock: 'the purged text is still in the files of the touched tables: another database session holds a lock on one of them. The tables are rewritten again shortly, and by the next purge',
+  lock: 'purged text (of this purge or of an earlier one) is still in the files of at least one table: another database session holds a lock on it. The tables are rewritten again shortly, and by the next purge',
   privilege:
     'purged text (of this purge or of an earlier one) is still in the files of at least one table: the database login this server uses lacks the MAINTAIN privilege on it, so it may not rewrite it (see docs/POSTGRES.md). Grant it, and the next purge rewrites the tables',
   timeout:
     'purged text (of this purge or of an earlier one) is still in the files of at least one table: a time limit of the database (statement_timeout) stopped its rewrite before it finished. Raise or lift the limit for the database login this server uses (see docs/POSTGRES.md); the next purge rewrites the tables',
   disk: 'purged text (of this purge or of an earlier one) is still in the files of at least one table: the database ran out of disk space while it rewrote it. Free space on the volume of the data directory, and on the volume of the write-ahead log if it has one of its own: when that one is full the whole database stops (see docs/POSTGRES.md). The next purge rewrites the tables',
   error:
-    'the purged text is still in the files of the touched tables: the rewrite failed (the code is in the log line). The tables are rewritten again shortly, and by the next purge',
+    'purged text (of this purge or of an earlier one) is still in the files of at least one table: its rewrite failed (the code is in the log line). The tables are rewritten again shortly, and by the next purge',
 };
 export const RETRY_DONE =
   'the tables of an earlier purge are rewritten now: nothing older holds the purged text any more';

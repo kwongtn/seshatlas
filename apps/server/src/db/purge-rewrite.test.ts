@@ -41,6 +41,14 @@ describe('what the rewrite says and refuses', () => {
         );
   });
 
+  it('keeps the words that scripts/docker-pg-smoke.mjs finds the lines by, and does not claim more than is true for a purge whose own tables were rewritten', () => {
+    for (const [reason, line] of Object.entries(REWRITE_HELD)) {
+      expect(line, reason).toContain('is still in the files of');
+      if (reason !== 'snapshot')
+        expect(line, `${reason}: an older debt may be the one`).toContain('at least one table');
+    }
+  });
+
   it('names the reason by the SQLSTATE alone, and starts retries only where waiting can end differently', () => {
     expect(
       ['55P03', '42501', '57014', '53100', '42P01', '08006', '', undefined].map(reasonOf),

@@ -567,7 +567,7 @@ try {
   // The first attempt has finished when the answer comes: it logs a warning only when it failed. A held-back one (an autovacuum worker's
   // snapshot, a lock) is retried after 1, 3 and 10 s; a missing privilege, a time limit or a full disk never are. REPACK gives a table a
   // new file, so "rewritten" is read from the catalog, not from a log line: the five tables that held the reading moved, `users` did not.
-  const STILL = 'the purged text is still in the files of the touched tables';
+  const STILL = 'is still in the files of'; // the common words of the REWRITE_HELD lines (db/purge-rewrite.ts), whichever reason
   const RETRY_DONE = 'the tables of an earlier purge are rewritten now';
   const state = () => {
     const out = logLines(APP).out.slice(mark.out.length);
