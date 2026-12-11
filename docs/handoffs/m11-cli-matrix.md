@@ -8,15 +8,16 @@ added, removed or renamed. **Added 2026-12-11 by T4-C1:** the `db` rows of secti
 [ADR-0151](../adr/0151-seshatctl-db-commands.md); tests `packages/cli/src/db.test.ts`).
 
 ## In short
-- On PostgreSQL every command that exists works, except `backup` (refused: the dump that replaces `VACUUM INTO` is M11.3, not built).
-  `seshatctl db export|import|verify|migrate` exist (section 6); the message of guard (a) names `db migrate`, which with no option but
+- On PostgreSQL every command that exists works, `backup` too: its database is the portable dump of one read-only snapshot (M11.3, [m11-backup.md](m11-backup.md)),
+  and `backup verify` checks an archive of either backend. `seshatctl db export|import|verify|migrate` exist (section 6); the message of guard (a) names `db migrate`, which with no option but
   `--data-dir` moves the SQLite folder to the configured PostgreSQL.
 - **A precondition for everything "beside a server" below: seshatctl is the same build as the server** (`docs/DEPLOY.md`: "a checkout of the same
   version as the image"). Nothing enforces it on SQLite: opening applies the checkout's migrations to the file the server has open. On PostgreSQL
   N8 refuses only when a migration is pending and a server holds the lock, so it catches schema drift and nothing else. On either backend, a
   different build's `installBuiltins` (it runs on every open) writes the built-in pack rows that its bundle changed or added, and the running
   server's pack registry is a snapshot that never reloads them.
-- **Safe beside a running server of the same build, on both backends:** `pack validate`, `backup decrypt`, `users list`, `export mirror`,
+- **Safe beside a running server of the same build, on both backends:** `pack validate`, `backup` (on PostgreSQL a read-only snapshot blocks no writer), `backup decrypt`,
+  `backup verify`, `users list`, `export mirror`,
   `users export`, `mcp token`, `users disable`, `users reset`. `users enable` too, with one caveat on PostgreSQL (the account cap can end one over).
 - **Stop the server first:** `users delete` and `import mirror` (both modes). `import mirror --as` is safe beside a server only when it reports
   `0 installed` packs.
@@ -34,7 +35,7 @@ added, removed or renamed. **Added 2026-12-11 by T4-C1:** the `db` rows of secti
 - **A PostgreSQL deployment is two places**, the database and the data folder (`--data-dir` or `SESHATLAS_DATA_DIR`: photos, thumbnails, packs,
   the mirror, the marker). A command needs both, the real ones. Nothing ties a folder to one database: the marker says only `postgres`, so the
   right folder with another deployment's URL passes every guard.
-- **The folder rule** (every command except `import mirror`, `pack validate` and `backup decrypt`): the folder must exist and hold `db.sqlite`
+- **The folder rule** (every command except `import mirror`, `pack validate`, `backup decrypt` and `backup verify`): the folder must exist and hold `db.sqlite`
   or `.storage-backend`, else the command stops before it opens or makes anything. The marker is written only by the server, after its first
   successful start on PostgreSQL, and never by seshatctl. So a PostgreSQL database that no server has started on yet (a restore in progress)
   has a folder with neither file: `import mirror` works there (it writes no marker); the others refuse until the server has started once.
@@ -56,7 +57,8 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | Command | SQLite | PostgreSQL | Beside a server |
 |---|---|---|---|
 | `pack validate <path>` | works; opens no storage, needs no folder | the same | yes |
-| `backup decrypt <file> --identity <key>` | works; opens no storage (every archive so far is a SQLite one) | the same | yes |
+| `backup decrypt <file> --identity <key> [--out <file>]` | works; opens no storage | the same; archives of either backend decrypt alike (the result of a PostgreSQL one holds `dump/`: restore it with `db import`, [m11-backup.md](m11-backup.md)) | yes |
+| `backup verify <file> [--identity <key>] [--restore-to <scratch>]` | works; opens no data folder; `--restore-to` opens only the scratch (a new SQLite file or an empty PostgreSQL database that is not the live one); exit 0 whole, 1 warnings only, 2 a problem or an error | the same | yes |
 | `export mirror <dir> [--user]` | works; replaces a mirror in `<dir>`, refuses a `<dir>` that is not one; with several accounts `--user` is required: "There is more than one account: say whose mirror to write." | works the same (tested with two accounts, with and without `--user`) | yes: one read-only snapshot of the rows (ADR-0149); photos copied after it are not part of it. Not into the server's own `<data>/mirror`. |
 | `users export <username> <dir>` | works; `<dir>` must not exist; no size limit | works (tested) | yes, as above |
 | `users list` | works | works | yes |
@@ -67,11 +69,11 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | `users delete <username> [--confirm <username>]` | works; same last-administrator refusal | works (tested: removes the rows, refuses the last administrator) | **no** (note 3) |
 | `import mirror <dir>` | works into an empty database; creates the folder; otherwise "The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory." | works, also on a database no server has started on: it migrates it, writes no marker (tested); refused by guard (a) when the database is empty and the folder holds a `db.sqlite` | **no** (note 4) |
 | `import mirror <dir> --as <username>` | works into an instance with accounts: a new member with no passphrase, packs the instance lacks are installed; refused when there is no account yet ("--as adds a mirror to a database that already has accounts; this one has none. Import without --as."), when the username or the id exists, or over the cap | works (tested: into the database imported just before) | only when it printed `0 installed`; otherwise restart the server (note 4); on PostgreSQL also note 1 |
-| `backup [dest] [--no-gzip]` | works: a `VACUUM INTO` snapshot, tarred, gzipped, age-encrypted when `SESHATLAS_BACKUP_AGE_RECIPIENT` is set | **refused**: `seshatctl: backupTo() is SQLite only: on PostgreSQL the portable dump is the backup.` (exit 2; tested). It has already made `<dest>` (default `<data>/backups`) and `<data>/tmp`; no archive is written. | SQLite: yes (that is what it is for). PostgreSQL: not applicable. |
-| `db export <dir> [--from <where>] [--keep-sessions] [--clean] [--dry-run]` | works: the plain dump of a SQLite data folder (the journal is read alone, never migrated or changed); refused while another process has the journal open | works: the dump of the database | **no**: stop the server. SQLite: `db.sqlite is open in another process`; PostgreSQL: refused while a server holds the one-server lock, which the tool then holds itself for the run |
-| `db import <dir> [--to <where>] [--data-dir] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there) | **no**, as above |
-| `db verify [--from <where>] [--to <where>] [--keep-sessions] [--clean]` | works: both ends read in full and every table compared (rows, checksum); the source may be a dump folder; exit 1 when they differ | works the same | **no**, as above (a read; a PostgreSQL end is one snapshot, and a server that writes after it began makes the next run differ) |
-| `db migrate [--from <where>] [--to <where>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify against the source read again (with `--via`: also against the dump); `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
+| `backup [dest] [--no-gzip]` | works: a `VACUUM INTO` snapshot + attachments, thumbs and packs + `backup-manifest.json`, tarred, gzipped, age-encrypted when `SESHATLAS_BACKUP_AGE_RECIPIENT(_FILE)` is set | works: the dbtool dump of one read-only snapshot (`dump/`, sessions included) in the same archive; needs the data folder with `.storage-backend` and the environment's database; errors are the library's (`SCHEMA`, `LOCALE`, `UNFIT` ...) printed as `seshatctl: ...`, exit 2 | yes on both (PostgreSQL: a read-only snapshot blocks no writer) |
+| `db export <dir> [--from <where>] [--data-dir <dir>] [--keep-sessions] [--clean] [--dry-run]` | works: the plain dump of a SQLite data folder (the journal is read alone, never migrated or changed); refused while another process has the journal open | works: the dump of the database | **no**: stop the server. SQLite: `db.sqlite is open in another process`; PostgreSQL: refused while a server holds the one-server lock, which the tool then holds itself for the run |
+| `db import <dir> [--to <where>] [--data-dir <dir>] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there) | **no**, as above |
+| `db verify [--from <where>] [--to <where>] [--data-dir <dir>] [--keep-sessions] [--clean]` | works: both ends read in full and every table compared (rows, checksum); the source may be a dump folder; exit 1 when they differ | works the same | **no**, as above (a read; a PostgreSQL end is one snapshot, and a server that writes after it began makes the next run differ) |
+| `db migrate [--from <where>] [--to <where>] [--data-dir <dir>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify against the source read again (with `--via`: also against the dump); `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
 
 Notes.
 1. **The cap.** `enable`, `import --as` and accepting an invitation count accounts and then write; across two processes on PostgreSQL both can pass
@@ -102,7 +104,6 @@ Notes.
 | (a) | PostgreSQL has no tables and `db.sqlite` holds data | `SESHATLAS_DATABASE_URL points at an empty PostgreSQL database, but this data folder holds a SQLite journal (db.sqlite): run seshatctl db migrate ...` (section 6) |
 | N8 | a migration is pending and a server holds the one-server lock | `A migration is pending on this PostgreSQL database, and a Seshatlas server is running on it (it holds the one-server lock): stop the server first, then run seshatctl again ...` (proved by `db/boot-pg.test.ts`) |
 | N9 | the runtime login may not read the tables | `The login of SESHATLAS_DATABASE_URL may not read the tables of the diary (42501): grant it SELECT, INSERT, UPDATE and DELETE ...` |
-| `backup` | PostgreSQL | `backupTo() is SQLite only: on PostgreSQL the portable dump is the backup.` |
 
 The folder rule, (b), the guards (a) and (f) and the unreachable case were run through the real binary while writing this: the folder rule and
 (b) are tests in `data.test.ts`; (a), (f) and the wait were one-off probes against a scratch database whose output matched the messages above.
@@ -130,9 +131,7 @@ broader than needed for the rest: nothing has to be stopped for `disable`, `enab
 memory (the login throttle).
 
 ## 5. What is not here
-- (`seshatctl db export|import|verify|migrate` are section 6.) A backup of a PostgreSQL deployment (M11.3, track C2). The server's nightly backup calls the same `backup()`, which
-  refuses on PostgreSQL, so each run is recorded as failed (`runBackup` in `jobs/run.ts`: audit `backup.failed`; read from the code, not run) until
-  that exists; the compose file says to snapshot the volume or run `pg_dump`.
+- (`seshatctl db export|import|verify|migrate` are section 6; `backup` on PostgreSQL and `backup verify` are [m11-backup.md](m11-backup.md).)
 - A tie between a data folder and its database (section 1). Not checked: what an older seshatctl does on a database that a newer build has
   migrated (the boot looks only for migrations still to apply).
 - `docs/DEPLOY.md` ("When nobody can log in") still describes SQLite only: it says to run seshatctl against the volume with the container
@@ -165,6 +164,10 @@ and no marker is needed, because every end is named on the command line.
   difference is the refusal `the dump to resume is the source as it is now` (before the backup; a dry run shows it), naming the tables, with
   the way on by what the target holds (`--restart` with a new `--via` folder, or a new folder, or, for a finished copy, an empty database).
   The sessions are dropped unless `--keep-sessions`. `--clean` mends legacy cells on the copy only and lists them (table, row, column; no value).
+- **A dump folder is plain text** (one NDJSON file per table, readable without Seshatlas) and holds everything the diary holds, whatever
+  `SESHATLAS_BACKUP_AGE_RECIPIENT` says (the age key encrypts the archive of `seshatctl backup`, not this folder). `db export` says so in its
+  notes; `db migrate --via` says so in its progress line (a run that fails leaves the folder) and in its notes, and the `--via` help says it.
+  The tool never removes a dump folder; keep it as private as the diary or delete it once the copy is verified.
 - **Marker.** Never written. Moving a diary into a folder that has `.storage-backend` removes it after a verified copy, and says so.
 - **Output.** Progress on stderr; plan, checks, mended cells, verify table and next steps on stdout. Exit 0; **1** the data differs;
   **2** a refusal or a failed dry run (`seshatctl: <message>`). No value of the diary and no password is in any message.

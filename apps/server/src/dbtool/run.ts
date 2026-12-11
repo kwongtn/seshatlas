@@ -472,6 +472,10 @@ function progress(c: Ctx): (p: Progress) => void {
   };
 }
 
+/** What a person must know about a dump folder (ADR-0151, decision 7): said by `db export` and by `db migrate --via`, as the folder is written. */
+const PLAIN_DUMP =
+  'the dump is plain text (one NDJSON file per table, readable without Seshatlas) and holds everything the diary holds, whatever SESHATLAS_BACKUP_AGE_RECIPIENT says: keep it as private as the diary';
+
 const version = (o: DbRunOptions) =>
   aboutInfo({ config: configFor(o.env, o.dataDir ?? '.') } as AppContext).version;
 
@@ -484,7 +488,9 @@ async function dumpTo(db: SourceDb, dir: string, c: Ctx): Promise<Manifest> {
     );
     return (await checkDump(dir, { keepSessions: c.keepSessions })).manifest;
   }
-  c.say(`writing the dump in ${dir}`);
+  c.say(
+    `writing the dump in ${dir} (plain text, everything the diary holds, whatever SESHATLAS_BACKUP_AGE_RECIPIENT says: a failed run leaves it there)`,
+  );
   const manifest = await inSnapshot(db, (s) =>
     exportDump(s, dir, {
       keepSessions: c.keepSessions,
@@ -672,6 +678,7 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
       : result.report;
     lostLock(src, dst);
     const notes: string[] = [];
+    if (via) notes.push(`the dump in ${via} was kept: ${PLAIN_DUMP}`);
     if (!result.loaded)
       notes.push(
         'the target already held a finished copy: it was verified again, nothing was loaded',
@@ -732,9 +739,7 @@ export async function dbExport(from: string, dir: string, o: DbRunOptions): Prom
     refuseIf(checks);
     const manifest = await dumpTo(src.db as SourceDb, out, c);
     lostLock(src);
-    notes.push(
-      'the dump is plain text (one NDJSON file per table, readable without Seshatlas) and holds everything the diary holds: keep it as private as the diary',
-    );
+    notes.push(PLAIN_DUMP);
     return {
       ok: true,
       checks,

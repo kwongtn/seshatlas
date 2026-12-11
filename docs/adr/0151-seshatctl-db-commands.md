@@ -59,7 +59,10 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
    from it. A load that goes through a dump is verified twice: the target against the dump, and against the source read again (the dump
    can be older than the source; review R3 B1), and `--resume` reuses the dump in the folder only after it was compared with the source
    as it is now. A dump is plain text holding everything the diary holds: 0600 files in a 0700 folder, whatever the umask (the command
-   sets 077 for itself), and the output says to keep it as private as the diary.
+   sets 077 for itself), whatever `SESHATLAS_BACKUP_AGE_RECIPIENT` says (the recipient encrypts the archive of `seshatctl backup`,
+   never a dump folder). Both `db export` and `db migrate --via` say so in the notes at the end (one shared sentence), and
+   in short on the progress line when the folder starts (a run that fails leaves the dump there); the `--via` help says it too. The tool never deletes a dump
+   folder (review R3 B3).
 8. **Legacy rows: refuse and name, or `--clean`.** Without it a cell PostgreSQL refuses (a NUL, a lone surrogate, a JSON document
    whose string or key holds one as an escape) stops the run, named by table, ordinal in key order, key column (when opaque) and
    column. With `--clean` a non-key text or JSON cell is mended on the COPY only: `wellFormed` (packages/core: a lone surrogate

@@ -156,7 +156,9 @@ export function addDataCommands(cli: Command): void {
 
   backup
     .command('decrypt')
-    .description('decrypt a .age backup with your private key file (restore: extract the result)')
+    .description(
+      'decrypt a .age backup with your private key file (SQLite backup: extract the result into an empty data directory; PostgreSQL backup: the result holds dump/, restore it with seshatctl db import)',
+    )
     .argument('<file>', 'the encrypted backup, e.g. seshatlas-backup-<stamp>.tar.gz.age')
     .requiredOption('--identity <file>', 'age identity (private key) file, as age-keygen writes it')
     .option('--out <file>', 'where to write the archive (default: <file> without .age)')
@@ -168,7 +170,9 @@ export function addDataCommands(cli: Command): void {
       );
       process.umask(0o077); // the decrypted archive is as private as the journal
       await lib.decryptBackup(from, resolve(opts.identity), out); // its errors are written for people and never hold the key
-      say(`decrypted to ${out}; extract it into an empty data directory to restore`);
+      say(
+        `decrypted to ${out}; a SQLite backup: extract it into an empty data directory; a PostgreSQL backup: extract it and restore its dump/ folder with seshatctl db import, see docs/handoffs/m11-backup.md`,
+      );
     });
 
   backup

@@ -165,6 +165,13 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
       expect(existsSync(join(via, 'manifest.json'))).toBe(true);
       expect(existsSync(join(b, MARKER_FILE))).toBe(false);
       expect(r.notes.join('\n')).toContain('unset SESHATLAS_DATABASE_URL');
+      // the dump that stays is plain text, whatever the backup recipient says: on the progress line as it is written, and in the notes
+      expect(
+        said.some((l) => l.startsWith(`writing the dump in ${via} (plain text, everything`)),
+      ).toBe(true);
+      expect(r.notes.join('\n')).toMatch(
+        /the dump in \S+ was kept: the dump is plain text .*SESHATLAS_BACKUP_AGE_RECIPIENT.*keep it as private as the diary/,
+      );
       expect(rebuilt).toEqual(['sqlite']);
       for (const from of [s.url, via, a]) {
         const same = await dbVerify(from, b, options());

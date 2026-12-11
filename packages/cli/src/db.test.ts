@@ -411,6 +411,13 @@ describe.skipIf(!url)('seshatctl db with PostgreSQL', () => {
       expect(rev.code, rev.stderr).toBe(0);
       expect(rev.stdout).toMatch(/verify: the target holds the same data$/m);
       expect(rev.stdout).toContain(`removed ${join(at('rt-c'), MARKER_FILE)}`);
+      // the dump the run keeps is plain text: said as it is written (stderr) and in the notes (stdout)
+      expect(rev.stderr).toMatch(
+        /writing the dump in \S+ \(plain text, everything the diary holds, whatever SESHATLAS_BACKUP_AGE_RECIPIENT says/,
+      );
+      expect(rev.stdout).toMatch(
+        /the dump in \S+ was kept: the dump is plain text .*keep it as private as the diary/,
+      );
       expect(existsSync(join(at('rt-c'), MARKER_FILE))).toBe(false);
       expect(await sums(at('rt-v'))).toEqual(want); // the dump that is the backup
       expect((await lite('export', at('rt-d4'), '--from', at('rt-c'))).code).toBe(0);

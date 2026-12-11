@@ -92,6 +92,10 @@ describe('export, import and verify', () => {
     );
     expect(out.manifest?.tables).toHaveLength(40); // the sessions are dropped
     expect(out.manifest?.tables.every((t) => t.rows === 3)).toBe(true);
+    // the dump folder is plain text, whatever the backup recipient says (ADR-0151 decision 7)
+    expect(out.notes.join('\n')).toMatch(
+      /the dump is plain text .*SESHATLAS_BACKUP_AGE_RECIPIENT.*keep it as private as the diary/,
+    );
 
     const b = await scratch(); // the files of the attachments are already in the folder that is imported into
     await cp(join(a, 'attachments'), join(b, 'attachments'), { recursive: true });

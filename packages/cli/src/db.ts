@@ -188,7 +188,7 @@ export function addDbCommands(cli: Command): void {
     .option(...DATA_DIR)
     .option(
       '--via <dir>',
-      'also keep the dump of the source in this new folder and load from it (a PostgreSQL source needs it: the dump is its backup)',
+      'also keep the dump of the source in this new folder and load from it (a PostgreSQL source needs it: the dump is its backup); the dump is plain text and holds the whole diary, so keep the folder as private as the diary',
     )
     .option(...KEEP)
     .option(
