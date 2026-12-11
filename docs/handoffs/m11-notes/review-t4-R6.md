@@ -1,7 +1,7 @@
 # Review T4-R6: the fixes of reviews R1 to R5
 
-Reviewer R6 (Opus 5.5, read-only), 2026-12-12. Committed state of `m11-t4` up to `adcf9de7` (the fix commits after `4c8b26c1`; HEAD
-`eeab12c0` touches only `scripts/differential-smoke.mjs`).
+Reviewer R6 (Opus 5.5, read-only), 2026-12-12. Committed state of `m11-t4` up to `22cc7ccb` (the fix commits after `2d0302e8`; HEAD
+`1a461d59` touches only `scripts/differential-smoke.mjs`).
 - Throwaway tests, deleted: `zz-r6-dbtool`, `zz-r6-order`. They ran on the shared container, prefix `m11r6_`, one worker; 0 such
   databases are left (checked with `psql "$U"`).
 - My own container: `seshatlas-m11-r6`, postgres:19, 127.0.0.1:55466, `autovacuum_naptime=1`, `max_prepared_transactions=10`, with a
@@ -12,7 +12,7 @@ Reviewer R6 (Opus 5.5, read-only), 2026-12-12. Committed state of `m11-t4` up to
 Counts: 2 blockers (both under the brief's rule on claims in a dialog or doc; low impact, copy only), 2 should-fix, 3 nits.
 
 ## Blockers (rule: "a claim in a dialog or doc that the code does not make true"; low impact, copy-only fix)
-**B1. The purge dialog says database exports are replaced by newer backups.** Introduced by `40ea526a` (the R5 N2 fix).
+**B1. The purge dialog says database exports are replaced by newer backups.** Introduced by `e6323083` (the R5 N2 fix).
 - Where: `kept.copies` in `apps/web/src/lib/i18n/en/settings.ts:279`, `zh-CN/settings.ts:261`, `zh-TW/settings.ts:247`.
 - zh-CN and zh-TW: 「已经写出或仍在写出的备份和数据库导出（直到被更新的备份替换）」. This literally says the exports are replaced by newer backups.
 - en: "(until newer ones replace them)". This reads the same way.
@@ -45,7 +45,7 @@ own tables.** This is the answer to focus question 2.
   as long as the setting stays:
   - each purge holds the gate for the whole limit (ADR-0157 decision 3);
   - each purge rewrites nothing, not even a case purge's two small tables.
-- e83145a5 is right that a retry would not help. The stop at the first failure and the debt that is merged with later purges were
+- c7068c09 is right that a retry would not help. The stop at the first failure and the debt that is merged with later purges were
   already there before it.
 - Fix: on a reason for which `retryHelps` is false, skip that table and go on with the others (or rewrite the call's own tables before
   the older debt). Say this in ADR-0157 decision 6.
@@ -63,14 +63,14 @@ own tables.** This is the answer to focus question 2.
 - N1. ADR-0157 decision 5 (`:110`, "Not exercised ... (the code reads the same horizon columns)") and `POSTGRES.md:530-531`
   ("read from the same columns and were not exercised") are out of date. All three are exercised now (see item 1 below). They are
   read from `pg_prepared_xacts.transaction`, `pg_replication_slots.xmin` and the walsender's `backend_xmin` (`datname` NULL), not the same columns.
-- N2. One snapshot for a whole `db export`, `migrate` or `backup` (`0e2d7f01`) also stops autovacuum from removing dead rows for that
+- N2. One snapshot for a whole `db export`, `migrate` or `backup` (`d787550e`) also stops autovacuum from removing dead rows for that
   long. POSTGRES.md "Purge" says it holds back a rewrite. "Moving a diary" and "Backups" do not mention the vacuum cost.
 - N3. Nothing at boot reads `_seshatlas_migrate`. A person who ignores the MISMATCH of a run like the one in item 3 can still start a
   server on that target, which holds the purged row. In a new folder no marker stops it either. Fix: say so in the MISMATCH line, or
   refuse a boot while the progress row is not `done`.
 
 ## Checked and sound
-1. **Holders (d61a24a5).** Ran in my own container, with `REPACK` and `heap_page_items` as the measure of whether the deleted rows
+1. **Holders (280dd986).** Ran in my own container, with `REPACK` and `heap_page_items` as the measure of whether the deleted rows
    were copied:
 
    | Holder | What the query counted | `REPACK` meanwhile |
@@ -84,12 +84,12 @@ own tables.** This is the answer to focus question 2.
    - A logical slot holds only `catalog_xmin`, which does not matter for user tables.
    - No starvation by a chain of vacuums: a VACUUM that starts after the call has `xmin` ≥ bound and is not counted. One long VACUUM
      holds back every rewrite while it runs. ADR-0157 decision 5 says so, and the ADR matches the code.
-2. **Copy and no-retry (40ea526a, e83145a5).**
+2. **Copy and no-retry (e6323083, c7068c09).**
    - The `erased` lines are true in all three languages: 1, 3 and 10 s is "a few seconds"; privilege, timeout and disk wait for the
      next purge; a restart forgets; only the log says so.
    - `retryHelps` is false for 42501, 57014 and 53100, and a chain that is running ends at them.
    - Nothing of the app makes a 57014: there is no app `statement_timeout`, and `txFailMs` is set from the environment, by tests only.
-3. **The move tool (b8cc11f8, 0e2d7f01).** Ran `zz-r6-dbtool`:
+3. **The move tool (d6a40a29, d787550e).** Ran `zz-r6-dbtool`:
    - Setup: a partial load from dump D1, then a row purged in the source, then `migrate --via D2 --resume` (D2 a new folder).
    - Result: `ok:false`, `context_snapshots 2 3 MISMATCH`, no `next:`. A second run (D2 now equal to the source) was also `ok:false`,
      and `db verify` was false.
@@ -97,7 +97,7 @@ own tables.** This is the answer to focus question 2.
      same `verifyAgainstSource` (reasoned).
    - `db import` of an older dump brings purged rows back by design: it is a restore, and the dialog's "dumps" line covers it.
    - `inSnapshot` wraps the export, the reuse check, the verify against the source and `db verify`.
-4. **Roles job (ec43bcdc, 6f87f729), from the collector, as compose runs it, with sentinel passwords.**
+4. **Roles job (a213daa3, 83f88ecc), from the collector, as compose runs it, with sentinel passwords.**
    - No sentinel was found in: the job output, the server log, `docker logs`, `docker top` of both containers, `/proc/*/cmdline`,
      `pg_stat_activity` (query empty, `state=disabled`), `docker inspect`, `compose config`, the data files and the WAL. The same held
      after a lock wait, a lock timeout, a SIGKILL, and a server set to `log_statement=all` with debug output.
@@ -107,20 +107,20 @@ own tables.** This is the answer to focus question 2.
    - Second and third runs exited 0, with an identical ACL diff. A password change and CRLF files both work.
    - The app role's rights match the POSTGRES.md row, except B2. A concurrent `ALTER ROLE` on the owner that commits makes the job
      exit 3; nothing leaks then.
-5. **Outcome unknown (96575fa0, 97840ed5, d7572fcb, 05aa4f1a).**
+5. **Outcome unknown (4624592b, 55265e89, 7c4dde5d, 13ef9ee2).**
    - Every root statement goes through `alone`.
    - A failed `pool.connect()` is outside the `try`, so a refused connection or a full pool stays `unavailable` (the LOST regex).
    - Grep for SELECTs with side effects finds only seshatctl's `setval` (idempotent), and `set_config` and advisory locks inside
      transactions or on clients of their own. No root read starts with WITH or `(`.
    - The code that retries: `waitForPg` retries only idempotent boot steps. The web client has no automatic retry.
    - The throttle: only a link that `openLink` found good reaches `succeed`. A wrong token still counts.
-6. **Search (f8c8aacd, ddbde11c).**
+6. **Search (13f0db62, bb2db97e).**
    - A text that folds to nothing gives `[]` for both tags and cards.
    - The `LIMIT` is in the same statement as `WHERE filterConditions(userId)` and the FTS join, and comes after them. The order is
      total (by `id` last).
    - The offset cursor walks a deterministic set, and `next_cursor` is null at the last reading.
    - ADR-0150 decision 12 matches the code.
-7. **Input rule (92b33555, 19d81037, ae28fc99, 85e7e53a, 69c172fe, f0313b3a).**
+7. **Input rule (887d58e7, 83c4a62c, 4d3c15f7, 4360fdc9, 705c3bbf, dd9b15ac).**
    - Cursors: the 6 decoders and the readings one refuse a NUL with the existing 400. The MCP search cursor is sealed.
    - Ran in node: `wellFormed` leaves valid text unchanged: ZWJ emoji, flags, astral CJK, combining marks, U+FFFD, U+FEFF,
      noncharacters, U+10FFFF.

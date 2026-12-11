@@ -11,7 +11,7 @@ On SQLite a purge ends in `secure_delete`, FTS5 secure-delete and `wal_checkpoin
 is gone from the file and its log. PostgreSQL has no `secure_delete` (facts 5.5). A `DELETE` only marks the row dead: its bytes stay in the
 heap, in the TOAST table, in btree pages and in the trigram index until the table is rewritten, and the write-ahead log keeps a copy of
 every change for as long as its segments live. Tier 3 built the delete and nothing after it: `Db.checkpoint()` is a no-op on PostgreSQL, so a
-purge left the deleted text in dead tuples. The purge dialogs on PostgreSQL (`settings.purge.pg.*`, commit d2135078) already say that the
+purge left the deleted text in dead tuples. The purge dialogs on PostgreSQL (`settings.purge.pg.*`, commit 0eb37357) already say that the
 touched tables are rewritten. This decision makes that true, and since review R5 the dialog also says when the rewrite waits or does not run
 (decision 9). It is **a downgrade from SQLite** and the owner took it knowingly: PostgreSQL can rewrite the files of the tables, and cannot
 promise the rest (decision 9).
@@ -174,7 +174,7 @@ promise the rest (decision 9).
    the table" (the owner has it). A login with `SELECT, INSERT, UPDATE, DELETE` only gets 42501 (tested, with the same login after
    `GRANT MAINTAIN`: done). The runtime role of the bundled deployment had none (ADR-0153 decision 8 as first accepted), so every rewrite there failed with 42501
    while the purge answered success: this track found it, and the roles track fixed it (`deploy/postgres-init/roles.sql` grants `MAINTAIN` on
-   the tables and as a default privilege; [ADR-0153](0153-tls-modes-and-roles.md) decision 8 amended; commit 4aedf5a8). The warning for a login that still lacks it
+   the tables and as a default privilege; [ADR-0153](0153-tls-modes-and-roles.md) decision 8 amended; commit 347bc0c5). The warning for a login that still lacks it
    says what to grant and points to `docs/POSTGRES.md` (the Roles section). `MAINTAIN` also allows
    `VACUUM`, `ANALYZE`, `CLUSTER`, `REINDEX` and `LOCK TABLE` on the table; it allows no schema change and reads no row *(amended 2026-12-12, review R4 S4: it does let the role run `CLUSTER <table> USING <index>`, which sets the clustered-index flag that `pg_dump --schema-only` prints as `ALTER TABLE ... CLUSTER ON ...`; no column, constraint or index changes. ADR-0153 and `docs/POSTGRES.md` say so)*. A boot check can ask
    for the tables the login may not rewrite (the query is in the notes and in `purge-rewrite.test.ts`).
@@ -182,7 +182,7 @@ promise the rest (decision 9).
    stops meanwhile, leaves the text in the table files until the next purge in a running process rewrites every table that is still owed;
    nothing persists the debt. Open (see below).
 9. **What is not erased.** The first five items are the dialog's lines (`settings.purge.pg.kept.*`, apps/web `i18n/en/settings.ts`), in its
-   words (the planner statistics line was added in commit `2c5b1e21`); the mirror and memory, at the end, are not in the dialog:
+   words (the planner statistics line was added in commit `d69ba079`); the mirror and memory, at the end, are not in the dialog:
    - "The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for
      that." Measured after a rewrite: the marker was in 1 WAL segment (facts 5.3: it ages out only when later traffic overwrites it).
    - "Replicas, log archives, base backups and dumps of the database, and the backups (until newer ones replace them) and database exports that
@@ -230,7 +230,7 @@ promise the rest (decision 9).
     administrator to see "a rewrite is still owed" (a count on `GET /api/settings/storage`) is not built.
 
 ## Consequences and open items
-- **Open, owner:** the planner statistics (decision 9; the dialog says so since `2c5b1e21`): accept them, or a migration that sets `STATISTICS 0` on the
+- **Open, owner:** the planner statistics (decision 9; the dialog says so since `d69ba079`): accept them, or a migration that sets `STATISTICS 0` on the
   free-text columns (no copy, worse plans on those columns), or a superuser's `ANALYZE` of the touched tables and `REPACK pg_statistic` as an operator step. Running `ANALYZE` on the touched tables
   right after each rewrite would end the *live* exposure at once (through `pg_stats`, which any role that may read the table can read, and
   through the planner) and costs one sample read per table; it does not touch the bytes (decision 9), so it is not built.

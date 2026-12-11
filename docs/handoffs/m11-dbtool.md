@@ -183,8 +183,8 @@ files takes under 1.5 s. No artificial load was generated.
 ## The CLI (`seshatctl db`), T4-C1, 2026-12-11
 
 Decisions and the list of what it does not do: [ADR-0151](../adr/0151-seshatctl-db-commands.md). What may run beside a server and the refusals in
-order: [m11-cli-matrix.md](m11-cli-matrix.md) section 6. Commits: `f1c6cf92` (`--clean`), `88710217` (ends, checks, backup, the four commands),
-`95b0c5d9` (the app's search rebuild), `537e7bf7` (the commands), then tests (`4d3f94bb`, `1dacf921`, `c52f0081`, `fb091422`).
+order: [m11-cli-matrix.md](m11-cli-matrix.md) section 6. Commits: `a4eafd06` (`--clean`), `aa386504` (ends, checks, backup, the four commands),
+`b2759d00` (the app's search rebuild), `0fb4e908` (the commands), then tests (`5f723a43`, `764c3cff`, `03ac7d9d`, `36ec3c9e`).
 
 How the open points below were settled:
 

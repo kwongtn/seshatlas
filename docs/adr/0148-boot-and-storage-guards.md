@@ -165,9 +165,9 @@ not built; an error that is not an `Error` and sits under a log key other than `
 (no call site does it).
 
 *Amended 2026-12-12 (end of Tier 4).* What the paragraph above listed, and what became of it:
-- **Closed.** The search tables exist (migration `0001_search`, commit 263ffcca, [ADR-0150](0150-pg-search-tables-and-adapter.md)); the write paths use
-  them and the stand-in tables of the `server-pg` project are deleted (b8ac74fa), so saving and searching work on a real database (the Docker
-  smoke saves and searches a reading: 209e46dd); `seshatctl db export|import|verify|migrate` is built ([ADR-0151](0151-seshatctl-db-commands.md)).
+- **Closed.** The search tables exist (migration `0001_search`, commit 866fbd28, [ADR-0150](0150-pg-search-tables-and-adapter.md)); the write paths use
+  them and the stand-in tables of the `server-pg` project are deleted (142f272a), so saving and searching work on a real database (the Docker
+  smoke saves and searches a reading: 1bb05877); `seshatctl db export|import|verify|migrate` is built ([ADR-0151](0151-seshatctl-db-commands.md)).
   The lost-COMMIT gap is closed by [ADR-0155](0155-facade-items-after-tier-3.md), as noted under "Consequences and limits".
 - **Still open.** The boot does not look for the search tables. The migration makes them, so only a database that someone changed by hand could
   lack them; no check was added. Nothing of the pooler and zombie-backend limits above changed.

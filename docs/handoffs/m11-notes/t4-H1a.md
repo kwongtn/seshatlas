@@ -6,7 +6,7 @@ Agent T4-H1a (Sonnet, advisor). 2026-12-10 and 2026-12-11. ADR-0153. Clone branc
 - **TLS modes.** `apps/server/src/config.ts`: `SESHATLAS_DATABASE_SSL` is `off`, `require` or `verify-full`; a host that is not this machine
   defaults to `verify-full` (blank counts as unset), loopback and sockets to `off`; libpq's other words and a wrong case are a refused
   start that names the setting; `SESHATLAS_DATABASE_CA_FILE` only with `verify-full`. `config.test.ts` covers it.
-- **The pg side (committed by H1b inside 354dbacb, my four hunks):** `db/boot-pg.ts` `clientConfig` maps the mode to `rejectUnauthorized`,
+- **The pg side (committed by H1b inside 9b4dbd7a, my four hunks):** `db/boot-pg.ts` `clientConfig` maps the mode to `rejectUnauthorized`,
   `TLS_CODE` gets `UNSPECIFIED`, `isTlsFailure`, `hintFor` (28P01, a separate 28000 hint, a TLS hint that names the setting, the host
   name and the CA file), `refusal()` returns a `StorageGuardError` (exit 78) for a TLS failure. One expectation of `boot-pg.test.ts`
   changed (the TLS-no-support case is now a `StorageGuardError`).
@@ -75,12 +75,12 @@ a scratch copy of `deploy/` with the four secret files, an `override.yml` that s
 ## Deviations from the brief
 - The `require` mode: plan 6.2 names `verify-full` and `off`; the brief's own test list says "`require` works", and main approved the three values.
 - A one-shot compose service instead of SQL in `deploy/postgres-init/` for the image's initdb.d (approved by main; the probe is in ADR-0153).
-- My boot-pg.ts and boot-pg.test.ts hunks were committed by H1b inside 354dbacb (main's message), not by me.
+- My boot-pg.ts and boot-pg.test.ts hunks were committed by H1b inside 9b4dbd7a (main's message), not by me.
 - The compose proof ran containers named `seshatlas-m11-h1a-postgres-1`, `-postgres-roles-1` and `-seshatlas-1` (project `seshatlas-m11-h1a`, no
   published port), removed with `down -v`. The container test takes a Docker-picked port unless `SESHATLAS_TEST_TLS_PORT` is set (I ran it on 55461).
 
 ## Found, not fixed
-- H5's ADR-0157 decision 7 still says the bundled runtime role has no MAINTAIN: it has since 4aedf5a8 (H5 to update its text).
+- H5's ADR-0157 decision 7 still says the bundled runtime role has no MAINTAIN: it has since 347bc0c5 (H5 to update its text).
 - `scripts/docker-pg-smoke.mjs` still runs the app as a superuser against a container of its own. A variant on the compose files and the roles
   (build the image from this branch, `up`, setup, save, search, restart, outage) is the orchestrator's to add.
 - The paragraph "RUNS, BUT NOT FOR A REAL DIARY YET" in the compose header and the first lines of `docs/POSTGRES.md` ("being written section by
@@ -107,17 +107,17 @@ a scratch copy of `deploy/` with the four secret files, an `override.yml` that s
 `docs/handoffs/m11-notes/t4-H1a.md`.
 
 ## Commits
-- `f12e9aa1` POSTGRES.md headings (the skeleton)
-- `354dbacb` (H1b) carries my boot-pg.ts and boot-pg.test.ts hunks
-- `95cdd1dd` SESHATLAS_DATABASE_SSL: off, require, verify-full; config, config tests, tls-refusal tests
-- `a42017d9` roles script, one-shot job, compose override, tls-roles.test.ts
-- `4aedf5a8` MAINTAIN for the runtime role; ADR-0153; README rows
-- `6b4cb67b` POSTGRES.md sections
-- `28c4d3b6` these notes (first version)
+- `0e2da4df` POSTGRES.md headings (the skeleton)
+- `9b4dbd7a` (H1b) carries my boot-pg.ts and boot-pg.test.ts hunks
+- `0276229a` SESHATLAS_DATABASE_SSL: off, require, verify-full; config, config tests, tls-refusal tests
+- `c951c7e8` roles script, one-shot job, compose override, tls-roles.test.ts
+- `347bc0c5` MAINTAIN for the runtime role; ADR-0153; README rows
+- `c2e007bd` POSTGRES.md sections
+- `f80a62d8` these notes (first version)
 - the commit after it: the compose header says MAINTAIN, the pending-migration test, `SESHATLAS_TEST_TLS_PORT`, the ADR and guide text on a runtime-only start
 
 ## After review R4 (B1, B3, S4; `review-t4-R4.md`)
-Commits: `ec43bcdc` (the job, `roles.sql`, the tests), `a5407ca0` (POSTGRES.md, ADR-0153), `6f87f729` (the admin password's line ends), and the
+Commits: `a213daa3` (the job, `roles.sql`, the tests), `c60c432b` (POSTGRES.md, ADR-0153), `83f88ecc` (the admin password's line ends), and the
 commit of this section.
 
 **B1, the passwords in the process list and the server log.** Reproduced first (own container `seshatlas-m11-h1a2`, a second session holding
@@ -128,7 +128,7 @@ psql line in `docker top` held `-v owner_password=<sentinel> -v app_password=<se
   `-f roles.sql`; `SECRETS_DIR` is exported resolved (compose sets none: `/run/secrets`). Line ends: psql's backtick strips ONE trailing newline
   (probed on the 19 psql: `abc\n\n` gives `abc\n`, `abc\r\n` gives `abc\r`) while the app trims everything, so the file goes through `tr -d '\r\n'` by
   input redirection (no password in an argument). The admin password gets the same (`$(cat)` kept the CR, initdb does not: a CRLF admin file
-  made the job's login fail on a fresh volume; seen with the real compose job, fixed in `6f87f729`).
+  made the job's login fail on a fresh volume; seen with the real compose job, fixed in `83f88ecc`).
 - `roles.sql` starts, before the `SELECT ... \gset` guard (which sends both passwords too), with 11 `SET`s for its own session:
   `log_min_error_statement = panic`, `log_lock_waits = off`, `log_statement = 'none'`, `log_min_duration_statement = -1`,
   `log_min_duration_sample = -1`, `log_transaction_sample_rate = 0`, `debug_print_parse/raw_parse/rewritten/plan = off`, `track_activities = off`.

@@ -1,7 +1,7 @@
 # Review T4-R4: the facade, locks, COMMIT outcome, boot, TLS and roles (H2, H1a, H1b)
 
-Reviewer R4 (Opus 5.5, read-only), 2026-12-11. Committed state of `m11-t4` at `274aae1a` (`git show HEAD:<path>`); HEAD moved to
-`569408b6` while I wrote, and those commits touch none of the paths below. Proofs: throwaway tests `zz-r4-*` on the shared container
+Reviewer R4 (Opus 5.5, read-only), 2026-12-11. Committed state of `m11-t4` at `5005564d` (`git show HEAD:<path>`); HEAD moved to
+`34415958` while I wrote, and those commits touch none of the paths below. Proofs: throwaway tests `zz-r4-*` on the shared container
 (prefix `m11r4_`, one worker) and my own container `seshatlas-m11-r4` (postgres:19, 127.0.0.1:55464); all deleted, no `m11r4_` database left.
 
 ## Blockers
@@ -60,7 +60,7 @@ Fix: say "its own database" in both places, or add `REVOKE CONNECT, TEMPORARY ON
 - N1. `import mirror --as` holds `room` for its whole import transaction (`mirror/import.ts:848`). Meanwhile the server's invite, accept and
   PATCH-enable answer 503 busy after 5 s, and the accept has already counted a throttle failure. ADR-0155 does not say this, and ADR-0149's
   "the wait is bounded" names only `setup` and `users delete`.
-- N2. `t4-H2.md:15, 62-65` still calls the OAuth and MCP hunks uncommitted. `2e57eeb5` carries them.
+- N2. `t4-H2.md:15, 62-65` still calls the OAuth and MCP hunks uncommitted. `bfca3fff` carries them.
 
 ## Checked and sound
 1. **Locks.** Ran `zz-r4-roomlock` (PostgreSQL). Another session held each advisory key, and I polled `pg_locks` for the waiter:

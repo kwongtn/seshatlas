@@ -36,7 +36,7 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
 5. **TLS never falls back to plain.** With `require` or `verify-full`, a server that offers no TLS is refused ("The server does
    not support SSL connections" is a handshake refusal).
 6. **A TLS refusal is a refused start (exit 78), not "storage unavailable" (exit 1).** The configuration does not fit the server and
-   waiting does not mend it (ADR-0148 decision 2, step 1). `db/boot-pg.ts` (committed with H1b's work, 354dbacb) now has `isTlsFailure`
+   waiting does not mend it (ADR-0148 decision 2, step 1). `db/boot-pg.ts` (committed with H1b's work, 9b4dbd7a) now has `isTlsFailure`
    (a TLS or certificate code, or `pg`'s two codeless texts), `refusal()` returns a `StorageGuardError` for it, and the hint names
    the setting, the host name and the CA file. Finding: Node words a chain that OpenSSL refuses without a name (a CA signed with
    SHA-1, a key with explicit EC parameters) as the code `UNSPECIFIED`; it was not recognised as TLS, so it would have been waited
@@ -130,5 +130,5 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
 The header lines of `docker-compose.postgres.yml` about what does not work yet are the orchestrator's to rewrite at the end of
 Tier 4. `scripts/docker-pg-smoke.mjs` still runs the app as a superuser; a variant with the roles is the orchestrator's.
 
-*Amended 2026-12-12 (end of Tier 4).* Both are done. The compose header was rewritten (the docs track, commit 96cc79bc). The Docker smoke now
-runs the deployment's own compose files and the roles job, with the app as `seshatlas_app` (209e46dd, `t4-V1.md`).
+*Amended 2026-12-12 (end of Tier 4).* Both are done. The compose header was rewritten (the docs track, commit 1c1877cf). The Docker smoke now
+runs the deployment's own compose files and the roles job, with the app as `seshatlas_app` (1bb05877, `t4-V1.md`).

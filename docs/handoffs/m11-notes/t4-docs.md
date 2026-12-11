@@ -1,7 +1,7 @@
 # T4-DOCS notes: making the M11 documents true after Tier 4
 
 Track DOCS (Sonnet 5.5 with the advisor). Brief: `briefs/T4-docs.md` (with its additions of 2026-12-12). Started 2026-12-12 on branch `m11-t4`
-(HEAD da709af2). PART 1 is everything that does not describe `db export|import|verify|migrate`, `backup` on PostgreSQL or the outage
+(HEAD fba5903c). PART 1 is everything that does not describe `db export|import|verify|migrate`, `backup` on PostgreSQL or the outage
 answers; PART 2 waits for C1 and H2 and for main's message.
 
 Every claim written into a document was read at HEAD (`git grep ... HEAD -- <path>`, `git show HEAD:<path>`), not in the working tree,
@@ -42,7 +42,7 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
 
 ## Found, not fixed (files I do not own, PART 1)
 1. `docs/handoffs/m11-search-pg.md`, "Rebuilding the index": "Nothing calls it yet: `seshatctl db migrate` (track C1) is the first caller."
-   Since 95b0c5d9 `apps/server/src/dbtool/reindex.ts` calls `rebuildSearch` and `db import` and `db migrate` run it after a load.
+   Since b2759d00 `apps/server/src/dbtool/reindex.ts` calls `rebuildSearch` and `db import` and `db migrate` run it after a load.
 2. `docs/handoffs/m11-differential.md` and `t4-D1.md` carry today's result as of before S1 (6 same, 34 DIFFERENT). It is dated history, but
    the differential smoke was not rerun after S1 to S3 landed: that run is main's. Nobody should read the old table as the current state.
 3. `deploy/docker-compose.postgres.yml`, the comment on the `postgres-data` volume (not header): it says a purge needs free space of
@@ -56,9 +56,9 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
   project and `db migrate` are done). ADR-0142: decision 11 (`REPACK`, not `VACUUM (FULL)`) and a dated paragraph (CI jobs, the guide, roles and
   secrets replaced decisions 10 and 12 and the superuser consequence). ADR-0145: a dated paragraph before "Context" (the CLI exists, ADR-0151).
   ADR-0147: Tier 3 ran every claims file on PostgreSQL (13 of 16 green, the other three failed only at `MATCH`); the Tier 4 run is pending.
-  ADR-0148: the marker bullet and a dated paragraph at the end (what closed, what is still open). ADR-0150: the trigram warning (`354dbacb`) and
-  the rebuild after a load (`95b0c5d9`). ADR-0153: "Not done here" is done (compose header, 209e46dd). ADR-0157 decision 7: `CLUSTER` and the
-  clustered-index flag (review R4 S4). ADR-0156 needed nothing: its limits were stated in 3d36395f.
+  ADR-0148: the marker bullet and a dated paragraph at the end (what closed, what is still open). ADR-0150: the trigram warning (`9b4dbd7a`) and
+  the rebuild after a load (`b2759d00`). ADR-0153: "Not done here" is done (compose header, 1bb05877). ADR-0157 decision 7: `CLUSTER` and the
+  clustered-index flag (review R4 S4). ADR-0156 needed nothing: its limits were stated in 998c20d1.
 - `t4-S2.md`, `t4-H4.md`, `t4-H5.md`: one dated update line each.
 - `docs/POSTGRES.md` Purge: the `pg_stat_activity` query, the hand finish, `ALTER ROLE ... SET statement_timeout = 0` and the statistics steps from
   H5's proposal.
@@ -86,7 +86,7 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
   (the orchestrator's log and the S2 notes disagree: written as "not settled"); the CI jobs on GitHub (never run there); `mcp/queue.ts` like escape is still at `:254`
   (read at HEAD, not run); that the web still maps `SERVICE_UNAVAILABLE` to "took too long" (not re-read).
 
-## PART 2 (after C1 `118777ad` and H2 `2f43e999` finished; one commit)
+## PART 2 (after C1 `768e47da` and H2 `4d09a131` finished; one commit)
 
 Read first: `t4-C1.md` and `t4-C2.md` (after review R3), ADR-0151, 0152 and 0155, and `m11-cli-matrix.md` (C1's, read only). Every command and flag was
 copied from `packages/cli/src/db.ts` and `data.ts` at HEAD and checked against how `packages/cli/src/db.test.ts` runs them (`tsx main.ts db <args>`;
@@ -139,6 +139,6 @@ the way back is `migrate --from postgres --data-dir <new folder> --via <dump>`, 
 - That `docker compose ... config` still passes after PART 2 (no deploy file changed in PART 2).
 
 ## Commits (branch `m11-t4`, all by explicit path)
-`e8952f31` group C, the stale lines; `96cc79bc` POSTGRES.md (search, purge) and the compose header; `ba03b21f` the ADR amendments and the three notes; `e9be9fe5` `m11-boot.md`;
-`fce701d4` the status doc, the backlog and the triage; `279c4403` PART 2 (POSTGRES.md Backups, Outage behaviour and Moving a diary; the contract, dbtool, backup, pg-migrate and boot
+`75c139f9` group C, the stale lines; `1c1877cf` POSTGRES.md (search, purge) and the compose header; `ff9c55c3` the ADR amendments and the three notes; `c0cbf677` `m11-boot.md`;
+`5083a535` the status doc, the backlog and the triage; `c0a2bd81` PART 2 (POSTGRES.md Backups, Outage behaviour and Moving a diary; the contract, dbtool, backup, pg-migrate and boot
 handoffs); and the commit that adds this section (review fixes: the nightly-backup sentence of the outage section, three small wordings, the status row).

@@ -1,6 +1,6 @@
 # Review T4-R3: moving and saving a diary (dbtool, `seshatctl db`, backup; tracks C1, C2)
 
-Opus, read-only, 2026-12-11. Reviewed the committed state at **7c08b082** (HEAD was 274aae1a when this was written; `git diff 7c08b082..HEAD` is empty for every
+Opus, read-only, 2026-12-11. Reviewed the committed state at **4f40f215** (HEAD was 5005564d when this was written; `git diff 4f40f215..HEAD` is empty for every
 R3 path, and the working tree had no uncommitted edit in them). Proofs: one throwaway test, `apps/server/src/zz-r3-dbtool.test.ts` in the `server-pg` project
 (shared container, prefix `m11r3_`, every database dropped, file deleted), plus real `seshatctl` processes. Steps are given so that each can be run again.
 

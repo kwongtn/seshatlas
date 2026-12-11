@@ -12,16 +12,16 @@ Agent T4-H1b (Sonnet, advisor). 2026-12-10 and 2026-12-11. ADR-0154. Clone branc
   question, a passphrase, an MCP token, an OAuth code) times five faults (23505, 22P02, P0001, 40001, 57P01) whose message, `DETAIL`, `HINT`,
   `CONTEXT`, statement and bound parameters all hold the sentinel; checks the Problem, JSON-RPC and OAuth wire forms, the headers, `Retry-After`,
   the `STORAGE_UNAVAILABLE` finding and every log line, and that the log does hold the failure. One documented exception (found, below).
-- **`log.ts`** (`25b5425a`): `REDACT_PATHS` names `secret` (the HMAC key, a Buffer) and `setupCode` and reaches four levels for `password`
+- **`log.ts`** (`a48d53f2`): `REDACT_PATHS` names `secret` (the HMAC key, a Buffer) and `setupCode` and reaches four levels for `password`
   (`config.database.migrate.password` sits two levels under a context). `log.test.ts` +3 tests: a Config-shaped object logged whole, as a field
   and inside a context, and a whole context one level down.
-- **`db/pg.ts`** (`6b00e6ae`, one hunk, told to main): `mapPgError` hands on a `SyntaxError` as a fresh one with a fixed message. V8's `JSON.parse`
+- **`db/pg.ts`** (`3b63bf44`, one hunk, told to main): `mapPgError` hands on a `SyntaxError` as a fresh one with a fixed message. V8's `JSON.parse`
   message quotes a piece of the text, and the codec of `pg-codecs.ts` parses every JSON column.
-- **Boot, `db/boot-pg.ts`** (`354dbacb`, `395fbff4`): the locale and encoding refusal (exit 78, `localeProblem`, the `CREATE DATABASE` and `initdb`
+- **Boot, `db/boot-pg.ts`** (`9b4dbd7a`, `ee6f22e7`): the locale and encoding refusal (exit 78, `localeProblem`, the `CREATE DATABASE` and `initdb`
   text), the trigram warning (server only), the per-table grants sweep (`has_table_privilege`, four privileges, `pg_class`, named tables and
   privileges, exit 78), the MAINTAIN warning over `PURGE_TABLE_NAMES` (server only, never a refusal), and `waitForPg` waiting on an
-  `outcome_unknown` `DbError` and on a migration that failed with no code. The commit `354dbacb` also carries H1a's `boot-pg.ts` hunks (TLS), as main said.
-- **Outage test** (`boot-process.test.ts`, `354dbacb`): with the container of my own, a first-account setup writes the user,
+  `outcome_unknown` `DbError` and on a migration that failed with no code. The commit `9b4dbd7a` also carries H1a's `boot-pg.ts` hunks (TLS), as main said.
+- **Outage test** (`boot-process.test.ts`, `9b4dbd7a`): with the container of my own, a first-account setup writes the user,
   waits for a lock held on `settings`, PostgreSQL is stopped there; 503, `Retry-After: 5`, `STORAGE_UNAVAILABLE`, the server keeps running, no
   row in `users`, `settings`, `instance_settings`, `sessions` or `audit_events` after the restart, the same request then returns 201, and no
   secret is in the answer, the log or the output. A second process test: a SQL_ASCII database is refused with exit 78 by the real binary.
@@ -99,7 +99,7 @@ Without `SESHATLAS_TEST_OUTAGE_CONTAINER` the cases that stop a container are sk
 
 ## Deviations from the brief
 - Added by main after the brief: the per-table grants sweep, the MAINTAIN warning (from H5) and the wait on `outcome_unknown` (from H2).
-- The commit `354dbacb` carries H1a's `boot-pg.ts` and `boot-pg.test.ts` hunks (TLS), as main asked.
+- The commit `9b4dbd7a` carries H1a's `boot-pg.ts` and `boot-pg.test.ts` hunks (TLS), as main asked.
 - `http/dispatch.ts` was read and tested, not edited: no leak was found there.
 
 ## Found, not fixed
@@ -142,12 +142,12 @@ Without `SESHATLAS_TEST_OUTAGE_CONTAINER` the cases that stop a container are sk
 (new); `docs/adr/0148-boot-and-storage-guards.md` (one sentence); `docs/handoffs/m11-boot.md`; `docs/handoffs/m11-notes/t4-H1b.md`.
 
 ## Commits
-- `25b5425a` log: the HMAC key, the setup code and the migration login's password are redacted
-- `6b00e6ae` `mapPgError`: a `SyntaxError` without V8's message
-- `1c574e64` leak-pg.test.ts
-- `354dbacb` locale and encoding refusal, trigram warning, grants sweep, the SQL_ASCII and outage process tests (also H1a's TLS hunks)
-- `daa8144f` leak-http.test.ts
-- `395fbff4` the MAINTAIN warning and the wait on a lost COMMIT
-- `d43d320a` docs: ADR-0154, the ADR-0148 pointer, `m11-boot.md`, this file
-- `d7456f2e` ADR-0154: why the codeless migration retry is narrow (the migration login has connected three times before the runner)
+- `a48d53f2` log: the HMAC key, the setup code and the migration login's password are redacted
+- `3b63bf44` `mapPgError`: a `SyntaxError` without V8's message
+- `703de203` leak-pg.test.ts
+- `9b4dbd7a` locale and encoding refusal, trigram warning, grants sweep, the SQL_ASCII and outage process tests (also H1a's TLS hunks)
+- `c4320503` leak-http.test.ts
+- `ee6f22e7` the MAINTAIN warning and the wait on a lost COMMIT
+- `732cfa4e` docs: ADR-0154, the ADR-0148 pointer, `m11-boot.md`, this file
+- `2f755d05` ADR-0154: why the codeless migration retry is narrow (the migration login has connected three times before the runner)
 - the commit that carries this list (docs only)
