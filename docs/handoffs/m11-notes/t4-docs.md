@@ -62,3 +62,13 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
 - `t4-S2.md`, `t4-H4.md`, `t4-H5.md`: one dated update line each.
 - `docs/POSTGRES.md` Purge: the `pg_stat_activity` query, the hand finish, `ALTER ROLE ... SET statement_timeout = 0` and the statistics steps from
   H5's proposal.
+
+### Group E: `docs/handoffs/m11-boot.md`
+- The row "wrong login, no such database, TLS refused | exit 1" is split. Read in `boot-pg.ts` `refusal()` at HEAD: a TLS failure is a
+  `StorageGuardError` (exit 78, ADR-0153 decision 6); a wrong login (28P01), a missing `pg_hba.conf` line (28000) and a missing database (3D000)
+  are `StorageUnavailableError` (exit 1). The row now says both, with a dated amendment.
+- The marker paragraph: `seshatctl db migrate` is built; it never writes the marker, removes it on a move back into a SQLite folder, refuses
+  a marked SQLite source and opens its PostgreSQL end itself (`dbtool/run.ts` `postgresEnd`, `dropMarker`, `postgresMarker`; ADR-0151 decision 10).
+- The `backup` sentence: it works on PostgreSQL now (portable dump); a pointer to the CLI matrix and `m11-backup.md`.
+- Left alone: the "database stops while running" row (503, `Retry-After: 5`). H2 changed what a write whose reply is lost answers
+  (`OUTCOME_UNKNOWN`); that is the outage answers, so PART 2 revisits this row.

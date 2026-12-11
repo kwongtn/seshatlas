@@ -75,16 +75,20 @@ as a process run in `boot-process.test.ts`; the first needs the container of the
 | the marker cannot be written (the data folder) | exit 1, "could not save .storage-backend in the data folder <path> (EACCES)" |
 | a second server on the database | exit 78, "Another Seshatlas server is already running on this PostgreSQL database" |
 | PostgreSQL does not answer at boot | a `warn` line per 2 s attempt, then exit 1 after 60 s |
-| wrong login, no such database, TLS refused | exit 1 at once, the SQLSTATE and a hint (no user, no password, no server text) |
+| wrong login (28P01), no `pg_hba.conf` line for it (28000), no such database (3D000) | exit 1 at once, the SQLSTATE and a hint (no user, no password, no server text) |
+| TLS refused: the server offers none, a certificate that is not trusted, one for another name or an expired one | exit 78 at once (`refusal()` in `boot-pg.ts`, ADR-0153 decision 6), a message that names `SESHATLAS_DATABASE_SSL` (and `SESHATLAS_DATABASE_CA_FILE` for the certificate cases); no fall back to plain; no user, no password in it. *(Amended 2026-12-12: this row said exit 1 with the wrong login; the code exits 78 for TLS.)* |
 | database stops while running | 503 with `Retry-After: 5` (`SERVICE_UNAVAILABLE`, finding `STORAGE_UNAVAILABLE`); `/readyz` 503; the server serves again when the database does and takes its lock again |
 | another server takes the lock in the gap | the server logs it and exits 1 |
 
 ## Facts for the people who build on this
 - **The marker.** `<data>/.storage-backend` holds `postgres` and is written after a successful start of the SERVER on PostgreSQL; seshatctl
   never writes it (a URL left in its shell must not turn a SQLite folder away). A tool that moves a diary back to SQLite must remove it, or the
-  folder is refused (the message names the file). `seshatctl db migrate` (not built here) should write it when the copy succeeds, and must open
-  its PostgreSQL target with `migratePg`/`openPgDb`, not with `openDb(config, ...)`: guard (a) refuses an empty target next to the very
-  `db.sqlite` it is about to copy, and guard (f) refuses a target without tables in a folder that already has the marker. The `serverRunning`
+  folder is refused (the message names the file). *(Amended 2026-12-12: `seshatctl db migrate` is built, ADR-0151 decision 10. It never writes
+  the marker: that is the server's, at its first start on the database. It removes the marker when it moves a diary back into a SQLite folder and
+  says so, and it refuses to copy out of a SQLite folder whose marker says a server last ran there on PostgreSQL, because that `db.sqlite` is an
+  older copy. It opens its PostgreSQL end itself (`dbtool/run.ts` `postgresEnd`: `inspect`, the one-server lock, `openPgDb`), not with
+  `openDb(config, ...)`, for the reason written here before: guard (a) would refuse an empty target next to the very `db.sqlite` it copies,
+  and guard (f) a target without tables in a folder that has the marker.)* The `serverRunning`
   read of `inspect` (a `pg_locks` query, never a try-lock) is the way to ask "is a server running on this database" without disturbing it.
 - **`packages/cli/src/data.ts` and `users.ts`** used to refuse with "no database in <dir>" when `db.sqlite` is missing, which a PostgreSQL
   deployment's data folder never has. Done (T3-N2b, `6c9749a0`): the folder must exist and hold `db.sqlite` or the `.storage-backend` marker, and
@@ -95,8 +99,10 @@ as a process run in `boot-process.test.ts`; the first needs the container of the
   [m11-cli-matrix.md](m11-cli-matrix.md) (T3-N2b, the per-command table for both backends): that is right for `delete` and `import`, and too
   broad for `disable`, `enable` and `reset`, because since ADR-0149 the last-administrator rule and the first-account claim are exact between the
   server and seshatctl (the `admins` and `setup` locks); what is left for `delete` and `import` is the server's memory and its files. Read-only,
-  fine beside a server: `pack validate` (no database), `export mirror`, `users export`, `users list`. `backup` reads, but on PostgreSQL the
-  facade refuses `VACUUM INTO` (`db/exec.ts`: the dump is the backup) and nothing calls `pg_dump` yet. Every command opens through
+  fine beside a server: `pack validate` (no database), `export mirror`, `users export`, `users list`. `backup` reads, and since M11.3 it also works on
+  PostgreSQL: the facade still refuses `VACUUM INTO` there (`db/exec.ts`), and the archive holds the portable dump of one read-only snapshot
+  instead ([m11-backup.md](m11-backup.md), ADR-0152); nothing calls `pg_dump`. The table of every command, backend and "beside a server" is
+  [m11-cli-matrix.md](m11-cli-matrix.md). Every command opens through
   `openDataDir`, which runs `installBuiltins` and `bootAccounts` (idempotent writes, as the server's start does), so two opens at once are the
   claims question of ADR-0147, not a lock question. One more guard, from the review: a newer seshatctl that finds a migration pending while a
   server holds the lock refuses ("stop the server first"). "Beside a server" holds only for a server of the same build: SQLite has no
