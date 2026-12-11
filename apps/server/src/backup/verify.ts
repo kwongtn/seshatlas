@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pipeline, Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
+import type { Env } from '../dbtool/endpoints.js';
 import { DbToolError, schemaHash } from '../dbtool/index.js';
 import { exists } from '../fs.js';
 import { AgeError, decryptedStream, isAgeFile } from './age.js';
@@ -22,6 +23,8 @@ export interface VerifyBackupOptions {
   identity?: string | undefined;
   /** A new SQLite file, or the `postgres://` URL of an empty database: the backup is loaded there and verified. */
   restoreTo?: string | undefined;
+  /** The settings (SESHATLAS_DATABASE_SSL, _CA_FILE, _PASSWORD) a PostgreSQL scratch is reached with; default: the process's. */
+  env?: Env | undefined;
 }
 
 export interface BackupVerdict {
@@ -94,7 +97,8 @@ export async function verifyBackup(
   const encrypted = await isAgeFile(path);
   if (encrypted && !opts.identity)
     throw new AgeError('this backup is encrypted (age): pass --identity <your private key file>');
-  const scratch = opts.restoreTo === undefined ? undefined : await parseScratch(opts.restoreTo);
+  const scratch =
+    opts.restoreTo === undefined ? undefined : await parseScratch(opts.restoreTo, opts.env);
   // owner-only (mkdtemp makes it 0700); holds the database members while they are checked and loaded, then goes
   const work = scratch ? await mkdtemp(join(tmpdir(), 'seshatlas-verify-')) : undefined;
 
@@ -281,8 +285,8 @@ export function renderVerdict(v: BackupVerdict): string {
   if (v.restore) {
     lines.push(
       v.restore.target === 'sqlite'
-        ? `restored into a scratch SQLite file${v.restore.kept ? ` (kept: ${v.restore.kept})` : ''}:`
-        : 'restored into the scratch PostgreSQL database (still there: drop it when you are done):',
+        ? `restored into a scratch SQLite file${v.restore.kept ? ` (kept: ${v.restore.kept}; the data only, its search index is empty, so it is a proof and not a restore: see m11-backup.md)` : ''}:`
+        : 'restored into the scratch PostgreSQL database (still there: drop it when you are done; the data only, its search index is empty, so it is a proof and not a restore):',
       v.restore.report,
     );
   }

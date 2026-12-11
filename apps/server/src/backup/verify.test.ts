@@ -115,6 +115,10 @@ describe('a backup of this backend', () => {
     expect(v.restore).toMatchObject({ target: 'sqlite', ok: true, kept: target });
     expect((await stat(target)).size).toBeGreaterThan(0);
     expect(renderVerdict(v)).toContain(target);
+    // a kept file is not a restore (review R3 N6): nothing rebuilds its search index, and the verdict says so
+    expect(renderVerdict(v)).toContain(
+      'its search index is empty, so it is a proof and not a restore',
+    );
     // a second try meets the file: a scratch database is new
     await expect(verifyBackup(base.path, { restoreTo: target })).rejects.toThrow(/already exists/);
     await expect(
@@ -203,6 +207,39 @@ describe('a backup of this backend', () => {
       );
       expect(said).not.toContain('empty it by hand');
       expect(await counts()).toBe(before);
+    },
+    120_000,
+  );
+
+  it.skipIf(!cluster)(
+    'a scratch on a host that is not this machine is reached with TLS unless the setting says off, and a refusal names the setting (review R4 S3)',
+    async () => {
+      const c = cluster as Cluster;
+      const name = await c.create();
+      // 0.0.0.0 reaches this server and is not a loopback address for the config: a remote host, whose default is verify-full
+      const remote = new URL(c.urlOf(name));
+      const password = remote.password;
+      remote.hostname = '0.0.0.0';
+      const touched = async () =>
+        (await c.ask(name, `SELECT to_regclass('tombstones') AS t`))[0]?.t ?? null;
+
+      // nothing set: verify-full, and this server offers no TLS (or a certificate nobody trusts): refused, nothing made in it
+      const err = await verifyBackup(base.path, { restoreTo: remote.toString(), env: {} }).catch(
+        (e: unknown) => e as Error,
+      );
+      expect(err).toBeInstanceOf(Error);
+      expect((err as Error).message).toMatch(/TLS handshake failed.*SESHATLAS_DATABASE_SSL/);
+      expect((err as Error).message).not.toContain(password);
+      expect(await touched()).toBeNull();
+
+      // the operator trusts the network and says so: the same URL loads
+      const off = await verifyBackup(base.path, {
+        restoreTo: remote.toString(),
+        env: { SESHATLAS_DATABASE_SSL: 'off' },
+      });
+      expect(off.status, off.problems.join('; ')).toBe('ok');
+      expect(off.restore).toMatchObject({ target: 'pg', ok: true });
+      expect(await touched()).not.toBeNull();
     },
     120_000,
   );

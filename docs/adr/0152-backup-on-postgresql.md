@@ -46,7 +46,7 @@ whole, short of extracting it.
    is used as it is). The load is dbtool's (`importDump`, or `copy` from the snapshot), followed by its `verify`, and the verify table is part
    of the verdict. A target that holds data is refused before anything is written (`NOT_EMPTY`, the library's own check; `restoreInto` rewrites its message, which advises emptying the database by hand, to "--restore-to needs an empty scratch database; this one holds data (is it the live one?)", review R3 S1), a finished copy of the
    same archive is verified again and written to no more, and a URL that does not parse is refused without being echoed (it holds a password).
-   The scratch is never the live database: the operator gives it, and the empty check is what stands between a typing mistake and a diary.
+   The scratch URL is read as `db import --to` reads one (`endpointOf`: ADR-0153 decision 2, the server's TLS rules, review R4 S3), not as a bare connection string. The scratch is never the live database: the operator gives it, and the empty check is what stands between a typing mistake and a diary.
    `backup/scratch.ts` opens the two kinds of throwaway database itself, with two `// db-access-ok:` escapes (D6) that say why; swap it for the
    dbtool opener if that package ever exposes one.
 7. **The tar reader is as strict as the writer is small.** Regular files only (a link, a device or a GNU long name is refused), PAX `path` and `size`

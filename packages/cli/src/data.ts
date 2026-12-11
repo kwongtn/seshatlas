@@ -184,7 +184,7 @@ export function addDataCommands(cli: Command): void {
     .option('--identity <file>', 'age identity (private key) file, for a .age backup')
     .option(
       '--restore-to <scratch>',
-      'a NEW SQLite file, or the postgres:// URL of an EMPTY PostgreSQL database that is not the live one (a password in the URL shows in the process list: prefer PGPASSWORD)',
+      'a NEW SQLite file, or the postgres:// URL of an EMPTY PostgreSQL database that is not the live one (TLS follows SESHATLAS_DATABASE_SSL as for the server: a host that is not this machine is verified unless it says off, and the URL carries no sslmode; a password in the URL shows in the process list: prefer PGPASSWORD or SESHATLAS_DATABASE_PASSWORD)',
     )
     .action(async (file: string, opts: { identity?: string; restoreTo?: string }) => {
       process.umask(0o077); // a scratch SQLite file is as private as the journal

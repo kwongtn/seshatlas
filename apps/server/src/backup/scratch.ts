@@ -7,14 +7,19 @@ import { constants } from 'node:fs';
 import { copyFile, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { sql } from 'drizzle-orm';
+import type { DatabaseConfig } from '../config.js';
+import { clientConfig, inspect, waitForPg } from '../db/boot-pg.js';
 import type { Db } from '../db/exec.js';
 import { migratePg } from '../db/migrate-pg.js';
 import { openPgDb } from '../db/pg.js'; // db-access-ok: opens the scratch database a restore check loads into
 import { openSqliteDb } from '../db/sqlite.js'; // db-access-ok: opens the scratch file a restore check loads into
+import { type Env, endpointOf, labelOf } from '../dbtool/endpoints.js';
 import { copy, DbToolError, formatReport, importDump, type VerifyReport } from '../dbtool/index.js';
 import { exists } from '../fs.js';
+import { createLogger } from '../log.js';
 
-export type Scratch = { kind: 'sqlite'; file: string } | { kind: 'pg'; url: string };
+/** A PostgreSQL scratch is the login `loadConfig` makes of its URL and the environment: TLS, CA file and password as for the server. */
+export type Scratch = { kind: 'sqlite'; file: string } | { kind: 'pg'; config: DatabaseConfig };
 
 export interface Restored {
   /** The dbtool verify table, as `seshatctl db verify` prints it. */
@@ -24,8 +29,22 @@ export interface Restored {
   kept: string | null;
 }
 
-/** A `postgres://` URL names a PostgreSQL database, anything else is a new SQLite file; both are refused early, before the archive is read. */
-export async function parseScratch(spec: string): Promise<Scratch> {
+/**
+ * The environment a scratch login is read from: the person's, without the live deployment's migration login (it names the live
+ * database, which a scratch is not; the scratch is migrated and read by the login its own URL gives).
+ */
+const scratchEnv = (env: Env): Env =>
+  Object.fromEntries(
+    Object.entries(env).filter(([k]) => !k.startsWith('SESHATLAS_DATABASE_MIGRATE_')),
+  );
+
+/**
+ * A `postgres://` URL names a PostgreSQL database, anything else is a new SQLite file; both are refused early, before the archive
+ * is read. The URL is read as `db import --to` reads one (`endpointOf`): TLS is `SESHATLAS_DATABASE_SSL` (a host that is not this
+ * machine is verified unless it says `off`; no `sslmode` in the URL), the CA file and the password come from the same settings, and
+ * `PGPASSWORD` still gives a password the URL leaves out (review R4 S3, ADR-0153 decision 2).
+ */
+export async function parseScratch(spec: string, env: Env = process.env): Promise<Scratch> {
   if (/^postgres(?:ql)?:\/\//i.test(spec)) {
     try {
       new URL(spec);
@@ -33,7 +52,9 @@ export async function parseScratch(spec: string): Promise<Scratch> {
       // never echo it: the URL may hold the password
       throw new Error('--restore-to: that is not a valid PostgreSQL URL');
     }
-    return { kind: 'pg', url: spec };
+    const end = endpointOf(spec, '--restore-to', { env: scratchEnv(env), dataDir: undefined });
+    if (end.kind !== 'postgres') throw new Error('--restore-to: that is not a PostgreSQL URL');
+    return { kind: 'pg', config: end.config };
   }
   const file = resolve(spec);
   if (await exists(file))
@@ -49,11 +70,15 @@ export async function parseScratch(spec: string): Promise<Scratch> {
 }
 
 /**
- * The database behind a PostgreSQL URL, migrated only when it has no table at all: a database that holds anything is never
- * changed by this check (the import then refuses it: not at the schema, or not empty).
+ * The database behind a PostgreSQL login, migrated only when it has no table at all: a database that holds anything is never
+ * changed by this check (the import then refuses it: not at the schema, or not empty). Reached the way every other connection is:
+ * the server's TLS rules, and a refusal that names the code and the setting, never a password.
  */
-async function openPg(url: string): Promise<Db> {
-  const probe = await openPgDb({ connectionString: url, max: 1 });
+async function openPg(config: DatabaseConfig): Promise<Db> {
+  const login = clientConfig(config, 'runtime', 'seshatctl-backup-verify');
+  const log = createLogger(process.env.SESHATLAS_LOG_LEVEL ?? 'warn', process.stderr);
+  await waitForPg(() => inspect(login), labelOf({ kind: 'postgres', config }), log);
+  const probe = await openPgDb({ ...login, max: 1 });
   let bare: boolean;
   try {
     const found = await probe.rawRow<{ n: number }>(
@@ -63,8 +88,8 @@ async function openPg(url: string): Promise<Db> {
   } finally {
     await probe.close();
   }
-  if (bare) await migratePg({ connectionString: url });
-  return openPgDb({ connectionString: url, max: 2 });
+  if (bare) await migratePg(login);
+  return openPgDb({ ...login, max: 2 });
 }
 
 /**
@@ -78,7 +103,7 @@ export async function restoreInto(
   backend: 'sqlite' | 'pg',
 ): Promise<Restored> {
   const built = join(work, 'scratch.sqlite');
-  const db = target.kind === 'sqlite' ? await openSqliteDb(built) : await openPg(target.url);
+  const db = target.kind === 'sqlite' ? await openSqliteDb(built) : await openPg(target.config);
   let report: VerifyReport;
   try {
     if (backend === 'pg')
