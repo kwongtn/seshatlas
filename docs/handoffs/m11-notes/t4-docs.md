@@ -72,3 +72,16 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
 - The `backup` sentence: it works on PostgreSQL now (portable dump); a pointer to the CLI matrix and `m11-backup.md`.
 - Left alone: the "database stops while running" row (503, `Retry-After: 5`). H2 changed what a write whose reply is lost answers
   (`OUTCOME_UNKNOWN`); that is the outage answers, so PART 2 revisits this row.
+
+### Group F and G: the status doc, the backlog and the triage (one commit)
+- `m11-status.md`: a new state paragraph (2026-12-12; the Tier 3 state is kept below it as dated history), `Verification: pending, filled in by main`; decisions 17 to
+  25 (both backends stay, legacy rows, `REPACK`, the room lock, `OUTCOME_UNKNOWN`, the cap, silent importers, CI v7, three agents at once); the slice rows M11.2 to
+  M11.5 rewritten; a new "Tier 4" section (one row per track with its commits taken from each note's `## Commits` and checked against `git log 24da079c..HEAD`; the
+  five reviews with what each found and the commit that fixed it); a new "Open at the end of Tier 4" section with the eight items the brief names, the orchestrator's owed
+  questions and the smaller open items; a banner on "Paused after Tier 3" (kept as written); the Owner-only item for the SPEC and README proposal.
+- `m11-stage3-backlog.md`: banners on sections 5 and 6, and a new section 6a: one row per item of section 6 with what Tier 4 did (closed with the commit, still open, or unchanged).
+- `m11-pg-triage.md`: a new section 11 "Resolved by Tier 4": the stand-in rows, the write side, the 43 `MATCH` tests (verification pending), the `sqlite-only` twins (open), the
+  57P01 error (not looked at again).
+- Claims I could not verify, kept out of the text or marked: whether the 43 tests pass on the final tree (main's run); the cap of 2,000 as the owner's choice or main's call
+  (the orchestrator's log and the S2 notes disagree: written as "not settled"); the CI jobs on GitHub (never run there); `mcp/queue.ts` like escape is still at `:254`
+  (read at HEAD, not run); that the web still maps `SERVICE_UNAVAILABLE` to "took too long" (not re-read).

@@ -3,7 +3,19 @@
 Index of the M11 work. Plan: `docs/ideas/m11-postgres.md` (ideation, 2026-11-06). ADR-0060 (the migration pathway).
 Owner go: 2026-12-09, "According to the specs, please do M11" (AGENT-RULES decision 31). **PostgreSQL 19 is the only
 supported version.** The container runtime is kiri. Updated by the orchestrator; each track keeps its own handoff file.
-State on 2026-12-10: Tiers 1 to 3 are done: the server boots on PostgreSQL 19, survives a restart and an outage, and the portable test suite runs there. **A real PostgreSQL database cannot take a reading, an interpretation or a person yet**: the search tables are M11.2, so saving them answers 500, and so does full-text search (found by the Docker smoke; the test project hides it with stand-in tables). Tier 4 waits for the owner's word.
+**State on 2026-12-12 (the end of Tier 4; this file was rewritten for it by the docs track, the older text is kept below and dated).**
+The PostgreSQL storage is **built**: the server boots on PostgreSQL 19 and saves, searches and purges a reading; it survives a restart and a database
+outage; `seshatctl db` moves a diary between SQLite and PostgreSQL in both directions and a backup is a portable dump; the app runs as a role that cannot
+change the schema and TLS fails closed; an input rule keeps U+0000 and unpaired surrogates out of both backends. It is **not verified end to end**
+(**Verification: pending, filled in by main**: the full check, `test:pg`, the user-scope mutations, the differential smoke, the Docker smokes, the browser
+tests, once, on the final tree) and it is **not for a diary you cannot lose**: a managed PostgreSQL service is not verified, nobody has run a real diary on it
+for weeks, and a purge erases less than on SQLite and costs time per instance. As of this writing the work is on the branch `m11-t4` (base 24da079c,
+never pushed); the owner's main is untouched. What is open: "Open at the end of Tier 4" below. The operator guide is `docs/POSTGRES.md`.
+
+*State on 2026-12-10 (end of Tier 3), kept as written:* Tiers 1 to 3 are done: the server boots on PostgreSQL 19, survives a restart and an outage, and the portable
+test suite runs there. **A real PostgreSQL database cannot take a reading, an interpretation or a person yet**: the search tables are M11.2, so saving them
+answers 500, and so does full-text search (found by the Docker smoke; the test project hides it with stand-in tables). Tier 4 waits for the owner's word.
+(Tier 4 closed that gap: see the Tier 4 section.)
 
 ## Decisions in force
 
@@ -25,6 +37,15 @@ State on 2026-12-10: Tiers 1 to 3 are done: the server boots on PostgreSQL 19, s
 | 14 | An entity-import plan that went stale is refused with 422 `TRANSFER_BLOCKED` (not recomputed); `patchReading` keeps three retries, then 409. | Plan defaults, not objected to (backlog 1c) |
 | 15 | Tier 3 pulled two things forward from M11.2: the raw SQL that is not search (portable fragments `jsonAt`, `jsonArrayHas`, `textContains`), and the jsonb hygiene (the PostgreSQL JSON codec, `wellFormed`, the dump preflight, the user scope of the entity page queries). Neither the `server-pg` project nor the claims tests could run without them. The full-text search twin stays in M11.2. | Orchestrator, 2026-12-10; to be reported to the owner |
 | 16 | Boot and outage behaviour (ADR-0148): a refusal that a person must act on is exit 78, unusable storage exit 1; a database outage answers 503 `SERVICE_UNAVAILABLE` with `Retry-After` (1 s busy, 5 s unavailable) in each wire form (API, `/mcp`, `/oauth`); guard (f) refuses a data folder marked as PostgreSQL's whose database has no `users` table; the one-server lock is retaken when its connection is lost. | Orchestrator, 2026-12-10; reviewed by an independent Opus pass |
+| 17 | **Both backends stay** (the owner asked whether dropping SQLite would be easier: the Tier 1 to 3 work is needed either way; a PostgreSQL-only product is a separate clean-up and is not decided). | Owner, 2026-12-10 |
+| 18 | **Legacy rows** that PostgreSQL refuses (U+0000, an unpaired surrogate escape in a JSON document): the move refuses and names the row (table and key, never the value); `seshatctl db migrate --clean` mends the copy and prints a report; and an input rule on BOTH backends drops U+0000 and turns an unpaired surrogate into U+FFFD where a person saves text, credentials excepted (ADR-0156). | Owner, 2026-12-10 (answer to the Tier 3 question 1) |
+| 19 | **Purge on PostgreSQL is a plain `REPACK`** of the touched tables after the delete, not `VACUUM (FULL)` (deprecated in 19, the same result), held back by an older snapshot, retried after 1, 3 and 10 s and at the next purge, forgotten at a restart; the dialog says what is not erased; the cost is per instance, not per diary (ADR-0157). Decision 2 above is the owner's; the shape is the track's. | Owner decision 2, built by H5 |
+| 20 | A third transaction lock, `room`, serialises `SESHATLAS_MAX_USERS` across a server and `seshatctl`; `bootAccounts` names legacy accounts under the `setup` lock (ADR-0155, ADR-0149). | Orchestrator, 2026-12-10 |
+| 21 | **A new public error code, `OUTCOME_UNKNOWN`** (503, no `Retry-After`): a COMMIT, or a write outside a transaction, whose reply was lost after it was sent may have happened; `SERVICE_UNAVAILABLE` means "try again" and could save twice. MCP says the same in its words, OAuth answers `server_error` (not `temporarily_unavailable`). Flagged for the owner: it is a public contract addition (ADR-0155). | Orchestrator, 2026-12-10, reported to the owner here |
+| 22 | The relevance order on PostgreSQL ranks the **newest 2,000 matches** counted after every filter (a count of readings, not bytes), chosen by measurement; the date sorts page through every match (ADR-0150 decision 12). The orchestrator's log calls it a call made without the owner; the S2 notes say it was relayed as the owner's choice: not settled which, for the owner to confirm. | Main, 2026-12-11, after review R1 |
+| 23 | The importers (mirror, packs, glyph sets, entity transfer zip) clean U+0000 and unpaired surrogates silently, as every save does; they do not count the repairs (that would need a counter through about twenty parser call sites). | Orchestrator, 2026-12-11; the owner may ask for the count or for a refusal |
+| 24 | The two new CI jobs (`check-pg`, `e2e-pg`) use the v7 majors of checkout, setup-node and upload-artifact (looked up 2026-12-11); the owner's older jobs stay on v4 (fb28cdaf). | Orchestrator, 2026-12-11; not verified on GitHub |
+| 25 | After the resume of 2026-12-11 Tier 4 ran with at most three agents at once (a new agent counts), Sonnet with the advisor by default; the five independent reviews were Opus. | Owner, 2026-12-11 |
 
 ## Baseline at HEAD (2026-12-09, before any M11 code)
 
@@ -41,11 +62,11 @@ State on 2026-12-10: Tiers 1 to 3 are done: the server boots on PostgreSQL 19, s
 | Slice | State | Notes |
 |---|---|---|
 | M11.0 Async seam (SQLite only) | **on main** (2026-12-09, Tiers 1 and 2): the 306-file patch reviewed, every check-then-write flow of the Stage 3 audit that can be proved on SQLite fixed (Tier 1 the critical ones, Tier 2 the rest, rule in ADR-0147), the db-access guard in `check`; the PostgreSQL-only claims were closed in Tier 3 (backlog section 4, ADR-0149); what is open is listed in backlog section 6 | `m11-stage3-backlog.md`; the local branches `m11-stage1-gate` and `m11-t2` are ancestors of main now |
-| M11.1 Postgres core | **done in Tier 3** (2026-12-10): the schema twin, migration runner, driver and backend switch (earlier), the boot wiring N2 (`db/open.ts`, `boot-pg.ts`, `storage-guards.ts`; ADR-0148), the `server-pg` test project N3, the facade's transaction options (ADR-0149); the server boots on PostgreSQL 19 and serves reads, but saving a reading, an interpretation or a person answers 500 until M11.2 (see the next row) | `m11-boot.md`, `m11-pg-triage.md`, `m11-cli-matrix.md`; notes in `m11-notes/t3-*.md` |
-| M11.2 Search and raw SQL | **half done** (pulled forward in Tier 3, decision 15): the raw SQL that is not search runs on both backends, and the jsonb hygiene is in. **Not started:** the full-text search twin (search tables, trigram index, `foldForSearch` on PostgreSQL). It has two consequences. Search answers 500 (the reading list and `/api/search` with a text query, the people list, history bundles, `search_readings` and `list_entities`: 43 `server-pg` tests, all at `MATCH`). And the write side of the index (`reindexReading`, `entities/store.ts`, the purges, the import, `llm/routes.ts`) has no table to write to: on a real PostgreSQL database saving a reading, an interpretation or a person answers 500 (`relation "readings_fts" does not exist`, seen in the Docker image). The `server-pg` project does not see that, because its template database has two stand-in tables of those names (`m11-notes/t3-N3.md` item 9); with `SESHATLAS_TEST_PG_NO_STAND_IN=1` 136 of its 240 files fail | `m11-pg-triage.md` section 10; `m11-notes/t3-C.md`, `t3-J.md`, `t3-K.md` |
-| M11.3 Dump, migrate, reverse, backup | the `dbtool` library is **done on both backends** (Tier 3 stages 4 and 5: 36 tests on PostgreSQL 19, 13 mutations, a 92,061-row round trip, an independent Opus review whose blocker is fixed). **Not started:** `seshatctl db` (export, import, migrate, reverse, verify), the backup via dump and `backup verify` (today the nightly backup answers `backup.failed` on PostgreSQL and `seshatctl backup` refuses) | `m11-dbtool.md`, `m11-notes/t3-L4.md`, `review-t3-dbtool.md` |
-| M11.4 Security and ops | **partly done in Tier 3**: the advisory server lock, the outage 503, the `err` serializer, the runtime login's grant check (ADR-0148). **Not started:** a least-privilege role, TLS fail-closed tests, the Settings block, `docs/POSTGRES.md`, the input rule for NUL and unpaired surrogates, the room lock for `SESHATLAS_MAX_USERS` | backlog section 6 |
-| M11.5 Hardening | not started | |
+| M11.1 Postgres core | **done in Tier 3** (2026-12-10): the schema twin, migration runner, driver and backend switch (earlier), the boot wiring N2 (`db/open.ts`, `boot-pg.ts`, `storage-guards.ts`; ADR-0148), the `server-pg` test project N3, the facade's transaction options (ADR-0149); the server boots on PostgreSQL 19 and serves reads, but saving a reading, an interpretation or a person answered 500 until M11.2, which Tier 4 built (see the next row) | `m11-boot.md`, `m11-pg-triage.md`, `m11-cli-matrix.md`; notes in `m11-notes/t3-*.md` |
+| M11.2 Search and raw SQL | **built in Tier 4**: the search tables `readings_search` and `entities_search` with a `pg_trgm` index (migration `0001_search`, PostgreSQL only), the adapter and every write path, the stand-in tables deleted, a relevance order in TypeScript over the newest 2,000 matches, snippets from the fold on both backends, the tag and card fold, `rebuildSearch`. Whether the 43 `server-pg` tests that failed at `MATCH` in Tier 3 all pass now is main's `test:pg` run (pending); the tracks report their focused files green in their notes | ADR-0150, `m11-search-pg.md`; `m11-notes/t4-S1.md`, `t4-S2.md`, `t4-S3.md`, `review-t4-R1.md` |
+| M11.3 Dump, migrate, reverse, backup | **built in Tier 4**: `seshatctl db export, import, verify and migrate` both ways (backup first, one-server lock, `--clean`, `--via`, `--resume`, the search index rebuilt after a load), the backup on PostgreSQL as the portable dump of one read-only snapshot with a manifest, `backup verify` with an optional restore into a scratch database. The dbtool library is from Tier 3 | ADR-0151, ADR-0152, `m11-cli-matrix.md`, `m11-dbtool.md`, `m11-backup.md`; `t4-C1.md`, `t4-C2.md`, `review-t4-R3.md` |
+| M11.4 Security and ops | **built in Tier 4**: the three TLS modes that fail closed, the owner and app roles and the one-shot roles job, the leak tests and boot checks (encoding, collation, grants, trigram, MAINTAIN), the room lock, `OUTCOME_UNKNOWN`, audit rows inside the transaction of their change, the input rule, the Settings Storage block, `docs/POSTGRES.md` | ADR-0153 to ADR-0156, ADR-0149 and ADR-0155; `t4-H1a.md`, `t4-H1b.md`, `t4-H2.md`, `t4-H3.md`, `t4-H4.md`; reviews R2 and R4 |
+| M11.5 Hardening | **partly built**: the purge rewrite and its dialog, a differential smoke, the `check-pg` CI job, a Playwright smoke on PostgreSQL, a Docker smoke on PostgreSQL through the deployment's own compose files, the docs sweep, the proposal file for SPEC.md and README.md. **Not done:** the final verification (pending, main), and the four weeks of the owner's own journal on PostgreSQL | ADR-0157; `t4-H5.md`, `t4-D1.md`, `t4-E1.md`, `t4-V1.md`, `t4-docs.md`; `review-t4-R5.md`; `m11-spec-readme-proposal.md` |
 
 ## Performance baseline (the synchronous server, before the conversion)
 
@@ -93,7 +114,76 @@ collection; after a limit, resume a few agents at a time. Guards in `pnpm check`
 | P | PostgreSQL 19 facts document | done | c79f05a, 5ebae6f; `m11-pg19-facts.md` (981 lines; section 10 lists what was and was not verified, section 11 the disagreements with our own docs: ADR-0143 does not say which connection holds the server lock and `openPgDb` uses a pool with a 10 s idle timeout, so N2 needs a dedicated `pg.Client`; ADR-0140 says only libc `C` gives no CJK trigrams, builtin `C` gives none either; `m11-pg-tooling.md` and ADR-0142 date the `lc_collate` removal to 19, it was 16; plan 6.2, ADR-0142 decision 11 and the compose comment say `VACUUM (FULL)`, on 19 it is REPACK; "a second server is refused" is cooperative, a session with the same role can take the lock over). Fix these in the M11.5 docs sweep |
 | c3 | collector: raw SQL and SQLite-only code inventory, check-then-write flows | done, partial in part: 685 inventory entries over 209 files; section (h) has 88 check-then-write findings, 44 VERIFIED (code read, no gap declared; no interleaving was ever run) and 44 NOT VERIFIED. Critical: H-H1-01, H-H1-02, H-H2-01 (refresh rotation), H-H5-02 verified; H-H1-03, H-H2-02, H-H3-01, H-H5-01 not. Does not cover `dbtool/*` or the new `db/*` files; assumed int4 and json where the repo chose bigint and text (findings that depend on int4 are conditional). The note is `/private/tmp/claude-501/s/361461587217/scratchpad/m11/c3-raw-sql.md` (2,991 lines, scratchpad only: copy it somewhere durable before a reboot if the Stage 3 audit will start later) | feeds the Stage 3 audit |
 
+## Tier 4 (2026-12-10 to 2026-12-12): what was built, track by track
+
+The owner's word of 2026-12-10: "Please proceed with Tier 4, use as many subagents as possible to increase parallelism." Briefs: `m11-notes/briefs/T4-*.md`; the
+orchestrator's log: `m11-notes/t4-orchestrator.md`; each track's own notes: `m11-notes/t4-<id>.md` (counts, evidence, "Found, not fixed", "Not checked"). The
+work was stopped once at the owner's word (the usage limit, 2026-12-10) and resumed on 2026-12-11. About 170 commits on `m11-t4` after 24da079c. The hashes below
+are from each track's `## Commits` section, checked against `git log 24da079c..HEAD`; a commit that carries another track's hunks is said so.
+
+| Track | What | Commits (first build, then the fixes after the reviews) |
+|---|---|---|
+| S1 | the search tables, the adapter, the write call sites; the stand-in tables deleted (ADR-0150, `m11-search-pg.md`) | `263ffcca`, `b8ac74fa`, `13be2415`, `4d8b3fa8` |
+| S2 | the query side on PostgreSQL: relevance in TypeScript, snippets, the tag and card fold, the MCP fold, the cap | `b40c145c`, `1f61fdb5`, `c6faaf29`, `c4cba969`, `5043215c`, `6e666abe`, `5741c5dc`; after R1: `f8c8aacd`, `19d81037`, `4db17f45`, `14437948`, `343142ef`, `ddbde11c`, `7c08b082`; notes `1be80e12`, `ac2eac1a` |
+| S3 | the entities side and the shared tests on both backends; a perf test that runs on both | `e77f67b6`, `45533dcb`, `2cf4eb7e`, `91f15de0`, `c302d439`, `586ad79d`, `688ff7f5` |
+| C1 | `seshatctl db export, import, verify and migrate`, `--clean`, the search rebuild after a load (ADR-0151) | `f1c6cf92`, `88710217`, `95b0c5d9`, `537e7bf7`, `4d3f94bb`, `1dacf921`, `c52f0081`, `fb091422`, `4f9fd0ad`, `164841e7`, `7bb728a6`; after R3 and R4: `b8cc11f8`, `0e2d7f01`, `5330abdb`, `31e716aa`, `067cdd02`, `7d778b2e`, `118777ad` (C1's last) |
+| C2 | the backup on PostgreSQL (the dump of one read-only snapshot and a manifest), `backup verify` (ADR-0152, `m11-backup.md`) | `c7003eb4`, `54513a3f`, `16f87f25` (also swept C1's `lib.ts` exports: it does not typecheck alone), `d05ef405`, `5a86c54e`, `9ca4d07b`, `a6cc15e1`, `8e6046b6`; after R3 and R4: `fe14acf7`, `07f39803` |
+| H1a | TLS modes, the owner and app roles, the one-shot roles job, the compose override (ADR-0153) | `f12e9aa1`, `95cdd1dd`, `a42017d9`, `4aedf5a8`, `6b4cb67b`, `28c4d3b6`, `3f7a4119`; after R4: `ec43bcdc`, `6f87f729`, `a5407ca0`, `35992e03` |
+| H1b | the log redaction and leak tests, the boot checks: encoding, collation, grants, trigram, MAINTAIN, the wait on a lost COMMIT (ADR-0154) | `25b5425a`, `6b00e6ae`, `1c574e64`, `354dbacb` (also carries H1a's `boot-pg.ts` hunks), `daa8144f`, `395fbff4`, `d43d320a`, `d7456f2e`, `d1d51fae` |
+| H2 | the `room` lock, `bootAccounts` under `setup`, `OUTCOME_UNKNOWN`, audit rows in their transaction (ADR-0155, ADR-0149) | `2ac8f69b`, `c3a74a12`, `e06f3a3d`, `8ebbe831`, `3d382ad6`, `9f77625c`, `aa1157a1`, `ccfb6900`, `9ebe8a75`; `2e57eeb5` (H4's commit, carries H2's `mcp/http.ts` and `oauth/routes.ts` hunks); after R4: `96575fa0`, `97840ed5`, `d7572fcb`, `05aa4f1a`, `2f43e999` (H2's last) |
+| H3 | `GET /api/settings/storage` and the Storage block, the purge wording on PostgreSQL, `OUTCOME_UNKNOWN` on the web | `caf2f2e5`, `d2135078`, `b3064ba1`, `2c5b1e21`, `a20a8119`, `a01b5e22`; after R5: `40ea526a` |
+| H4 | the input rule: U+0000 and unpaired surrogates, at the request boundary, in `/mcp` and `/oauth`, credentials exempt (ADR-0156) | `a62e303f`, `5a6e595d`, `cba557bd`, `2661e7ff`, `2e57eeb5`, `1a908033`, `c9759741`; after R2: `92b33555`, `f0313b3a`, `40365bc2`, `12ef2a76`, `ae28fc99`, `85e7e53a`, `69c172fe`, `3e6a559f`, `9a7f4f5b`, `3d36395f`, `04b9b97a`; the orchestrator's `ed67f4fc` |
+| H5 | the purge rewrite: the lists per kind, `rewriteAfterPurge`, the wiring (ADR-0157) | `c8f05c5e`, `0616bad5`, `518dadf7`, `56ef2215`, `2c84891a`, `7fe49baf`, `b4070eab`, `274aae1a`; after R5: `d61a24a5`, `e83145a5`, `02e14b78`, `bff0d75a` |
+| D1 | the differential smoke (`scripts/differential-smoke.mjs`, `m11-differential.md`) | `2d470ac0`, `90a89541`, `cb9c45f7`, `476dbbc4`. Its recorded result (6 same, 34 different) is from BEFORE S1; the rerun on the final tree is main's (pending) |
+| E1 | the `check-pg` and `e2e-pg` CI jobs and a Playwright smoke on PostgreSQL | `118f6c79`, `37668f0a`, `0cdefd95`, `cfec32bd`, `11054095`, `7854fab8`, `6653745a`, `fb28cdaf` |
+| V1 | the Docker smoke on PostgreSQL through the deployment's own compose files and roles job (`scripts/docker-pg-smoke.mjs`) | `209e46dd`, `903bfe7b`, `b81fa75f`; two consecutive runs of 16 s on the final script (`t4-V1.md`) |
+| P1 | the proposal for the SPEC.md and README.md wording (`m11-spec-readme-proposal.md`); neither file was edited | `01b7bd47`, `1cd17768` |
+| DOCS | this documentation sweep (`t4-docs.md`) | see `git log -- docs/handoffs/m11-notes/t4-docs.md` |
+
+**The five independent reviews** (Opus, read-only, on the committed code; notes `m11-notes/review-t4-R1.md` to `R5.md`). Every blocker was fixed. What each found:
+- **R1 search:** 1 blocker (a query that folds to nothing listed every card and tag: fixed `f8c8aacd`), 3 should-fix (uncapped relevance candidates: `ddbde11c`; "never repeats or skips" is false across an edit: `343142ef`; a stale "the DELETE is the erase": `343142ef`, `7c08b082`), 2 nits (the annotation re-index after commit is pre-existing and not fixed; the snippet cut a surrogate pair: fixed `4db17f45`). P7 and P10 hold at every site.
+- **R2 input rule and credentials:** 0 blockers, 2 should-fix (a list cursor with a NUL was a 500 on PostgreSQL; the entity-transfer zip stored NUL on SQLite: fixed `92b33555`, `19d81037`, `f0313b3a`, with the mirror, pack and glyph importers `ae28fc99`, `85e7e53a`, `69c172fe`), 4 nits. No lock-out, no identity collision.
+- **R3 moving and backing up:** 3 blockers (`--via --resume` verified the target against a stale dump: `b8cc11f8`; a PostgreSQL source was not read in one snapshot: `0e2d7f01`; help and matrix text: `5330abdb`), 1 should-fix (`backup verify --restore-to` advised emptying the live database: `fe14acf7`), 6 nits (`31e716aa`, `067cdd02`, `07f39803` name them).
+- **R4 locks, boot, TLS, roles, COMMIT outcome:** 3 blockers (the roles job put the passwords in the process list and the server log: `ec43bcdc`, `6f87f729`; a lost reply of a write outside a transaction was answered "try again": `96575fa0`; the app role reaches other databases, a doc claim: `a5407ca0`), 5 should-fix (MCP answer: `97840ed5`; OAuth code: `d7572fcb`; `--restore-to` ignored the TLS mode and could take the live password: `07f39803`, `118777ad`; MAINTAIN allows `CLUSTER`: `a5407ca0`; stale operator text: the docs track), 2 nits (`05aa4f1a`, `2f43e999`).
+- **R5 purge rewrite:** 2 blockers (the snapshot check missed an autovacuum `ANALYZE` and the rewrite copied the deleted rows: `d61a24a5`; the dialog promised a rewrite that may never run: `40ea526a`), 3 should-fix (per-instance cost: `bff0d75a`; no retry for 57014 and 53100: `e83145a5`; a trigger-based drift test: `02e14b78`), 4 nits (`bff0d75a`, `40ea526a`).
+
+**What the tracks report as evidence** (each in its own notes, none rerun by the docs track): focused tests on SQLite and on PostgreSQL 19 on the shared `seshatlas-pg-test` container
+(for example S3: 42 files and 1,065 tests on PostgreSQL; H5: 45 files, 786 tests); the byte tests of the purge in a container of its own; the Docker smoke (V1); the Playwright smoke on
+PostgreSQL (42 tests pass in about a minute: the commit message of `6653745a`). **Verification: pending, filled in by main.**
+
+## Open at the end of Tier 4
+
+For the owner (decisions, or things that look wrong and are not mine to settle):
+1. **The setup code is printed to the server log at boot** (`auth/setup.ts`, ADR-0014; older than M11). `docs/AGENT-RULES.md` forbids secrets in logs. The owner decides.
+2. **Four commits of C2 carry the work e-mail as author** (`5a86c54e`, `9ca4d07b`, `a6cc15e1`, `8e6046b6`): a hook of that agent's session refused the identity. They are not amended (the rules forbid it). Options: land as they are; a `.mailmap` line (no rewrite); or allow one rewrite of this unlanded branch.
+3. **A purge rewrite that is still owed is forgotten at a restart** (ADR-0157 decision 8); only the server's log says whether it finished (decision 10). A boot step or a `seshatctl db` command could close it.
+4. **The relevance search of a broad query covers the newest 2,000 readings** (a count of readings, not of bytes) and the interface does not say so (decision 22).
+5. **Pack and mirror imports clean text silently**, without counting the repairs (decision 23).
+6. **The planner statistics keep a copy of short values** after a purge until the catalog file is rewritten (ADR-0157 decision 9): accept, set `STATISTICS 0` on the free-text columns, or make `REPACK pg_statistic` an operator step.
+7. **The cap of 2,000: who decided it** (decision 22 says the notes disagree).
+8. **Whether `OUTCOME_UNKNOWN`** (decision 21, a public contract addition) is accepted as built.
+
+Not verified, or not done:
+- **Managed PostgreSQL** (whether a role that is not a superuser can create `pg_trgm`; how `MAINTAIN` and `REPACK` behave) is not verified.
+- **A PostgreSQL twin of the SQLite-only tests** is not written: 26 test files in S3's paths stay `// sqlite-only:` (the entity-transfer merge test is the one that matters).
+- **The CI estimate** for `check-pg` (17 to 28 minutes, the bad case about 48, `timeout-minutes: 60`) is not measured on GitHub.
+- **The two new CI jobs use the v7 actions while the owner's older jobs stay on v4** (decision 24). Neither was run on GitHub.
+- **The four weeks of the owner's own journal on PostgreSQL** (plan M11.5 soak) have not started.
+- **The final verification** (full `corepack pnpm check`, `test:pg`, `mutation:user-scope`, the differential smoke rerun, the Docker smokes, `corepack pnpm e2e`): **pending, filled in by main.**
+- The mutation anchors of `scripts/mutation-user-scope.mjs` after the Tier 4 edits: not reported by any track; main's run decides.
+- A diary of 100,000 readings: the plans, the relevance cap and the cost of a purge were measured on 10,000 (the larger figures are derived, marked so).
+
+Smaller items that stay open (each is in a track's notes under "Found, not fixed"):
+- The boot grant sweep refuses a schema shared with another application (give the diary a database of its own); `import mirror --as` holds the `room` lock for its whole import, so an invitation or an accept answers 503 busy after 5 s meanwhile.
+- `mcp/queue.ts` builds an actor prefix with a backslash escape and no `ESCAPE` clause (the line is `:254` now); `GET /api/entities/:id/subject-export` has no per-person cap; duplicate keys and JSON5 in a stored document differ between the backends; the annotation re-index runs after its transaction has committed (pre-existing).
+- A server that restarts at once after a half-open connection can meet its own old lock session for about a minute; a tool that fails after the `/mcp` stream has started stays a tool error; a correct login during an outage has already counted a throttle failure (ADR-0148, ADR-0155).
+- The statistics note: `seshatctl` purging beside a running server was not run as two processes; a prepared transaction, a replication slot and a standby with feedback as holders of an old snapshot were not exercised (ADR-0157).
+- `docs/handoffs/m11-search-pg.md` still says nothing calls `rebuildSearch`; the old differential table in `m11-differential.md` is from before S1 (the docs track's notes list these).
+- The owner's own files still say M11 is planned, not built: SPEC.md (2869, 2899, 3067), README.md (134), `docs/AGENT-RULES.md` (68); `m11-spec-readme-proposal.md` has the wording.
+
 ## Paused after Tier 3 on 2026-12-10: how to resume, in order
+
+*Banner, 2026-12-12: this section is the state as of 2026-12-10 and is kept as written. Tier 4 ran after it (the section above); where this section says "not built" or "Tier 4 (next)", read the Tier 4 section.*
 
 The owner scoped the remaining work in four tiers to protect their usage; each later tier starts only on their word. The agent briefs are
 kept in `docs/handoffs/m11-notes/briefs/` (they were written for the 2026-12-09 and 2026-12-10 sessions: where one names a scratchpad path or says
@@ -157,6 +247,6 @@ check, with `VITEST_MAX_WORKERS=4` when the machine is loaded).
 ## Owner-only items (cannot be done by an agent)
 
 - Four weeks of the owner's own journal on PostgreSQL (plan M11.5 soak).
-- SPEC.md and README.md edits for M11 (`SESHATLAS_DATABASE_*` in 14.2 and 14.8, the M11 row): a proposal file is written at
-  the end; nothing in those two files is edited without the owner's word.
+- SPEC.md and README.md edits for M11 (`SESHATLAS_DATABASE_*` in 14.2 and 14.8, the M11 row): the proposal file is written
+  (`m11-spec-readme-proposal.md`, track P1); nothing in those two files is edited without the owner's word.
 - Hosted-service checks (managed PostgreSQL 19 offerings), a real non-local database host and TLS setup.

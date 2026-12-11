@@ -153,11 +153,13 @@ Items already fixed in section 1 appear again in these headlines (B F2 = F F4 = 
 
 
 ## 5. How to continue
+*(Amended 2026-12-12: Tier 4 has run; see `m11-status.md`, "Tier 4" and "Open at the end of Tier 4". The paragraph below is as of 2026-12-10.)*
 Tier 3 is done (`m11-status.md`, "Paused after Tier 3"); what it left is section 6. Tier 4 (`m11-status.md`) starts on the owner's word. A new check-then-write flow follows ADR-0147: one conditional
 statement or one `db.tx` whose first statements re-read what decides the write, a parallel-claim test beside the code that fails on the unfixed code first, and the
 answers of serial order. The method and the worked examples are in `m11-notes/` (`briefs/T2-common.md`, `t2-<id>.md`, `stage3-{W,X,Y,Z}.md`).
 
 ## 6. Open after Tier 3 (none blocks it; each item has a note with the reasoning, named in brackets)
+*(Banner, 2026-12-12: this section is the list as of 2026-12-10 and is kept as written. Section 6a says what Tier 4 did with each item.)*
 Needs Tier 4 or a decision:
 - **Saving anything that is indexed fails on a real PostgreSQL database (M11.2).** `reindexReading` (`readings/store.ts`), `entities/store.ts`, the purges, the imports (`mirror/import.ts`, `entities/transfer/commit.ts`), `llm/routes.ts`, `mcp/queue.ts` and `annotations/routes.ts` write to `readings_fts` or `entities_fts`, which exist only as SQLite FTS5 tables. A new reading, an interpretation or a person answers 500 (`42P01`, `relation "readings_fts" does not exist`; seen in the Docker image, `scripts/docker-pg-smoke.mjs --reading`). The `server-pg` project passes these writes only because its template database has two plain stand-in tables of those names (`SEARCH_STAND_IN` in `test/pg-scratch.ts`; `SESHATLAS_TEST_PG_NO_STAND_IN=1` shows the production behaviour), so a green suite says nothing about the real index: without them 136 of the 240 test files fail (414 tests, and 2,022 more are skipped behind failed hooks; `m11-pg-triage.md` section 10). M11.2's migration creates the tables; delete the stand-ins then ([t3-N3.md](m11-notes/t3-N3.md) item 9).
 - Full-text search on PostgreSQL (M11.2): 43 tests of the `server-pg` project fail, all at `MATCH` or because of it (the reading list and `/api/search` with a text query, the people list, history bundles, `search_readings` and `list_entities`). On PostgreSQL those requests answer 500 today (`m11-pg-triage.md` section 10).
@@ -178,3 +180,26 @@ Limits of the boot work (ADR-0148 "Limits", [t3-N2.md](m11-notes/t3-N2.md), revi
 - An MCP tool that fails after the `/mcp` stream has started stays a tool error, not a 503; the OAuth metadata answers 503 during an outage unless `SESHATLAS_MCP_ENABLED` is set (the switch is a database row).
 - A purge's `wal_checkpoint` on SQLite that a reader of another process holds back for longer than the retries (about 14 s) leaves the purged text in the write-ahead log until the next checkpoint; the warning is the only report (ADR-0149 "Not done", [t3-F.md](m11-notes/t3-F.md)).
 - The compose override connects as a superuser; the boot checks the runtime login's rights (42501 is refused with the grants to give), and a least-privilege role is M11.4.
+
+## 6a. What Tier 4 did with section 6 (2026-12-12)
+"Closed" means the code or the text exists at HEAD of `m11-t4` (the commit is named). Whether a test passes on the final tree is main's run: **Verification: pending.**
+
+| Item of section 6 | State after Tier 4 |
+|---|---|
+| Saving anything that is indexed fails on PostgreSQL | **Closed.** The search tables (`263ffcca`, ADR-0150) and the adapter and write paths (`b8ac74fa`); the stand-in tables are deleted; the Docker smoke saves and searches a reading on a real database (`209e46dd`). |
+| Full-text search on PostgreSQL: 43 tests at `MATCH` | **Built** (S1, S2, S3: `1f61fdb5`, `c6faaf29`, `c4cba969`, `b40c145c`, `91f15de0`, `2cf4eb7e`, `c302d439`). Whether all 43 pass on the final tree is main's `test:pg` (pending); each track reports its own files green in its notes. |
+| Input rules for NUL and unpaired surrogates | **Closed for new writes on both backends** (ADR-0156; `5a6e595d`, `2661e7ff`, `2e57eeb5`; after review R2 the cursors, the transfer zip, the mirror, packs and glyph sets: `92b33555`, `f0313b3a`, `ae28fc99`, `85e7e53a`, `69c172fe`). A legacy row: the move refuses and names it, `--clean` mends the copy (ADR-0151). Importers clean silently (a decision in `m11-status.md`). |
+| `SESHATLAS_MAX_USERS` across processes | **Closed** by the `room` lock (`2ac8f69b`, `c3a74a12`, ADR-0155). |
+| `bootAccounts` naming race | **Closed** (`e06f3a3d`, under the `setup` lock). |
+| The nightly backup answers `backup.failed`, `seshatctl backup` refuses, `seshatctl db migrate` does not exist | **Closed.** The backup on PostgreSQL is the portable dump of one read-only snapshot (`c7003eb4`, ADR-0152), `backup verify` (`54513a3f`), `seshatctl db export, import, verify and migrate` (`537e7bf7`, ADR-0151). A failed backup's audit row can no longer hide `BACKUP_FAILED` (`d05ef405`). |
+| `mcp/queue.ts` actor-prefix `like` with no `ESCAPE` | **Still open** (the line is `:254` now). |
+| `subject-export` has no per-person cap | **Still open.** |
+| No check of the database's collation or encoding at boot | **Closed.** The boot refuses a database that is not UTF8 or not in byte order, names the `CREATE DATABASE` that makes a right one, and warns when `pg_trgm` makes no trigrams of Chinese (`354dbacb`, ADR-0154). |
+| Duplicate keys and JSON5 in a stored document | **Still open** (no Tier 4 track touched it; not re-checked). |
+| A legacy row that `jsonb` refuses still fails the queries that cast it | **Decided and built, as far as new rows go:** refuse and name, `--clean`, and the input rule (decision 18 in `m11-status.md`). The app does not make such a row any more (ADR-0156 states its limits); one already in a SQLite file is met at the move. |
+| A connection lost at COMMIT; `audit()` outside the transaction; a login's throttle; the web maps `SERVICE_UNAVAILABLE` to "took too long" | **COMMIT: closed** (`8ebbe831`, `3d382ad6`, and a write outside a transaction `96575fa0`; MCP `97840ed5`, OAuth `d7572fcb`; ADR-0155). **`audit()`:** the session, consent-text and annotation rows are in the transaction of their change (`9f77625c`, `aa1157a1`) and the other sites are listed in ADR-0155. **The throttle in an outage:** unchanged (ADR-0155 says so). **The web:** `OUTCOME_UNKNOWN` has its own sentence (`b3064ba1`); the "took too long" mapping of `SERVICE_UNAVAILABLE` was not changed (not re-checked). |
+| A restart onto its own old lock session | **Still open** (unchanged). |
+| Pino's `err` serializer covers `err` and `error` only | **Unchanged**; the redaction paths were widened (`25b5425a`) and the leak tests added (`1c574e64`, `daa8144f`). |
+| An MCP tool failing after the stream started; OAuth metadata 503 | **Unchanged.** |
+| A purge's `wal_checkpoint` on SQLite held back by a reader | **Unchanged** (SQLite, not touched). |
+| The compose override connects as a superuser | **Closed.** The app runs as `seshatlas_app`, the owner migrates (`a42017d9`, `4aedf5a8`, ADR-0153); the Docker smoke checks it (`209e46dd`). |
