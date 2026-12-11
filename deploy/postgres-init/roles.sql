@@ -3,22 +3,48 @@
 --   OWNER  makes the tables: it owns the database, the migrations run as it (SESHATLAS_DATABASE_MIGRATE_URL), it may CREATE,
 --          ALTER and DROP. Not a superuser.
 --   APP    is what the server runs as (SESHATLAS_DATABASE_URL): SELECT, INSERT, UPDATE and DELETE on the tables, and MAINTAIN
---          (VACUUM, ANALYZE, REINDEX, REPACK: a purge rewrites the tables it touched with REPACK, which needs it, ADR-0157).
---          It cannot CREATE, ALTER or DROP anything, create a temporary table or an extension, or touch another database.
+--          (VACUUM, ANALYZE, REINDEX, CLUSTER, REPACK: a purge rewrites the tables it touched with REPACK, which needs it, ADR-0157).
+--          In its own database it cannot CREATE, ALTER or DROP anything, or create a temporary table or an extension. Other
+--          databases of the server are not touched here: PUBLIC keeps CONNECT and TEMPORARY on `postgres` and `template1`.
 --
--- Run it as a role that may create roles and give a database away (the bootstrap superuser, or the admin of a managed service
--- that is a member of the owner role), connected to the diary database, on an empty database or on one it already made:
+-- Run it as a superuser, or as a role that may SET the logging parameters below and may also create roles and give a database away
+-- (the admin of a managed service that is a member of the owner role), connected to the diary database, on an empty database or on
+-- one it already made. Give the passwords as files that psql itself reads, never as `-v owner_password=...` (that puts them in the
+-- process list of the machine psql runs on):
 --
---   psql -v ON_ERROR_STOP=1 -v owner_password="$OWNER_PW" -v app_password="$APP_PW" -f roles.sql "postgres://admin@host/seshatlas"
+--   psql -X -v ON_ERROR_STOP=1 \
+--     -c '\set owner_password `tr -d "\r\n" < /path/to/owner_password`' \
+--     -c '\set app_password `tr -d "\r\n" < /path/to/app_password`' \
+--     -f roles.sql "postgres://admin@host/seshatlas"
 --
 -- Optional: -v owner_role=<name> (seshatlas_owner), -v app_role=<name> (seshatlas_app). Both passwords are required and must
 -- not be empty. It is safe to run again: roles are made only when missing, every statement is idempotent, and the passwords are
--- set again from the values given, so this is also how a password is changed. The statements carry the passwords: keep
--- log_statement at none (the default) while it runs. docker-compose.postgres.yml runs it through apply-roles.sh.
+-- set again from the values given, so this is also how a password is changed. docker-compose.postgres.yml runs it through
+-- apply-roles.sh.
 --
 -- Tables made later by the migrations (run as the owner) are granted to the app role by the ALTER DEFAULT PRIVILEGES below:
 -- nobody has to run this again after an upgrade.
 \set ON_ERROR_STOP on
+
+-- The statements below carry the passwords, and PostgreSQL writes the text of a statement to its log in more cases than
+-- log_statement: by default when the statement waits for a lock (log_lock_waits), is cancelled by lock_timeout, or fails
+-- (log_min_error_statement). So the first thing this session does is to switch off everything that could write a statement's
+-- text: to the log, to the statement view (a crash writes the running statement to the log from it), or to a debug dump of the
+-- parse tree. These are settings of this session only, nothing changes for anybody else, and a second run sets them again.
+-- Setting them takes a superuser (or GRANT SET ON PARAMETER): without that the script stops at the first one, before any
+-- password has been sent. Not covered: what records statements outside the server log (pg_stat_statements, auto_explain, a proxy
+-- or a pooler in between).
+SET log_min_error_statement = panic;
+SET log_lock_waits = off;
+SET log_statement = 'none';
+SET log_min_duration_statement = -1;
+SET log_min_duration_sample = -1;
+SET log_transaction_sample_rate = 0;
+SET debug_print_parse = off;
+SET debug_print_raw_parse = off;
+SET debug_print_rewritten = off;
+SET debug_print_plan = off;
+SET track_activities = off;
 
 \if :{?owner_role} \else \set owner_role seshatlas_owner \endif
 \if :{?app_role} \else \set app_role seshatlas_app \endif
@@ -31,7 +57,7 @@ SELECT current_database() AS dbname,
 
 -- A role without a password cannot log in over the network (SCRAM needs a verifier): fail now, not at the first start.
 \if :no_password
-  DO $$ BEGIN RAISE EXCEPTION 'roles.sql: owner_password and app_password are both required and must not be empty (psql -v owner_password=... -v app_password=...)'; END $$;
+  DO $$ BEGIN RAISE EXCEPTION 'roles.sql: owner_password and app_password are both required and must not be empty (see the top of roles.sql for how to give them)'; END $$;
 \endif
 \if :same_role
   DO $$ BEGIN RAISE EXCEPTION 'roles.sql: owner_role and app_role must be two different roles'; END $$;
@@ -58,7 +84,9 @@ GRANT USAGE ON SCHEMA drizzle TO :"app_role";
 
 -- What exists now (a second run, tables someone made by hand) ...
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO :"app_role";
--- MAINTAIN is not a right to change the schema or to read rows: it lets the role VACUUM, ANALYZE, REINDEX, REPACK and LOCK a table.
+-- MAINTAIN is not a right to change a column, constraint or index, or to read rows: it lets the role VACUUM, ANALYZE, REINDEX,
+-- CLUSTER, REPACK and LOCK a table. CLUSTER <table> USING <index> also sets the table's clustered-index flag, which
+-- pg_dump --schema-only prints as ALTER TABLE ... CLUSTER ON: a change to what pg_dump emits that the role can make.
 GRANT MAINTAIN ON ALL TABLES IN SCHEMA public TO :"app_role";
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO :"app_role";
 GRANT SELECT ON ALL TABLES IN SCHEMA drizzle TO :"app_role";

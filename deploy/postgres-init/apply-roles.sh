@@ -4,18 +4,26 @@
 # whoever owns them on the host (the official image's initdb.d scripts run as the postgres user and cannot: ADR-0153).
 # It is safe to run on every `docker compose up`: roles.sql is idempotent, and it is how a changed password file takes effect.
 # The connection comes from PGHOST, PGUSER and PGDATABASE (set by the compose file); nothing here prints a secret.
+#
+# The two role passwords are read by psql itself, from the files (`\set ... `tr ... < file``): they are in no argument of any
+# process (`docker top`, `ps`), so none in the process list. (The admin password, which psql needs to log in, is in psql's
+# environment, as PGPASSWORD: that is not in `ps`, but root in this container can read it.) roles.sql then keeps the statements
+# that carry the passwords out of the server log. Line endings are dropped from the passwords, as the server drops them (it trims
+# the same files) so that the role gets the password the app logs in with.
 set -eu
 dir=$(dirname "$0")
-secrets=${SECRETS_DIR:-/run/secrets}
+SECRETS_DIR=${SECRETS_DIR:-/run/secrets}
+export SECRETS_DIR
 for name in database_admin_password database_owner_password database_app_password; do
-  [ -s "$secrets/$name" ] || {
-    echo "postgres-roles: $secrets/$name is missing or empty" >&2
+  [ -s "$SECRETS_DIR/$name" ] || {
+    echo "postgres-roles: $SECRETS_DIR/$name is missing or empty" >&2
     exit 1
   }
 done
-PGPASSWORD=$(cat "$secrets/database_admin_password")
+PGPASSWORD=$(cat "$SECRETS_DIR/database_admin_password")
 export PGPASSWORD
+# Single quotes: the shell must not expand anything here. psql runs the backquoted command with the shell, which expands SECRETS_DIR.
 exec psql -X -v ON_ERROR_STOP=1 \
-  -v owner_password="$(cat "$secrets/database_owner_password")" \
-  -v app_password="$(cat "$secrets/database_app_password")" \
+  -c '\set owner_password `tr -d "\r\n" < "$SECRETS_DIR/database_owner_password"`' \
+  -c '\set app_password `tr -d "\r\n" < "$SECRETS_DIR/database_app_password"`' \
   -f "$dir/roles.sql"
