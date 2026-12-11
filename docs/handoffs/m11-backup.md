@@ -68,7 +68,7 @@ refused). Output: the path, the manifest's line, member counts by area, `warning
 afterwards), loads them through dbtool into the scratch, and runs the dbtool verify; the verify table is part of the output. The scratch is:
 - a new SQLite file: it must not exist, it is moved into place only when the copy verified, so a failed restore leaves no file;
 - the URL of a PostgreSQL database that is **not the live one**: with no table it is migrated first; with the schema and no rows it is used as it is; with rows it is
-  refused (`NOT_EMPTY`) before anything is written; a database that holds a finished copy of the same archive is verified again and not written to. A password in
+  refused (`NOT_EMPTY`: "needs an empty scratch database; this one holds data (is it the live one?)") before anything is written; a database that holds a finished copy of the same archive is verified again and not written to. A password in
   the URL shows in the process list: leave it out and set `PGPASSWORD`.
 The scratch holds no search index (the derived tables are not dumped); it is a proof, not a restore. Drop a scratch PostgreSQL database when done.
 

@@ -17,10 +17,11 @@ import { backend } from '../db/backend.js';
 import type { Db, Exec, TxOptions } from '../db/exec.js';
 import { otherProcess, probeTx } from '../db/fixtures-tx.js';
 import { migratePg } from '../db/migrate-pg.js';
+import { openPgDb } from '../db/pg.js'; // db-access-ok: opens a scratch database to leave a finished copy in it
 import { auditEvents, tombstones } from '../db/schema.js';
 import { pgSchema, sqliteSchema } from '../dbtool/backend.js';
 import { fillAllTables } from '../dbtool/fixtures-dbtool.js';
-import { copyOrder } from '../dbtool/index.js';
+import { copy, copyOrder } from '../dbtool/index.js';
 import { runBackup } from '../jobs/run.js';
 import { type TestServer, testServer } from '../test/harness.js';
 import { Cluster } from '../test/pg-cluster.js';
@@ -165,6 +166,43 @@ describe('a backup of this backend', () => {
       await expect(
         verifyBackup(base.path, { restoreTo: 'postgres://ada:hunter2@host:notaport/db' }),
       ).rejects.not.toThrow(/hunter2/);
+    },
+    120_000,
+  );
+
+  it.skipIf(!cluster)(
+    'a database that holds a finished copy of other options is refused as no scratch database, not told to be emptied by hand (review R3 S1)',
+    async () => {
+      const c = cluster as Cluster;
+      const name = await c.create();
+      await migratePg({ connectionString: c.urlOf(name) });
+      // the live database of somebody who moved a diary there: a finished copy, made without the sessions (the default of `db migrate`)
+      const live = await openPgDb({ connectionString: c.urlOf(name), max: 2 });
+      try {
+        await copy(s.ctx.db, live, { keepSessions: false });
+      } finally {
+        await live.close();
+      }
+      const counts = async () =>
+        JSON.stringify(
+          await c.ask(
+            name,
+            `SELECT (SELECT count(*) FROM tombstones)::int AS t, (SELECT count(*) FROM users)::int AS u, (SELECT count(*) FROM sessions)::int AS s`,
+          ),
+        );
+      const before = await counts();
+      expect(before).not.toContain('"t":0');
+
+      const v = await verifyBackup(base.path, { restoreTo: c.urlOf(name) }); // the restore loads sessions: other options
+      expect(v.status).toBe('failed');
+      expect(v.restore).toBeNull();
+      const said = v.problems.join('\n');
+      expect(said).toMatch(/restore was refused \(NOT_EMPTY\)/);
+      expect(said).toContain(
+        '--restore-to needs an empty scratch database; this one holds data (is it the live one?)',
+      );
+      expect(said).not.toContain('empty it by hand');
+      expect(await counts()).toBe(before);
     },
     120_000,
   );

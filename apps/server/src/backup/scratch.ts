@@ -11,7 +11,7 @@ import type { Db } from '../db/exec.js';
 import { migratePg } from '../db/migrate-pg.js';
 import { openPgDb } from '../db/pg.js'; // db-access-ok: opens the scratch database a restore check loads into
 import { openSqliteDb } from '../db/sqlite.js'; // db-access-ok: opens the scratch file a restore check loads into
-import { copy, formatReport, importDump, type VerifyReport } from '../dbtool/index.js';
+import { copy, DbToolError, formatReport, importDump, type VerifyReport } from '../dbtool/index.js';
 import { exists } from '../fs.js';
 
 export type Scratch = { kind: 'sqlite'; file: string } | { kind: 'pg'; url: string };
@@ -91,6 +91,14 @@ export async function restoreInto(
         await snapshot.close();
       }
     }
+  } catch (e) {
+    // the library's NOT_EMPTY advises emptying the database by hand; here that database is the one guard between a typo and a diary
+    if (e instanceof DbToolError && e.code === 'NOT_EMPTY')
+      throw new DbToolError(
+        'NOT_EMPTY',
+        '--restore-to needs an empty scratch database; this one holds data (is it the live one?)',
+      );
+    throw e;
   } finally {
     await db.close();
   }
