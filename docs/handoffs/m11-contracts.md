@@ -231,7 +231,7 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   Drizzle wraps as "Failed to run the query '...'", is unwrapped: the statement text is dropped.
 - **Never a bound value.** `DbError` has no `cause`, no query text, no parameters, no PostgreSQL `detail`, `hint` or
   `where`. It is safe to log as it is (security review S11). Code outside `db/` never sees a driver error.
-- **`unavailable`** is a PostgreSQL outage (the route answers `503 SERVICE_UNAVAILABLE` with the finding `STORAGE_UNAVAILABLE` and a
+- **`unavailable`** (amended 2026-12-12: it used to say `503 STORAGE_UNAVAILABLE`, which is the finding and not the code, and did not say what the word means) is a PostgreSQL outage (the route answers `503 SERVICE_UNAVAILABLE` with the finding `STORAGE_UNAVAILABLE` and a
   Retry-After of 5 s, or 1 s when the database is busy: `http/dispatch.ts`); SQLite never yields it. `isRetryable(e)` is `busy` or
   `unavailable`. It means the statement or transaction that failed wrote nothing (it is raised only before a write was sent, or inside a transaction
   that never committed); a request that committed in two steps may still have saved the first (ADR-0155 "Not done").

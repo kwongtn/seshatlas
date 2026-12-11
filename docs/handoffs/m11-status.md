@@ -138,7 +138,7 @@ are from each track's `## Commits` section, checked against `git log 24da079c..H
 | E1 | the `check-pg` and `e2e-pg` CI jobs and a Playwright smoke on PostgreSQL | `118f6c79`, `37668f0a`, `0cdefd95`, `cfec32bd`, `11054095`, `7854fab8`, `6653745a`, `fb28cdaf` |
 | V1 | the Docker smoke on PostgreSQL through the deployment's own compose files and roles job (`scripts/docker-pg-smoke.mjs`) | `209e46dd`, `903bfe7b`, `b81fa75f`; two consecutive runs of 16 s on the final script (`t4-V1.md`) |
 | P1 | the proposal for the SPEC.md and README.md wording (`m11-spec-readme-proposal.md`); neither file was edited | `01b7bd47`, `1cd17768` |
-| DOCS | this documentation sweep (`t4-docs.md`) | see `git log -- docs/handoffs/m11-notes/t4-docs.md` |
+| DOCS | this documentation sweep (`t4-docs.md`) | `e8952f31`, `96cc79bc`, `ba03b21f`, `e9be9fe5`, `fce701d4` (part 1), `279c4403` (part 2: the three sections of POSTGRES.md and the handoffs that describe `db`, backup and the outage answers), and the follow-up commits (`git log -- docs/handoffs/m11-notes/t4-docs.md`) |
 
 **The five independent reviews** (Opus, read-only, on the committed code; notes `m11-notes/review-t4-R1.md` to `R5.md`). Every blocker was fixed. What each found:
 - **R1 search:** 1 blocker (a query that folds to nothing listed every card and tag: fixed `f8c8aacd`), 3 should-fix (uncapped relevance candidates: `ddbde11c`; "never repeats or skips" is false across an edit: `343142ef`; a stale "the DELETE is the erase": `343142ef`, `7c08b082`), 2 nits (the annotation re-index after commit is pre-existing and not fixed; the snippet cut a surrogate pair: fixed `4db17f45`). P7 and P10 hold at every site.

@@ -137,3 +137,8 @@ the way back is `migrate --from postgres --data-dir <new folder> --via <dump>`, 
 - `db import --to sqlite` and `db migrate` of an archive's `dump/` by hand (C2 and C1 say the same; POSTGRES.md says "neither was run by hand").
 - The CI jobs on GitHub; the counts of C1 and C2 after review R3 were taken from their notes, not re-run (docs only: no test was run by this track).
 - That `docker compose ... config` still passes after PART 2 (no deploy file changed in PART 2).
+
+## Commits (branch `m11-t4`, all by explicit path)
+`e8952f31` group C, the stale lines; `96cc79bc` POSTGRES.md (search, purge) and the compose header; `ba03b21f` the ADR amendments and the three notes; `e9be9fe5` `m11-boot.md`;
+`fce701d4` the status doc, the backlog and the triage; `279c4403` PART 2 (POSTGRES.md Backups, Outage behaviour and Moving a diary; the contract, dbtool, backup, pg-migrate and boot
+handoffs); and the commit that adds this section (review fixes: the nightly-backup sentence of the outage section, three small wordings, the status row).

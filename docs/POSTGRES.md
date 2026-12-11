@@ -316,7 +316,7 @@ into PostgreSQL (extract into `D`, then `seshatctl db migrate --data-dir D`, "Mo
 `backup verify --restore-to` runs the same loads into a scratch database.
 
 **Checked, and not.** Run: the archive and `backup verify` on both backends, the snapshot proof (another process commits while the dump
-reads and the archive holds the counts from before), every kind of damage `backup verify` looks for, a hand restore of a PostgreSQL
+reads and the archive holds the counts from before), the kinds of damage that `m11-backup.md` lists for `backup verify`, a hand restore of a PostgreSQL
 archive (extract, copy the files, `db import`: the rows and the sessions came back), the nightly job and "Back up now" on both backends, and a backup taken in the booted Docker image on
 PostgreSQL (`scripts/docker-pg-smoke.mjs`: a `POST /api/backups/run` whose archive was read back, every size and sha256 recomputed).
 Not run: a diary much bigger than 92,061 rows or with gigabytes of attachments (time, memory, the plain copy in `tmp/`), an encrypted
@@ -377,8 +377,8 @@ then repeat.
 
 **Not checked.** A start of the server while PostgreSQL is down in the bundled stack (the smoke stopped it while the server ran; the
 60-second wait is proved by the boot tests only). A failover, a pooler in session mode, and a managed service. A disk-full or
-`pg_wal` stall (see "Purge"). The nightly backup during an outage was not run in the image (the job's failure path is proved in tests: it
-ends as `backup.failed`).
+`pg_wal` stall (see "Purge"). A backup during an outage was not run in the image. In tests a backup that fails is still `BACKUP_FAILED` even when its own audit
+row cannot be written; in an outage that `backup.failed` row is one of the six that are not written (see above).
 
 ## Moving a diary
 
@@ -449,7 +449,7 @@ still holds the old `db.sqlite`.
    looks for every attachment file there).
 2. With the server's database settings in the environment: `seshatctl db migrate --from postgres --data-dir N --via /path/to/dump`.
    Writing `--to sqlite` as well is the same. The dump is the backup and is plain text.
-3. After a verified copy the tool removes a `.storage-backend` marker in `N` and says so (the folder is SQLite's again). Unset
+3. After a verified copy the tool removes a `.storage-backend` marker in `N`, if there is one, and says so (the folder is SQLite's again). Unset
    `SESHATLAS_DATABASE_URL` and start the server on `N`; the PostgreSQL database was not changed.
 
 **With a dump you keep.** `seshatctl db export /path/to/dump --from <where>` writes the dump and `seshatctl db import /path/to/dump --to
