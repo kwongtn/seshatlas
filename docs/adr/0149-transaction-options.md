@@ -124,7 +124,11 @@ The facade's gate orders the statements of ONE process. Two things it cannot do:
   `seshatctl users delete` makes a server `PATCH /api/people/:id` answer 503 after 5 s. `admins` is also wider than its rule:
   `purgeAccount` takes it for every account purge (a member's, an already disabled one's) and every PATCH takes it, quota-only ones
   too, where the rule needs it only for a change to an active administrator. Narrowing it takes a read before the lock; accepted,
-  because the wait is bounded and in one process nothing changes (the gate already serialised these flows).
+  because the wait is bounded and in one process nothing changes (the gate already serialised these flows). The same holds for the
+  other long holders: `seshatctl import mirror` holds `setup` for its whole import transaction, and with `--as` it holds `room`
+  instead (ADR-0155), so while it runs the server's invite, invitation accept and PATCH-enable answer 503 busy after 5 s. Bounded
+  is the wait of each request, not how long such a holder keeps the lock. Since review T4-R4 that busy answer no longer counts
+  against the accept's link throttle (ADR-0155 decision 1).
 - On PostgreSQL `renderMirror` etc. read one snapshot of the database; the files and photos copied afterwards are not part of it.
 - **A checkpoint that a reader holds back** is emptied when that reader ends if it is a facade `readOnly` transaction (a render, a
   subject export, a preview: the reader-side checkpoint), and by the purger's own retries when the read ends within 14 s. A writer
