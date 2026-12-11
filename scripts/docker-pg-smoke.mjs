@@ -15,7 +15,7 @@
 //   - PostgreSQL stopped: 503 with Retry-After; started: served again WITHOUT an app restart, search works, the one-server lock is held again;
 //   - a backup through the app, read from the volume: the manifest is the last member, every size and sha256 is recomputed here;
 //   - a purge: the answer is 200, the touched tables got new files (REPACK ran as `seshatlas_app`), search finds nothing, the account still
-//     works, and the app logged no error-level line (nor the rewrite warnings of ADR-0157).
+//     works, and the app logged no error-level line; a rewrite that was held back is accepted only once the log says it was done (ADR-0157).
 // Nothing the person wrote is printed (counts, status codes and ids only); the logs carry no secret (ADR-0154).
 //   docker build -f deploy/Dockerfile -t seshatlas:m11 .
 //   node scripts/docker-pg-smoke.mjs --image seshatlas:m11 [--port 18791] [--pg-image postgres:19]
@@ -568,6 +568,7 @@ try {
   // snapshot, a lock) is retried after 1, 3 and 10 s; a missing privilege, a time limit or a full disk never are. REPACK gives a table a
   // new file, so "rewritten" is read from the catalog, not from a log line: the five tables that held the reading moved, `users` did not.
   const STILL = 'the purged text is still in the files of the touched tables';
+  const RETRY_DONE = 'the tables of an earlier purge are rewritten now';
   const state = () => {
     const out = logLines(APP).out.slice(mark.out.length);
     const stuck =
@@ -578,7 +579,12 @@ try {
       .split('\n')
       .filter((l, i) => l !== was[i])
       .map((l) => l.split('=')[0]);
-    return { stuck, held: out.filter((l) => l.includes(STILL)).length, moved: moved.join() };
+    return {
+      stuck,
+      held: out.filter((l) => l.includes(STILL)).length,
+      retried: out.some((l) => l.includes(RETRY_DONE)),
+      moved: moved.join(),
+    };
   };
   const MOVED = 'interpretations,placements,readings,readings_search,revisions';
   let rewrite = state();
@@ -586,7 +592,9 @@ try {
     'the purge rewrite',
     () => {
       rewrite = state();
-      return Boolean(rewrite.stuck) || rewrite.moved === MOVED;
+      return (
+        Boolean(rewrite.stuck) || (rewrite.moved === MOVED && (!rewrite.held || rewrite.retried))
+      );
     },
     30,
   ).catch(() => undefined); // what is wrong is said below
@@ -596,6 +604,8 @@ try {
     );
   if (rewrite.moved !== MOVED)
     fail(`the tables that moved to new files are "${rewrite.moved}", not "${MOVED}"`);
+  if (rewrite.held && !rewrite.retried)
+    fail('the rewrite was held back and the log never says it was done');
   for (const w of Object.values(WORD)) {
     if ((await call('GET', `/api/search?q=${w}`)).readings.items.length)
       fail('search still finds the purged reading');
