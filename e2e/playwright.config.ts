@@ -8,7 +8,22 @@ const firefox = process.env.E2E_FIREFOX === '1';
 // E2E_PG=1 (README "On PostgreSQL"): every server gets a PostgreSQL 19 database of its own (harness/pg.ts) and only these specs run;
 // the others read the SQLite file or run seshatctl.
 const pg = process.env.E2E_PG === '1';
-const PG_SPECS = ['auth', 'recording', 'search', 'revisions', 'settings', 'pg-smoke'];
+const PG_SPECS = [
+  'auth',
+  'recording',
+  'search',
+  'revisions',
+  'settings',
+  'pg-smoke',
+  // the purge, the entity transfer, the account and the exports: they run the same on both backends (probe of 2026-12-11: 16 tests, 30 s)
+  'privacy-purge',
+  'm3-purge',
+  'et-transfer',
+  'gaps-web',
+  'mu5b-account',
+  'mu1b-login',
+  'privacy-exports',
+];
 
 export default defineConfig({
   testDir: './tests',

@@ -89,8 +89,9 @@ E2E_PG=1 E2E_DATABASE_URL=$(corepack pnpm --silent pg:url) corepack pnpm e2e   #
   A loaded machine makes both several times slower. The `e2e-pg` job of CI runs the list (Chromium only) next to `check-pg`, which runs
   the server tests (`corepack pnpm test:pg`) on the same container recipe (`scripts/pg.mjs`).
 
-What runs (`PG_SPECS` in `playwright.config.ts`): `auth`, `recording`, `search`, `revisions`, `settings` and `pg-smoke`. The ordinary
-specs are unchanged; they are the ones that use only the browser and the API.
+What runs (`PG_SPECS` in `playwright.config.ts`): `auth`, `recording`, `search`, `revisions`, `settings`, `pg-smoke`, `privacy-purge`,
+`m3-purge`, `et-transfer`, `gaps-web`, `mu5b-account`, `mu1b-login` and `privacy-exports` (42 tests, about a minute with the default workers on
+this Mac, 2026-12-12). The ordinary specs are unchanged; they are the ones that use only the browser and the API.
 
 What it does not cover: the other specs, which read the SQLite file or run `seshatctl` (`mirror`, `p10`, `ops-backups`, `orientation` and
 the rest; they have no PostgreSQL twin yet); TLS, least-privilege roles and a database outage (the server tests own those:
