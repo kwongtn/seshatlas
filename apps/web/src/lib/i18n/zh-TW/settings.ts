@@ -244,7 +244,7 @@ export default {
   'settings.purge.pg.kept.wal':
     '預寫日誌（WAL）：在 PostgreSQL 移除或覆蓋對應的日誌段之前，它會保留每一次改動的副本，而且沒有時間期限。',
   'settings.purge.pg.kept.copies':
-    '資料庫的副本（replica）、日誌歸檔、基礎備份和轉儲檔案，以及 Seshatlas 已經寫出或仍在寫出的備份和資料庫匯出（直到被更新的備份替換）。',
+    '資料庫的副本（replica）、日誌歸檔、基礎備份和轉儲檔案，以及 Seshatlas 已經寫出或仍在寫出的備份（直到被更新的備份替換）和資料庫匯出。',
   'settings.purge.pg.kept.logs': '資料庫伺服器自己的日誌，以及應用的日誌。',
   'settings.purge.pg.kept.medium': '磁碟本身：被刪除的檔案並不會從儲存介質上擦除。',
   'settings.purge.pg.kept.stats':

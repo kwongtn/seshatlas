@@ -276,7 +276,7 @@ export default {
   'settings.purge.pg.kept.wal':
     'The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for that.',
   'settings.purge.pg.kept.copies':
-    'Replicas, log archives, base backups and dumps of the database, and the backups and database exports Seshatlas has written or is still writing (until newer ones replace them).',
+    'Replicas, log archives, base backups and dumps of the database, and the backups (until newer ones replace them) and database exports that Seshatlas has written or is still writing.',
   'settings.purge.pg.kept.logs': 'The database server’s own log and the application’s logs.',
   'settings.purge.pg.kept.medium':
     'The disk itself: a deleted file is not wiped from the storage medium.',

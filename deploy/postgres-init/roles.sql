@@ -5,7 +5,7 @@
 --   APP    is what the server runs as (SESHATLAS_DATABASE_URL): SELECT, INSERT, UPDATE and DELETE on the tables, and MAINTAIN
 --          (VACUUM, ANALYZE, REINDEX, CLUSTER, REPACK: a purge rewrites the tables it touched with REPACK, which needs it, ADR-0157).
 --          In its own database it cannot CREATE, ALTER or DROP anything, or create a temporary table or an extension. Other
---          databases of the server are not touched here: PUBLIC keeps CONNECT and TEMPORARY on `postgres` and `template1`.
+--          databases of the server are not touched here: PUBLIC keeps CONNECT on `postgres` and `template1` and TEMPORARY on `postgres`.
 --
 -- Run it as a superuser, or as a role that may SET the logging parameters below and may also create roles and give a database away
 -- (the admin of a managed service that is a member of the owner role), connected to the diary database, on an empty database or on

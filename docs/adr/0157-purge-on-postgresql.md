@@ -150,8 +150,9 @@ promise the rest (decision 9).
    words (the planner statistics line was added in commit `2c5b1e21`); the mirror and memory, at the end, are not in the dialog:
    - "The write-ahead log, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time limit for
      that." Measured after a rewrite: the marker was in 1 WAL segment (facts 5.3: it ages out only when later traffic overwrites it).
-   - "Replicas, log archives, base backups and dumps of the database, and the backups and database exports Seshatlas has written or is still
-     writing (until newer ones replace them)." (Corrected after review R5, N2: a `seshatctl backup` or `db export` in another process that began
+   - "Replicas, log archives, base backups and dumps of the database, and the backups (until newer ones replace them) and database exports that
+     Seshatlas has written or is still writing." (Corrected after review R5, N2, and after R6 B1: only the archives in `<data>/backups` rotate, nothing
+     replaces a `db export` folder or a kept `migrate --via` dump: a `seshatctl backup` or `db export` in another process that began
      before the purge keeps the text when it finishes after it, and holds the rewrite back meanwhile. A backup made inside the server holds the
      gate and cannot overlap a purge.)
    - "The database server’s own log and the application’s logs." (Seshatlas logs carry no value, tested; the server's log can carry an

@@ -147,7 +147,7 @@ Three logins, and the application is none of them a superuser ([ADR-0153](adr/01
 |---|---|---|---|
 | `postgres` (the image's superuser; on your own server, your administrator) | the one-shot job `postgres-roles`, and you | everything | nothing runs the app as it |
 | `seshatlas_owner` | the migrations at boot (`SESHATLAS_DATABASE_MIGRATE_URL`), and `seshatctl db` when it writes | owns the database and every table; CREATE, ALTER, DROP; makes `pg_trgm` | not a superuser; no CREATEDB, CREATEROLE, REPLICATION or BYPASSRLS |
-| `seshatlas_app` | the server (`SESHATLAS_DATABASE_URL`) | SELECT, INSERT, UPDATE, DELETE and MAINTAIN on the tables; USAGE and SELECT on the sequences; SELECT on the migration journal | in its own database: CREATE, ALTER, DROP, TRUNCATE, temporary tables, extensions; makes no role. The job does not change the other databases of the server: `PUBLIC` keeps CONNECT and TEMPORARY on `postgres` and `template1` |
+| `seshatlas_app` | the server (`SESHATLAS_DATABASE_URL`) | SELECT, INSERT, UPDATE, DELETE and MAINTAIN on the tables; USAGE and SELECT on the sequences; SELECT on the migration journal | in its own database: CREATE, ALTER, DROP, TRUNCATE, temporary tables, extensions; makes no role. The job does not change the other databases of the server: `PUBLIC` keeps CONNECT on `postgres` and `template1` and TEMPORARY on `postgres` (not on `template1`) |
 
 The server migrates with the owner login at boot and closes that session before it serves: after the start every session of the
 diary is the runtime role's. A server given no migration login starts on a database that is already migrated (it only reads the
@@ -546,8 +546,9 @@ finished. The dialog says so before you confirm.
 1. **The write-ahead log**, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time
    limit: after a rewrite the marker of the byte test was still in one log segment.
 2. **Replicas, log archives, base backups and dumps of the database, and the backups and database exports Seshatlas has written or is
-   still writing**, until newer ones replace them. A `seshatctl backup` or `db export` that began before the purge and ends after it
-   holds the text too. Backups rotate (`backup_keep`, 7 by default); delete older archives yourself if that matters now.
+   still writing.** A `seshatctl backup` or `db export` that began before the purge and ends after it holds the text too. Backups in
+   `<data>/backups` rotate (`backup_keep`, 7 by default; delete older archives yourself if that matters now); nothing rotates a
+   `db export` folder or a `migrate --via` dump: delete those yourself.
 3. **The database server's own log, and the application's logs.** The application's logs carry no value (tested); the server's log can
    carry an error `DETAIL`.
 4. **The disk itself.** A deleted file is not wiped from the storage medium.

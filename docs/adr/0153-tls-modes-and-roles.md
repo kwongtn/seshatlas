@@ -60,7 +60,7 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
 9. **`deploy/postgres-init/roles.sql` is idempotent and does five things.** It makes the two roles when missing and sets both
    passwords from the values given (the way to change one); it gives the database to the owner and takes CONNECT and TEMPORARY from
    PUBLIC on the diary database (a new database has them for everybody; `postgres` and `template1` are not touched, so the app role can
-   connect to them and make temporary tables there, like any role of the server; review R4 B3), then grants CONNECT to the app role; it pre-creates the schema `drizzle`
+   connect to both and make temporary tables in `postgres`, like any role of the server: `template1` grants PUBLIC CONNECT only; reviews R4 B3 and R6 B2), then grants CONNECT to the app role; it pre-creates the schema `drizzle`
    (the migration journal) owned by the owner, with USAGE and SELECT for the app role, so that a server given no migration login
    can read the journal and start on a migrated database; it grants what exists; and it sets `ALTER DEFAULT PRIVILEGES FOR ROLE
    <owner>` on `public` (tables with MAINTAIN, sequences) and `drizzle` (tables), so that a table or sequence a later migration makes
