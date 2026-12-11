@@ -54,6 +54,8 @@ const MASKED_KEYS = new Map([
   ['csrf_token', '<csrf>'],
   ['next_cursor', '<cursor>'],
   ['cursor', '<cursor>'],
+  // SessionInfo.storage (M11.5, ADR-0148): the backend the account's diary is stored in. It differs by design; only its presence is compared.
+  ['storage', '<backend>'],
 ]);
 
 /**
@@ -476,6 +478,7 @@ function selfCheck() {
   assert.equal(n.csrf_token, '<csrf>');
   assert.equal(n.next_cursor, '<cursor>');
   assert.equal(n.session, '<sid>');
+  assert.equal(normalise({ storage: 'postgres' }, env).storage, '<backend>');
   assert.equal(normalise({ next_cursor: null }, env).next_cursor, null);
   assert.equal(
     canon(normalise({ a: 1, b: 2 }, env)),
