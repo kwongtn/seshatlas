@@ -48,8 +48,9 @@ way round: an empty database beside a `db.sqlite` that holds data). Moving an ex
 
 ## Secrets
 
-Four files, none of them in the environment of a container (so none in `docker inspect`), none in a log line or an error message
-(the tests look for them):
+Four files, none of them in the environment of a container (so none in `docker inspect`), none in a log line or an error message of
+the app or its tools, and, through the roles job, none in the process list and none in the log of the PostgreSQL server (the tests
+look for them; what that does not cover is under "Roles", "Limits of the script"):
 
 | File (in `deploy/secrets/`) | What it holds | Read by |
 |---|---|---|
@@ -129,7 +130,7 @@ Three logins, and the application is none of them a superuser ([ADR-0153](adr/01
 |---|---|---|---|
 | `postgres` (the image's superuser; on your own server, your administrator) | the one-shot job `postgres-roles`, and you | everything | nothing runs the app as it |
 | `seshatlas_owner` | the migrations at boot (`SESHATLAS_DATABASE_MIGRATE_URL`), and `seshatctl db` when it writes | owns the database and every table; CREATE, ALTER, DROP; makes `pg_trgm` | not a superuser; no CREATEDB, CREATEROLE, REPLICATION or BYPASSRLS |
-| `seshatlas_app` | the server (`SESHATLAS_DATABASE_URL`) | SELECT, INSERT, UPDATE, DELETE and MAINTAIN on the tables; USAGE and SELECT on the sequences; SELECT on the migration journal | CREATE, ALTER, DROP, TRUNCATE, temporary tables, extensions, roles, other databases |
+| `seshatlas_app` | the server (`SESHATLAS_DATABASE_URL`) | SELECT, INSERT, UPDATE, DELETE and MAINTAIN on the tables; USAGE and SELECT on the sequences; SELECT on the migration journal | in its own database: CREATE, ALTER, DROP, TRUNCATE, temporary tables, extensions; makes no role. The job does not change the other databases of the server: `PUBLIC` keeps CONNECT and TEMPORARY on `postgres` and `template1` |
 
 The server migrates with the owner login at boot and closes that session before it serves: after the start every session of the
 diary is the runtime role's. A server given no migration login starts on a database that is already migrated (it only reads the
@@ -141,10 +142,14 @@ it lacks, and says what to grant.
 give a database away, connected to the diary database:
 
 ```
-psql -v ON_ERROR_STOP=1 -v owner_password="$OWNER_PW" -v app_password="$APP_PW" -f deploy/postgres-init/roles.sql "postgres://admin@db.example/seshatlas"
+psql -X -v ON_ERROR_STOP=1 \
+  -c '\set owner_password `tr -d "\r\n" < /path/to/owner_password`' \
+  -c '\set app_password `tr -d "\r\n" < /path/to/app_password`' \
+  -f deploy/postgres-init/roles.sql "postgres://admin@db.example/seshatlas"
 ```
 
-(`-v owner_role=` and `-v app_role=` rename the roles. Both passwords are required.) It makes the roles when missing and sets their
+(`-v owner_role=` and `-v app_role=` rename the roles. Both passwords are required. psql reads the password files itself: a
+`-v owner_password=...` would put the password in the process list of the machine you run it on.) It makes the roles when missing and sets their
 passwords, gives the database to the owner, takes CONNECT and TEMPORARY from PUBLIC, grants CONNECT to the app role, makes the schema
 `drizzle` (the migration journal) readable to it, grants what exists, and sets `ALTER DEFAULT PRIVILEGES FOR ROLE seshatlas_owner`, so a
 table a later migration makes is granted by itself: you do not run it again after an upgrade.
@@ -152,15 +157,27 @@ table a later migration makes is granted by itself: you do not run it again afte
 - **MAINTAIN.** A purge rewrites the tables it touched with `REPACK`, which needs MAINTAIN on the table. An operator who runs the app as
   a role that is not the table owner must grant it `MAINTAIN` on the app's tables (`roles.sql` does: `GRANT MAINTAIN ON ALL TABLES IN
   SCHEMA public TO seshatlas_app`, and the same as a default privilege of the owner for the tables that later migrations make), or a
-  purge cannot rewrite them: the deleted text stays in the table files and the server logs a warning. MAINTAIN allows VACUUM, ANALYZE, REINDEX, REPACK and LOCK
-  TABLE; it changes no schema and reads no row.
+  purge cannot rewrite them: the deleted text stays in the table files and the server logs a warning. MAINTAIN allows VACUUM, ANALYZE, CLUSTER, REINDEX,
+  REPACK and LOCK TABLE; it reads no row and changes no column, constraint or index. It does let the role set the clustered-index flag of a table
+  (`CLUSTER <table> USING <index>`), which `pg_dump --schema-only` prints as `ALTER TABLE ... CLUSTER ON ...` (the direct `ALTER TABLE ... CLUSTER ON`
+  is refused to it).
 - **The app container holds the owner's login** (the migration URL file) and uses it only at boot. This protects against a statement
   the application should not run, not against code that runs inside the container. To keep the owner login out of it, leave
   `SESHATLAS_DATABASE_MIGRATE_URL(_FILE)` out once the database is migrated: the server then starts with the runtime login alone. An
   upgrade that adds a migration is refused then (`PostgreSQL migration failed (42501): set SESHATLAS_DATABASE_MIGRATE_URL to a role
   that may create tables`) and changes nothing, until you start once with the migration login.
-- **Limits of the script.** It sends the passwords in `ALTER ROLE ... PASSWORD`: keep `log_statement` at `none` (the default) while it
-  runs. A database whose tables another role made (the earlier bundled setup made them as the superuser) is not taken over: give the
+- **Limits of the script.** It sends the passwords in `ALTER ROLE ... PASSWORD`, and PostgreSQL 19 writes the text of a statement to its
+  log in more cases than `log_statement` (at the defaults: when it waits for a lock, `log_lock_waits`, or fails, `log_min_error_statement`).
+  So the job gives psql no password as an argument (psql reads the files itself: none is in `docker top` or `ps`), and `roles.sql` begins
+  by switching off, for its own session only, everything that writes a statement down: `log_min_error_statement`, `log_lock_waits`,
+  `log_statement`, `log_min_duration_statement`, `log_min_duration_sample`, `log_transaction_sample_rate`, `debug_print_*` and
+  `track_activities` (the statement view of the server and a crash report show none). Setting them takes a superuser (or `GRANT SET ON
+  PARAMETER`): an administrator without that is refused at the first one, before any password is sent. Still yours: your own `psql`
+  sessions, if you type a password into a statement (keep `log_statement` at `none` for them, and do not give the passwords as `-v`);
+  anything that records statements outside the log (`pg_stat_statements`, `auto_explain`, a pooler or proxy); and in the bundled stack the
+  job's link to the server, which has no TLS (the passwords cross the internal compose network in cleartext), and the superuser's password,
+  which is in the environment of the job's `psql` (root in that container can read it).
+  A database whose tables another role made (the earlier bundled setup made them as the superuser) is not taken over: give the
   tables to the owner (`ALTER TABLE ... OWNER TO seshatlas_owner`) or start on an empty volume. It has not been run on a managed
   PostgreSQL service; `ALTER DATABASE ... OWNER` there needs the administrator to be a member of the owner role.
 

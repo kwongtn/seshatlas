@@ -1,6 +1,8 @@
 # ADR-0153: TLS that fails closed, and an owner role and a runtime role
 
-Status: accepted, 2026-12-10 (M11.4, Tier 4, agent T4-H1a); amended 2026-12-11: the runtime role has MAINTAIN (decision 8).
+Status: accepted, 2026-12-10 (M11.4, Tier 4, agent T4-H1a); amended 2026-12-11: the runtime role has MAINTAIN (decision 8); amended
+2026-12-12 (review R4): the roles job keeps the passwords out of the process list and the server log (decision 13), the limits of
+decisions 8 and 9 are said exactly.
 Plan: `docs/ideas/m11-postgres.md` 6.2 and 6.3. Builds on [ADR-0148](0148-boot-and-storage-guards.md) (the boot, the exit codes, the
 migration login) and [ADR-0143](0143-pg-migration-runner.md) (the runner). Operator guide: [docs/POSTGRES.md](../POSTGRES.md). Proof:
 `apps/server/src/db/tls-roles.test.ts` (a PostgreSQL 19 container of its own, TLS only, both roles), `tls-refusal.test.ts` (no
@@ -51,11 +53,14 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
    sequences, SELECT on the migration journal, CONNECT, and **MAINTAIN** on the tables (track H5's finding): a purge
    rewrites the tables it touched with `REPACK`, and `REPACK` needs MAINTAIN on the table ("To repack a table, one must have the
    MAINTAIN privilege"; with the four DML rights alone the rewrite fails with 42501 while the purge still answers success, so the
-   deleted text would stay in the table files, ADR-0157). MAINTAIN allows VACUUM, ANALYZE, REINDEX, REPACK and LOCK TABLE: it changes
-   no schema and reads no row. Not granted: TRUNCATE, REFERENCES, TRIGGER, and any right to CREATE, ALTER or DROP.
+   deleted text would stay in the table files, ADR-0157). MAINTAIN allows VACUUM, ANALYZE, CLUSTER, REINDEX, REPACK and LOCK TABLE: it reads no row
+   and changes no column, constraint or index. It does let the role set the clustered-index flag of a table: `CLUSTER <table> USING
+   <index>` makes `pg_dump --schema-only` print `ALTER TABLE ... CLUSTER ON ...` (the direct `ALTER TABLE ... CLUSTER ON` is refused to
+   it; review R4 S4). Not granted: TRUNCATE, REFERENCES, TRIGGER, and any right to CREATE, ALTER or DROP.
 9. **`deploy/postgres-init/roles.sql` is idempotent and does five things.** It makes the two roles when missing and sets both
    passwords from the values given (the way to change one); it gives the database to the owner and takes CONNECT and TEMPORARY from
-   PUBLIC (a new database has them for everybody), then grants CONNECT to the app role; it pre-creates the schema `drizzle`
+   PUBLIC on the diary database (a new database has them for everybody; `postgres` and `template1` are not touched, so the app role can
+   connect to them and make temporary tables there, like any role of the server; review R4 B3), then grants CONNECT to the app role; it pre-creates the schema `drizzle`
    (the migration journal) owned by the owner, with USAGE and SELECT for the app role, so that a server given no migration login
    can read the journal and start on a migrated database; it grants what exists; and it sets `ALTER DEFAULT PRIVILEGES FOR ROLE
    <owner>` on `public` (tables with MAINTAIN, sequences) and `drizzle` (tables), so that a table or sequence a later migration makes
@@ -83,14 +88,37 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
 12. **TLS is off on the compose network, on purpose.** The `database` network is internal and holds two containers of one host;
     the bundled server has no certificate. The compose file sets `SESHATLAS_DATABASE_SSL=off` for that one link and says why. Any
     other server keeps the default.
+13. **The roles job keeps the passwords out of the process list and the server log** (review R4 B1). `roles.sql` sends both in
+    `ALTER ROLE ... PASSWORD`, and PostgreSQL 19 writes the text of a statement to its log in more cases than `log_statement`: at its
+    defaults a statement that waits for a lock (`log_lock_waits = on`) or fails (`log_min_error_statement = error`) is logged with its
+    text (a held `ALTER ROLE` put the owner password in the log three times in the review's run; a backend killed while it waits makes the
+    server write "Failed process was running: ..." with the statement), and the first version of the job also gave both
+    passwords to psql as `-v` arguments (in `docker top`). Now `apply-roles.sh` gives psql no password: psql reads the files itself
+    (`-c '\set owner_password `tr -d "\r\n" < "$SECRETS_DIR/database_owner_password"`'`, the line ends dropped as the server drops
+    them), and `roles.sql` begins, before the first statement that holds a password, by switching off for its own session
+    `log_min_error_statement` (`panic`), `log_lock_waits`, `log_statement`, `log_min_duration_statement`, `log_min_duration_sample`,
+    `log_transaction_sample_rate`, `debug_print_parse`, `debug_print_raw_parse`, `debug_print_rewritten`, `debug_print_plan` and
+    `track_activities` (the statement view and the crash report then hold no statement). They are session settings, so nothing changes
+    for anybody else and the script stays idempotent. They need a superuser (or `GRANT SET ON PARAMETER`); an administrator without
+    that is refused at the first one with "permission denied to set parameter", before any password is sent: the script fails
+    closed, and the administrator of a managed service who cannot set them has to make the roles by hand. Proof, in
+    `tls-roles.test.ts` against the real server: the job waits for a held lock and neither `docker top` nor the statement view show a
+    password, and after its lock timeout the server log holds none (control: the same statement under the defaults is in the log with
+    its password, twice); a backend of the job killed (SIGKILL) while it waits makes the server write no statement, where a plain `ALTER ROLE`
+    killed the same way is written with its password; a server set to `log_statement = all` with the parse-tree dumps on, and an
+    administrator that is refused, leave none in the log. Without `track_activities` the crash test and the statement-view check fail
+    (tried). `roles-script.test.ts` holds the parts that need no server.
 
 ## Consequences and limits
 - `require` is not authentication. It is for a server whose certificate the operator cannot give a CA for.
 - `verify-full` needs the host name in the certificate's `subjectAltName`; connecting by IP address needs an IP entry there.
 - No client certificates, no `verify-ca`, no revocation lists.
-- `roles.sql` sends the passwords in `ALTER ROLE ... PASSWORD`: a server that logs DDL (`log_statement = ddl` or `all`, not the
-  default) would write them to its log; the job's `psql` has them as `-v` variables for the life of a container that runs
-  nothing else. The script says to keep `log_statement` at `none` while it runs.
+- What the roles job still lets leak (decision 13): the superuser's password, which psql needs to log in, is in psql's environment
+  (`PGPASSWORD`), where root in the job container can read it; the job's link to the bundled server has no TLS (decision 12), so
+  both role passwords cross the internal compose network in cleartext; anything that records statements outside the server log
+  (`pg_stat_statements`, `auto_explain`, a pooler or a proxy) is not switched off; and by hand, the operator's own shell history,
+  process list and `psql` sessions are the operator's (the usage in `roles.sql` shows how to give the passwords without `-v`). A SCRAM
+  verifier computed by the client, instead of the password, would remove the cleartext in the statement and on the link; not done.
 - A database whose tables another role made (the earlier bundled setup made them as the superuser) is not taken over; give the
   tables to the owner (`ALTER TABLE ... OWNER TO`), or start on an empty volume. Nothing real lives on that setup yet.
 - `seshatctl db migrate` writes a progress table, so it needs the owner login (track C1).
