@@ -91,6 +91,28 @@ export function mapPgError(thrown: unknown): unknown {
   });
 }
 
+/**
+ * A connection lost after something that commits was sent (a COMMIT, or a write outside a transaction): the server may have
+ * committed it or not, and nothing can ask it now (ADR-0155). `outcome_unknown`, never the retryable `unavailable`: a retry could
+ * write twice. Undefined for any other failure.
+ */
+function lostAfterSend(e: unknown, message: string): DbError | undefined {
+  const lost = mapPgError(e);
+  if (!(lost instanceof DbError) || lost.kind !== 'unavailable') return undefined;
+  return new DbError({ kind: 'outcome_unknown', code: lost.code, backend: 'pg', message });
+}
+
+/**
+ * A statement outside a transaction that only reads, told by its first keyword. Drizzle's select starts with `select`, and no
+ * SELECT run outside a transaction here writes (the one function call that does, seshatctl's `setval`, is idempotent). Anything
+ * else counts as a write, a raw statement and a WITH included, so that a doubt never becomes a retry invitation.
+ */
+const READ = /^\s*(select|show)\b/i;
+const LOST_COMMIT =
+  'The connection to PostgreSQL was lost during COMMIT: the transaction may or may not have been committed.';
+const LOST_WRITE =
+  'The connection to PostgreSQL was lost after a statement outside a transaction was sent: it may or may not have been applied.';
+
 // SQLite hands every integer over as a JavaScript number, so PostgreSQL does too: int8 (also what count() returns)
 // and numeric (what sum() of a bigint returns). An int8 beyond 2^53 is refused, never rounded.
 const PARSERS: Record<number, (value: string) => number> = {
@@ -135,10 +157,9 @@ function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
         const types = config.types ?? pg.types;
         const getTypeParser = (oid: number, format?: 'text' | 'binary') =>
           (format !== 'binary' && PARSERS[oid]) || types.getTypeParser(oid, format as 'text');
-        return (target.getStore() ?? pool).query(
-          { ...config, types: { getTypeParser } as pg.CustomTypesConfig },
-          values,
-        );
+        const q = { ...config, types: { getTypeParser } as pg.CustomTypesConfig };
+        const s = target.getStore() ?? pool;
+        return s === pool ? alone(q, values) : s.query(q, values);
       },
     } as unknown as pg.Pool,
   });
@@ -154,6 +175,21 @@ function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
   const done = (client: pg.PoolClient, broken?: boolean): void => {
     client.removeListener('error', ignore);
     client.release(broken); // a broken client is destroyed, not reused
+  };
+  // A statement outside a transaction commits on its own. Its client is taken here, not by `pool.query`, so that a failure is
+  // known to come before the statement was sent (no client: nothing was done, `unavailable`, retryable) or after it: then a write
+  // may have committed, and a lost connection is `outcome_unknown` (ADR-0155). A read keeps `unavailable`: reading again is harmless.
+  const alone = async (q: pg.QueryConfig, values?: unknown[]): Promise<pg.QueryResult> => {
+    const client = await pool.connect();
+    client.on('error', ignore);
+    try {
+      const r = await client.query(q, values);
+      done(client);
+      return r;
+    } catch (e) {
+      done(client, true); // as pool.query does: a client that failed is not reused
+      throw (READ.test(q.text) ? undefined : lostAfterSend(e, LOST_WRITE)) ?? e;
+    }
   };
   return {
     kind: 'pg',
@@ -205,18 +241,7 @@ function driver(pool: pg.Pool, lockWaitMs: number): Driver<Session> {
       try {
         ({ command } = await s.query('COMMIT'));
       } catch (e) {
-        // The connection went while COMMIT was on its way: the server may have committed or not, and nothing can ask it now
-        // (ADR-0155). A retry could write twice, so this is not the retryable `unavailable`.
-        const lost = mapPgError(e);
-        if (lost instanceof DbError && lost.kind === 'unavailable')
-          throw new DbError({
-            kind: 'outcome_unknown',
-            code: lost.code,
-            backend: 'pg',
-            message:
-              'The connection to PostgreSQL was lost during COMMIT: the transaction may or may not have been committed.',
-          });
-        throw e;
+        throw lostAfterSend(e, LOST_COMMIT) ?? e;
       }
       // PostgreSQL answers the COMMIT of an aborted transaction with ROLLBACK and no error
       if (command === 'ROLLBACK')
