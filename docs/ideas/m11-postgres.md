@@ -1,5 +1,23 @@
 # M11: PostgreSQL storage and the SQLite-to-PostgreSQL migration pathway
 
+> **Banner, 2026-12-12.** This file is the plan as it was written (2026-11-04 and 2026-11-06) and is kept as written. **M11 has been built**
+> since the owner's go of 2026-12-09 (state, tracks and what is open: `docs/handoffs/m11-status.md`; operator guide: `docs/POSTGRES.md`).
+> Where the text below disagrees with the list here, the list is what happened:
+> - PostgreSQL **19** is the only supported version; there is no 16, 17 or 18, and no two-version CI matrix (AGENT-RULES decision 31a, ADR-0142).
+> - The container runtime is **kiri**, not OrbStack (decision 31b).
+> - A purge deletes in one transaction and then rewrites the touched tables with a plain **`REPACK`**, not `VACUUM (FULL)` (deprecated in 19);
+>   the dialog says what is not erased (ADR-0157; the owner's answer to question 3, option a).
+> - Legacy rows that PostgreSQL refuses (U+0000, an unpaired surrogate escape): the move refuses and names the row, `seshatctl db migrate
+>   --clean` mends the copy and prints a report, and an input rule on BOTH backends drops U+0000 and turns an unpaired surrogate into U+FFFD
+>   when a person saves text (the owner's decision; ADR-0156).
+> - The search tables exist: `readings_search` and `entities_search` with a folded `doc` column and a GIN `pg_trgm` index, made by migration
+>   `0001_search` (PostgreSQL only, no SQLite twin). Relevance is `searchScore` in TypeScript over the newest 2,000 matches, not `bm25` and not
+>   a count over all matches (ADR-0140, ADR-0150).
+> - `json` columns became `text` plus a codec, every `integer` a `bigint`, and there are no repository modules (ADR-0138, ADR-0139).
+> - The move is `seshatctl db export|import|verify|migrate` (ADR-0145, ADR-0151) and a backup on PostgreSQL is the portable dump plus a
+>   manifest, not `pg_dump` (ADR-0152).
+> - The login of the app is a role that cannot change the schema, and TLS has three modes that fail closed (ADR-0153).
+
 Status: **Planned. The migration pathway is a standing requirement since 2026-11-06; Postgres storage itself is built in M11
 after M10; MU comes after M9.** The pathway part is enforced from today (guard, rules, ADR-0060). The storage part is
 ideation: nothing of it is built. SQLite stays the default and the zero-setup path in every option below.

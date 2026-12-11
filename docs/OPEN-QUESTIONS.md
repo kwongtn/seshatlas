@@ -60,9 +60,14 @@ the pathway working). SQLite stays the default. The eight questions are copied i
 defaults. Status for each is **open** unless that document says otherwise: the owner has not yet answered them one by one. Question 4
 (portable dump and migrate command) is the one the new requirement bears on most.
 
+*Update 2026-12-12.* The owner approved the plan on 2026-12-09 ("According to the specs, please do M11", decision 31) and Tier 4 built it
+(2026-12-10 to 2026-12-12). Questions 2 and 3 are answered (below). Questions 4 to 8 were never answered one by one: the defaults went
+ahead and were not objected to (`docs/handoffs/m11-status.md`, decision 3), and what each one became is in that file. Question 1 (the spike)
+was overtaken by the decision to build. What is still open for the owner is listed in the same file, section "Open at the end of Tier 4".
+
 1. Is the motive NAS/Kubernetes volumes or a shared database host, rather than "managed backups"? **Default: run the 2-3 day spike, then decide.** (yes = spike / no = do only the smaller things in 1.3 and park M11)
-2. Support Postgres 16, 17 and 18 only (tested on 16 and 18)? **Default: yes.**
-3. Is it acceptable that purge on Postgres is a logical delete plus a table rewrite, with a plain warning, instead of the forensic guarantee SQLite gives? **Default: yes** (a); or block purge on Postgres (b).
+2. Support Postgres 16, 17 and 18 only (tested on 16 and 18)? **Default: yes.** **Answered 2026-12-09 (AGENT-RULES decision 31a, ADR-0142): no. PostgreSQL 19 is the only supported version; there is no code for older ones and no version matrix in CI.**
+3. Is it acceptable that purge on Postgres is a logical delete plus a table rewrite, with a plain warning, instead of the forensic guarantee SQLite gives? **Default: yes** (a); or block purge on Postgres (b). **Answered 2026-12-09: (a) (`docs/handoffs/m11-status.md`, decision 2). Built in Tier 4 as a plain `REPACK`, not `VACUUM (FULL)`: ADR-0157.**
 4. Migration: build the portable dump (`db export/import/migrate`; lossless, sessions dropped) or rely on the mirror only (lossy: passphrase reset, apps reconnect)? **Default: dump (a).**
 5. Is a simpler relevance sort on Postgres (occurrence-count rank, not `bm25`) acceptable? **Default: yes.**
 6. Backup on Postgres: portable dump plus files in our tarball, operators use their own `pg_dump`/PITR, no `pg_dump` in the image? **Default: yes** (a); or ship the Postgres client (b).

@@ -3,7 +3,7 @@
 Owner decision, 2026-11-05: the hosting target is **any container platform**. Seshatlas is one container that serves
 the API and the web app from one port, keeps everything in one SQLite database plus files under `/data`, and talks to
 nothing else. This page states what the image needs, then gives recipes. Only Docker Compose with Caddy and plain
-`docker run` have been run for real (OrbStack on macOS); the Kubernetes manifests were checked with
+`docker run` have been run for real (on macOS: with OrbStack until 2026-12-09, with kiri since; see "Recipe 1"); the Kubernetes manifests were checked with
 `kubectl kustomize` and `kubectl apply --dry-run=client`, **not applied to a cluster**; the rest are notes.
 
 Running it for other people? Read [LICENSING.md](LICENSING.md) first: the AGPL asks you to offer them the source
@@ -44,7 +44,8 @@ The server makes a nightly backup itself (Settings: time, how many to keep, defa
 "Back up now" does the same. Set `SESHATLAS_BACKUP_AGE_RECIPIENT` (a public `age1...` key) and every archive is
 encrypted (`.tar.gz.age`); the private key stays with you, off the server. That folder is **on the same volume as the
 data**, so it does not survive losing the volume: copy the archives somewhere else regularly, or snapshot the volume
-(encrypted archives are safe to copy anywhere; plain ones are not).
+(encrypted archives are safe to copy anywhere; plain ones are not). On PostgreSQL storage the archive and the restore differ:
+see [POSTGRES.md](POSTGRES.md).
 
 ```sh
 docker cp seshatlas:/data/backups ./backups                       # Docker
@@ -68,8 +69,10 @@ SESHATLAS_DOMAIN=journal.example.com docker compose up -d --build
 
 Point DNS at the host first (Caddy needs ports 80 and 443). It sets `read_only`, a `/tmp` tmpfs, `cap_drop: ALL` and
 `no-new-privileges`, keeps `/data` in the `seshatlas-data` volume, and waits for the health check before Caddy starts.
-Pin images with `NODE_IMAGE` and `CADDY_IMAGE` in `deploy/.env`. Locally, [OrbStack](https://orbstack.dev) gives you
-Docker and Compose on a Mac with `docker` and `docker compose` unchanged; it is what this project is tested with.
+Pin images with `NODE_IMAGE` and `CADDY_IMAGE` in `deploy/.env`. Locally on a Mac this project is tested with **kiri** (the owner's
+container runtime since 2026-12-09, in place of OrbStack): the `docker` CLI talks to it through the `kiri` context, and `docker` and
+`docker compose` work unchanged. To keep the diary in PostgreSQL 19 instead of the SQLite file, add the override file
+`docker-compose.postgres.yml` and read [POSTGRES.md](POSTGRES.md) first.
 
 ## Recipe 2: plain `docker run` behind your own proxy (tested)
 
@@ -148,9 +151,11 @@ checks in the last section before trusting any of them with your journal.
   instances at once (several writers), and the volume options they offer (NFS/Filestore, EFS, GCS FUSE) are network file
   systems that break SQLite WAL. A Fargate task with an EBS volume is the exception that works (one task, block volume).
   The path for platforms that only offer network storage or a managed database is the **optional PostgreSQL storage
-  (M11)**, which is planned but not built. The owner requires a safe SQLite-to-PostgreSQL migration path and a CI guard
-  keeps the data layer portable meanwhile; the plan, its cost and its open questions are in
-  [ideas/m11-postgres.md](ideas/m11-postgres.md). Until then: pick a platform with a local block volume.
+  (M11)**: PostgreSQL 19 is the only supported version, the server runs on it, and `seshatctl db migrate` moves a SQLite
+  diary to it and back. It is built, and it has not been tried on a managed PostgreSQL service (whether the service lets a
+  role that is not a superuser create `pg_trgm`, and how it treats `MAINTAIN` and `REPACK`, is not verified) or for four
+  weeks on the owner's own diary. What it needs, what it does differently and what is open: [POSTGRES.md](POSTGRES.md). The
+  plan is [ideas/m11-postgres.md](ideas/m11-postgres.md). Without it, pick a platform with a local block volume.
 
 Helm chart: not built (M10).
 
@@ -259,7 +264,8 @@ a backup. The server logs and audit lines for a transfer hold counts and the fil
 again; at once, and it cannot be undone); the last active administrator cannot. An administrator removes someone in two steps:
 disable the account (its sessions and apps stop, its data stays), then remove it. Either way the account's readings, people,
 photos, reports, connected apps, sessions, invitations and audit lines are erased in one step and the database file is
-checkpointed, so the text is not left in the write-ahead log. Two things stay, and are meant to: **backups keep their copy until
+checkpointed, so the text is not left in the write-ahead log (on PostgreSQL storage the tables are rewritten instead, and more is left
+behind: [POSTGRES.md](POSTGRES.md), "Purge"). Two things stay, and are meant to: **backups keep their copy until
 they rotate** (`backup_keep`, 7 by default; delete older archives yourself if that matters now), and **a photo file that another
 account also holds stays on disk for that account** (files are stored once per content). An administrator's audit log keeps one
 line with the account's id and counts, never a name.
