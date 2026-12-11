@@ -18,7 +18,7 @@ added, removed or renamed. **Added 2026-12-11 by T4-C1:** the `db` rows of secti
   server's pack registry is a snapshot that never reloads them.
 - **Safe beside a running server of the same build, on both backends:** `pack validate`, `backup` (on PostgreSQL a read-only snapshot blocks no writer), `backup decrypt`,
   `backup verify`, `users list`, `export mirror`,
-  `users export`, `mcp token`, `users disable`, `users reset`. `users enable` too, with one caveat on PostgreSQL (the account cap can end one over).
+  `users export`, `mcp token`, `users disable`, `users reset`. `users enable` too: it takes the `room` lock, so the account cap holds across processes (ADR-0155).
 - **Stop the server first:** `users delete` and `import mirror` (both modes). `import mirror --as` is safe beside a server only when it reports
   `0 installed` packs.
 - N2's claim ("`import mirror` and `users disable|enable|reset|delete` must not run beside a server") is **right for `delete` and `import`, too
@@ -64,11 +64,11 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | `users list` | works | works | yes |
 | `mcp token [--user] [--scopes] [--days] [--name]` | works; one client row and one hashed token; no account: "Set up Seshatlas in the browser first."; several: "There is more than one account: say whose with --user <username>." | works (tested: one `oauth_clients`, one `oauth_tokens` row) | yes: the server checks tokens against the database on every request |
 | `users disable <username>` | works; ends sessions and apps; last active administrator: "The last active administrator cannot be demoted, disabled or removed." | works (tested); the rule is exact against the server's own disable, demote and delete (`admins` lock) | yes |
-| `users enable <username>` | works; no-op when active; over the cap: "This server already has as many accounts and open invitations as it allows." | works | yes; on PostgreSQL the cap can end one over (note 1) |
+| `users enable <username>` | works; no-op when active; over the cap: "This server already has as many accounts and open invitations as it allows." | works | yes (note 1) |
 | `users reset <username> [--make-admin] [--passphrase-file <f>]` | works; new passphrase from a prompt or file, ends sessions and apps; `--make-admin` promotes | works (tested) | yes; the server's login throttle may still hold the person's earlier failures (note 2) |
 | `users delete <username> [--confirm <username>]` | works; same last-administrator refusal | works (tested: removes the rows, refuses the last administrator) | **no** (note 3) |
 | `import mirror <dir>` | works into an empty database; creates the folder; otherwise "The database is not empty (it has a user or readings). Import a mirror into a new, empty data directory." | works, also on a database no server has started on: it migrates it, writes no marker (tested); refused by guard (a) when the database is empty and the folder holds a `db.sqlite` | **no** (note 4) |
-| `import mirror <dir> --as <username>` | works into an instance with accounts: a new member with no passphrase, packs the instance lacks are installed; refused when there is no account yet ("--as adds a mirror to a database that already has accounts; this one has none. Import without --as."), when the username or the id exists, or over the cap | works (tested: into the database imported just before) | only when it printed `0 installed`; otherwise restart the server (note 4); on PostgreSQL also note 1 |
+| `import mirror <dir> --as <username>` | works into an instance with accounts: a new member with no passphrase, packs the instance lacks are installed; refused when there is no account yet ("--as adds a mirror to a database that already has accounts; this one has none. Import without --as."), when the username or the id exists, or over the cap | works (tested: into the database imported just before) | only when it printed `0 installed`; otherwise restart the server (note 4) |
 | `backup [dest] [--no-gzip]` | works: a `VACUUM INTO` snapshot + attachments, thumbs and packs + `backup-manifest.json`, tarred, gzipped, age-encrypted when `SESHATLAS_BACKUP_AGE_RECIPIENT(_FILE)` is set | works: the dbtool dump of one read-only snapshot (`dump/`, sessions included) in the same archive; needs the data folder with `.storage-backend` and the environment's database; errors are the library's (`SCHEMA`, `LOCALE`, `UNFIT` ...) printed as `seshatctl: ...`, exit 2 | yes on both (PostgreSQL: a read-only snapshot blocks no writer) |
 | `db export <dir> [--from <where>] [--data-dir <dir>] [--keep-sessions] [--clean] [--dry-run]` | works: the plain dump of a SQLite data folder (the journal is read alone, never migrated or changed); refused while another process has the journal open | works: the dump of the database | **no**: stop the server. SQLite: `db.sqlite is open in another process`; PostgreSQL: refused while a server holds the one-server lock, which the tool then holds itself for the run |
 | `db import <dir> [--to <where>] [--data-dir <dir>] [--keep-sessions] [--resume\|--restart] [--dry-run]` | works into a folder that is new or holds no rows (or this tool's own interrupted import); makes the folder (0700); removes a `.storage-backend` marker there and says so | works into a database that is new, or empty, or holds this tool's interrupted import; makes the tables (migration login); needs `--data-dir` (the search rebuild makes an app context there; a dry run too, before the database is opened) | **no**, as above |
@@ -76,9 +76,8 @@ build adds). "Cap" = `SESHATLAS_MAX_USERS` (`assertRoom`, no lock).
 | `db migrate [--from <where>] [--to <where>] [--data-dir <dir>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume\|--restart]` | SQLite folder to PostgreSQL (the default), backup first, copy, search index rebuilt, verify against the source read again (with `--via`: also against the dump); `db.sqlite` is not changed | PostgreSQL to a SQLite folder with `--from postgres --to sqlite --via <dir>` (the dump is the backup) | **no**, as above |
 
 Notes.
-1. **The cap.** `enable`, `import --as` and accepting an invitation count accounts and then write; across two processes on PostgreSQL both can pass
-   the count. ADR-0149 "Not done" says so and names a third lock (`room`) it does not add. The result is one account over `SESHATLAS_MAX_USERS`
-   in a race of two account-making operations at the last free place; nothing is lost.
+1. **The cap.** `enable`, `import --as` and accepting an invitation count accounts and then write. On PostgreSQL they take the `room` lock (ADR-0155) for
+   the count and the write, so two processes cannot both take the last free place; on SQLite the single writer does the same. (ADR-0149 first left this open.)
 2. **`reset`.** Sessions, tokens and grants are rows (`revokeAccess`) that the server reads on each request, so the reset takes effect at the
    server's next request. Only `LoginThrottle` (`auth/throttle.ts`) is in memory: failures older than an hour are forgotten, the back-off is at most 15 minutes.
 3. **`delete`** is one transaction under `admins`, exact across processes, but then it touches what the lock does not (section 4): the server's
@@ -118,7 +117,7 @@ were. What they do not close: the cap, and everything outside the database.
 | Command | Database part | Outside the database | Verdict on PostgreSQL now |
 |---|---|---|---|
 | `users disable` | one transaction, `admins` | nothing in memory (sessions and tokens are rows) | **safe beside a server** (N2's claim is too broad) |
-| `users enable` | one transaction, no lock; the cap is a count | nothing | safe, cap by one (note 1) |
+| `users enable` | one transaction, `admins` and `room` (ADR-0155) | nothing | safe (note 1) |
 | `users reset` | one transaction, no lock needed: it promotes at most, which cannot break the last-administrator rule | login throttle (comfort, not correctness) | **safe beside a server** (too broad) |
 | `users delete` | one transaction, `admins`: exact | chart cache, mirror folder, photo files (note 3) | **stop the server**: for a new reason, not the claims |
 | `import mirror` | one transaction, `setup`: exact | pack registry, naming at start, pack files (note 4) | **stop the server**, same |

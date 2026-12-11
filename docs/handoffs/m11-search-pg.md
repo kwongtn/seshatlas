@@ -40,7 +40,7 @@ numbers of a run are in [m11-notes/t4-S2.md](m11-notes/t4-S2.md). Differences fr
 `rebuildSearch(app)` (`search/index.ts`) re-indexes every reading and entity of every account, 250 per transaction, drops the rows of
 readings and entities that are gone, and returns `{ readings, entities }`. It needs an `AppContext` (card names come from the packs).
 Run it after a copy into an empty database (the dump tool never copies `readings_search`, `entities_search` or the FTS5 tables) and
-after a Node upgrade that raises the Unicode version. Nothing calls it yet: `seshatctl db migrate` (track C1) is the first caller.
+after a Node upgrade that raises the Unicode version. `seshatctl db migrate` and `db import` call it (`dbtool/reindex.ts`, `dbtool/run.ts`); the server does not call it at boot, and `backup verify --restore-to` leaves the restored copy without a search index.
 
 ## How to measure
 On a database with data (for example `perf/seed.ts` into a scratch database), in `psql`:
