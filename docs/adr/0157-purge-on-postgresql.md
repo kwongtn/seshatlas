@@ -137,8 +137,9 @@ promise the rest (decision 9).
      failed. Now the attempt that fails this way is the caller's one warning, a chain that was already running (it began with a `snapshot` or a
      `lock`) ends at such a result with the fixed line of that reason instead of "gave up", and the tables stay owed for the next purge. Each line
      names the setting (`statement_timeout`) or the space and points to `docs/POSTGRES.md`; none carries a table or a value. Since review R6
-     (S1) the line says "purged text (of this purge or of an earlier one) is still in the files of at least one table": the purge that logs it
-     may have rewritten all of its own tables, and the stuck one may belong to an older purge (next bullet).
+     (S1) the lines of every reason but `snapshot` say "purged text (of this purge or of an earlier one) is still in the files of at least one
+     table": the purge that logs one may have rewritten all of its own tables before an older debt (tried last) failed, and the stuck table may
+     belong to an older purge (next bullet). `snapshot` returns before any table is touched, so its sentence stays.
    - **A table that cannot be rewritten does not hold up the others** (review R6, S1; `attempt`). `attempt` used to walk the owed tables in
      `PURGE_TABLES.person` order, which starts with `readings_search`, and to end at the first failure. With a table that retrying does not
      help (a time limit shorter than its `REPACK`, no `MAINTAIN` on it, a full disk) every later purge, of any kind, stalled the server for the
