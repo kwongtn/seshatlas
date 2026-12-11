@@ -128,12 +128,18 @@ function inserts(backend: Db['kind'], spec: TableSpec, rows: Row[]): SQL[] {
 }
 
 /** A failed statement named by its `DbError` fields only (its message is the driver's, its cause may hold values). */
-function loadError(e: unknown, table: string, rows: number): never {
+function loadError(e: unknown, table: string, rows: number, clean?: CleanReport): never {
   if (!isDbError(e)) throw e;
   const cols = e.columns?.length ? ` (${e.columns.join(', ')})` : '';
+  // `--clean` can make two rows equal (two keys that differed only in a NUL), which no check before the load sees (review R3 N1):
+  // the cells it mended are named as everywhere, by table, row and column, never by value
+  const mended = e.kind === 'unique' ? (clean?.forTable(table) ?? []) : [];
+  const hint = mended.length
+    ? `; --clean mended ${mended.length} cell(s) of ${table} (${mended.slice(0, 3).join('; ')}${mended.length > 3 ? '; ...' : ''}), which may have made two rows equal: change one of them in the source, and run again with --restart (and a new --via folder, if you used one)`
+    : '';
   throw new DbToolError(
     'LOAD',
-    `loading ${table} failed after ${rows} rows: ${e.kind} ${e.code}${e.table ? ` on ${e.table}` : ''}${cols}`,
+    `loading ${table} failed after ${rows} rows: ${e.kind} ${e.code}${e.table ? ` on ${e.table}` : ''}${cols}${hint}`,
   );
 }
 
@@ -222,7 +228,7 @@ export async function load(
           await tx.rawExec(saveStep(spec.name, { ...step, rows: step.rows + batch.length }));
         });
       } catch (e) {
-        loadError(e, spec.name, step.rows);
+        loadError(e, spec.name, step.rows, opts.clean);
       }
       step.rows += batch.length;
       opts.onProgress?.({ table: spec.name, rows: step.rows, done: false });

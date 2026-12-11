@@ -25,7 +25,7 @@ import { DbToolError, type Manifest } from './format.js';
 import { importDump } from './import.js';
 import { copyOrder } from './order.js';
 import { appRebuild } from './reindex.js';
-import { type DbRunOptions, dbExport, dbMigrate, dbVerify } from './run.js';
+import { type DbRunOptions, dbExport, dbImport, dbMigrate, dbVerify } from './run.js';
 import { formatReport, type VerifyReport } from './verify.js';
 
 describe.skipIf(!pgUrl || backend !== 'pg')(
@@ -52,9 +52,9 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
       dirs.push(d);
       return d;
     };
-    const diary = async (rows = 2) => {
+    const diary = async (rows = 2, plant?: Parameters<typeof fillFolder>[2]) => {
       const d = await folder();
-      await fillFolder(d, rows);
+      await fillFolder(d, rows, plant);
       return d;
     };
     /** A scratch database: not migrated unless asked (the tool makes the schema of a target that is new). */
@@ -504,6 +504,50 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
         // and once the delete is committed it is a difference, as it must be
         const after = await dbVerify(dump, s.url, options(a));
         expect(only(after)).toEqual([[last, 20, 19]]);
+      });
+    });
+
+    describe('the nits of review R3', () => {
+      it('N1: --clean that makes two unique cells equal fails at the load, naming the mended cells by row and never a value; nothing else changes', async () => {
+        const secret = 'SECRET-MARKER';
+        const a = await diary(3, (raw) => {
+          raw.prepare('UPDATE users SET username_key = ? WHERE rowid = 1').run(`x\0${secret}`);
+          raw.prepare('UPDATE users SET username_key = ? WHERE rowid = 2').run(`x${secret}`);
+        });
+        const s = await fresh();
+        const e = await refused(dbMigrate(a, s.url, options(a, { clean: true })));
+        expect(e.code).toBe('LOAD');
+        expect(e.message).toMatch(/loading users failed after 0 rows: unique \S+ on users/);
+        expect(e.message).toMatch(
+          /--clean mended 1 cell\(s\) of users \(users row 1 in key order \(id [^)]*\): username_key\), which may have made two rows equal: change one of them in the source, and run again with --restart/,
+        );
+        expect(e.message).not.toContain(secret);
+        expect(await cluster.holders(s.name)).toEqual([]); // the lock was let go
+        // the same through a dump (the dump holds the mended cells, the load names them)
+        const t = await fresh();
+        const e2 = await refused(
+          dbMigrate(a, t.url, options(a, { clean: true, via: join(await folder(), 'via') })),
+        );
+        expect(e2.code).toBe('LOAD');
+        expect(e2.message).toMatch(/--clean mended 1 cell\(s\) of users/);
+        expect(e2.message).not.toContain(secret);
+      });
+
+      it('N3: a dry run of an import into PostgreSQL with no data folder is refused as the real run is, before the database is opened', async () => {
+        const a = await diary(1);
+        const dump = join(await folder(), 'dump');
+        await dbExport(a, dump, options(a));
+        const s = await fresh(false);
+        for (const dryRun of [true, false]) {
+          const e = await refused(dbImport(dump, s.url, options(undefined, { dryRun })));
+          expect(e.code).toBe('ENDPOINT');
+          expect(e.message).toContain('pass --data-dir <dir>');
+        }
+        expect(await hasTable(s.db, 'users')).toBe(false);
+        expect(await cluster.holders(s.name)).toEqual([]);
+        // and with the folder given, the dry run goes through
+        const dry = await dbImport(dump, s.url, options(a, { dryRun: true }));
+        expect(dry.ok).toBe(true);
       });
     });
 

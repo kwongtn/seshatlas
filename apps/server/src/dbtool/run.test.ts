@@ -191,6 +191,36 @@ describe('export, import and verify', () => {
     expect(done.notes.join('\n')).toContain(`removed ${join(b, MARKER_FILE)}`);
   });
 
+  it('a SQLite folder that a server last ran on PostgreSQL is an older copy: export refuses it and does not advise deleting the marker; verify notes it (review R3 N4)', async () => {
+    const a = await diary(2);
+    writeMarker(a);
+    const dump = join(await scratch(), 'dump');
+    const dry = await dbExport(a, dump, options(a, { dryRun: true })); // a dry run is a result: the failed check
+    expect(dry.ok).toBe(false);
+    const failed = dry.checks.find((k) => !k.ok);
+    expect(failed?.name).toBe("data folder is SQLite's");
+    const err = await refused(dbExport(a, dump, options(a)));
+    expect(err.code).toBe('PREFLIGHT');
+    for (const text of [failed?.problems.join(' ') ?? '', err.message]) {
+      expect(text).toMatch(/\.storage-backend says a server last ran this folder on PostgreSQL/);
+      expect(text).toContain('dump the PostgreSQL database (--from postgres)');
+      expect(text).not.toMatch(/delete the marker/); // the marker is the server's guard (b); migrate may say so, export may not
+    }
+    expect(existsSync(dump)).toBe(false);
+    expect(existsSync(join(a, MARKER_FILE))).toBe(true);
+
+    // without the marker the same folder dumps; verify of the marked folder is a note and not a refusal
+    const clean = await diary(2);
+    const good = join(await scratch(), 'good');
+    expect((await dbExport(clean, good, options(clean))).ok).toBe(true);
+    const marked = await dbVerify(a, clean, options());
+    expect(marked.ok, asserted(marked)).toBe(true);
+    expect(marked.notes.join('\n')).toMatch(
+      /\.storage-backend says a server last ran this folder on PostgreSQL, so its db\.sqlite is an older copy.*differences are to be expected/,
+    );
+    expect((await dbVerify(good, clean, options())).notes).toEqual([]); // a dump and an unmarked folder
+  });
+
   it('says which attachment files are not in the folder that was imported into', async () => {
     const dump = join(await scratch(), 'dump');
     await dbExport(await diary(2), dump, options());

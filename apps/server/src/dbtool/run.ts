@@ -393,6 +393,12 @@ async function newTarget(dst: End): Promise<Check[]> {
   ];
 }
 
+/** The marker file of a SQLite data folder that a server last ran on PostgreSQL, or undefined. */
+const postgresMarker = (e: Endpoint): string | undefined =>
+  e.kind === 'sqlite' && readMarker(e.folder) === 'postgres'
+    ? join(e.folder, MARKER_FILE)
+    : undefined;
+
 /** The checks before anything is written. The first two cannot fail here: the ends refused to open otherwise. */
 async function preflightChecks(
   src: End,
@@ -416,16 +422,18 @@ async function preflightChecks(
   const state = dst?.db ? await runState(dst.db) : undefined;
   if (state && state !== 'done' && !c.o.mode)
     checks.push(check('no unfinished copy', [INTERRUPTED]));
-  if (where.folder) {
+  if (where.folder)
     checks.push(check('attachment files', await missingFiles(source, where.folder)));
-    // a journal in a folder that a server last ran on PostgreSQL is an older copy of a diary that lives there now
-    if (src.endpoint.kind === 'sqlite' && readMarker(where.folder) === 'postgres')
-      checks.push(
-        check("data folder is SQLite's", [
-          `${join(where.folder, MARKER_FILE)} says a server last ran this folder on PostgreSQL, so its db.sqlite is an older copy that would put old data into a new database: delete the marker if you mean to migrate it`,
-        ]),
-      );
-  }
+  // a journal in a folder that a server last ran on PostgreSQL is an older copy of a diary that lives there now (export too: R3 N4)
+  const marked = postgresMarker(src.endpoint);
+  if (marked)
+    checks.push(
+      check("data folder is SQLite's", [
+        dst
+          ? `${marked} says a server last ran this folder on PostgreSQL, so its db.sqlite is an older copy that would put old data into a new database: delete the marker if you mean to migrate it`
+          : `${marked} says a server last ran this folder on PostgreSQL, so its db.sqlite is an older copy of a diary that lives there now, and a dump of it would hold old data: dump the PostgreSQL database (--from postgres), or copy db.sqlite into a folder of its own and dump that; the marker is the server's guard, so do not delete it for this`,
+      ]),
+    );
   const size = await src.bytes();
   const need: [string, number, string][] = [];
   if (where.folder) {
@@ -529,12 +537,13 @@ const reindexOf =
     c.say(`search index rebuilt: ${r.readings} readings, ${r.entities} entities`);
   };
 
-const lostLock = (...ends: End[]): void => {
+/** `resumable`: a run that wrote to a target (migrate, import) can go on with --resume; a read (export, verify) just runs again. */
+const lostLock = (resumable: boolean, ...ends: End[]): void => {
   const why = ends.map((e) => e.lost()).find(Boolean);
   if (why)
     throw new DbToolError(
       'SERVER_RUNNING',
-      `the one-server lock was lost during the run (${why}): a server may have started on the database; stop it, check, and run this again with --resume`,
+      `the one-server lock was lost during the run (${why}): a server may have started on the database; stop it, check, and run this again${resumable ? ' with --resume' : ''}`,
     );
 };
 
@@ -668,7 +677,7 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
       mode: o.mode,
       onProgress: progress(c),
       reindex: reindexOf(rebuild, c),
-      clean: via ? undefined : c.clean, // a dump already holds the mended cells (dumpTo above)
+      clean: c.clean, // a load from a dump does not mend again; it names the cells the dump holds mended, if two rows turn out equal
     };
     c.say(`copying ${via ? `from the dump in ${via}` : `from ${labelOf(a)}`} to ${labelOf(b)}`);
     const result = via ? await importDump(via, target, load) : await copy(source, target, load);
@@ -676,7 +685,7 @@ export async function dbMigrate(from: string, to: string, o: DbRunOptions): Prom
     const report = via
       ? await verifyAgainstSource(source, target, result.report, via, c)
       : result.report;
-    lostLock(src, dst);
+    lostLock(true, src, dst);
     const notes: string[] = [];
     if (via) notes.push(`the dump in ${via} was kept: ${PLAIN_DUMP}`);
     if (!result.loaded)
@@ -738,7 +747,7 @@ export async function dbExport(from: string, dir: string, o: DbRunOptions): Prom
       };
     refuseIf(checks);
     const manifest = await dumpTo(src.db as SourceDb, out, c);
-    lostLock(src);
+    lostLock(false, src);
     notes.push(PLAIN_DUMP);
     return {
       ok: true,
@@ -771,6 +780,8 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
   const b = endpointOf(to, '--to', { env: o.env, dataDir: o.dataDir });
   // a dump that is not whole is refused before anything is opened
   const { manifest } = await checkDump(from, { keepSessions: c.keepSessions });
+  // before the target is opened, and in a dry run too: a PostgreSQL target with no data folder is refused as the real run is (R3 N3)
+  const folder = b.kind === 'sqlite' ? b.folder : dataFolder(o);
   const dst = await openEnd(b, 'write', c);
   try {
     const checks = [
@@ -786,7 +797,6 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
         cleaned: [],
         notes: [],
       };
-    const folder = b.kind === 'sqlite' ? b.folder : dataFolder(o); // before anything is made in the target
     refuseIf(checks);
     const target = await dst.create();
     const load: LoadOptions = {
@@ -798,7 +808,7 @@ export async function dbImport(dir: string, to: string, o: DbRunOptions): Promis
     };
     c.say(`loading the dump in ${from} into ${labelOf(b)}`);
     const result = await importDump(from, target, load);
-    lostLock(dst);
+    lostLock(true, dst);
     const notes: string[] = [];
     if (!result.loaded)
       notes.push(
@@ -861,14 +871,23 @@ export async function dbVerify(from: string, to: string, o: DbRunOptions): Promi
         ? inSnapshot(src.db as SourceDb, (from) => compare(from, target))
         : compare(undefined, target),
     );
-    lostLock(...(src ? [src, dst] : [dst]));
+    lostLock(false, ...(src ? [src, dst] : [dst]));
+    // not a refusal: a verify only reads, and comparing an old copy with the database that replaced it is what some want to see
+    const notes = [a, b].flatMap((e) => {
+      const marked = postgresMarker(e);
+      return marked
+        ? [
+            `${marked} says a server last ran this folder on PostgreSQL, so its db.sqlite is an older copy of a diary that lives there now: differences are to be expected`,
+          ]
+        : [];
+    });
     return {
       ok: report.ok,
       checks: [],
       plan: [],
       cleaned: c.clean?.lines() ?? [],
       report,
-      notes: [],
+      notes,
     };
   } finally {
     await dst?.close();

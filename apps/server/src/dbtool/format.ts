@@ -155,6 +155,10 @@ export class CleanReport {
   lines(): string[] {
     return [...this.cells];
   }
+  /** What was mended in one table: the lines name the table first (`rowRef`). */
+  forTable(table: string): string[] {
+    return this.lines().filter((l) => l.startsWith(`${table} row `));
+  }
 }
 
 /** Key columns whose values are generated identifiers, not anything a person wrote (tag names, aliases, token hashes). */

@@ -196,6 +196,33 @@ describe('seshatctl db on SQLite folders and dumps', () => {
   );
 
   test(
+    'a folder that a server last ran on PostgreSQL: export refuses it without advising to delete the marker, a dry run too; verify only notes it',
+    async () => {
+      const a = await diary('marked-export', 1);
+      writeMarker(a);
+      const out = await lite('export', at('d-marked'), '--from', a);
+      refused(out, /FAILED {2}data folder is SQLite's: .*\.storage-backend says a server last ran/);
+      // a failed dry run is a result on stdout, exit 2
+      const dry = await lite('export', at('d-marked'), '--from', a, '--dry-run');
+      expect(dry.code, dry.stderr).toBe(2);
+      for (const text of [out.stderr, dry.stdout]) {
+        expect(text).toContain('dump the PostgreSQL database (--from postgres)');
+        expect(text).not.toMatch(/delete the marker/);
+      }
+      expect(existsSync(at('d-marked'))).toBe(false);
+      expect(existsSync(join(a, MARKER_FILE))).toBe(true);
+
+      const plain = await diary('marked-plain', 1);
+      const same = await lite('verify', '--from', a, '--to', plain);
+      expect(same.code, same.stderr).toBe(0);
+      expect(same.stdout).toMatch(
+        /\.storage-backend says a server last ran this folder on PostgreSQL, so its db\.sqlite is an older copy.*differences are to be expected/,
+      );
+    },
+    SLOW,
+  );
+
+  test(
     'refuses a journal that an older version migrated',
     async () => {
       const a = await diary('older', 1, (raw) => {
@@ -644,6 +671,11 @@ describe.skipIf(!url)('seshatctl db with PostgreSQL', () => {
 
       await lite('export', at('dump-pw'), '--from', a);
       refused(await lite('import', at('dump-pw'), '--to', p.url), /pass --data-dir <dir>/);
+      // a dry run is refused the same (it used to open the database first, and an unreachable one was a wait of 60 s)
+      refused(
+        await lite('import', at('dump-pw'), '--to', p.url, '--dry-run'),
+        /pass --data-dir <dir>/,
+      );
       expect(await tables(p.name)).toBe(0);
     },
     SLOW,
