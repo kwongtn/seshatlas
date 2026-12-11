@@ -4,6 +4,11 @@ Status: DONE 2026-12-11 (Tier 4, track C2). Decision record: [ADR-0152](../adr/0
 checked: [m11-notes/t4-C2.md](m11-notes/t4-C2.md). Index of M11: [m11-status.md](m11-status.md). Code: `apps/server/src/backup/`,
 `packages/cli/src/data.ts`.
 
+**Amended 2026-12-12 (T4-DOCS), checked at HEAD of `m11-t4`.** Since the status above: reviews R3 and R4 changed `backup verify --restore-to` (a database that holds data is refused with a
+message that does not advise emptying it; the URL follows the server's TLS rules; the live deployment's passwords are never used for the scratch; the verdict says a kept
+scratch has no search index), all described below; the booted Docker image took a backup on PostgreSQL 19 (`scripts/docker-pg-smoke.mjs`, `m11-notes/t4-V1.md`); and the guide
+`docs/POSTGRES.md` ("Backups") is the operator's version of this file. The counts under "Evidence" are those of 2026-12-11 and were not re-run for this note.
+
 Before this, on PostgreSQL the nightly backup recorded `backup.failed` every night and `seshatctl backup` stopped with "backupTo() is SQLite only".
 Now a backup is the same archive on both backends, and `seshatctl backup verify` says whether one on disk is whole and, on request, that it restores.
 
@@ -84,7 +89,8 @@ want the rehearsal). Extract into an empty folder `R` (`tar -xzf <archive> -C R`
 - **PostgreSQL archive, to PostgreSQL**: the build must be the one that made the dump, or one with the same schema hash (the import refuses any other; restore with the
   old build, then upgrade). Create an empty database (UTF8, builtin `C.UTF-8`; ADR-0148 says what the boot checks), copy `R/attachments`, `R/thumbs` and `R/packs` into the
   data folder `D`, then `SESHATLAS_DATABASE_URL=postgres://... seshatctl db import R/dump --data-dir D --keep-sessions` (`--keep-sessions` brings the logins back; without it
-  everyone logs in again). It loads the dump, rebuilds the search index and verifies. Start the server on `D` and the database. This path is exercised end to end by
+  everyone logs in again). It loads the dump, rebuilds the search index and verifies. Start the server on `D` and the database. With the roles of `docs/POSTGRES.md`, give the
+  environment the migration login too (`SESHATLAS_DATABASE_MIGRATE_URL(_FILE)`): the import makes the tables with it, and the runtime role may not. This path is exercised end to end by
   `packages/cli/src/backup.test.ts`.
 - **PostgreSQL archive, to SQLite**: copy the files into a new `D`, then `seshatctl db import R/dump --to sqlite --data-dir D --keep-sessions` (ADR-0151). Not run by hand
   here; `backup verify --restore-to <new file>` is the same load into a scratch file.
@@ -112,5 +118,6 @@ want the rehearsal). Extract into an empty folder `R` (`tar -xzf <archive> -C R`
 ## Not checked
 
 The archive of a diary much larger than 92,061 rows, or with gigabytes of attachments (time, memory, the plaintext in `tmp/`); a backup taken inside the booted Docker image on PostgreSQL (the image and `scripts/docker-pg-smoke.mjs`
-were not run); `seshatctl db migrate` and `db import --to sqlite` of an archive by hand (C1's commands; the same loads are proved through `--restore-to`); a restore with an older build's archive; a server-side sequence "backup
+were not run; **since then run by V1, 2026-12-12**: a `POST /api/backups/run` in the image, the archive copied out and read with the host `tar`, every size and sha256 recomputed, 41 tables in the dump. Still not run in the image: an
+encrypted backup, the nightly schedule, `seshatctl backup` and a restore of that archive); `seshatctl db migrate` and `db import --to sqlite` of an archive by hand (C1's commands; the same loads are proved through `--restore-to`); a restore with an older build's archive; a server-side sequence "backup
 while the web app is busy" (the proof above is a second process).

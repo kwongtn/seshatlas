@@ -2,6 +2,19 @@
 
 Decision record: [ADR-0143](../adr/0143-pg-migration-runner.md). Index of M11: [m11-status.md](m11-status.md).
 
+**Amended 2026-12-12 (T4-DOCS).** This file is the record of the runner as it was built on 2026-12-09; the evidence below is that day's and is not repeated.
+What changed since, checked at HEAD of `m11-t4`:
+- `migratePg` is called: by the boot (`db/boot-pg.ts`, after a bounded wait for the migration lock and a read of what is pending, ADR-0148), by `seshatctl db`
+  when it makes a target's tables (`dbtool/run.ts`, with the migration login, ADR-0151) and by `backup verify --restore-to` for a bare PostgreSQL scratch
+  (`backup/scratch.ts`). The sentences "Nothing calls `migratePg` yet" and "seshatctl does not call `migratePg` yet" below were true on 2026-12-09 and are not now.
+- `drizzle-pg/` holds two migrations, `0000_baseline` and `0001_search` (M11.2, PostgreSQL only: `pg_trgm`, the search tables and their GIN indexes). The counts
+  in the evidence (one tag, 41 tables) are those of the baseline.
+- The Docker image carries `pg` and `drizzle-pg/` and boots on PostgreSQL 19 (`scripts/docker-pg-smoke.mjs`, `m11-notes/t4-V1.md`), so "`dist/main.js` does not contain `pg` yet"
+  is no longer true.
+- The open points are settled as follows. Boot wiring: done (the boot migrates with the migration login when something is pending, and a server with no migration
+  login starts on a database that is already migrated). No time limit: the boot bounds its wait for the migration lock to 60 s (ADR-0148; the migration itself is not
+  bounded). The CLI: `seshatctl db migrate` is built (ADR-0151). "Same behaviour as SQLite" and "Transactions only" are unchanged.
+
 ## What exists
 | Path | What |
 |---|---|

@@ -21,8 +21,6 @@ Seshatlas keeps its diary in a SQLite file by default. This guide is for running
   "Purge"). The list of what is open, with owners, is in the status document `docs/handoffs/m11-status.md`, section "Open at the end of
   Tier 4". Do not move a diary you cannot lose until you have read it.
 
-The sections "Backups", "Outage behaviour" and "Moving a diary" are not written yet.
-
 ## Setup
 
 **What the server needs from PostgreSQL.**
@@ -262,15 +260,220 @@ table, `standard_conforming_strings = off`, and managed services.
 
 ## Backups
 
-Not written yet (M11.3, backup through the portable dump).
+A backup has one shape on both backends: a tar archive, gzipped by default (`seshatlas-backup-<UTC stamp>.tar.gz`), mode 0600, in
+`<data folder>/backups`. It is age-encrypted (`.age`) when `SESHATLAS_BACKUP_AGE_RECIPIENT` or `_FILE` holds a public key. The server's
+nightly job, "Back up now" (`POST /api/backups/run`) and `seshatctl backup [dest] [--data-dir <dir>] [--no-gzip]` all make it, and all
+work on PostgreSQL. The record is [ADR-0152](adr/0152-backup-on-postgresql.md) and [m11-backup.md](handoffs/m11-backup.md).
+
+**What is different on PostgreSQL.**
+- **The database member is the portable dump, not a file of the database.** It is `dump/manifest.json` and one `dump/<table>.ndjson` per
+  table, written from ONE read-only snapshot (a `REPEATABLE READ READ ONLY` transaction). Whatever other processes commit meanwhile, the
+  dump is the database as of one moment. A `seshatctl backup` from another process blocks no writer and waits for none. The nightly job
+  inside the server holds that process's own database gate while it dumps, so its other statements wait for the length of the dump: a
+  diary of 92,061 rows dumped in about a second, a bigger one is not measured. If that shows, run `seshatctl backup` from cron instead.
+- Login sessions are in the dump, as they are in the SQLite snapshot.
+- Not in the archive: the search tables (the import rebuilds them), indexes (the restore builds them), the database itself, its roles,
+  grants and extensions (you make those: "Setup" and "Roles"), and, as on SQLite, `mirror/`, `cache/`, `tmp/`, `glyph-sets/` and the
+  session secret. The archive is about the size of the dump, not of the database files.
+- The last member is `backup-manifest.json`: the backend (`sqlite` or `pg`), the schema hash, and the size and sha256 of every other member.
+- It is **not a `pg_dump`**. The image has no `pg_dump`, and a `pg_dump` file would not load into SQLite. Seshatctl does not read one. If you
+  also take your own, restoring it is yours: this guide does not cover it, and it was not tried.
+
+**What it holds, and where it sits.** Everything in the diary, in the clear unless it is encrypted: passphrase hashes and token hashes
+too. It is on the same volume as the data, so it does not survive the loss of that volume: copy the archives somewhere else. While a
+backup runs, a plain copy of the diary is in `<data folder>/tmp/backup-<id>/` (0700). A process killed in that window leaves it behind;
+delete leftover `tmp/backup-*` folders after a crash. A failed backup leaves no archive and no plain copy.
+
+**Check one.** A backup nobody has read back is a hope.
+```
+seshatctl backup verify <archive> [--identity <key>]
+seshatctl backup verify <archive> [--identity <key>] --restore-to <scratch>
+```
+The first reads the archive once and extracts nothing into the data folder: it takes off the age and gzip layers, walks the tar, and
+compares every member's size and sha256 with the manifest. Exit 0 whole, 1 whole with warnings only, 2 a problem or an error. It prints
+counts and member names, never a value of the diary. With `--restore-to` it also loads the database members into a scratch database and
+runs the same comparison that `db verify` does. The scratch is a new SQLite file (it must not exist), or the `postgres://` URL of an
+EMPTY PostgreSQL database that is not the live one. A database that holds data is refused before anything is written ("needs an empty
+scratch database; this one holds data (is it the live one?)"). The URL follows the server's TLS rules (`SESHATLAS_DATABASE_SSL`; a host
+that is not this machine is verified unless it says `off`; no `sslmode` in the URL), and the live deployment's passwords are never
+used for it: the scratch's password is the URL's, or `PGPASSWORD`'s. A password in a URL shows in the process list. The scratch has no
+search index; it is a proof, not a restore. Drop it when done.
+
+**Restore a PostgreSQL archive into PostgreSQL.** Stop the server. The build must be the one that made the dump, or one with the same
+schema hash: the import refuses any other, so restore with the old build and then upgrade.
+1. If the file ends in `.age`: `seshatctl backup decrypt <file> --identity <key>` (writes the archive without `.age`; `--out <file>` chooses).
+2. `seshatctl backup verify <archive>`.
+3. Extract into an empty folder `R`: `tar -xzf <archive> -C R` (`tar -xf` for a `--no-gzip` archive).
+4. Make an empty database and the roles (see "Setup" and "Roles").
+5. Copy `R/attachments`, `R/thumbs` and `R/packs` into the data folder `D`.
+6. With the server's database settings in the environment, the migration login included (`seshatctl db import` makes the tables with it):
+   `seshatctl db import R/dump --data-dir D --keep-sessions`. It loads the dump, rebuilds the search index and compares every table.
+   Without `--keep-sessions` everyone logs in again.
+7. Start the server on `D` and the database.
+
+A PostgreSQL archive also loads into SQLite (`seshatctl db import R/dump --to sqlite --data-dir D --keep-sessions`), and a SQLite archive
+into PostgreSQL (extract into `D`, then `seshatctl db migrate --data-dir D`, "Moving a diary"). Neither was run by hand;
+`backup verify --restore-to` runs the same loads into a scratch database.
+
+**Checked, and not.** Run: the archive and `backup verify` on both backends, the snapshot proof (another process commits while the dump
+reads and the archive holds the counts from before), every kind of damage `backup verify` looks for, a hand restore of a PostgreSQL
+archive (extract, copy the files, `db import`: the rows and the sessions came back), the nightly job and "Back up now" on both backends, and a backup taken in the booted Docker image on
+PostgreSQL (`scripts/docker-pg-smoke.mjs`: a `POST /api/backups/run` whose archive was read back, every size and sha256 recomputed).
+Not run: a diary much bigger than 92,061 rows or with gigabytes of attachments (time, memory, the plain copy in `tmp/`), an encrypted
+backup in the image, the nightly job on its schedule in the image, a restore of an archive made by an older build, a restore of the
+archive that the image made, and a snapshot of the PostgreSQL volume as a backup (not covered).
 
 ## Outage behaviour
 
-Not written yet (M11.4).
+What the server does when PostgreSQL does not answer, and what it tells a client. SQLite has no such state. The record is
+[ADR-0148](adr/0148-boot-and-storage-guards.md), [ADR-0154](adr/0154-pg-leaks-and-boot-checks.md) and
+[ADR-0155](adr/0155-facade-items-after-tier-3.md).
+
+**At start.** The server waits for PostgreSQL: it tries every 2 seconds and logs one `warn` line per attempt. After 60 seconds it exits 1
+with "PostgreSQL at host:port did not answer within 60 s". A supervisor that restarts it (the compose file does) tries again.
+`seshatctl` waits the same 60 seconds and then stops with exit 2. These end at once, with a hint and no server text: a wrong login
+(28P01), no `pg_hba.conf` line for it (28000) and no such database (3D000) exit 1; a TLS refusal exits 78 and names
+`SESHATLAS_DATABASE_SSL`, and never falls back to a plain connection.
+
+**While it runs, the database is unreachable or busy.** A request that needs the database is answered `503`, problem code
+`SERVICE_UNAVAILABLE`, finding `STORAGE_UNAVAILABLE` ("The database is busy or cannot be reached. Try again in a moment."), with
+`Retry-After: 5` for an outage and `Retry-After: 1` when the database is busy (a lock wait ran out after 5 seconds, or a transaction was
+rolled back by a deadlock or a serialization failure). `/readyz` answers the same 503. The web app's text for the code is "The server
+is not ready yet. Try again in a moment." The log gets one line in five seconds for the whole outage, not one per request.
+- The pool reconnects by itself: the server answers again when the database does, with no restart of the server. The Docker smoke
+  stopped and started the PostgreSQL container and saw exactly that (`/readyz` 503 and `/api/readings` 503 with `Retry-After: 5`; then
+  the reads and the search worked, the log said the one-server lock was held again, and a second server was still refused).
+- `/mcp` answers a JSON-RPC internal error with HTTP 503 and `Retry-After`; `/oauth/*` answers `temporarily_unavailable` with HTTP 503 and
+  `Retry-After` (authorize, token, register and revoke). The OAuth metadata answers 503 during an outage unless `SESHATLAS_MCP_ENABLED` is
+  set, because the switch is a row in the database.
+- This answer means the statement or transaction that failed saved nothing. A request that commits in two steps can have saved the
+  first: the OAuth code claim, and an MCP tool followed by its own bookkeeping (ADR-0155 "Not done").
+- A correct passphrase whose transaction fails in an outage has already counted a failed attempt for the login throttle, so retrying
+  through a long outage piles up failures and the throttle can then make the person wait (ADR-0148, unchanged).
+
+**The one-server lock** lives on a connection of its own. When it drops (a restart of PostgreSQL, a cut network) the server takes the
+lock again once a second for as long as it takes, and a line says so. It notices a dead connection within about 25 seconds (a heartbeat
+every 15 s with a 10 s limit). If another server holds the lock when it comes back, this one exits 1. After a network cut the old
+backend can keep the lock for up to a minute: a restarted server then meets "already running" (exit 78) until that backend is gone.
+
+**A lost reply: `OUTCOME_UNKNOWN`.** A connection can break after a change was sent and before its answer came back. The change may or
+may not be saved. Two cases are covered: the `COMMIT` was on its way, or a statement outside a transaction (it commits by itself) was
+sent. The answer is `503` with the problem code `OUTCOME_UNKNOWN` and **no `Retry-After`**. The web app says "The connection to the
+database was lost while saving. The change may or may not have been saved: check before you try again." A client that repeats the request
+blindly can save a change twice (review R4 measured it before this answer existed: a retried prediction was saved twice). So: look,
+then repeat.
+- `/mcp`: a JSON-RPC internal error with HTTP 503 and no `Retry-After`; a tool that meets it answers the tool error
+  `{ "error": "OUTCOME_UNKNOWN", "message": ... }`, not "Something went wrong on the server."
+- `/oauth/*`: `server_error` with HTTP 503 and no `Retry-After`, never `temporarily_unavailable` (RFC 6749: "retry later"). A client cannot
+  look, so it authorizes again.
+- A statement that only reads (it starts with `SELECT` or `SHOW`) is answered with the ordinary outage answer. A statement inside a
+  transaction that loses its connection never committed: that is the ordinary outage answer too. Anything else, a raw statement and a
+  `WITH ... SELECT` outside a transaction included, counts as a write, so a doubt never invites a retry. A connection that was already
+  broken when the pool handed it out is answered `OUTCOME_UNKNOWN` although nothing was sent: the safe direction.
+- During a boot the start tries again as for any outage and finds in the journal what landed.
+- Six audit rows record something that is not a database write (the account export, the operator's export to a folder, the two backup
+  rows, the mirror failure, the end of a rectification job). An outage after the action loses the row. The other audit rows are written
+  in the transaction of the change they record.
+
+**Not checked.** A start of the server while PostgreSQL is down in the bundled stack (the smoke stopped it while the server ran; the
+60-second wait is proved by the boot tests only). A failover, a pooler in session mode, and a managed service. A disk-full or
+`pg_wal` stall (see "Purge"). The nightly backup during an outage was not run in the image (the job's failure path is proved in tests: it
+ends as `backup.failed`).
 
 ## Moving a diary
 
-Not written yet (M11.3, `seshatctl db`).
+`seshatctl db` moves a diary between a SQLite data folder and PostgreSQL, in both directions, and writes and reads its plain dump. The record is
+[ADR-0151](adr/0151-seshatctl-db-commands.md); what may run beside a server is [m11-cli-matrix.md](handoffs/m11-cli-matrix.md) section 6.
+Seshatctl is not in the Docker image: run it from a checkout of the same version as the server (`docs/DEPLOY.md`), as the user that owns
+the data folder.
+
+| Command | What |
+|---|---|
+| `seshatctl db migrate [--from <where>] [--to <where>] [--data-dir <dir>] [--via <dir>] [--keep-sessions] [--clean] [--dry-run] [--resume or --restart]` | copy the whole diary from one backend to the other, after a backup, then compare |
+| `seshatctl db export <dir> [--from <where>] [--data-dir <dir>] [--keep-sessions] [--clean] [--dry-run]` | write the plain dump of a database to a new folder |
+| `seshatctl db import <dir> [--to <where>] [--data-dir <dir>] [--keep-sessions] [--resume or --restart] [--dry-run]` | load a dump into an empty database |
+| `seshatctl db verify [--from <where>] [--to <where>] [--data-dir <dir>] [--keep-sessions] [--clean]` | read both ends in full and compare every table (rows and checksum); the source may be a dump folder |
+
+`<where>` is a data folder (a path), the word `sqlite` (the folder of `--data-dir` or `$SESHATLAS_DATA_DIR`), a `postgres://` URL, or the
+word `postgres` (the database the environment configures, read as the server reads it). Leave a password out of a URL: it shows in the
+process list. Set `SESHATLAS_DATABASE_PASSWORD` or `SESHATLAS_DATABASE_PASSWORD_FILE`. The words are the way to avoid it. `migrate` and
+`verify` go from `sqlite` to `postgres` when you name no end; with one end named, the other is the opposite kind. `export --from` and
+`import --to` default to what the environment configures.
+
+**SQLite to PostgreSQL.**
+1. Make the database and the roles ("Setup", "Roles"). Put the server's database settings in the environment, the migration login too
+   (`SESHATLAS_DATABASE_MIGRATE_URL(_FILE)`): the tool makes the tables with it, and the runtime role may not.
+2. **Stop the server.** The tool refuses a SQLite journal that another process has open, and a PostgreSQL database on which a server holds the
+   one-server lock.
+3. See what it would do: `seshatctl db migrate --data-dir /path/to/data --dry-run`. It prints the plan and every check, writes nothing
+   and takes no lock. A failed check is exit 2.
+4. Run it: `seshatctl db migrate --data-dir /path/to/data`.
+5. Set `SESHATLAS_DATABASE_URL` (and the other `SESHATLAS_DATABASE_*` settings) for the server and start it on the same data folder.
+   The first successful start writes the `.storage-backend` marker. Until then there is no marker: a server started WITHOUT the URL
+   opens the old `db.sqlite` as if nothing had happened. `db.sqlite` is not changed and stays the way back until the server has written to
+   PostgreSQL.
+
+What the run does, in order:
+- **Checks, all before the first write:** the source is at this build's last migration (an older journal: "start this version once, then run
+  this again"); the schema, text order and data fitness of both ends; the target is new or empty, or holds this tool's own unfinished copy; every
+  attachment row's file is in the data folder (the first 20 missing rows are named by table and ordinal); the data folder is not marked
+  as PostgreSQL's (its `db.sqlite` would be an older copy); free disk. A refusal says `refused, nothing was written:` and names every
+  failed check.
+- **A backup, which no flag skips.** From SQLite: the `seshatctl backup` archive, in `<folder>/backups`. From PostgreSQL: `--via <dir>` is
+  required and the dump of the source, read back against its checksums, is the backup.
+- **The copy:** table by table in key order, a progress table in the target, and the login sessions dropped unless `--keep-sessions`. The
+  search index is rebuilt by the app's own code after the load, never copied: the output says how many readings and entities it covered.
+  It needs the data folder (`--data-dir`).
+- **The comparison:** every table of both ends is read again and compared (rows and checksum). The target must hold the same data as the
+  source read again; with `--via` it is compared with the dump too. A PostgreSQL source or end is read in ONE `REPEATABLE READ READ ONLY`
+  snapshot. The report says `verify: the target holds the same data`. Exit 0 ok; 1 the data differs (the table says where); 2 a refusal.
+- **A dump is plain text.** `db export`, and `--via`, write a folder of NDJSON files (0600, in a 0700 folder) that holds everything the diary
+  holds, whatever `SESHATLAS_BACKUP_AGE_RECIPIENT` says (that key encrypts the archive of `seshatctl backup`, not this folder). The command
+  says so on its progress line and at the end. The tool never deletes it: keep it as private as the diary, or delete it once the copy is
+  verified.
+
+**Rows PostgreSQL refuses.** PostgreSQL cannot hold a NUL, a lone surrogate, or a JSON string or key that holds one as an escape. A cell
+like that stops the run, named by table, ordinal in key order and column, never by value. `--clean` mends it in the COPY only (a lone
+surrogate becomes U+FFFD, a NUL is dropped) and lists every mended cell. The source is never changed. A key that needs mending is
+still refused. Two rows that become equal after mending under a unique index fail at the load, and the message names the mended cells
+of that table. Whether mending should be the default is the owner's decision: it is not decided.
+
+**An interrupted copy.** Run the same command with `--resume` to continue after the last committed batch, or `--restart` to empty
+what the unfinished run wrote and copy again. A run that finished is never emptied by the tool: the same command again only verifies,
+`--restart` is refused, and to copy again you empty the target database yourself. With `--via`, `--resume` reuses the dump in the folder only after comparing it with the source as it is now; any
+difference refuses ("the dump to resume is the source as it is now"), naming the tables.
+
+**Back to SQLite.** The same command: a PostgreSQL source needs `--via`, and the target is a new or empty SQLite folder, not the folder that
+still holds the old `db.sqlite`.
+1. Stop the server. Make a new data folder `N` and copy the attachments, thumbs and packs of the old one into it (the check above
+   looks for every attachment file there).
+2. With the server's database settings in the environment: `seshatctl db migrate --from postgres --data-dir N --via /path/to/dump`.
+   Writing `--to sqlite` as well is the same. The dump is the backup and is plain text.
+3. After a verified copy the tool removes a `.storage-backend` marker in `N` and says so (the folder is SQLite's again). Unset
+   `SESHATLAS_DATABASE_URL` and start the server on `N`; the PostgreSQL database was not changed.
+
+**With a dump you keep.** `seshatctl db export /path/to/dump --from <where>` writes the dump and `seshatctl db import /path/to/dump --to
+<where> --data-dir <dir>` loads it into an empty database (a PostgreSQL target is made if it is not there; a PostgreSQL target needs
+`--data-dir` for the search rebuild, and a dry run asks for it too). It lists attachment files that are missing from the folder, and
+says when the dump held sessions that were not loaded. `seshatctl db verify --from <dump or database> --to <database>` compares.
+A dump checked against a database that has changed since reports a difference in the tables that changed, exit 1: the dump is the database
+as it was when the dump began.
+
+**The marker is the server's.** The tool never writes `.storage-backend`. Moving a diary into a folder that has it removes it after a
+verified copy. `db export` refuses a folder that has it (the `db.sqlite` there is an older copy: dump the PostgreSQL database, or copy
+`db.sqlite` into a folder of its own; the message does not advise deleting the marker, because that disarms the guard), and `db verify`
+only notes it.
+
+**Checked, and not.** Run as real processes (`packages/cli/src/db.test.ts`, 23 tests, 10 of them against PostgreSQL 19): the refusals above
+except five that only the library and engine tests reach (a load error, an unfinished copy, too little disk, the text order of a PostgreSQL
+source, and the 60-second wait: `m11-cli-matrix.md` section 6), and the round trip SQLite to dump to PostgreSQL to dump to SQLite, by export and import and again by `migrate` and back, 40 tables
+of 3 rows each, every checksum equal. A larger run: 200 rows in each of 40 tables (8,000 rows, a real rebuild of 200 readings and 200
+entities): `migrate` 1.8 s and `verify` 0.9 s. The library moved 92,061 rows. **Not run:** a diary of a real size through the commands; the
+tool's own connection over TLS to a remote server that offers it (the refusals and `off` were run); an interrupted copy through a process
+(the engine tests interrupt it; nothing can stop a process at the right moment); too little disk; the sampled round trips through the app
+(every table is compared by checksum instead); attachment files are checked by name and path, not by size or content; and running
+`seshatctl db` against the **bundled** PostgreSQL, which has no published port on the host (the tests and the smoke used a scratch
+database or a port of their own: how to reach it from a checkout is not written down, and not tried).
 
 ## Purge
 

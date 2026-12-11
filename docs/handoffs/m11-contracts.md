@@ -231,12 +231,22 @@ On PostgreSQL every statement yields. So the SQLite suite does not prove the abs
   Drizzle wraps as "Failed to run the query '...'", is unwrapped: the statement text is dropped.
 - **Never a bound value.** `DbError` has no `cause`, no query text, no parameters, no PostgreSQL `detail`, `hint` or
   `where`. It is safe to log as it is (security review S11). Code outside `db/` never sees a driver error.
-- **`unavailable`** is a PostgreSQL outage (the route answers `503 STORAGE_UNAVAILABLE`); SQLite never yields it.
-  `isRetryable(e)` is `busy` or `unavailable`.
-- **`outcome_unknown`** (ADR-0155) is a PostgreSQL connection lost while `COMMIT` was on its way (what would otherwise be
-  `unavailable`, raised by the driver's `commit`): the transaction may or may not have committed. It is NOT retryable
-  (`isOutcomeUnknown(e)`); the route answers `503 OUTCOME_UNKNOWN` without Retry-After, `/mcp` and `/oauth/*` the same 503 in
-  their own wire forms without Retry-After. A client checks before it sends the request again. SQLite never yields it.
+- **`unavailable`** is a PostgreSQL outage (the route answers `503 SERVICE_UNAVAILABLE` with the finding `STORAGE_UNAVAILABLE` and a
+  Retry-After of 5 s, or 1 s when the database is busy: `http/dispatch.ts`); SQLite never yields it. `isRetryable(e)` is `busy` or
+  `unavailable`. It means the statement or transaction that failed wrote nothing (it is raised only before a write was sent, or inside a transaction
+  that never committed); a request that committed in two steps may still have saved the first (ADR-0155 "Not done").
+- **`outcome_unknown`** (ADR-0155; amended 2026-12-12, review R4 B2, S1 and S2) is a PostgreSQL connection lost after a change was
+  sent, so that it may or may not have been saved. Two cases, both of them what would otherwise be `unavailable`: `COMMIT` was on its
+  way (raised by the driver's `commit`), or a statement outside a transaction was sent and its reply was lost (a statement outside a
+  transaction commits on its own; the driver takes the pool's client itself, `alone` in `db/pg.ts`, so it knows which side of the
+  send a failure is on). No client had (a refused or timed-out connect) means nothing was sent and stays `unavailable`. A statement
+  whose first keyword is `SELECT` or `SHOW` only reads and stays `unavailable`; anything else, a raw statement and a `WITH` included,
+  counts as a write. Inside a transaction a lost statement stays `unavailable`: the transaction never committed. It is NOT retryable
+  (`isOutcomeUnknown(e)`). The route answers `503 OUTCOME_UNKNOWN` without Retry-After. `/mcp` answers a JSON-RPC internal error with
+  HTTP 503 and no Retry-After, and a tool that meets it answers the tool error `{ "error": "OUTCOME_UNKNOWN", "message": ... }`.
+  `/oauth/*` answers `server_error` with HTTP 503 and no Retry-After, never `temporarily_unavailable` (RFC 6749: "retry later"). A
+  client checks before it sends the request again. SQLite never yields it. (Before this amendment the paragraph covered only a
+  connection lost while `COMMIT` was on its way.)
 - **`misuse`** is the facade refusing a use against its rules: `TX_FINISHED`, `TX_ABORTED`, `TX_UNFINISHED`, `TX_YIELDED`,
   `TX_HELD_TOO_LONG`, `IN_TX`, `DB_CLOSED`, and since ADR-0149 `TX_READ_ONLY` (a write in a read-only transaction; it dooms the
   transaction) and `TX_LOCK_READONLY`. A bug in the caller, never the data: answer 500 and log it.

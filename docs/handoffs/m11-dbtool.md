@@ -13,6 +13,23 @@ Index of M11: [m11-status.md](m11-status.md).
 section "The CLI" below, notes [m11-notes/t4-C1.md](m11-notes/t4-C1.md)). The library gained `--clean` (a copy that mends what PostgreSQL refuses), a
 SQLite source handle that is read alone and never migrated, the engine `run.ts`, and the rebuild of the search index by the app's own code.
 
+**Amended 2026-12-12 (T4-DOCS), checked at HEAD of `m11-t4`.** The sentences of 2026-12-09 below are history. What no longer holds, or has moved:
+- "Left: the CLI" (status, above): built, see the paragraph above and "The CLI" below. "The owner's item S2 (no gate runs the PostgreSQL tests)" (item 2 of "What remains"):
+  `.github/workflows/ci.yml` now has the job `check-pg` (`pnpm test:pg`, the `server-pg` project, against a `postgres:19` container) and `e2e-pg`. Neither has run on GitHub
+  (not verified; the owner's first push will show). `check-pg` runs `apps/server` only: the ten PostgreSQL process tests of `packages/cli/src/db.test.ts` need
+  `SESHATLAS_TEST_DATABASE_URL` and are in no job.
+- "Open points for the CLI agent", further down, is the brief as it stood before the CLI existed. The table above it says how each point was settled; the list is not
+  what is still to do. Among them: the source is no longer opened by `openSqliteDb` (N11 is closed: `sqlite-file.ts` reads a bare handle that never migrates or
+  writes the journal), a live source is refused and not "failed loudly" (N6, N10: an exclusive file lock on SQLite, the server's own advisory lock on PostgreSQL), and a
+  PostgreSQL source or end is read in one `REPEATABLE READ READ ONLY` snapshot (review R3 B2), so a dump of a live database is of one moment.
+- What `seshatctl db` prints and refuses after review R3, so that this file does not contradict it: `migrate --via ... --resume` reuses a dump only after comparing it with
+  the source as it is now, and a load through a dump is also compared with the source read again (B1); `migrate --via` and `db export` say that the dump is plain text (B3);
+  `db verify` of a dump against a database that has changed since reports a difference in the tables that changed, exit 1, and that is the truth (the dump is the database as it
+  was when the dump began; a note is printed only for a SQLite folder that carries the PostgreSQL marker, N4); `db export` refuses such a folder (N4); a dry run of
+  `db import --to postgres` asks for `--data-dir` as the real run does (N3). For `backup verify --restore-to`, see [m11-backup.md](m11-backup.md).
+- Not verified here, as before: a diary of a real size through the commands (the library moved 92,061 rows; the CLI runs measured 8,000), and the tool's own connection over
+  TLS to a remote server that offers it.
+
 ## What exists (`apps/server/src/dbtool/`; stages 1 to 3 committed in 19fde12, the PostgreSQL files in the T3-L4 commits)
 
 | File | What |

@@ -77,7 +77,7 @@ as a process run in `boot-process.test.ts`; the first needs the container of the
 | PostgreSQL does not answer at boot | a `warn` line per 2 s attempt, then exit 1 after 60 s |
 | wrong login (28P01), no `pg_hba.conf` line for it (28000), no such database (3D000) | exit 1 at once, the SQLSTATE and a hint (no user, no password, no server text) |
 | TLS refused: the server offers none, a certificate that is not trusted, one for another name or an expired one | exit 78 at once (`refusal()` in `boot-pg.ts`, ADR-0153 decision 6), a message that names `SESHATLAS_DATABASE_SSL` (and `SESHATLAS_DATABASE_CA_FILE` for the certificate cases); no fall back to plain; no user, no password in it. *(Amended 2026-12-12: this row said exit 1 with the wrong login; the code exits 78 for TLS.)* |
-| database stops while running | 503 with `Retry-After: 5` (`SERVICE_UNAVAILABLE`, finding `STORAGE_UNAVAILABLE`); `/readyz` 503; the server serves again when the database does and takes its lock again |
+| database stops while running | 503 with `Retry-After: 5` (`SERVICE_UNAVAILABLE`, finding `STORAGE_UNAVAILABLE`); `/readyz` 503; the server serves again when the database does and takes its lock again. *(Amended 2026-12-12: this is the answer for a statement or transaction that saved nothing. A connection lost after a change was sent, at `COMMIT` or on a write outside a transaction, is `503 OUTCOME_UNKNOWN` without `Retry-After` (ADR-0155); `/mcp` and `/oauth/*` have their own forms of both. See `docs/POSTGRES.md`, "Outage behaviour".)* |
 | another server takes the lock in the gap | the server logs it and exits 1 |
 
 ## Facts for the people who build on this
