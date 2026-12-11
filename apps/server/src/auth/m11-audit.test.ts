@@ -68,7 +68,10 @@ describe('a revocation whose audit row cannot be written is not made', () => {
 describe('a change whose audit row cannot be written is not made', () => {
   it('POST /api/consent-texts: a 503, and no consent text', async () => {
     outage.on = true;
-    const res = await s.client.post('/api/consent-texts', { title: 'Terms', body: 'Agreed terms.' });
+    const res = await s.client.post('/api/consent-texts', {
+      title: 'Terms',
+      body: 'Agreed terms.',
+    });
     outage.on = false;
     expect(res.status).toBe(503);
     expect(await s.client.ok<{ items: unknown[] }>(s.client.get('/api/consent-texts'))).toEqual({

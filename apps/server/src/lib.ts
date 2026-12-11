@@ -17,7 +17,6 @@ export {
   type VerifyBackupOptions,
   verifyBackup,
 } from './backup/verify.js';
-export { formatReport } from './dbtool/verify.js';
 export {
   type DbRunOptions,
   type DbRunResult,
@@ -27,6 +26,7 @@ export {
   dbVerify,
   formatChecks,
 } from './dbtool/run.js';
+export { formatReport } from './dbtool/verify.js';
 export { createLocalMcpToken } from './mcp/cli.js';
 export { exportAccountToDir } from './me/export.js';
 export { exportMirror } from './mirror/export.js';
