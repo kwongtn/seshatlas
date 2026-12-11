@@ -25,7 +25,7 @@ import {
   rewriteAfterPurge,
   rewriteSettled,
 } from './purge-rewrite.js';
-import { NOT_REWRITTEN, PURGE_TABLE_NAMES, type PurgeTable } from './purge-tables.js';
+import { NOT_REWRITTEN, PURGE_TABLE_NAMES, PURGE_TABLES, type PurgeTable } from './purge-tables.js';
 import { openSqliteDb } from './sqlite.js';
 
 const run = backend === 'pg' ? inject('pgRun') : undefined;
@@ -216,6 +216,43 @@ describe.skipIf(!run)('on PostgreSQL 19', () => {
       await elsewhere.drop();
     }
   });
+
+  // A prepared transaction that is left behind stops a scratch database from being dropped: the test is for a container of its own, and
+  // rolls the transaction back in `finally`. It needs `max_prepared_transactions` above 0 (the default is 0 and the shared container has the default).
+  it.skipIf(!container)(
+    'is held back by a prepared transaction, which holds the horizon with no session at all, and rewrites once it is committed (review R6, N1)',
+    async (ctx) => {
+      const max = await db.rawRow<{ n: number }>(
+        sql`SELECT current_setting('max_prepared_transactions')::int AS n`,
+      );
+      if (!max || max.n < 1) return ctx.skip('max_prepared_transactions is 0 on this server');
+      const gid = 'm11h5c_prepared';
+      await tag('a');
+      await tag('b');
+      const c = await session();
+      await c.query('BEGIN');
+      await c.query(
+        `INSERT INTO users (id, created_at, updated_at) VALUES ('u2', '${at}', '${at}')`,
+      ); // a write: it has an xid, older than the purge
+      await c.query(`PREPARE TRANSACTION '${gid}'`); // no session holds it now: only `pg_prepared_xacts` can tell
+      try {
+        await db.rawExec(sql`DELETE FROM tags WHERE name = 'a'`);
+        const before = await files('tags');
+
+        expect(await rewriteAfterPurge(db, ['tags'], { retryMs: [] })).toEqual({
+          done: false,
+          reason: 'snapshot',
+        });
+        expect(await files('tags'), 'nothing was rewritten').toEqual(before);
+
+        await c.query(`COMMIT PREPARED '${gid}'`);
+        expect(await rewriteAfterPurge(db, [], { retryMs: [] })).toEqual({ done: true });
+        allNew(before.tags, (await files('tags')).tags);
+      } finally {
+        await c.query(`ROLLBACK PREPARED '${gid}'`).catch(() => undefined); // already committed: the error is the answer
+      }
+    },
+  );
 
   it('is held back by a process with no user name that holds an older snapshot: an autovacuum worker that runs an ANALYZE is one (review R5, B1)', async () => {
     // `pg_stat_activity` as it shows such a worker (no user name, a horizon from before the purge), put in front of the catalog's by the
@@ -460,6 +497,116 @@ describe.skipIf(!run)('on PostgreSQL 19', () => {
 
       await holder.query('ROLLBACK');
       expect(await rewriteAfterPurge(limited, [], { retryMs: [] })).toEqual({ done: true });
+    } finally {
+      forgetRewrites(limited);
+      await limited.close();
+    }
+  });
+
+  /** A pool whose connections all start with `statement_timeout=300`: the operator's time limit, shorter than the rewrite of the table that is locked. */
+  async function limitedDb(): Promise<Db> {
+    return openPgDb({
+      connectionString: withOptions(scratch.url, '-c statement_timeout=300'),
+      max: 1,
+    });
+  }
+
+  it('a table that a time limit stops stays owed and the attempt goes on: this purge rewrites its own tables, the next one of another kind too (review R6, S1)', async () => {
+    const limited = await limitedDb();
+    const holder = await session();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE readings_search IN ACCESS SHARE MODE'); // the rewrite of it waits, and the limit ends the wait
+    const others = PURGE_TABLES.reading.filter((t) => t !== 'readings_search');
+    const names = [...PURGE_TABLES.reading, ...PURGE_TABLES.case];
+    const before = await files(...names);
+    try {
+      // a reading purge: the first table of every list is the one that is stuck, and the others were behind it
+      expect(await rewriteAfterPurge(limited, PURGE_TABLES.reading, { retryMs: [] })).toEqual({
+        done: false,
+        reason: 'timeout',
+        code: '57014',
+      });
+      const mid = await files(...names);
+      for (const t of others) allNew(before[t], mid[t]);
+      expect(mid.readings_search, 'the stuck table was not rewritten').toEqual(
+        before.readings_search,
+      );
+
+      // a case purge, while readings_search is still owed: its own two tables are rewritten, the debt is not, and the wait is one limit
+      const started = Date.now();
+      expect(await rewriteAfterPurge(limited, PURGE_TABLES.case, { retryMs: [] })).toEqual({
+        done: false,
+        reason: 'timeout',
+        code: '57014',
+      });
+      const waited = Date.now() - started;
+      expect(waited, 'the debt was tried, once, and the limit ended it').toBeGreaterThanOrEqual(
+        250,
+      );
+      expect(waited, 'it did not wait once per owed table').toBeLessThan(LOCK_TIMEOUT_MS);
+      const after = await files(...names);
+      for (const t of PURGE_TABLES.case) allNew(mid[t], after[t]);
+      expect(after.readings_search, 'still owed').toEqual(before.readings_search);
+      for (const t of others) expect(after[t], 'rewritten once').toEqual(mid[t]);
+
+      await holder.query('ROLLBACK');
+      expect(await rewriteAfterPurge(limited, [], { retryMs: [] })).toEqual({ done: true });
+      allNew(before.readings_search, (await files('readings_search')).readings_search);
+    } finally {
+      forgetRewrites(limited);
+      await limited.close();
+    }
+  });
+
+  it('the tables of the newest call come before an older debt: a lock held on the debt does not keep them from being rewritten (review R6, S1)', async () => {
+    const holder = await session();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE readings_search IN ACCESS SHARE MODE');
+    const names = ['readings_search', ...PURGE_TABLES.case];
+    const before = await files(...names);
+    const options = { lockTimeoutMs: 100, retryMs: [] } as const;
+    expect(await rewriteAfterPurge(db, ['readings_search'], options)).toEqual({
+      done: false,
+      reason: 'lock',
+      code: '55P03',
+    });
+    expect(await rewriteAfterPurge(db, PURGE_TABLES.case, options)).toEqual({
+      done: false,
+      reason: 'lock',
+      code: '55P03',
+    });
+    const during = await files(...names);
+    for (const t of PURGE_TABLES.case) allNew(before[t], during[t]);
+    expect(during.readings_search).toEqual(before.readings_search);
+
+    await holder.query('ROLLBACK');
+    expect(await rewriteAfterPurge(db, [], options)).toEqual({ done: true });
+    allNew(before.readings_search, (await files('readings_search')).readings_search);
+  });
+
+  it('a failure that waiting can end, after a table that a time limit stopped, answers with the limit and starts no retries: each would pay the limit again (review R6, S1)', async () => {
+    await db.rawExec(sql`ALTER TABLE tags RENAME TO tags_moved`); // tags comes after readings_search in the lists, and fails with 42P01
+    const limited = await limitedDb();
+    const holder = await session();
+    await holder.query('BEGIN');
+    await holder.query('LOCK TABLE readings_search IN ACCESS SHARE MODE');
+    const log = spy();
+    try {
+      expect(
+        await rewriteAfterPurge(limited, ['readings_search', 'tags'], {
+          retryMs: [20, 20, 20],
+          log,
+        }),
+      ).toEqual({ done: false, reason: 'timeout', code: '57014' });
+      await rewriteSettled(limited); // a chain would still be running here: it would meet the limit again and warn
+      expect(log.warn).not.toHaveBeenCalled();
+      expect(log.info).not.toHaveBeenCalled();
+
+      await db.rawExec(sql`ALTER TABLE tags_moved RENAME TO tags`);
+      await holder.query('ROLLBACK');
+      expect(await rewriteAfterPurge(limited, [], { retryMs: [] }), 'both stayed owed').toEqual({
+        done: true,
+      });
     } finally {
       forgetRewrites(limited);
       await limited.close();

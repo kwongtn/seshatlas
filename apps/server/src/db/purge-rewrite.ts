@@ -16,7 +16,9 @@
 //    the cost: a login without the MAINTAIN privilege (42501), a time limit of the database that stops the statement (57014) and a full disk
 //    (53100). A rewrite that a time limit stops after minutes would stop the server for as long on every retry; a full disk would take a
 //    retry's WAL from the volume that is already full, and a full WAL volume stops the whole database (ADR-0157, decision 6). Each has its own
-//    warning, which says what to change, and only the next purge tries again.
+//    warning, which says what to change, and only the next purge tries again. The table stays owed and the attempt goes on with the others,
+//    once each (review R6, S1): what stops one table says nothing of the next, and a stuck table of an older purge must not keep this purge's
+//    own tables from being rewritten. A time limit costs its wait once per table it stops, in every attempt that reaches it.
 import { clearTimeout, setTimeout } from 'node:timers';
 import { sql } from 'drizzle-orm';
 import { type Db, type DbError, dbErrorOf } from './exec.js';
@@ -81,6 +83,7 @@ export function retryHelps(reason: RewriteReason): boolean {
  * says why and `code` is the SQLSTATE of a failed statement, never a value and never a name.
  */
 export type RewriteResult = { done: true } | { done: false; reason: RewriteReason; code?: string };
+type Failed = Extract<RewriteResult, { done: false }>;
 
 /**
  * What the caller logs when `done` is false, one fixed sentence per reason: nothing of what was purged, no table, no value. It says what is
@@ -91,10 +94,10 @@ export const REWRITE_HELD: Record<RewriteReason, string> = {
     'the purged text is still in the files of the touched tables: another database session holds an older snapshot (an export, a report, an open transaction). The tables are rewritten again shortly, and by the next purge, once it has ended',
   lock: 'the purged text is still in the files of the touched tables: another database session holds a lock on one of them. The tables are rewritten again shortly, and by the next purge',
   privilege:
-    'the purged text is still in the files of the touched tables: the database login this server uses lacks the MAINTAIN privilege on its tables, so it may not rewrite them (see docs/POSTGRES.md). Grant it, and the next purge rewrites the tables',
+    'purged text (of this purge or of an earlier one) is still in the files of at least one table: the database login this server uses lacks the MAINTAIN privilege on it, so it may not rewrite it (see docs/POSTGRES.md). Grant it, and the next purge rewrites the tables',
   timeout:
-    'the purged text is still in the files of the touched tables: a time limit of the database (statement_timeout) stopped the rewrite before it finished. Raise or lift the limit for the database login this server uses (see docs/POSTGRES.md); the next purge rewrites the tables',
-  disk: 'the purged text is still in the files of the touched tables: the database ran out of disk space while it rewrote them. Free space on the volume of the data directory, and on the volume of the write-ahead log if it has one of its own: when that one is full the whole database stops (see docs/POSTGRES.md). The next purge rewrites the tables',
+    'purged text (of this purge or of an earlier one) is still in the files of at least one table: a time limit of the database (statement_timeout) stopped its rewrite before it finished. Raise or lift the limit for the database login this server uses (see docs/POSTGRES.md); the next purge rewrites the tables',
+  disk: 'purged text (of this purge or of an earlier one) is still in the files of at least one table: the database ran out of disk space while it rewrote it. Free space on the volume of the data directory, and on the volume of the write-ahead log if it has one of its own: when that one is full the whole database stops (see docs/POSTGRES.md). The next purge rewrites the tables',
   error:
     'the purged text is still in the files of the touched tables: the rewrite failed (the code is in the log line). The tables are rewritten again shortly, and by the next purge',
 };
@@ -201,26 +204,47 @@ function failure(e: unknown): DbError | undefined {
   return err && err.kind !== 'misuse' ? err : undefined;
 }
 
-/** One attempt over everything owed. Resolves; it throws only for what is not the database's failure (a closed database, a bug). */
+/**
+ * One attempt over everything owed. Resolves; it throws only for what is not the database's failure (a closed database, a bug).
+ *
+ * The tables of the newest call come first, the older debt after them, each group in `PURGE_TABLES.person` order: what a person has just
+ * asked to be gone is rewritten before a debt that may be stuck. A table that fails in a way waiting does not change (`retryHelps` false:
+ * no privilege, a time limit, a full disk) stays owed and the attempt goes on with the others, once: the same table is not tried again in
+ * it. A failure that waiting can end (a snapshot, a lock, anything else) stops the attempt at once, as before: the next try is soon. The
+ * answer is the first failure of the first kind, if there was one, even when a failure of the second ended the attempt: no retry chain
+ * starts then, because each retry would meet the stuck table and pay its limit again (review R6, S1).
+ */
 async function attempt(db: Db, o: Owed, lockMs: number): Promise<RewriteResult> {
   const epoch = o.epoch;
   // `person` is every table a purge can list, and so the order of a merged rewrite: purge-tables.test.ts fails when a kind names a table it lacks
   // (such a table would stay owed for good, and this attempt would still answer done)
-  const todo = PURGE_TABLES.person.filter((t) => o.tables.has(t));
+  const todo = PURGE_TABLES.person
+    .filter((t) => o.tables.has(t))
+    .sort((a, b) => (o.tables.get(b) ?? 0) - (o.tables.get(a) ?? 0)); // a stable sort: the tables of one call keep their order
   if (!todo.length) return { done: true };
+  let stuck: Failed | undefined;
   try {
     if (!o.bound) o.bound = await horizon(db); // '' when the server did not answer at the purge: any moment after it will do
     if ((await holders(db, o.bound)) > 0) return { done: false, reason: 'snapshot' };
-    for (const table of todo) {
-      await repack(db, table, lockMs);
-      if ((o.tables.get(table) ?? 0) <= epoch) o.tables.delete(table);
-    }
-    return { done: true }; // a table that a later call owed meanwhile stays owed: that call's attempt is queued behind this one
   } catch (e) {
     const err = failure(e);
     if (!err) throw e;
     return { done: false, reason: reasonOf(err.code), code: err.code };
   }
+  for (const table of todo) {
+    try {
+      await repack(db, table, lockMs);
+    } catch (e) {
+      const err = failure(e);
+      if (!err) throw e;
+      const failed: Failed = { done: false, reason: reasonOf(err.code), code: err.code };
+      if (retryHelps(failed.reason)) return stuck ?? failed;
+      stuck ??= failed; // the table stays owed; the next purge tries it again
+      continue;
+    }
+    if ((o.tables.get(table) ?? 0) <= epoch) o.tables.delete(table);
+  }
+  return stuck ?? { done: true }; // a table that a later call owed meanwhile stays owed: that call's attempt is queued behind this one
 }
 
 function enqueue(db: Db, o: Owed, lockMs: number): Promise<RewriteResult> {
