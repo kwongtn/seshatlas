@@ -21,3 +21,32 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
   (no URL: I know of none) and points to POSTGRES.md; the serverless paragraph no longer says "planned but not built"; two one-line
   pointers (Backups, Deleting an account) say that PostgreSQL storage differs.
 - `docs/ideas/m11-postgres.md`: one dated banner at the top, listing what later decisions replaced. The plan text is untouched.
+
+### Group A and B: `docs/POSTGRES.md` and the compose header
+- `docs/POSTGRES.md`: the top note (what is built, who checked what, `Verification: pending, filled in by main`, what is open, and "not for a
+  diary you cannot lose"); the section **Search** (ADR-0140 and ADR-0150 as they stand: tables, fold, `strpos` and `LIKE`, the relevance order
+  in TypeScript, the cap of the newest 2,000 matches counted in readings not bytes, the cursor that can repeat or skip after a change,
+  snippets, tag and card fold, what each backend finds that the other does not, `pg_trgm` and the locale check at boot, the rebuild, what
+  was not checked); the section **Purge** (new; what the server does, the cost per instance with measured and derived figures kept
+  apart, WAL and the PANIC risk, `statement_timeout`, what holds the rewrite back, what is retried and what is not, a restart forgets, only
+  the log says, and the seven things a purge does not erase); two wording fixes in Secrets (the superuser password in the job's `psql`
+  environment) and Roles (an administrator without SET on the logging parameters sets the roles by hand and keeps own logs clean).
+  Roles and TLS were already corrected after review R4 by H1a (checked against `roles.sql`, `apply-roles.sh` and ADR-0153: no change
+  needed beyond the two lines). Headings that code points to ("Roles") are unchanged. "Backups", "Outage behaviour" and "Moving a diary"
+  stay "not written yet": PART 2.
+- `deploy/docker-compose.postgres.yml`: the header comment only. The "RUNS, BUT NOT FOR A REAL DIARY YET" paragraph and the sentence
+  about `seshatctl backup` and `pg_dump` are replaced by the state of 2026-12-12 and pointers; every line is still a comment;
+  `docker compose -f docker-compose.yml -f docker-compose.postgres.yml config -q` exits 0 with `SESHATLAS_DOMAIN` set. No service, image
+  or setting changed. The header no longer says anything about outage answers, `db` or backup behaviour: PART 2 revisits whether it
+  should.
+
+## Found, not fixed (files I do not own, PART 1)
+1. `docs/handoffs/m11-search-pg.md`, "Rebuilding the index": "Nothing calls it yet: `seshatctl db migrate` (track C1) is the first caller."
+   Since 95b0c5d9 `apps/server/src/dbtool/reindex.ts` calls `rebuildSearch` and `db import` and `db migrate` run it after a load.
+2. `docs/handoffs/m11-differential.md` and `t4-D1.md` carry today's result as of before S1 (6 same, 34 DIFFERENT). It is dated history, but
+   the differential smoke was not rerun after S1 to S3 landed: that run is main's. Nobody should read the old table as the current state.
+3. `deploy/docker-compose.postgres.yml`, the comment on the `postgres-data` volume (not header): it says a purge needs free space of
+   the largest table plus its indexes and says nothing of the write-ahead log (ADR-0157 decision 6: a full `pg_wal` volume PANICs the
+   cluster). The header now points at "Purge" for it; the volume comment is left as it is.
+4. SPEC.md:2869, 2899 and 3067, README.md:134 and `docs/AGENT-RULES.md:68` say M11 is planned, not built, and SPEC.md:2899 lists only the
+   FTS5 tables (from the stale-docs guide; the owner's files; the proposal is `docs/handoffs/m11-spec-readme-proposal.md`).

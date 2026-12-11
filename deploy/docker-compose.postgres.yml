@@ -20,23 +20,21 @@
 # only once it has finished. (The official image's initdb.d scripts would run once, as the postgres user, which cannot read a secret
 # file that root or you own: ADR-0153.)
 #
-# RUNS, BUT NOT FOR A REAL DIARY YET. The server reads SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE (ADR-0148): at start it
-# waits up to 60 s for PostgreSQL, takes the one-server lock, migrates, and refuses (exit 78, with the reason in `docker compose logs
-# seshatlas`) to start on an empty database beside a db.sqlite that holds data, on a second server, on a data folder that last used
-# PostgreSQL once the URL is removed, and on a database that was dropped and made again under such a folder. While PostgreSQL is down every
-# request answers 503 with Retry-After and the server recovers by itself (it takes its lock again). The first account can be made,
-# the built-in guides are installed and plain reads work (checked in this image by scripts/docker-pg-smoke.mjs). What does NOT work
-# yet: NOTHING THAT WRITES TO THE SEARCH INDEX CAN BE SAVED, because PostgreSQL has no search tables until M11.2: a new, edited or
-# imported reading, an interpretation and a person answer 500 (relation "readings_fts" does not exist), and full-text search (the
-# search box, and the text filter of the reading list, the people list, history bundles and the MCP search tools) answers 500 too.
-# `seshatctl db migrate` does not exist yet (M11.3), so an existing SQLite diary cannot be moved; the nightly backup (when it is
-# switched on) answers backup.failed and `seshatctl backup` refuses (the dump that replaces them is M11.3; the nightly mirror export
-# runs). Do not move a diary to it yet, and do not expect to write one on it.
+# STATE, 2026-12-12: BUILT, NOT VERIFIED END TO END, NOT FOR A DIARY YOU CANNOT LOSE (docs/POSTGRES.md, the note at its top). The server
+# reads SESHATLAS_DATABASE_URL and SESHATLAS_DATABASE_PASSWORD_FILE (ADR-0148): at start it waits up to 60 s for PostgreSQL, takes the
+# one-server lock, migrates (as the owner role) and listens, and it refuses (exit 78, with the reason in `docker compose logs seshatlas`)
+# to start on an empty database beside a db.sqlite that holds data, on a second server, on a data folder that last used PostgreSQL once
+# the URL is removed, and on a database that was dropped and made again under such a folder. In this image, through this file and the
+# roles job, scripts/docker-pg-smoke.mjs makes the first account, saves and searches a reading, restarts, stops and starts PostgreSQL,
+# takes a backup and purges the reading (docs/handoffs/m11-notes/t4-V1.md).
+# Still open (docs/handoffs/m11-status.md, "Open at the end of Tier 4"): a managed PostgreSQL service is not verified; nobody has run a real
+# diary on it for weeks; a purge erases less than on SQLite, rewrites whole tables and needs disk and write-ahead-log headroom
+# (docs/POSTGRES.md, "Purge"). Moving a diary to or from SQLite, backing up and restoring, and what an outage answers are in
+# docs/POSTGRES.md too ("Moving a diary", "Backups", "Outage behaviour").
 #
 # What it gives: one PostgreSQL 19 on an internal network (no published port, no route out), its data in the postgres-data volume,
 # the passwords in secret files, and the app started only once PostgreSQL answers and the roles are in place. TLS is off on that
-# internal link on purpose, and on for any other server (docs/POSTGRES.md, "TLS"). `seshatctl backup` does not cover PostgreSQL
-# until M11.3: snapshot the volume or run pg_dump yourself (docs/POSTGRES.md).
+# internal link on purpose, and on for any other server (docs/POSTGRES.md, "TLS").
 services:
   postgres:
     # The major version only, like the node and caddy images. Pin with POSTGRES_IMAGE=postgres:19@sha256:<digest> in deploy/.env.

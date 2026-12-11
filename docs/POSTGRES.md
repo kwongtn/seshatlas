@@ -3,7 +3,25 @@
 Seshatlas keeps its diary in a SQLite file by default. This guide is for running it on **PostgreSQL 19** instead (M11; the plan is
 [ideas/m11-postgres.md](ideas/m11-postgres.md)). PostgreSQL 19 is the only supported version. Nothing here changes a SQLite deployment.
 
-This file is being written section by section. The sections marked "not written yet" belong to the track that builds the feature.
+**State, 2026-12-12: built, not verified end to end, and not for a diary you cannot lose.** SQLite stays the default.
+- **Built:** the server boots on PostgreSQL 19 and refuses with a reason when something is wrong; it saves, searches and purges a
+  reading; it survives a restart and a database outage; it runs as a role that cannot change the schema, with three TLS modes that fail
+  closed; `seshatctl db` moves a diary between the two backends; a backup is a portable dump. The sections below say how each part
+  works, and what differs from SQLite.
+- **Checked, and by whom:** each track ran its focused tests on SQLite and on PostgreSQL 19 (a container on kiri; the counts are in
+  `docs/handoffs/m11-notes/t4-*.md`). Five independent reviews by Opus 5.5 agents read the committed code (search, the input rule,
+  moving and backing up, locks and boot and TLS and roles, the purge rewrite: `review-t4-R1.md` to `review-t4-R5.md`); every blocker
+  they found was fixed. The Docker image was built from the committed tree and run through this deployment's own compose files and
+  roles job: first account, a saved and searched reading, a restart, an outage, a backup, a purge (`scripts/docker-pg-smoke.mjs`,
+  `t4-V1.md`).
+- **Verification: pending, filled in by main** (the full check, `test:pg`, the user-scope mutations, the differential smoke, the Docker
+  smokes and the browser tests, run once on the final tree). Nothing in this guide reports a result of that run.
+- **Not done, and open:** managed PostgreSQL services are not verified; nobody has run a real diary on it for weeks (the owner's own
+  four-week trial is planned); a purge on PostgreSQL erases less than on SQLite and the cost grows with the whole instance (see
+  "Purge"). The list of what is open, with owners, is in the status document `docs/handoffs/m11-status.md`, section "Open at the end of
+  Tier 4". Do not move a diary you cannot lose until you have read it.
+
+The sections "Backups", "Outage behaviour" and "Moving a diary" are not written yet.
 
 ## Setup
 
@@ -48,9 +66,10 @@ way round: an empty database beside a `db.sqlite` that holds data). Moving an ex
 
 ## Secrets
 
-Four files, none of them in the environment of a container (so none in `docker inspect`), none in a log line or an error message of
-the app or its tools, and, through the roles job, none in the process list and none in the log of the PostgreSQL server (the tests
-look for them; what that does not cover is under "Roles", "Limits of the script"):
+Four files, none of them set in the environment of a container by the compose file (so none in `docker inspect`), none in a log line
+or an error message of the app or its tools, and, through the roles job, none in the process list and none in the log of the PostgreSQL
+server (the tests look for them; what that does not cover is under "Roles", "Limits of the script", and it includes the superuser's
+password in the environment of the job's own `psql`):
 
 | File (in `deploy/secrets/`) | What it holds | Read by |
 |---|---|---|
@@ -172,7 +191,10 @@ table a later migration makes is granted by itself: you do not run it again afte
   by switching off, for its own session only, everything that writes a statement down: `log_min_error_statement`, `log_lock_waits`,
   `log_statement`, `log_min_duration_statement`, `log_min_duration_sample`, `log_transaction_sample_rate`, `debug_print_*` and
   `track_activities` (the statement view of the server and a crash report show none). Setting them takes a superuser (or `GRANT SET ON
-  PARAMETER`): an administrator without that is refused at the first one, before any password is sent. Still yours: your own `psql`
+  PARAMETER`): an administrator without that (a managed service's administrator may lack it) is refused at the first one, before any
+  password is sent. Then you set the two roles by hand, and keep your own server log clean while you do (no `log_statement`, no statement
+  text on error or on a lock wait) and your own `psql` history too; the grants and default privileges in `roles.sql` are what the roles
+  need. Still yours: your own `psql`
   sessions, if you type a password into a statement (keep `log_statement` at `none` for them, and do not give the passwords as `-v`);
   anything that records statements outside the log (`pg_stat_statements`, `auto_explain`, a pooler or proxy); and in the bundled stack the
   job's link to the server, which has no TLS (the passwords cross the internal compose network in cleartext), and the superuser's password,
@@ -183,7 +205,60 @@ table a later migration makes is granted by itself: you do not run it again afte
 
 ## Search
 
-Not written yet (M11.2, the search tables).
+**What is built** ([ADR-0140](adr/0140-search-fold-and-pg-search.md), [ADR-0150](adr/0150-pg-search-tables-and-adapter.md),
+`docs/handoffs/m11-search-pg.md`). The first PostgreSQL migration after the baseline, `0001_search`, makes two tables,
+`readings_search` and `entities_search`, with one GIN trigram index on each (`gin_trgm_ops` on the column `doc`). It is a PostgreSQL-only
+migration: SQLite keeps its FTS5 tables, so the two migration journals have different lengths. A row holds the fields of a reading or
+an entity as written, and `doc`: the same fields folded by `foldForSearch` (one fold in TypeScript, the same on both sides of a
+query) and joined with a newline. A search folds the words you typed the same way and needs every word (at most 16) to appear in
+`doc`. Only accepted, not deleted interpretations are indexed (P10); an account's rows are reached only through the reading or entity
+and its user filter (P7), so one account's search never sees another's.
+- **What a word matches.** Any language, no word boundaries (a substring), and a word of one or two characters works, so a one-
+  character or two-character Chinese word is found. Case, accents, full-width and half-width forms, ligatures, `ß` and `ss`, the
+  typographic apostrophe and dash, and invisible characters do not matter: `cafe` finds `Café`. Simplified and Traditional Chinese are
+  not unified (`塔罗` does not find `塔羅`), on both backends.
+- **How it runs.** A word of one or two characters is `strpos(doc, word) > 0`, which no index serves, so it reads the table. A word of
+  three or more is `doc LIKE '%word%'`, which the trigram index can serve. The planner does not always use it: in review R1, on 10,000
+  readings, a word that 10 to 19 percent of the readings hold took a sequential scan (8 to 9 ms, the right choice at that selectivity),
+  and a rare word used the index (0.3 to 1.4 ms). No statement is prepared by name.
+- **The order of a relevance search differs from SQLite.** SQLite ranks by the FTS5 `bm25` score. PostgreSQL ranks in TypeScript: the
+  number of non-overlapping occurrences of all the words divided by the square root of the length of the text, then the reading
+  that happened last, then the id. A short note that names the word beats a long one that mentions it once. The sorts by date page
+  through every match.
+- **A broad relevance search ranks only the newest 2,000 matches.** The candidates are cut in SQL after every filter (the account, the
+  tags, the dates): the newest 2,000 readings that match are ranked, and a page past them is empty. A search with 2,000 matches or fewer
+  is ranked exactly. Sort by date to page through every match. The user interface does not say this (open). Why: a request costs the
+  text of its candidates, and the fetch holds the one statement gate of the server, so no write of any account starts meanwhile
+  (measured: one letter on 10,000 readings moved 7 MB uncapped; with 16.7 KB per reading the worst p95 was 349 ms uncapped and 112 ms
+  capped, against the bar of 200 ms; ADR-0150 decision 12 has the numbers and the sweep that chose 2,000). **The cap counts readings, not
+  bytes:** 2,000 readings of 100 KB would still move 200 MB in one request (a known shortcut, not measured at that size).
+- **A relevance page can repeat or skip a reading when something changes between two pages** (an edit, a new reading), on both
+  backends. While nothing changes, the cursor never repeats or skips.
+- **Snippets** mark what the fold matched, on both backends (`cafe` marks `Café`). On SQLite this changed: a hit found only through
+  folding used to get no snippet. The window never starts or ends inside a surrogate pair.
+- **Tag and card matches** of the global search (`/api/search`) use the same fold on both backends (it no longer depends on the server's
+  locale). A text that folds to nothing (a lone combining mark, a zero-width space) finds no reading, no tag and no card.
+- **What SQLite finds and PostgreSQL does not** is small and named in ADR-0140 decision 9: a query made only of a lone accent or an
+  invisible character (the fold leaves it nothing to look for), and `カ` finding a decomposed `ガ` or a half-width `ｶﾞ`. What PostgreSQL
+  finds and SQLite does not is larger: accents and case in words of one or two characters (SQLite's `LIKE` folds ASCII case only),
+  compatibility forms, `ß`, decomposed text, and text after a NUL. SQLite adopting the same fold is an idea for after M11, not built.
+
+**Requirements and checks at boot.**
+- The migration runs `CREATE EXTENSION IF NOT EXISTS pg_trgm` with the migration login, so that login needs CREATE on the database.
+  `pg_trgm` ships with PostgreSQL and is a trusted extension. A server without it fails migration `0001_search`; search itself would
+  still be correct without the index (it reads every row), but the migration does not offer that. Whether a managed service lets a
+  role that is not a superuser do this is **not verified**.
+- The database must be UTF-8 with the builtin `C.UTF-8` locale (see "Setup"). Under a libc `C` locale `pg_trgm` makes no trigrams of
+  Chinese text, so the index cannot help a Chinese word: search stays correct and slow. The boot asks `pg_trgm` about a Chinese word
+  and logs one warning when it makes none (or when the extension is missing); it does not stop.
+
+**After a copy, and after a Node upgrade.** The search tables are derived data: no dump holds them. `rebuildSearch` (in the app,
+`search/index.ts`) indexes every reading and entity again, 250 per transaction, and drops rows whose reading or entity is gone.
+`seshatctl db import` and `db migrate` run it after a load. A Node upgrade that raises the Unicode version can change the fold: nothing
+detects it and no command runs the rebuild on its own (not built).
+
+**Not checked:** a diary of 100,000 readings (the plans were read on 10,000), the relevance sort while an import writes to the same
+table, `standard_conforming_strings = off`, and managed services.
 
 ## Backups
 
@@ -197,9 +272,100 @@ Not written yet (M11.4).
 
 Not written yet (M11.3, `seshatctl db`).
 
+## Purge
+
+What a purge erases on PostgreSQL, and what it does not. It covers the purge of a reading, of a person or thing (an entity), of a
+rectification case, and the deletion of an account. It is **a downgrade from SQLite**, which the owner decided knowingly on 2026-12-09:
+SQLite purges with `secure_delete` and a write-ahead-log checkpoint, and PostgreSQL has neither. The decision and the measurements are in
+[ADR-0157](adr/0157-purge-on-postgresql.md) and `docs/handoffs/m11-pg19-facts.md` section 5. The purge dialogs say the same in the
+interface (they name the engine; on SQLite they are unchanged).
+
+**What the server does.** The purge deletes in one transaction. After it has committed, the server rewrites each table the purge
+touched with a plain `REPACK` (`apps/server/src/db/purge-rewrite.ts`): PostgreSQL copies the live rows into new files for the table,
+its TOAST table and its indexes (the trigram index too) and unlinks the old files. The tables are listed per kind in
+`apps/server/src/db/purge-tables.ts`: 14 for a reading, 20 for an entity, 41 for an account (every table except `packs` and
+`instance_settings`), 2 for a case. Both search tables are on the lists, because they hold the folded text of a reading and of an
+entity. A test fails when a purge writes a table its list does not name. It is not `VACUUM (FULL)` (deprecated in 19, the same thing)
+and not `REPACK (CONCURRENTLY)` (it spools every concurrent change in plain temporary files and needs a replication slot).
+- **It needs `MAINTAIN` on the tables.** The bundled roles have it (see "Roles"). A login without it gets 42501: the purge still
+  succeeds, the text stays in the table files, and the server logs a warning that names the privilege. The boot warns about this too.
+- **It is proved in the files.** A byte test (opt-in: `SESHATLAS_TEST_PURGE_CONTAINER`) puts a marker in a reading, purges it through the
+  real route and searches every file of the database directory: 10 relations and 3 trigram keys hold it before, none after; the same for
+  a deleted account (14 relations before, none after). The Docker smoke checks that the five tables of a purged reading got new files.
+
+**What it costs.**
+- **The cost is per instance, not per diary.** The tables are shared by every account on the server, and a rewrite copies a whole table
+  whatever was deleted from it. Purging one reading of one person rewrites the readings of everybody.
+- **Measured** (10,000 readings and 100,000 placements of the performance seed, one account, PostgreSQL 19.0 in a container on a Mac,
+  three runs): the 14 tables of a reading purge took 0.53 to 0.57 s and wrote 96 MB of write-ahead log; the 41 tables of an account
+  purge took about the same; the whole request took 0.53 to 0.55 s. The biggest table, `readings_search`, took 250 to 293 ms.
+- **Derived, not measured** (the cost is linear in the size of the tables): an instance of 100,000 readings (ten people with 10,000
+  each) takes about 5.5 s and writes about 1 GB of log for every single-reading purge, and its longest single stall is about 2.5 to 2.9 s.
+- **Every request of this server waits while a table is rewritten** (the server runs one statement at a time, and the rewrite holds an
+  ACCESS EXCLUSIVE lock on the table), and so does any other session that touches the table. Each table is its own transaction, so the
+  server is free between tables (reasoned, not measured).
+- **Disk:** free space of the largest table plus its indexes, one table at a time. **Write-ahead log:** a purge writes about the size of
+  the instance's tables to it. If the volume that holds `pg_wal` fills up, PostgreSQL does a **PANIC shutdown** and the whole cluster
+  stays offline until you free space ("no committed transactions will be lost"). Keep headroom of about the size of the instance's
+  tables on that volume. A WAL archive that fails, or a replication slot that lags, keeps the segments and makes this worse, and with
+  archiving each purge adds about the size of the tables to the archive. The server cannot see the free space of a disk from SQL, so it
+  does not check.
+- **`statement_timeout`:** a limit shorter than the largest table's `REPACK` stops the rewrite (57014) after the limit every time, and
+  each attempt held the server for that long; so a rewrite stopped this way is not retried (below). Raise or lift the limit for the
+  application's login.
+
+**When the rewrite waits or does not run.** The purge has committed, so the request answers success whether or not the rewrite
+finished. The dialog says so before you confirm.
+- **An older snapshot holds it back.** A session whose snapshot began before the purge committed still sees the deleted rows, and a
+  `REPACK` would copy them into the new file. Before it rewrites anything the server reads the oldest horizon in `pg_stat_activity`,
+  `pg_prepared_xacts` and `pg_replication_slots` (the session view needs no privilege). If there is one, nothing is rewritten. Such a session is an
+  export or a report, `seshatctl backup` or `db export` in another process, `pg_dump`, a long transaction of your own `psql`, and an
+  **autovacuum `ANALYZE`** (it holds a snapshot: review R5 found a rewrite that copied the deleted rows because of one, and fixed
+  it). A lazy autovacuum `VACUUM` also holds it back, though `REPACK` would ignore it: a delay for nothing, absorbed by the retries
+  unless the vacuum of a large table runs for minutes. A prepared transaction, a replication slot and a standby with
+  `hot_standby_feedback` are read from the same columns and were **not exercised**.
+- **A lock holds it back.** The wait for a table lock is the smaller of 2 s and your own `lock_timeout`; an attempt stops at the first
+  table it cannot lock.
+- **Tried again.** A rewrite held back by a snapshot or a lock (or failed for another reason) is tried again after 1 s, 3 s and 10 s,
+  and at the next purge on this server, which also rewrites whatever an earlier one still owes.
+- **Not tried again:** a login without `MAINTAIN` (42501), a time limit of the database (57014) and a full disk (53100). Waiting changes
+  none of them, and a retry costs what the attempt cost (it would write the log again). The server logs one warning that names the
+  setting or the space, and the tables stay owed until the next purge.
+- **A restart forgets a rewrite that is still owed.** The debt is in memory only (ADR-0157 decision 8, open). Until the next purge in a
+  running process the text stays in the table files, with no time limit. The owner of the database can run `REPACK` on the tables of
+  that purge by hand (the lists are in `purge-tables.ts`).
+- **Only the server's log says whether it finished.** Neither the answer of the purge nor Settings, Storage does (decision 10, not
+  built). The log lines are fixed sentences with the reason and the SQLSTATE; they name no table and no value.
+
+**What a purge does not erase.** The dialog lists the first five lines; the mirror and memory are not in it.
+1. **The write-ahead log**, which keeps a copy of every change until PostgreSQL removes or overwrites its segments. There is no time
+   limit: after a rewrite the marker of the byte test was still in one log segment.
+2. **Replicas, log archives, base backups and dumps of the database, and the backups and database exports Seshatlas has written or is
+   still writing**, until newer ones replace them. A `seshatctl backup` or `db export` that began before the purge and ends after it
+   holds the text too. Backups rotate (`backup_keep`, 7 by default); delete older archives yourself if that matters now.
+3. **The database server's own log, and the application's logs.** The application's logs carry no value (tested); the server's log can
+   carry an error `DETAIL`.
+4. **The disk itself.** A deleted file is not wiped from the storage medium.
+5. **The planner statistics.** `ANALYZE` (autovacuum runs it after about 50 changes to a table) stores a sample of short values from each
+   column in `pg_statistic`: up to 100 common values and 101 histogram bounds, real values, those under about 1 kB (a name, a tag, a
+   short question; long texts are skipped). A rewrite does not touch a catalog. The next analysis replaces the live statistics, but
+   the replaced row stays in the catalog's file until that file is rewritten (measured). What removes it is `REPACK pg_statistic` by a
+   superuser after the analysis; the application's login cannot and should not. What prevents it is `ALTER TABLE ... ALTER COLUMN ...
+   SET STATISTICS 0` on the free-text columns, which costs the planner its estimates for them. **Open for the owner:** accept this, or
+   add that setting in a migration, or make the superuser step an operator task (ADR-0157, "Consequences and open items").
+6. **The plain-file mirror** (the same on both backends). A purge of a reading, an entity or a case does not touch `mirror/`: the files of
+   what was purged stay until the next export replaces the tree whole (`POST /api/mirror/export` or the
+   nightly job). Deleting an account removes that account's mirror folder.
+7. **Memory.** The operating system's page cache, shared buffers that were freed and swap keep pages of the unlinked files until the
+   memory is reused (the same on both backends).
+
+**Not checked:** a full disk, a purge on an instance of 100,000 readings, `seshatctl` purging beside a running server (they wait for each
+other at the database; the lock and snapshot paths were tested with sessions of their own, not with a second process), a table with an
+invalid index (`REPACK` refuses it), and a managed service's behaviour of `MAINTAIN` and `REPACK`.
+
 ## What is not supported yet
 
-Limits that are by design, and things that are not verified. The parts of the feature that other sections describe (search, backups,
+Limits that are by design, and things that are not verified. The parts of the feature that other sections describe (search, purge, backups,
 outage behaviour, moving a diary) are in their own sections; the state of the work is in `docs/handoffs/m11-status.md`.
 
 - PostgreSQL older than 19; more than one server on one database; a pooler in transaction mode.
