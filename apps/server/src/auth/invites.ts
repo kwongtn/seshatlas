@@ -7,7 +7,7 @@
 import { type AcceptInviteBody, AppError, linkFor, MAX_OPEN_INVITES, newId } from '@seshatlas/core';
 import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import type { AppContext } from '../context.js';
-import type { Exec } from '../db/exec.js';
+import { type Exec, isRetryable } from '../db/exec.js';
 import { invites, settings, users } from '../db/schema.js';
 import { rateLimited } from '../http/dispatch.js';
 import type { Req } from '../http/request.js';
@@ -186,7 +186,7 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
   const tz = body.tz ?? instance.default_tz;
   const defaultDeck = app.packs.resolve('deck', 'rws-1909') ? 'rws-1909' : null;
   const id = newId();
-  await app.db.tx(async (tx) => {
+  const accepted = app.db.tx(async (tx) => {
     const nowMs = app.clock();
     const now = await serverNow(app, tz);
     if (!(await claimLink(tx, row, now, id, nowMs))) throw new AppError('INVITE_INVALID');
@@ -226,6 +226,12 @@ export async function acceptInvite(req: Req, body: AcceptInviteBody): Promise<st
     await endSession(req, tx); // rotate: whatever cookie the browser held dies
     await startSession(req, id, tx);
   }, ROOM_LOCKED);
+  // A busy `room` lock (`import mirror --as` holds it for its whole import) or an outage is not a wrong code, so it does not count
+  // (review R4 N1). `succeed` clears the keys, as the accept that follows would: only a link that openLink found good gets here.
+  await accepted.catch((e: unknown) => {
+    if (isRetryable(e)) app.throttle.succeed(keys, false);
+    throw e;
+  });
   app.throttle.succeed(keys, false);
   app.log.info({ user: id }, 'invitation accepted');
   return id;

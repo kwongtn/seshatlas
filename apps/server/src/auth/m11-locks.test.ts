@@ -3,10 +3,10 @@
 // (ADR-0149). Two contexts on one database stand for the two processes; `bothChecked` holds each flow before its first write
 // until the window is proved open, and every test asserts that it was (`raced()`).
 import { eq, inArray } from 'drizzle-orm';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AppContext } from '../context.js';
 import { backend } from '../db/backend.js';
-import type { Exec } from '../db/exec.js';
+import { DbError, type Exec } from '../db/exec.js';
 import { bothChecked, otherProcess } from '../db/fixtures-tx.js';
 import { invites, users } from '../db/schema.js';
 import { enableAccount } from '../people/cli.js';
@@ -126,3 +126,37 @@ describe.skipIf(backend !== 'pg')(
     });
   },
 );
+
+describe('an invitation accept that meets a busy room lock (review R4 N1)', () => {
+  it('is a 503 that does not count against the link throttle: the good link is never told to wait', async () => {
+    s = await testServer();
+    await s.client.setup('Ada');
+    const server = s;
+    const { token } = await server.client.ok<{ token: string }>(
+      server.client.post('/api/people/invites', { role: 'member' }),
+      201,
+    );
+    const body = {
+      token,
+      username: 'newcomer',
+      display_name: 'Newcomer',
+      passphrase: 'yet another long passphrase',
+    };
+    const accept = async () => {
+      const c = server.newClient();
+      await c.get('/api/session');
+      return (await c.post('/api/invites/accept', body)).status;
+    };
+    // what PostgreSQL answers when `import mirror --as` holds the lock past the bounded wait
+    const busy = new DbError({ kind: 'busy', code: '55P03', backend: 'pg', message: 'busy' });
+    const answers: number[] = [];
+    // three failures are free: a fourth that counted would be told to wait (429)
+    for (let i = 0; i < 4; i++) {
+      const spy = vi.spyOn(server.ctx.db, 'tx').mockRejectedValueOnce(busy);
+      answers.push(await accept());
+      spy.mockRestore();
+    }
+    expect(answers).toEqual([503, 503, 503, 503]);
+    expect(await accept()).toBe(201);
+  });
+});
