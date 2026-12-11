@@ -85,8 +85,8 @@ a scratch copy of `deploy/` with the four secret files, an `override.yml` that s
   (build the image from this branch, `up`, setup, save, search, restart, outage) is the orchestrator's to add.
 - The paragraph "RUNS, BUT NOT FOR A REAL DIARY YET" in the compose header and the first lines of `docs/POSTGRES.md` ("being written section by
   section") are stale now that the search tables, `seshatctl db` and the backup exist: main rewrites them at the end of Tier 4.
-- The roles script sends the passwords in `ALTER ROLE ... PASSWORD`: a server that logs DDL would write them to its log (the script says to keep
-  `log_statement` at `none`). Computing the SCRAM verifier on the client would remove it; not done.
+- (Fixed after review R4, see the last section.) The roles script sent the passwords in `ALTER ROLE ... PASSWORD`; "keep `log_statement` at `none`"
+  was not enough. Computing the SCRAM verifier on the client would still remove the cleartext on the wire; not done.
 - A password with `@`, `:` or `/` must be percent-encoded in `database_migrate_url` by hand; the guide says so, the recipe uses hex.
 - A password file changed and `up` run again changes the password in the database, but the running app keeps the old one until it is restarted.
 - MAINTAIN also allows `LOCK TABLE` in any mode, so a bug in the app could block a table. Accepted: the app owns its database.
@@ -101,7 +101,7 @@ a scratch copy of `deploy/` with the four secret files, an `override.yml` that s
 - The full suite, `corepack pnpm check` and the Playwright e2e (the orchestrator's).
 
 ## Files changed
-`apps/server/src/config.ts`, `config.test.ts`; `apps/server/src/db/tls-refusal.test.ts`, `tls-roles.test.ts` (new); `apps/server/src/db/boot-pg.ts`,
+`apps/server/src/config.ts`, `config.test.ts`; `apps/server/src/db/tls-refusal.test.ts`, `tls-roles.test.ts` (new), `roles-script.test.ts` (new, after review R4); `apps/server/src/db/boot-pg.ts`,
 `boot-pg.test.ts` (my hunks, committed by H1b); `apps/server/README.md` (three rows and one sentence); `deploy/postgres-init/roles.sql`,
 `apply-roles.sh` (new); `deploy/docker-compose.postgres.yml`; `docs/POSTGRES.md`; `docs/adr/0153-tls-modes-and-roles.md`;
 `docs/handoffs/m11-notes/t4-H1a.md`.
@@ -115,3 +115,57 @@ a scratch copy of `deploy/` with the four secret files, an `override.yml` that s
 - `6b4cb67b` POSTGRES.md sections
 - `28c4d3b6` these notes (first version)
 - the commit after it: the compose header says MAINTAIN, the pending-migration test, `SESHATLAS_TEST_TLS_PORT`, the ADR and guide text on a runtime-only start
+
+## After review R4 (B1, B3, S4; `review-t4-R4.md`)
+Commits: `ec43bcdc` (the job, `roles.sql`, the tests), `a5407ca0` (POSTGRES.md, ADR-0153), `6f87f729` (the admin password's line ends), and the
+commit of this section.
+
+**B1, the passwords in the process list and the server log.** Reproduced first (own container `seshatlas-m11-h1a2`, a second session holding
+`BEGIN; ALTER ROLE seshatlas_owner CONNECTION LIMIT 5`, the job with `PGOPTIONS=-c lock_timeout=3s`, fake sentinel secret files): the old job's
+psql line in `docker top` held `-v owner_password=<sentinel> -v app_password=<sentinel>`, and the server log gained 2 lines with the sentinel (the
+`STATEMENT:` of "still waiting" and of "canceling statement due to lock timeout"). What changed:
+- `apply-roles.sh` gives psql no password: `-c '\set owner_password `tr -d "\r\n" < "$SECRETS_DIR/database_owner_password"`'` (same for app), then
+  `-f roles.sql`; `SECRETS_DIR` is exported resolved (compose sets none: `/run/secrets`). Line ends: psql's backtick strips ONE trailing newline
+  (probed on the 19 psql: `abc\n\n` gives `abc\n`, `abc\r\n` gives `abc\r`) while the app trims everything, so the file goes through `tr -d '\r\n'` by
+  input redirection (no password in an argument). The admin password gets the same (`$(cat)` kept the CR, initdb does not: a CRLF admin file
+  made the job's login fail on a fresh volume; seen with the real compose job, fixed in `6f87f729`).
+- `roles.sql` starts, before the `SELECT ... \gset` guard (which sends both passwords too), with 11 `SET`s for its own session:
+  `log_min_error_statement = panic`, `log_lock_waits = off`, `log_statement = 'none'`, `log_min_duration_statement = -1`,
+  `log_min_duration_sample = -1`, `log_transaction_sample_rate = 0`, `debug_print_parse/raw_parse/rewritten/plan = off`, `track_activities = off`.
+  Names and contexts checked in `pg_settings` of PostgreSQL 19 (all superuser or user). A non-superuser stops at the first (fail closed, tested).
+  `log_statement_sample_rate`, `log_duration` and `log_parameter_max_length*` are not set: they log no statement text once the
+  others are off (the test with a server that has the first two on shows none) (`log_min_error_statement = panic` is what stops the `STATEMENT:` line of every other message).
+- B3: "in its own database" in `roles.sql`, POSTGRES.md (roles table), ADR-0153 decision 9 (which now says `postgres` and `template1` keep
+  CONNECT and TEMPORARY for PUBLIC). No REVOKE on databases the job does not own, as asked.
+- S4: CLUSTER and the clustered-index flag in `roles.sql`, POSTGRES.md (MAINTAIN bullet), ADR-0153 decision 8.
+- Also edited, not in the lines named: the by-hand example in POSTGRES.md (it taught `-v owner_password=...`, the same finding), and ADR-0153 got a
+  decision 13 and a rewritten limits bullet (what still leaks).
+
+**Proof** (real PostgreSQL 19 on kiri; the sentinels are fakes such as `s3ntinel-owner-pw`; the container is removed):
+- Held lock, new job: `docker top` shows the psql line (`-c \set owner_password ... -f /postgres-init/roles.sql`) with 0 sentinels, `ps -eo args`
+  inside 0; the job ends on "canceling statement due to lock timeout"; the server log gained no sentinel line (2 before, 2 after), only the
+  `ERROR` and its `CONTEXT`; the job's own output has none. The statement view shows `disabled|` (no query) for the waiting backend.
+- A backend killed (SIGKILL) while it waits: the old job's log has `DETAIL: Failed process was running: ALTER ROLE ... PASSWORD '<sentinel>'`; the new
+  job's has none; the new job without `SET track_activities = off` leaks it again (so that line is needed).
+- The real compose job (kiri, `file:` secrets at `/run/secrets`, SECRETS_DIR unset, the admin and app files ending `\r\n` and the owner file `\n\n`, then a second `up`
+  with a rotated app password): exit 0, both role logins work with the clean passwords, no sentinel in the server log or the job log.
+- By hand: the documented `psql -c '\set ...' -f roles.sql` works (custom role names); a mistyped path gives an empty password and the existing guard
+  stops it (exit 3, nothing sent); no password at all, the same.
+- Tests, `tls-roles.test.ts` (36 tests, 31 before) with `SESHATLAS_TEST_TLS_CONTAINER=seshatlas-m11-h1a2 SESHATLAS_TEST_TLS_PORT=55466`: the `/run/secrets`
+  default with CRLF files; a held lock (process list non-empty and clean, statement view, job output, server log, with a control: the same statement
+  at the defaults is in the log twice with its password); a crash of the waiting backend (control: a plain `ALTER ROLE`); a server set to
+  `log_statement = all` with the parse-tree dumps on, and an administrator that may not set the parameters (refused at the first `SET`); the final
+  sweep of the log. `roles-script.test.ts` (2 tests, no server): no `-v ...password` in the script, the `SET`s before the first password statement.
+  Seen to fail on: the old job (4 tests), the new script with the `SET` block removed (3), the old script with the new SQL (2), and without
+  `track_activities` (3). Five focused files (those two, `tls-refusal`, `boot-pg`, `config`): 187 passed, 38 skipped (container tests of
+  other files), one worker. `tsc`, Biome (my `.ts` files), the guards: green.
+
+**Not done, and what still leaks.** (1) The superuser's password is in psql's environment (`PGPASSWORD`): root in the job container can read it.
+(2) The job reaches the bundled server without TLS, so both role passwords cross the internal compose network in cleartext. (3) Anything that records
+statements outside the log (`pg_stat_statements`, `auto_explain`, a pooler or proxy) is not switched off; the bundled image loads none. (4) By hand, the
+operator's own shell history, process list and psql sessions. (5) A SCRAM verifier computed on the client would remove (2) and (3); not done. (6) An
+administrator that may not SET those parameters (a managed service's) cannot run the file at all; I did not add an opt-out (a question for the owner:
+something like `\set log_guard off`, loud, if a managed service needs it). Not run on a managed service. The compose service needed no change (the default
+directory is `/run/secrets`); its header comment is the docs agent's.
+**For main:** ADR-0157 decision 7 (line 144) says MAINTAIN "allows no schema change": the same S4 claim, not my path. S5: `m11-boot.md:78` says a refused
+TLS start exits 1; ADR-0153 decision 6 and `boot-pg.ts` `refusal()` make it 78.
