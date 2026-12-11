@@ -8,8 +8,8 @@
 # The two role passwords are read by psql itself, from the files (`\set ... `tr ... < file``): they are in no argument of any
 # process (`docker top`, `ps`), so none in the process list. (The admin password, which psql needs to log in, is in psql's
 # environment, as PGPASSWORD: that is not in `ps`, but root in this container can read it.) roles.sql then keeps the statements
-# that carry the passwords out of the server log. Line endings are dropped from the passwords, as the server drops them (it trims
-# the same files) so that the role gets the password the app logs in with.
+# that carry the passwords out of the server log. Line ends are dropped from all three passwords, as the app drops them (it trims
+# the same files) and initdb does (the admin one): the role gets the password the app logs in with.
 set -eu
 dir=$(dirname "$0")
 SECRETS_DIR=${SECRETS_DIR:-/run/secrets}
@@ -20,7 +20,7 @@ for name in database_admin_password database_owner_password database_app_passwor
     exit 1
   }
 done
-PGPASSWORD=$(cat "$SECRETS_DIR/database_admin_password")
+PGPASSWORD=$(tr -d '\r\n' < "$SECRETS_DIR/database_admin_password")
 export PGPASSWORD
 # Single quotes: the shell must not expand anything here. psql runs the backquoted command with the shell, which expands SECRETS_DIR.
 exec psql -X -v ON_ERROR_STOP=1 \
