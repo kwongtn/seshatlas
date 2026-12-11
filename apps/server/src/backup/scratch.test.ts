@@ -34,13 +34,19 @@ describe('the login of a PostgreSQL scratch', () => {
       expect(clientConfig(await login(url)).ssl, url).toBe(false);
   });
 
-  it('the CA file and the password come from the same settings; PGPASSWORD still gives one the URL leaves out', async () => {
-    const d = await login(REMOTE, { SESHATLAS_DATABASE_PASSWORD: 'from-the-environment' });
-    expect(clientConfig(d).password).toBe('from-the-environment');
-    expect(clientConfig(await login(REMOTE)).password).toBeUndefined(); // pg then reads PGPASSWORD itself
+  it("the CA file is the same setting; the password is the URL's or PGPASSWORD's, never the live deployment's", async () => {
     await expect(
       parseScratch(REMOTE, { SESHATLAS_DATABASE_CA_FILE: '/nonexistent/ca.pem' }),
     ).rejects.toThrow(/SESHATLAS_DATABASE_CA_FILE/);
+    // the live deployment's password is in the environment (as in a deployment's shell): a scratch URL with its own still parses...
+    const live = {
+      SESHATLAS_DATABASE_PASSWORD: 'the-live-password',
+      SESHATLAS_DATABASE_PASSWORD_FILE: '/nonexistent',
+    };
+    const own = await login('postgres://scratch:its-own@db.example.test:5432/probe', live);
+    expect(clientConfig(own).password).toBe('its-own');
+    // ...and one with none is not given the live one (pg then reads PGPASSWORD itself)
+    expect(clientConfig(await login(REMOTE, live)).password).toBeUndefined();
   });
 
   it('TLS is not set in the URL: sslmode is refused, naming the setting and not echoing the URL', async () => {

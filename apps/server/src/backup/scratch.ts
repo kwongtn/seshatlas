@@ -30,19 +30,24 @@ export interface Restored {
 }
 
 /**
- * The environment a scratch login is read from: the person's, without the live deployment's migration login (it names the live
- * database, which a scratch is not; the scratch is migrated and read by the login its own URL gives).
+ * The environment a scratch login is read from: the person's TLS settings (`SESHATLAS_DATABASE_SSL`, `_CA_FILE`), without the live
+ * deployment's logins: its migration URL names the live database, and its password is the live role's, which a scratch is not and
+ * which must not be sent to whatever server the operator names. The scratch's password is the URL's, or `PGPASSWORD`'s.
  */
 const scratchEnv = (env: Env): Env =>
   Object.fromEntries(
-    Object.entries(env).filter(([k]) => !k.startsWith('SESHATLAS_DATABASE_MIGRATE_')),
+    Object.entries(env).filter(
+      ([k]) =>
+        !k.startsWith('SESHATLAS_DATABASE_MIGRATE_') &&
+        !k.startsWith('SESHATLAS_DATABASE_PASSWORD'),
+    ),
   );
 
 /**
  * A `postgres://` URL names a PostgreSQL database, anything else is a new SQLite file; both are refused early, before the archive
  * is read. The URL is read as `db import --to` reads one (`endpointOf`): TLS is `SESHATLAS_DATABASE_SSL` (a host that is not this
- * machine is verified unless it says `off`; no `sslmode` in the URL), the CA file and the password come from the same settings, and
- * `PGPASSWORD` still gives a password the URL leaves out (review R4 S3, ADR-0153 decision 2).
+ * machine is verified unless it says `off`; no `sslmode` in the URL) and the CA file from the same setting; the password is the URL's, or
+ * `PGPASSWORD`'s when the URL leaves it out (review R4 S3, ADR-0153 decision 2).
  */
 export async function parseScratch(spec: string, env: Env = process.env): Promise<Scratch> {
   if (/^postgres(?:ql)?:\/\//i.test(spec)) {

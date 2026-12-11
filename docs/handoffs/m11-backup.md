@@ -70,8 +70,9 @@ afterwards), loads them through dbtool into the scratch, and runs the dbtool ver
 - the URL of a PostgreSQL database that is **not the live one**: with no table it is migrated first; with the schema and no rows it is used as it is; with rows it is
   refused (`NOT_EMPTY`: "needs an empty scratch database; this one holds data (is it the live one?)") before anything is written; a database that holds a finished copy of the same archive is verified again and not written to. The URL is read like every other database setting (`db import --to` reads one the same way, review R4 S3): TLS is
   `SESHATLAS_DATABASE_SSL` (a host that is not this machine is verified unless it says `off`; a server with no TLS is refused, naming the setting; no `sslmode` in the URL), the CA file
-  and `SESHATLAS_DATABASE_PASSWORD` are the same settings, and the live deployment's `SESHATLAS_DATABASE_MIGRATE_URL` is ignored. A password in the URL shows in the process list: leave it
-  out and set `PGPASSWORD` or `SESHATLAS_DATABASE_PASSWORD`.
+  is the same setting, and the live deployment's logins in the environment (`SESHATLAS_DATABASE_MIGRATE_URL`, `SESHATLAS_DATABASE_PASSWORD`) are ignored: the scratch's password is the URL's, or
+  `PGPASSWORD`'s. A password in the URL shows in the process list: leave it out and set `PGPASSWORD`. A live `SESHATLAS_DATABASE_CA_FILE` with no `SESHATLAS_DATABASE_SSL` refuses a loopback scratch
+  (loopback defaults to `off`, and a CA file goes only with `verify-full`), as `db import --to` would: it is loud and names the setting.
 The scratch holds no search index (the derived tables are not dumped); it is a proof, not a restore. Drop a scratch PostgreSQL database when done.
 
 ## Restoring by hand
