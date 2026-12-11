@@ -137,6 +137,41 @@ export function rowAt(spec: TableSpec, nth = 0): SQL {
   return sql`${key} = (SELECT ${list(keys)} FROM ${sql.identifier(spec.name)} ORDER BY ${list(keys)} LIMIT 1 OFFSET ${sql.raw(String(nth))})`;
 }
 
+/**
+ * Another session of its own deletes one row of `table` under an ACCESS EXCLUSIVE lock and keeps the transaction open: any reader
+ * of the table waits. `blocked()` resolves once some session of the database waits for a lock, so the reader is known to have begun
+ * before the delete is committed by `commit()`: a reader in one snapshot then still sees the row, one that reads statement by
+ * statement does not (review R3 B2).
+ */
+export async function deleteHeld(url: string, table: string) {
+  const client = new pg.Client({ connectionString: url });
+  client.on('error', () => {});
+  await client.connect();
+  // db-access-ok: a session of its own that holds a transaction open, which the facade cannot be made to do
+  await client.query('BEGIN');
+  await client.query(`LOCK TABLE "${table}" IN ACCESS EXCLUSIVE MODE`);
+  await client.query(`DELETE FROM "${table}" WHERE ctid IN (SELECT ctid FROM "${table}" LIMIT 1)`);
+  return {
+    async blocked(): Promise<void> {
+      for (let i = 0; i < 800; i++) {
+        // activity statistics are cached for the whole transaction, and this one stays open: look at them afresh
+        await client.query('SELECT pg_stat_clear_snapshot()');
+        const { rows } = await client.query(
+          `SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+        );
+        if ((rows[0] as { n: number }).n > 0) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error('no reader waited for the lock');
+    },
+    async commit(): Promise<void> {
+      // db-access-ok: the end of the transaction that session holds open
+      await client.query('COMMIT');
+      await client.end();
+    },
+  };
+}
+
 /** Takes the one-server lock of the database at `url`, as a running server would; the function it returns lets it go. */
 export async function holdServerLock(url: string): Promise<() => Promise<void>> {
   const client = new pg.Client({ connectionString: url });

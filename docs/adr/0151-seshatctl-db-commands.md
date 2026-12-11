@@ -36,7 +36,12 @@ refuses, the rebuild of the search index that the copy leaves out, and a way to 
    migration login (`clientConfig(.., 'migrate')`, which owns the tables and makes the progress table, ADR-0153), a source is read by
    the runtime login. `inspect()` refuses a running server; a real run then holds the server's own one-server advisory lock
    (`ServerLock`) on a session of its own for the whole run, so a server that starts meanwhile is refused by its own boot, and the
-   loss of that session is refused at the end. A target with no tables is connected and its locale is judged before the tool makes a
+   loss of that session is refused at the end. A PostgreSQL database that is read (the dump of a source, the second look at a source
+   after a load through a dump, the end of `db verify`) is read as ONE snapshot, a REPEATABLE READ READ ONLY transaction as `backup()`
+   takes (review R3 B2): the one-server lock keeps servers off but not `users disable` or `mcp token`, which take no lock, and a change in
+   a table that was already read would otherwise be missed by a dump that no moment of the database ever looked like. A target that
+   was just written and the library's own `copy()` (which no command calls with a PostgreSQL source) are read table by table: a change
+   there can only make a table differ, never pass. A target with no tables is connected and its locale is judged before the tool makes a
    table; a target that holds the tables of an older version is refused, never migrated (it is in use).
 6. **Preflight, all before the first write** (`preflightChecks`; `--dry-run` prints them and what would be copied and writes nothing,
    not even the lock): the library's (source schema hash, text order, data fitness, target schema, empty, text order), plus: the source

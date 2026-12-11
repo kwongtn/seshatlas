@@ -337,11 +337,13 @@ async function reusedDumpProblems(
     if (e instanceof DbToolError) return [e.message];
     throw e;
   }
-  const differ = await differingTables(
-    dumpSource(dir, manifest),
-    dbSource(source, c.clean),
-    copyOrder({ keepSessions: c.keepSessions }),
-    c.o.batch,
+  const differ = await inSnapshot(source, (s) =>
+    differingTables(
+      dumpSource(dir, manifest),
+      dbSource(s, c.clean),
+      copyOrder({ keepSessions: c.keepSessions }),
+      c.o.batch,
+    ),
   );
   if (!differ.length) return [];
   const names =
@@ -358,6 +360,29 @@ async function reusedDumpProblems(
   return [
     `the dump in ${dir} differs from the source in: ${names}; the source changed after it was written. ${advice}`,
   ];
+}
+
+/**
+ * `fn` over `db` read as ONE snapshot (review R3 B2). PostgreSQL: a REPEATABLE READ READ ONLY transaction, as `backup()` takes
+ * (ADR-0152), so every table and every count of the read comes from the same moment, whatever commits meanwhile: the commands that
+ * are safe beside a server (`users disable`, `mcp token`) take no lock, and a change in a table that was already read would otherwise
+ * be missed by a dump that no moment of the database ever looked like. A SQLite source is read alone under an exclusive lock and
+ * nothing can change under it. `integrityCheck` is asked outside (the facade refuses it inside a transaction).
+ */
+async function inSnapshot<T>(db: SourceDb, fn: (db: SourceDb) => Promise<T>): Promise<T> {
+  if (db.kind !== 'pg' || !('tx' in db)) return fn(db);
+  const pg = db as SourceDb & Pick<Db, 'tx'>;
+  const problems = await pg.integrityCheck();
+  return pg.tx(
+    (tx) =>
+      fn({
+        kind: tx.kind,
+        rawRows: tx.rawRows.bind(tx),
+        rawRow: tx.rawRow.bind(tx),
+        integrityCheck: async () => problems,
+      }),
+    { readOnly: true },
+  );
 }
 
 /** A target with no tables: its schema is made by this version; its locale can be judged now, and must be before anything is made. */
@@ -460,13 +485,15 @@ async function dumpTo(db: SourceDb, dir: string, c: Ctx): Promise<Manifest> {
     return (await checkDump(dir, { keepSessions: c.keepSessions })).manifest;
   }
   c.say(`writing the dump in ${dir}`);
-  const manifest = await exportDump(db, dir, {
-    keepSessions: c.keepSessions,
-    batch: o.batch,
-    toolVersion: version(o),
-    onProgress: progress(c),
-    clean: c.clean,
-  });
+  const manifest = await inSnapshot(db, (s) =>
+    exportDump(s, dir, {
+      keepSessions: c.keepSessions,
+      batch: o.batch,
+      toolVersion: version(o),
+      onProgress: progress(c),
+      clean: c.clean,
+    }),
+  );
   await checkDump(dir, { keepSessions: c.keepSessions });
   return manifest;
 }
@@ -560,11 +587,13 @@ async function verifyAgainstSource(
   c: Ctx,
 ): Promise<VerifyReport> {
   c.say('reading the source again and comparing it with the target');
-  const live = await verify(dbSource(source, c.clean), target, {
-    tables: copyOrder({ keepSessions: c.keepSessions }),
-    batch: c.o.batch,
-    sourceDb: source,
-  });
+  const live = await inSnapshot(source, (s) =>
+    verify(dbSource(s, c.clean), target, {
+      tables: copyOrder({ keepSessions: c.keepSessions }),
+      batch: c.o.batch,
+      sourceDb: s,
+    }),
+  );
   const differ = [
     ...dump.tables.filter((t) => !t.ok).map((t) => t.table),
     ...dump.checks.filter((k) => !k.ok).map((k) => k.name),
@@ -811,17 +840,22 @@ export async function dbVerify(from: string, to: string, o: DbRunOptions): Promi
   let dst: End | undefined;
   try {
     dst = await openEnd(b, 'read', c);
-    const target = dst.db as SourceDb;
     const tables = copyOrder({ keepSessions: c.keepSessions });
-    const source = src
-      ? dbSource(src.db as SourceDb, c.clean)
-      : dumpSource((a as { dir: string }).dir, (dump as NonNullable<typeof dump>).manifest);
+    const compare = (from: SourceDb | undefined, target: SourceDb) =>
+      verify(
+        from
+          ? dbSource(from, c.clean)
+          : dumpSource((a as { dir: string }).dir, (dump as NonNullable<typeof dump>).manifest),
+        target,
+        { tables, batch: o.batch, sourceDb: from },
+      );
     c.say(`reading both ends in full: ${labelOf(a)} and ${labelOf(b)}`);
-    const report = await verify(source, target, {
-      tables,
-      batch: o.batch,
-      sourceDb: src?.db,
-    });
+    // each database end is read as one snapshot (a change meanwhile is a difference reported, not a table read at another moment)
+    const report = await inSnapshot(dst.db as SourceDb, (target) =>
+      src
+        ? inSnapshot(src.db as SourceDb, (from) => compare(from, target))
+        : compare(undefined, target),
+    );
     lostLock(...(src ? [src, dst] : [dst]));
     return {
       ok: report.ok,

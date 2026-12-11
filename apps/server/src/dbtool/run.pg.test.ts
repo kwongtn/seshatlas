@@ -3,6 +3,7 @@
 // that need a PostgreSQL end. Needs SESHATLAS_TEST_DATABASE_URL and the `server-pg` project (vitest.pg.config.ts): that is a
 // process whose backend (db/backend.ts) is PostgreSQL, which is what the real rebuild of a PostgreSQL target needs. In the
 // SQLite project the file is skipped. Every test makes its own scratch database and drops it; the SQLite ends are in run.test.ts.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -19,9 +20,10 @@ import { hasTable, pgSchema } from './backend.js';
 import { TABLES, type TableSpec } from './columns.js';
 import { copy } from './copy.js';
 import { dieAtProgress, fillAllTables, fillFolder, readOnly } from './fixtures-dbtool.js';
-import { holdServerLock, pgScratch, pgUrl, rowAt } from './fixtures-pg.js';
+import { deleteHeld, holdServerLock, pgScratch, pgUrl, rowAt } from './fixtures-pg.js';
 import { DbToolError, type Manifest } from './format.js';
 import { importDump } from './import.js';
+import { copyOrder } from './order.js';
 import { appRebuild } from './reindex.js';
 import { type DbRunOptions, dbExport, dbMigrate, dbVerify } from './run.js';
 import { formatReport, type VerifyReport } from './verify.js';
@@ -429,6 +431,72 @@ describe.skipIf(!pgUrl || backend !== 'pg')(
           r.report?.checks.find((k) => k.name.startsWith('the target holds the dump'))?.ok,
         ).toBe(true);
         expect(r.notes.join('\n')).not.toContain('next:');
+      });
+    });
+
+    describe('a PostgreSQL source is read as one snapshot (review R3 B2)', () => {
+      // 20 rows in every table, on PostgreSQL, and the dump of it as it is before anything changes
+      const ready = async () => {
+        const a = await diary(20);
+        const s = await fresh();
+        expect((await dbMigrate(a, s.url, options(a, { batch: 5 }))).ok).toBe(true);
+        const order = copyOrder({}).map((t) => t.name);
+        const reference = await dbExport(s.url, join(await folder(), 'ref'), options(a));
+        return { a, s, first: order[0] as string, last: order.at(-1) as string, reference };
+      };
+      const only = (r: { report?: VerifyReport | undefined }) =>
+        (r.report?.tables ?? [])
+          .filter((t) => !t.ok)
+          .map((t) => [t.table, t.sourceRows, t.targetRows]);
+
+      it('the dump holds every table as it was when the read began, whatever another session commits meanwhile', async () => {
+        const { a, s, first, last, reference } = await ready();
+        // as soon as the first table is reported, another process deletes a row of the table that is read last
+        let deleted = false;
+        const script = `const pg = require('pg'); const c = new pg.Client({ connectionString: process.env.PGURL });
+          c.connect().then(() => c.query('DELETE FROM "' + process.env.T + '" WHERE ctid IN (SELECT ctid FROM "' + process.env.T + '" LIMIT 1)')).then(() => c.end())
+          .catch((e) => { console.error(e.message); process.exit(1); });`;
+        const say = (line: string) => {
+          if (deleted || !line.startsWith(`${first}: `)) return;
+          deleted = true;
+          // synchronous: the delete is committed before the export reads another statement
+          execFileSync(process.execPath, ['-e', script], {
+            cwd: import.meta.dirname,
+            env: { ...process.env, PGURL: s.url, T: last },
+          });
+        };
+        const dump = join(await folder(), 'dump');
+        const r = await dbExport(s.url, dump, options(a, { batch: 5, say }));
+        expect(deleted).toBe(true);
+        expect(r.ok).toBe(true);
+        expect(sums(r.manifest)).toEqual(sums(reference.manifest)); // every table, rows and checksum
+        // the database is now one row behind the dump, in that table only: the dump is the moment the read began
+        const live = await dbVerify(dump, s.url, options(a));
+        expect(live.ok).toBe(false);
+        expect(only(live)).toEqual([[last, 20, 19]]);
+      });
+
+      it('db verify reads a PostgreSQL end as one snapshot too: a commit while it reads is not a difference', async () => {
+        const { a, s, last, reference } = await ready();
+        const dump = join(await folder(), 'dump');
+        await dbExport(s.url, dump, options(a));
+        expect(
+          sums((await dbExport(s.url, join(await folder(), 'again'), options(a))).manifest),
+        ).toEqual(sums(reference.manifest));
+        // a reader that has begun waits for the lock of the table read last; the delete commits while it waits
+        const held = await deleteHeld(s.url, last);
+        try {
+          const reading = dbVerify(dump, s.url, options(a));
+          await held.blocked();
+          await held.commit();
+          const r = await reading;
+          expect(r.ok, asserted(r)).toBe(true);
+        } finally {
+          await held.commit().catch(() => {});
+        }
+        // and once the delete is committed it is a difference, as it must be
+        const after = await dbVerify(dump, s.url, options(a));
+        expect(only(after)).toEqual([[last, 20, 19]]);
       });
     });
 
