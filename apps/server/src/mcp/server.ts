@@ -10,6 +10,7 @@ import {
   type ScopeChallengeHandler,
 } from '@modelcontextprotocol/server';
 import {
+  AppError,
   type BundleToggles,
   type BundleVariant,
   BundleVariant as BundleVariantSchema,
@@ -24,6 +25,7 @@ import {
 } from '@seshatlas/mcp';
 import { z } from 'zod';
 import type { AppContext } from '../context.js';
+import { dbErrorOf, isOutcomeUnknown } from '../db/exec.js';
 import { recordPermissionRequest, recordScopeUse } from '../oauth/permissions.js';
 import type { Principal } from '../oauth/store.js';
 import { type Ctx, makeCtx, ToolError, toolFromApp } from './ctx.js';
@@ -110,6 +112,7 @@ async function run(
     });
     return { text: o.text, isError: false };
   } catch (e) {
+    if (isOutcomeUnknown(e)) return await unknownOutcome(ctx, name, e);
     let te: ToolError;
     try {
       te = toolFromApp(e);
@@ -119,6 +122,25 @@ async function run(
     }
     return await fail(te.code, te.message);
   }
+}
+
+/**
+ * A write whose connection was lost after it was sent (ADR-0155): it may or may not have been saved. The tool error says so in the
+ * words of the HTTP side, never the "something went wrong" an agent answers with a second call. The call is recorded if the
+ * database answers; that record is a write of its own, and its failure is logged without replacing this answer.
+ */
+async function unknownOutcome(
+  ctx: Ctx,
+  name: string,
+  e: unknown,
+): Promise<{ text: string; isError: boolean }> {
+  ctx.app.log.warn({ err: dbErrorOf(e), tool: name }, 'mcp tool: the outcome is unknown');
+  await recordCall(ctx, { tool: name, result: 'INTERNAL', extra: { outcome: 'unknown' } }).catch(
+    (err: unknown) =>
+      ctx.app.log.warn({ err: dbErrorOf(err), tool: name }, 'mcp call not recorded'),
+  );
+  const { code, message } = new AppError('OUTCOME_UNKNOWN');
+  return { text: JSON.stringify({ error: code, message }), isError: true };
 }
 
 const textResult = (r: { text: string; isError: boolean }) => ({

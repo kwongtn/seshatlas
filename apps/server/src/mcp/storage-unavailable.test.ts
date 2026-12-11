@@ -1,12 +1,17 @@
 // What /mcp answers while the database is busy or cannot be reached (ADR-0148): HTTP 503 with Retry-After and a JSON-RPC
 // internal error, from every place in the request that reads the database, including the two the SDK would answer with a
 // 500 of its own (its bearer gate and its server factory). A bug stays a 500. The database is made to fail by rejecting the
-// facade's methods, so the same cases run on both backends.
+// facade's methods, so the same cases run on both backends; one case, PostgreSQL only, loses a real COMMIT in the driver.
+import type { ReadingDetail } from '@seshatlas/core';
+import { eq } from 'drizzle-orm';
+import pg from 'pg'; // db-access-ok: the fault of a lost COMMIT is injected into the driver's client
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { backend } from '../db/backend.js';
 import { DbError, type DbErrorKind } from '../db/exec.js';
+import { auditEvents, interpretations } from '../db/schema.js';
 import { STORAGE_UNAVAILABLE_DETAIL } from '../http/dispatch.js';
 import { createLogger } from '../log.js';
-import { type TestServer, testServer } from '../test/harness.js';
+import { type TestServer, testServer, threeCard } from '../test/harness.js';
 import { callTool, localToken, rpc } from './testing.js';
 
 const MARK = 'M4RK-9d3e-never-in-a-body';
@@ -201,4 +206,87 @@ describe('a bug met where the SDK answers for itself', () => {
     expect(res.raw).not.toMatch(/outage|busy|reached/);
     expect(warned()).toHaveLength(0);
   });
+});
+
+describe('a tool whose write lost its connection after it was sent (review R4 S1, ADR-0155)', () => {
+  let writer: string;
+  let reading: string;
+  beforeEach(async () => {
+    await start();
+    writer = (await localToken(s.client, { scopes: ['interpretations:write'] })).token;
+    reading = (await s.client.ok<ReadingDetail>(s.client.post('/api/readings', threeCard()), 201))
+      .reading.id;
+  });
+
+  const add = () =>
+    callTool(s.app, writer, 'add_interpretation', {
+      reading_id: reading,
+      body_markdown: 'An answer.',
+      author: { provider: 'anthropic', model: 'claude-test-1' },
+    });
+  /** The tool error of an unknown outcome: the HTTP side's words, nothing that asks for a second call. */
+  const saysUnknown = (r: Awaited<ReturnType<typeof add>>) => {
+    expect(r.status, r.rpc.raw).toBe(200);
+    expect(r.isError).toBe(true);
+    expect(JSON.parse(r.text)).toEqual({
+      error: 'OUTCOME_UNKNOWN',
+      message: expect.stringMatching(/may or may not have been saved: check before you try again/),
+    });
+    expect(r.rpc.headers.get('retry-after')).toBeNull();
+    expect(r.rpc.raw).not.toMatch(/went wrong|database failed|ECONN|cannot be reached/);
+    expect(lines.filter((l) => /outcome is unknown/.test(String(l.msg)))).toHaveLength(1);
+  };
+  const stored = async () =>
+    await s.ctx.db.rows(
+      s.ctx.db.select().from(interpretations).where(eq(interpretations.reading_id, reading)),
+    );
+
+  it('answers OUTCOME_UNKNOWN, also when the record of the call cannot be written either', async () => {
+    // recordCall is a write of its own: the outage it meets after the lost COMMIT must not become the answer ("try again")
+    const exec = vi.spyOn(facade(), 'exec');
+    vi.spyOn(facade(), 'tx').mockImplementation(() => {
+      exec.mockRejectedValue(failure('unavailable', 'ECONNREFUSED'));
+      return Promise.reject(failure('outcome_unknown', 'ECONNRESET'));
+    });
+    const r = await add();
+    vi.restoreAllMocks();
+    saysUnknown(r);
+    expect(lines.some((l) => l.msg === 'mcp call not recorded')).toBe(true);
+  });
+
+  it.skipIf(backend !== 'pg')(
+    'answers OUTCOME_UNKNOWN when its real COMMIT landed and the reply was lost: the interpretation is there once, the call is recorded',
+    async () => {
+      // the COMMIT of the transaction that inserted the interpretation, after the server committed it, throws ECONNRESET
+      const real = pg.Client.prototype.query;
+      const writers = new WeakSet<object>();
+      let fired = false;
+      vi.spyOn(pg.Client.prototype, 'query').mockImplementation(function (
+        this: pg.Client,
+        ...args: unknown[]
+      ) {
+        const q = args[0];
+        const text = typeof q === 'string' ? q : ((q as { text?: string } | null)?.text ?? '');
+        const out = (real as (...a: unknown[]) => Promise<unknown>).apply(this, args);
+        if (text.startsWith('insert into "interpretations"')) writers.add(this);
+        // db-access-ok: the text of the statement the spied client was sent, not a transaction this test runs
+        if (fired || text !== 'COMMIT' || !writers.has(this)) return out as never;
+        fired = true;
+        return out.then(() => {
+          throw Object.assign(new Error('read ECONNRESET'), { code: 'ECONNRESET' });
+        }) as never;
+      });
+      const r = await add();
+      vi.restoreAllMocks();
+      expect(fired).toBe(true);
+      saysUnknown(r);
+      expect(await stored()).toHaveLength(1);
+      const recorded = await s.ctx.db.rows(
+        s.ctx.db.select().from(auditEvents).where(eq(auditEvents.action, 'mcp.tool_call')),
+      );
+      expect(recorded.map((e) => e.details)).toContainEqual(
+        expect.objectContaining({ tool: 'add_interpretation', outcome: 'unknown' }),
+      );
+    },
+  );
 });
