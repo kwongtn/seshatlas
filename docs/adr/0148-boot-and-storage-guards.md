@@ -143,7 +143,7 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
   with no `users` table at all (decision 2, item 4); the first start of a folder, and a start after the marker was deleted, are
   never refused by it.
 - The marker is the only memory a folder has of PostgreSQL. A folder whose diary was copied to PostgreSQL by a tool that does not
-  write it (a `seshatctl db migrate` that is not built; `dbtool`) has none until the server first starts on it; a rule "a non-empty
+  write it (`dbtool`, and the `seshatctl db migrate` built in Tier 4: ADR-0151 decision 10, the tool never writes the marker) has none until the server first starts on it; a rule "a non-empty
   `db.sqlite` and no marker is refused" would refuse that legitimate start, so there is none.
 - `Scheduler.stop()` does not wait for a tick that is running, so a backup in flight when `db.close()` runs fails with `DB_CLOSED`
   (as before on SQLite).
@@ -163,3 +163,11 @@ the real tables; a boot check would only be useful if the tables could be missin
 A transaction lock primitive for cross-process claims is ADR-0149 (`db.tx(fn, { lock })`); `seshatctl db ...` (migrate, dump, restore) is
 not built; an error that is not an `Error` and sits under a log key other than `err` or `error` is written by pino with its own fields
 (no call site does it).
+
+*Amended 2026-12-12 (end of Tier 4).* What the paragraph above listed, and what became of it:
+- **Closed.** The search tables exist (migration `0001_search`, commit 263ffcca, [ADR-0150](0150-pg-search-tables-and-adapter.md)); the write paths use
+  them and the stand-in tables of the `server-pg` project are deleted (b8ac74fa), so saving and searching work on a real database (the Docker
+  smoke saves and searches a reading: 209e46dd); `seshatctl db export|import|verify|migrate` is built ([ADR-0151](0151-seshatctl-db-commands.md)).
+  The lost-COMMIT gap is closed by [ADR-0155](0155-facade-items-after-tier-3.md), as noted under "Consequences and limits".
+- **Still open.** The boot does not look for the search tables. The migration makes them, so only a database that someone changed by hand could
+  lack them; no check was added. Nothing of the pooler and zombie-backend limits above changed.

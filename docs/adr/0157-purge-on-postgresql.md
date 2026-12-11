@@ -141,7 +141,7 @@ promise the rest (decision 9).
    while the purge answered success: this track found it, and the roles track fixed it (`deploy/postgres-init/roles.sql` grants `MAINTAIN` on
    the tables and as a default privilege; [ADR-0153](0153-tls-modes-and-roles.md) decision 8 amended; commit 4aedf5a8). The warning for a login that still lacks it
    says what to grant and points to `docs/POSTGRES.md` (the Roles section). `MAINTAIN` also allows
-   `VACUUM`, `ANALYZE`, `CLUSTER`, `REINDEX` and `LOCK TABLE` on the table; it allows no schema change and reads no row. A boot check can ask
+   `VACUUM`, `ANALYZE`, `CLUSTER`, `REINDEX` and `LOCK TABLE` on the table; it allows no schema change and reads no row *(amended 2026-12-12, review R4 S4: it does let the role run `CLUSTER <table> USING <index>`, which sets the clustered-index flag that `pg_dump --schema-only` prints as `ALTER TABLE ... CLUSTER ON ...`; no column, constraint or index changes. ADR-0153 and `docs/POSTGRES.md` say so)*. A boot check can ask
    for the tables the login may not rewrite (the query is in the notes and in `purge-rewrite.test.ts`).
 8. **What a restart forgets.** The tables a purge still owes are kept in memory. A held back rewrite whose retries ran out, or a server that
    stops meanwhile, leaves the text in the table files until the next purge in a running process rewrites every table that is still owed;

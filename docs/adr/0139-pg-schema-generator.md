@@ -73,7 +73,9 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
   appends, the baseline follows declaration order. `seshatctl db migrate` (M11.3) and anything else that copies rows must go by
   column name, never by position. The twin keeps declaration order (reordering it would break the parity with `schema.sqlite.ts`).
 - The SQLite FTS5 tables (`readings_fts`, `entities_fts` and their shadow tables) have no twin: PostgreSQL search tables are M11.2
-  (ADR-0140) and will arrive as PostgreSQL migrations of their own, paired with SQLite twins or explicit empty ones.
+  (ADR-0140) and will arrive as PostgreSQL migrations of their own, paired with SQLite twins or explicit empty ones. *(Amended
+  2026-12-12: they arrived as ADR-0150 says, in one PostgreSQL-only migration, `0001_search`, with no SQLite twin and no empty one;
+  see the dated paragraph at the end.)*
 - A schema change now writes two migrations under the same lock, and a stale twin fails the build. An agent who needs a construct
   outside the vocabulary must extend the generator, its tests and this ADR on purpose.
 - `pg` (8.23.1) and `@types/pg` are dependencies of `@seshatlas/server`, as the plan's question 8 allowed.
@@ -82,3 +84,9 @@ pathway: [ADR-0060](0060-sqlite-postgres-migration-pathway.md). Evidence: `docs/
 A runtime PostgreSQL migrator with an advisory lock and `seshatctl db migrate`; the `server-pg` Vitest project
 (`schema-pg-catalog.test.ts` is skipped until `SESHATLAS_TEST_DATABASE_URL` is set). Done since: the rename and the switch module
 (ADR-0146), and copying `drizzle-pg/` into `dist/` (ADR-0143).
+
+*Amended 2026-12-12 (end of Tier 4).* Done since the paragraph above: the runtime migrator with its lock (ADR-0143) and the `server-pg`
+Vitest project (Tier 3); `seshatctl db migrate` (Tier 4, ADR-0151); and the search tables, which are **not** paired migrations: `0001_search`
+is a PostgreSQL-only migration (ADR-0150 decision 1), `scripts/db-generate.mjs` leaves its tag (`PG_ONLY`) out of the pairing, and the two
+journals no longer have the same length after the baseline. What this ADR says about column order is unchanged: a copy goes by column
+name, never by position.

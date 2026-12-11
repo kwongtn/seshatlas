@@ -50,3 +50,15 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
    cluster). The header now points at "Purge" for it; the volume comment is left as it is.
 4. SPEC.md:2869, 2899 and 3067, README.md:134 and `docs/AGENT-RULES.md:68` say M11 is planned, not built, and SPEC.md:2899 lists only the
    FTS5 tables (from the stale-docs guide; the owner's files; the proposal is `docs/handoffs/m11-spec-readme-proposal.md`).
+
+### Group D: ADR amendments, dated, history kept (one commit)
+- ADR-0139: the search-table consequence and "Not done here" (the tables are a PostgreSQL-only migration, no pairing; the migrator, the `server-pg`
+  project and `db migrate` are done). ADR-0142: decision 11 (`REPACK`, not `VACUUM (FULL)`) and a dated paragraph (CI jobs, the guide, roles and
+  secrets replaced decisions 10 and 12 and the superuser consequence). ADR-0145: a dated paragraph before "Context" (the CLI exists, ADR-0151).
+  ADR-0147: Tier 3 ran every claims file on PostgreSQL (13 of 16 green, the other three failed only at `MATCH`); the Tier 4 run is pending.
+  ADR-0148: the marker bullet and a dated paragraph at the end (what closed, what is still open). ADR-0150: the trigram warning (`354dbacb`) and
+  the rebuild after a load (`95b0c5d9`). ADR-0153: "Not done here" is done (compose header, 209e46dd). ADR-0157 decision 7: `CLUSTER` and the
+  clustered-index flag (review R4 S4). ADR-0156 needed nothing: its limits were stated in 3d36395f.
+- `t4-S2.md`, `t4-H4.md`, `t4-H5.md`: one dated update line each.
+- `docs/POSTGRES.md` Purge: the `pg_stat_activity` query, the hand finish, `ALTER ROLE ... SET statement_timeout = 0` and the statistics steps from
+  H5's proposal.

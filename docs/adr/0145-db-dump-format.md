@@ -6,6 +6,13 @@ SQLite to PostgreSQL to SQLite round trip), see "Open points" and `docs/handoffs
 PostgreSQL versions, `json` columns and integer types; decisions in force: `docs/handoffs/m11-status.md`. The code is
 `apps/server/src/dbtool/`. The CLI (`seshatctl db export|import|migrate|verify`) is a later step and only calls this library.
 
+*Amended 2026-12-12 (end of Tier 4).* The CLI is built: `seshatctl db export|import|verify|migrate`, in both directions, calls this library
+([ADR-0151](0151-seshatctl-db-commands.md); `docs/handoffs/m11-cli-matrix.md`). It takes the one-server lock for a whole run, makes a
+backup first, and offers `--clean` for legacy rows that PostgreSQL refuses (the default, decision 8, is still to refuse and name the row);
+a new save through the app no longer makes such a row, because of the input rule of [ADR-0156](0156-input-rule.md) (its limits are stated there). CI runs the
+PostgreSQL tests of this library (`check-pg`, the `server-pg` project). The "Open points" below are dated 2026-12-10; what the CLI did
+about each is in ADR-0151 and in the review notes `review-t4-R3.md`.
+
 ## Context
 The move from SQLite to PostgreSQL, and back, must be safe for the life of the project (decision 27 e, ADR-0060). The
 backup (`VACUUM INTO`) is readable by SQLite only and the mirror loses logins and connected apps. What is needed: a dump any

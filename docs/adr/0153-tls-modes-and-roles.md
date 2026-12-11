@@ -129,3 +129,6 @@ superuser of the bundled server, and a TLS failure that Node words without a nam
 ## Not done here
 The header lines of `docker-compose.postgres.yml` about what does not work yet are the orchestrator's to rewrite at the end of
 Tier 4. `scripts/docker-pg-smoke.mjs` still runs the app as a superuser; a variant with the roles is the orchestrator's.
+
+*Amended 2026-12-12 (end of Tier 4).* Both are done. The compose header was rewritten (the docs track, commit 96cc79bc). The Docker smoke now
+runs the deployment's own compose files and the roles job, with the app as `seshatlas_app` (209e46dd, `t4-V1.md`).

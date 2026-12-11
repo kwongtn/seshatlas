@@ -295,7 +295,8 @@ and not `REPACK (CONCURRENTLY)` (it spools every concurrent change in plain temp
 
 **What it costs.**
 - **The cost is per instance, not per diary.** The tables are shared by every account on the server, and a rewrite copies a whole table
-  whatever was deleted from it. Purging one reading of one person rewrites the readings of everybody.
+  whatever was deleted from it. Purging one reading of one person rewrites the readings of everybody, and a table in which the purge
+  changed no row is rewritten all the same (not optimised).
 - **Measured** (10,000 readings and 100,000 placements of the performance seed, one account, PostgreSQL 19.0 in a container on a Mac,
   three runs): the 14 tables of a reading purge took 0.53 to 0.57 s and wrote 96 MB of write-ahead log; the 41 tables of an account
   purge took about the same; the whole request took 0.53 to 0.55 s. The biggest table, `readings_search`, took 250 to 293 ms.
@@ -312,7 +313,7 @@ and not `REPACK (CONCURRENTLY)` (it spools every concurrent change in plain temp
   does not check.
 - **`statement_timeout`:** a limit shorter than the largest table's `REPACK` stops the rewrite (57014) after the limit every time, and
   each attempt held the server for that long; so a rewrite stopped this way is not retried (below). Raise or lift the limit for the
-  application's login.
+  application's login (`ALTER ROLE <login> SET statement_timeout = 0`).
 
 **When the rewrite waits or does not run.** The purge has committed, so the request answers success whether or not the rewrite
 finished. The dialog says so before you confirm.
@@ -322,7 +323,8 @@ finished. The dialog says so before you confirm.
   export or a report, `seshatctl backup` or `db export` in another process, `pg_dump`, a long transaction of your own `psql`, and an
   **autovacuum `ANALYZE`** (it holds a snapshot: review R5 found a rewrite that copied the deleted rows because of one, and fixed
   it). A lazy autovacuum `VACUUM` also holds it back, though `REPACK` would ignore it: a delay for nothing, absorbed by the retries
-  unless the vacuum of a large table runs for minutes. A prepared transaction, a replication slot and a standby with
+  unless the vacuum of a large table runs for minutes. To see who holds one: `SELECT pid, usename, backend_type, state, xact_start,
+  backend_xmin FROM pg_stat_activity WHERE backend_xmin IS NOT NULL` (a background worker has no user name). A prepared transaction, a replication slot and a standby with
   `hot_standby_feedback` are read from the same columns and were **not exercised**.
 - **A lock holds it back.** The wait for a table lock is the smaller of 2 s and your own `lock_timeout`; an attempt stops at the first
   table it cannot lock.
@@ -332,8 +334,8 @@ finished. The dialog says so before you confirm.
   none of them, and a retry costs what the attempt cost (it would write the log again). The server logs one warning that names the
   setting or the space, and the tables stay owed until the next purge.
 - **A restart forgets a rewrite that is still owed.** The debt is in memory only (ADR-0157 decision 8, open). Until the next purge in a
-  running process the text stays in the table files, with no time limit. The owner of the database can run `REPACK` on the tables of
-  that purge by hand (the lists are in `purge-tables.ts`).
+  running process the text stays in the table files, with no time limit. To finish by hand, as the table owner or a role with `MAINTAIN`,
+  with no older session open: `REPACK <table>;` for each table of that purge (the lists are in `purge-tables.ts`).
 - **Only the server's log says whether it finished.** Neither the answer of the purge nor Settings, Storage does (decision 10, not
   built). The log lines are fixed sentences with the reason and the SQLSTATE; they name no table and no value.
 
@@ -349,8 +351,8 @@ finished. The dialog says so before you confirm.
 5. **The planner statistics.** `ANALYZE` (autovacuum runs it after about 50 changes to a table) stores a sample of short values from each
    column in `pg_statistic`: up to 100 common values and 101 histogram bounds, real values, those under about 1 kB (a name, a tag, a
    short question; long texts are skipped). A rewrite does not touch a catalog. The next analysis replaces the live statistics, but
-   the replaced row stays in the catalog's file until that file is rewritten (measured). What removes it is `REPACK pg_statistic` by a
-   superuser after the analysis; the application's login cannot and should not. What prevents it is `ALTER TABLE ... ALTER COLUMN ...
+   the replaced row stays in the catalog's file until that file is rewritten (measured). What removes it is `ANALYZE` of the touched tables and then
+   `REPACK pg_statistic;` by a superuser (a plain `VACUUM pg_statistic` is not enough); the application's login cannot and should not. What prevents it is `ALTER TABLE ... ALTER COLUMN ...
    SET STATISTICS 0` on the free-text columns, which costs the planner its estimates for them. **Open for the owner:** accept this, or
    add that setting in a migration, or make the superuser step an operator task (ADR-0157, "Consequences and open items").
 6. **The plain-file mirror** (the same on both backends). A purge of a reading, an entity or a case does not touch `mirror/`: the files of

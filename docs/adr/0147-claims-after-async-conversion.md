@@ -36,7 +36,9 @@ the fixes followed and the places where they knowingly differ from the old behav
    asserts that it fired. Tests use the facade only, so they run on the PostgreSQL project once it exists.
 
 ## Consequences
-- Evidence so far is SQLite only. A claim that holds on SQLite rests, on PostgreSQL, on contract 4.1 (one `db.tx` is atomic in one process);
+- *(Amended 2026-12-12: Tier 3 ran every `m11-claims.test.ts` on PostgreSQL 19 in the `server-pg` project: all 16 files, 13 green and the three with
+  failures (`readings`, `llm`, `entities`: 10 tests) failing only at the full-text `MATCH` that M11.2 has since ported. The Tier 4 run of those
+  files on PostgreSQL is not recorded here: the orchestrator's final `test:pg` is pending.)* Evidence so far is SQLite only. A claim that holds on SQLite rests, on PostgreSQL, on contract 4.1 (one `db.tx` is atomic in one process);
   writers in other processes (the CLI, `dbtool`) are not covered until the boot wiring and the server lock exist (M11.1, Tier 3): the setup
   claim and import into an empty instance (H-H5-01), and the last administrator across processes.
 - Statements on tables without a `user_id` column (`entity_links`) are invisible to `check-user-scope.mjs`; the entity purge once rewrote other

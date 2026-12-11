@@ -108,6 +108,11 @@ copy (`seshatctl db migrate`, track C1) and after a Node upgrade (nothing detect
 block of `search/fold.diff.test.ts` onto the adapter (it still drives its own scratch table, and stays green); whether managed
 PostgreSQL offerings allow `pg_trgm`.
 
+*Amended 2026-12-12 (end of Tier 4).* The boot warning is built (`354dbacb`: one warning when `show_trgm` of a Chinese word is empty or the
+extension is missing). `rebuildSearch` is called after a load by `seshatctl db import` and `db migrate` (`95b0c5d9`, `dbtool/reindex.ts`).
+Still not done: a rebuild after a Node upgrade (nothing detects it, and no command runs it alone); the PostgreSQL block of
+`fold.diff.test.ts` on the adapter (not checked); managed PostgreSQL and `pg_trgm` (not verified).
+
 ## Tests
 `apps/server/src/search/index.test.ts` (10 tests; 9 on SQLite, where the fold test is PostgreSQL-only): index, replace, drop for
 both kinds; every field; Chinese tokens of 1, 2 and 4 characters; `%`, `_` and `\` literal in short and long tokens; NUL in a field;
