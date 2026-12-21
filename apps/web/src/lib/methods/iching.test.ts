@@ -5,6 +5,7 @@ import {
   emptyCast,
   hexagramInfo,
   isChanging,
+  lineChoices,
   linesLeft,
   nameParts,
   toCastBody,
@@ -67,6 +68,29 @@ describe('cast draft', () => {
 
   it('knows the changing values', () => {
     expect([6, 7, 8, 9].map(isChanging)).toEqual([true, false, false, true]);
+  });
+});
+
+describe('the choices of a line by what 6 to 9 mean to the person', () => {
+  it('the usual way offers 6 to 9 as they are', () => {
+    expect(lineChoices('usual')).toEqual([6, 7, 8, 9].map((n) => ({ stored: n, shown: n })));
+  });
+
+  it('the other way round numbers the choices as the person reads them and stores the usual values', () => {
+    // typed 7 is the old yang 9, 8 the old yin 6, 6 the young yin 8 and 9 the young yang 7
+    expect(lineChoices('reversed')).toEqual([
+      { stored: 8, shown: 6 },
+      { stored: 9, shown: 7 },
+      { stored: 6, shown: 8 },
+      { stored: 7, shown: 9 },
+    ]);
+  });
+
+  it('with no line changing there are only yang (7) and yin (8), with no number', () => {
+    expect(lineChoices('none')).toEqual([
+      { stored: 7, shown: null },
+      { stored: 8, shown: null },
+    ]);
   });
 });
 

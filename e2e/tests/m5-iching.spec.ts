@@ -122,10 +122,11 @@ test('cast by buttons and the keys 6-9: Save waits for six lines, the hexagram i
   // Method-neutral copy: there are no cards in a cast (was "write your own reading of the cards").
   await expect(page.getByRole('main')).not.toContainText(/of the cards/i);
 
+  // The nuclear hexagram is a summary like the other two (ADR-0161); the derived-facts table keeps the trigrams and changing lines.
+  const nuclearOnPage = cast.getByRole('group', { name: 'Nuclear hexagram' });
+  await expect(nuclearOnPage).toContainText('Hexagram 64');
+  await expect(nuclearOnPage).toContainText('未济');
   const derived = cast.getByRole('region', { name: 'Derived facts (not an interpretation)' });
-  await expect(derived).toContainText('Nuclear hexagram');
-  await expect(derived).toContainText('Hexagram 64');
-  await expect(derived).toContainText('未济');
   await expect(derived).toContainText('3, 4');
 
   // The same facts are in the export bundle.
