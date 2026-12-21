@@ -27,30 +27,33 @@ export default {
   'iching.noTable': '無法載入卦表，因此不顯示卦名。你仍然可以儲存這六爻。',
   'iching.typed.label': '直接輸入起卦結果',
   'iching.typed.intro':
-    '已經有起卦的結果了？用下面三種方式之一輸入，六爻會按你輸入的內容設好。請核對，也可以逐爻修改。',
+    '已經有起卦的結果了？在下面的框裡用三種方式之一輸入，六爻會按你輸入的內容設好。請核對，也可以逐爻修改。',
   'iching.typed.set': '設為六爻',
   'iching.typed.applied': '六爻已按你輸入的內容設好。',
+  'iching.typed.field': '起卦結果',
+  'iching.typed.hint': '各部分之間用空格或逗號隔開。',
+  'iching.typed.read': '識別為：{kind}',
+  'iching.typed.got.trigrams': '上卦 {upper}，下卦 {lower}，動爻 {moving}',
+  'iching.typed.got.hexagram': '第 {n} 卦，{count, plural, =0 {沒有變爻} other {變爻 {lines}}}',
   'iching.typed.values.label': '六爻數值',
-  'iching.typed.values.hint': '從最下面的一爻開始，用 6、7、8、9：例如 789867，或 7 8 9 8 6 7。',
+  'iching.typed.values.shape': '從最下面的一爻開始，每個是 6、7、8 或 9，不用分隔。',
   'iching.typed.trigrams.label': '上下兩卦與動爻',
-  'iching.typed.trigrams.hint':
-    '卦用 1 到 8 的數字或卦名（乾、qian）。動爻從下往上數，1 到 6；沒有動爻就留空。',
+  'iching.typed.trigrams.shape':
+    '先上卦，再下卦，最後是動爻，從 1（最下）到 6。卦用數字或卦名（乾、qian）。',
   'iching.typed.trigrams.numbers': '八卦數',
-  'iching.typed.upper': '上卦',
-  'iching.typed.lower': '下卦',
-  'iching.typed.moving': '動爻',
   'iching.typed.hexagram.label': '卦與變爻',
-  'iching.typed.hexagram.number': '卦序',
-  'iching.typed.hexagram.hint': '1 到 64，按文王序。',
-  'iching.typed.changing': '變爻',
-  'iching.typed.changing.hint': '從下往上數，1 到 6：例如 2 5。沒有變爻就留空。',
+  'iching.typed.hexagram.shape':
+    '先寫卦序（1 到 64，按文王序），再寫變爻（1 到 6）。變爻可以不寫。',
   'iching.typed.error.values':
     '請輸入六個數值，每個都是 6、7、8 或 9，從最下面一爻開始：例如 789867。',
   'iching.typed.error.upper': '上卦是 1 到 8 的數字，或乾、qian 這樣的卦名。',
   'iching.typed.error.lower': '下卦是 1 到 8 的數字，或乾、qian 這樣的卦名。',
-  'iching.typed.error.moving': '動爻是 1（最下）到 6（最上）的數字，或留空。',
+  'iching.typed.error.moving': '動爻是 1（最下）到 6（最上）的數字。',
   'iching.typed.error.hexagram': '卦序是 1 到 64。',
-  'iching.typed.error.changing': '變爻是 1 到 6 的數字，每個只能出現一次：例如 2 5。也可以留空。',
+  'iching.typed.error.changing':
+    '變爻是 1 到 6 的數字，每個只能出現一次：例如 2 5。沒有變爻就不寫。',
+  'iching.typed.error.shape':
+    '不是這三種方式之一：六爻數值（789867）、上下兩卦與動爻（3 5 2），或卦與變爻（11 2 5）。',
   'hexagram.figure': '卦象，由上爻到下爻：{lines}',
   'hexagram.figureLine':
     '{kind, select, yang {陽} yin {陰} yangChanging {陽（變）} yinChanging {陰（變）} unset {未填} other {}}',

@@ -14,11 +14,10 @@ export {
 export { type DataProblem, ichingDataProblems, kingWenLines } from './iching-data.js';
 export {
   type CastLine,
-  castFromHexagram,
-  castFromTrigrams,
-  castFromValues,
-  type TypedCast,
+  castFromTyped,
   type TypedField,
+  type TypedKind,
+  type TypedRead,
 } from './iching-input.js';
 export type { LenormandCard, LenormandFacts, Pair } from './lenormand.js';
 export type { OracleFacts } from './oracle.js';

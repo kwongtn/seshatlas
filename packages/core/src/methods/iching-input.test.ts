@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { describeCast } from './iching.js';
-import { castFromHexagram, castFromTrigrams, castFromValues } from './iching-input.js';
+import {
+  castFromHexagram,
+  castFromTrigrams,
+  castFromTyped,
+  castFromValues,
+} from './iching-input.js';
 import { ichingData } from './test-data.js';
 
 const data = ichingData();
@@ -100,5 +105,84 @@ describe('castFromHexagram', () => {
       expect(castFromHexagram(n, '')).toEqual({ ok: false, field: 'hexagram' });
     for (const c of ['7', '0', '2 2', 'x'])
       expect(castFromHexagram('1', c)).toEqual({ ok: false, field: 'changing' });
+  });
+});
+
+describe('castFromTyped: one field, the shape told by its structure', () => {
+  const shape = (text: string) => {
+    const r = castFromTyped(text);
+    return r && (r.ok ? [r.kind, r.lines.join('')] : [r.kind, r.field]);
+  };
+
+  it('reads nothing when nothing is typed', () => {
+    expect(castFromTyped('')).toBeNull();
+    expect(castFromTyped(' ,, ')).toBeNull();
+  });
+
+  it('six digits in any grouping are six values', () => {
+    for (const text of [
+      '789867',
+      '7 8 9 8 6 7',
+      '78,98,67',
+      '789 867',
+      '７８９８６７',
+      '七八九八六七',
+    ])
+      expect(shape(text)).toEqual(['values', '789867']);
+  });
+
+  it('three words are the upper trigram, the lower trigram and the moving line', () => {
+    // 鼎: upper 离 3, lower 巽 5, moving line 2 (Meihua), as numbers, names or a mix
+    for (const text of ['3 5 2', '3,5,2', '3, 5, 2', '离 巽 2', 'li xun 2', '☲ 5 二'])
+      expect(shape(text)).toEqual(['trigrams', '897787']);
+  });
+
+  it('a number first is a hexagram and its changing lines, separated or not', () => {
+    for (const text of ['11 25', '11 2 5', '11,2,5', '11, 25']) {
+      const r = castFromTyped(text);
+      expect(r).toMatchObject({ ok: true, kind: 'hexagram', parts: [11, 2, 5] });
+    }
+    expect(castFromTyped('11')).toMatchObject({ ok: true, kind: 'hexagram', parts: [11] });
+    expect(shape('11')).toEqual(['hexagram', '777888']);
+  });
+
+  it('says what it read, to be checked', () => {
+    expect(castFromTyped('离 巽 2')).toMatchObject({ kind: 'trigrams', parts: [3, 5, 2] });
+    expect(castFromTyped('789867')).toMatchObject({ kind: 'values', parts: [7, 8, 9, 8, 6, 7] });
+  });
+
+  it('the shape is told by the structure, not by what reads', () => {
+    // six digits grouped unevenly and not 6 to 9: a hexagram with changing lines 3 4 5 6
+    expect(castFromTyped('12 3456')).toMatchObject({
+      ok: true,
+      kind: 'hexagram',
+      parts: [12, 3, 4, 5, 6],
+    });
+    // a first word of two digits cannot be a trigram
+    expect(castFromTyped('11 2 5')).toMatchObject({ ok: true, kind: 'hexagram' });
+    // three single digits are a trigram pair and a moving line, even when that cannot be read
+    expect(castFromTyped('3 5 2')).toMatchObject({ ok: true, kind: 'trigrams' });
+    expect(shape('9 5 2')).toEqual(['trigrams', 'upper']);
+    // six digits bare or one by one are six values, even when they are not 6 to 9
+    expect(shape('123456')).toEqual(['values', 'values']);
+    expect(shape('1 2 3 4 5 6')).toEqual(['values', 'values']);
+  });
+
+  it('names the shape it looked like and the field that cannot be read', () => {
+    expect(shape('789850')).toEqual(['values', 'values']);
+    expect(shape('3 5 7')).toEqual(['trigrams', 'moving']);
+    expect(shape('3 5 0')).toEqual(['trigrams', 'moving']);
+    expect(shape('65')).toEqual(['hexagram', 'hexagram']);
+    expect(shape('7898')).toEqual(['hexagram', 'hexagram']);
+    expect(shape('11 7')).toEqual(['hexagram', 'changing']);
+    expect(shape('11 22')).toEqual(['hexagram', 'changing']);
+    expect(shape('hello')).toEqual([null, 'shape']);
+    expect(shape('1 2 3 4 5 6 7')).toEqual(['hexagram', 'changing']);
+    expect(shape('16 5678')).toEqual(['hexagram', 'changing']);
+  });
+
+  it('never reduces a number: 9 is not a trigram, 0x5 is not 5', () => {
+    expect(castFromTyped('9 1 1')?.ok).toBe(false);
+    expect(castFromTyped('0x5 1 1')?.ok).toBe(false);
   });
 });

@@ -1,19 +1,12 @@
 <script lang="ts">
-  // Type a cast instead of choosing each line (SPEC §7.7). The person already has the result of their cast in one of
-  // three shapes and types it: six line values, two trigrams and a moving line (Meihua), or a hexagram number and its
-  // changing lines. Core's `castFrom*` reads it into the six line values; nothing is suggested or filled in (P1), and
-  // what is typed only sets the six lines, which the person still sees, checks and can change one by one.
-  import {
-    type CastLine,
-    castFromHexagram,
-    castFromTrigrams,
-    castFromValues,
-    type TypedCast,
-    type TypedField,
-  } from '@seshatlas/core';
+  // Type a cast instead of choosing each line (SPEC §7.7). One field: the person types the result of their cast in one of
+  // three shapes (six line values, two trigrams and a moving line, or a hexagram and its changing lines) and core's
+  // `castFromTyped` tells the shape from its structure. The shape it found, what it read and any problem are shown as
+  // they type; only Enter or the button sets the six lines, which the person still sees, checks and can change one by one.
+  // Nothing is suggested or filled in (P1).
+  import { type CastLine, castFromTyped, type TypedRead } from '@seshatlas/core';
   import Button from '../components/Button.svelte';
   import Disclosure from '../components/Disclosure.svelte';
-  import Field from '../components/Field.svelte';
   import TextInput from '../components/TextInput.svelte';
   import { t, zhLang } from '../i18n/index.svelte.js';
 
@@ -26,16 +19,24 @@
   const uid = $props.id();
   let { disabled = false, onapply }: Props = $props();
 
-  let values = $state('');
-  let upper = $state('');
-  let lower = $state('');
-  let moving = $state('');
-  let hexagram = $state('');
-  let changing = $state('');
-  let errors = $state<Partial<Record<TypedField, string>>>({});
-  /** The inputs, so that a field that could not be read gets the focus and its error is read out with it. */
-  const inputs = $state<Partial<Record<TypedField, HTMLInputElement | undefined>>>({});
+  let text = $state('');
+  let input = $state<HTMLInputElement | undefined>();
+  /** A problem shows once the person has tried to set the lines or left the field with something in it, not while they type. */
+  let tried = $state(false);
+  /** What a failed Enter says aloud: the field already has the focus, so nothing else would be read. */
+  let failure = $state('');
 
+  const read = $derived(castFromTyped(text));
+  const empty = $derived(read === null);
+  $effect(() => {
+    if (empty) tried = false;
+  });
+
+  const KIND = {
+    values: 'iching.typed.values.label',
+    trigrams: 'iching.typed.trigrams.label',
+    hexagram: 'iching.typed.hexagram.label',
+  } as const;
   const ERROR = {
     values: 'iching.typed.error.values',
     upper: 'iching.typed.error.upper',
@@ -43,21 +44,9 @@
     moving: 'iching.typed.error.moving',
     hexagram: 'iching.typed.error.hexagram',
     changing: 'iching.typed.error.changing',
+    shape: 'iching.typed.error.shape',
   } as const;
-
-  function run(e: SubmitEvent, read: () => TypedCast) {
-    e.preventDefault();
-    const r = read();
-    if (r.ok) {
-      errors = {};
-      onapply(r.lines);
-    } else {
-      errors = { [r.field]: t(ERROR[r.field]) };
-      inputs[r.field]?.focus();
-    }
-  }
-
-  const clear = () => (errors = {});
+  const problem = $derived(!read ? t(ERROR.shape) : read.ok ? undefined : t(ERROR[read.field]));
 
   /** Trigram numbers, 先天数: the order of the table is the number. */
   const TRIGRAMS = [
@@ -70,102 +59,78 @@
     ['☶', '艮'],
     ['☷', '坤'],
   ] as const;
+  const tri = (n = 0) => {
+    const [symbol = '', name = ''] = TRIGRAMS[n - 1] ?? [];
+    return `${n} ${symbol} ${name}`;
+  };
+
+  /** What was read, in words the person can check against what they typed. */
+  function detail(r: Extract<TypedRead, { ok: true }>): string {
+    const [first = 0, second = 0, third = 0] = r.parts;
+    if (r.kind === 'values') return r.parts.join(' ');
+    if (r.kind === 'trigrams')
+      return t('iching.typed.got.trigrams', {
+        upper: tri(first),
+        lower: tri(second),
+        moving: third,
+      });
+    return t('iching.typed.got.hexagram', {
+      n: first,
+      count: r.parts.length - 1,
+      lines: r.parts.slice(1).join(', '),
+    });
+  }
+
+  function run(e: SubmitEvent) {
+    e.preventDefault();
+    tried = true;
+    if (read?.ok) {
+      failure = '';
+      onapply(read.lines);
+    } else {
+      failure = problem ?? '';
+      input?.focus();
+    }
+  }
 </script>
 
 <Disclosure id="typed-{uid}" label={t('iching.typed.label')}>
   <div class="typed" aria-labelledby="typed-{uid}" role="group">
     <p class="intro">{t('iching.typed.intro')}</p>
 
-    <form onsubmit={(e) => run(e, () => castFromValues(values))}>
+    <ul class="shapes">
+      <li><strong>{t('iching.typed.values.label')}</strong> <code>789867</code> {t('iching.typed.values.shape')}</li>
+      <li><strong>{t('iching.typed.trigrams.label')}</strong> <code>3 5 2</code> {t('iching.typed.trigrams.shape')}</li>
+      <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 2 5</code> {t('iching.typed.hexagram.shape')}</li>
+    </ul>
+    <ul class="legend" aria-label={t('iching.typed.trigrams.numbers')}>
+      {#each TRIGRAMS as [symbol, name], i (name)}
+        <li><span class="n">{i + 1}</span> <span aria-hidden="true">{symbol}</span> <span lang={zhLang()}>{name}</span></li>
+      {/each}
+    </ul>
+
+    <form onsubmit={run}>
       <TextInput
-        label={t('iching.typed.values.label')}
-        hint={t('iching.typed.values.hint')}
-        error={errors.values}
-        bind:value={values}
-        bind:element={inputs.values}
-        oninput={clear}
+        label={t('iching.typed.field')}
+        hint={t('iching.typed.hint')}
+        error={tried ? problem : undefined}
+        bind:value={text}
+        bind:element={input}
+        oninput={() => (failure = '')}
+        onblur={() => {
+          if (!empty) tried = true;
+        }}
         {disabled}
         autocomplete="off"
-        inputmode="numeric"
+        spellcheck="false"
       />
+      {#if read?.kind}
+        <p class="read">
+          {t('iching.typed.read', { kind: t(KIND[read.kind]) })}{#if read.ok}: {detail(read)}{/if}
+        </p>
+      {/if}
       <Button type="submit" {disabled}>{t('iching.typed.set')}</Button>
-    </form>
-
-    <form onsubmit={(e) => run(e, () => castFromTrigrams(upper, lower, moving))}>
-      <Field as="legend" label={t('iching.typed.trigrams.label')} hint={t('iching.typed.trigrams.hint')}>
-        {#snippet children()}
-          <ul class="legend" aria-label={t('iching.typed.trigrams.numbers')}>
-            {#each TRIGRAMS as [symbol, name], i (name)}
-              <li><span class="n">{i + 1}</span> <span aria-hidden="true">{symbol}</span> <span lang={zhLang()}>{name}</span></li>
-            {/each}
-          </ul>
-          <div class="row">
-            <TextInput
-              label={t('iching.typed.upper')}
-              error={errors.upper}
-              bind:value={upper}
-              bind:element={inputs.upper}
-              oninput={clear}
-              {disabled}
-              autocomplete="off"
-            />
-            <TextInput
-              label={t('iching.typed.lower')}
-              error={errors.lower}
-              bind:value={lower}
-              bind:element={inputs.lower}
-              oninput={clear}
-              {disabled}
-              autocomplete="off"
-            />
-            <TextInput
-              label={t('iching.typed.moving')}
-              error={errors.moving}
-              optional
-              bind:value={moving}
-              bind:element={inputs.moving}
-              oninput={clear}
-              {disabled}
-              autocomplete="off"
-              inputmode="numeric"
-            />
-          </div>
-        {/snippet}
-      </Field>
-      <Button type="submit" {disabled}>{t('iching.typed.set')}</Button>
-    </form>
-
-    <form onsubmit={(e) => run(e, () => castFromHexagram(hexagram, changing))}>
-      <Field as="legend" label={t('iching.typed.hexagram.label')}>
-        {#snippet children()}
-          <div class="row">
-            <TextInput
-              label={t('iching.typed.hexagram.number')}
-              hint={t('iching.typed.hexagram.hint')}
-              error={errors.hexagram}
-              bind:value={hexagram}
-              bind:element={inputs.hexagram}
-              oninput={clear}
-              {disabled}
-              autocomplete="off"
-              inputmode="numeric"
-            />
-            <TextInput
-              label={t('iching.typed.changing')}
-              hint={t('iching.typed.changing.hint')}
-              error={errors.changing}
-              optional
-              bind:value={changing}
-              bind:element={inputs.changing}
-              oninput={clear}
-              {disabled}
-              autocomplete="off"
-              inputmode="numeric"
-            />
-          </div>
-        {/snippet}
-      </Field>
-      <Button type="submit" {disabled}>{t('iching.typed.set')}</Button>
+      <p class="visually-hidden" aria-live="polite">{failure}</p>
     </form>
   </div>
 </Disclosure>
@@ -174,13 +139,28 @@
   .typed {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-5);
+    gap: var(--sp-4);
     padding-block: var(--sp-3);
     min-width: 0;
   }
   .intro {
     margin: 0;
     color: var(--c-ink-muted);
+  }
+  .shapes {
+    display: grid;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+  }
+  .shapes strong {
+    display: block;
+  }
+  code {
+    font-family: var(--font-mono);
+    font-weight: var(--fw-semibold);
   }
   form {
     display: flex;
@@ -192,10 +172,9 @@
   form > :global(.field) {
     align-self: stretch;
   }
-  .row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--sp-3);
+  .read {
+    margin: 0;
+    font-size: var(--fs-sm);
   }
   .legend {
     display: flex;

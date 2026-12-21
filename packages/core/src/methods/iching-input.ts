@@ -1,13 +1,23 @@
-// Typed entry of an I Ching cast (SPEC §7.7). Pure. The person types what they already have, in one of three shapes, and
-// this turns it into the six line values a cast stores, bottom line first. It only reads (P1): a trigram number is 1 to 8
-// as typed and is never reduced with a remainder, nothing is filled in for a field left empty, and an unreadable field
-// is reported, never guessed.
+// Typed entry of an I Ching cast (SPEC §7.7). Pure. The person types what they already have into one field, in one of three
+// shapes, and this turns it into the six line values a cast stores, bottom line first. The shape is told from the structure
+// of what is typed (`castFromTyped`). It only reads (P1): a trigram number is 1 to 8 as typed and is never reduced with a
+// remainder, nothing is filled in, and what cannot be read is reported with the shape it looked like, never guessed.
 import { kingWenLines, TRIGRAM_BITS } from './iching-data.js';
 
 export type CastLine = 6 | 7 | 8 | 9;
 /** The field of the typed entry that could not be read. */
 export type TypedField = 'values' | 'upper' | 'lower' | 'moving' | 'hexagram' | 'changing';
 export type TypedCast = { ok: true; lines: CastLine[] } | { ok: false; field: TypedField };
+/** The shape the single field was read as. */
+export type TypedKind = 'values' | 'trigrams' | 'hexagram';
+/**
+ * What `castFromTyped` made of the text. `parts` says what was read, for the person to check: the six values; upper trigram,
+ * lower trigram and moving line (numbers 1 to 8, 1 to 8, 1 to 6); or the hexagram number and its changing lines.
+ * `kind` is null when no shape fits (`field` is then `shape`).
+ */
+export type TypedRead =
+  | { ok: true; kind: TypedKind; lines: CastLine[]; parts: number[] }
+  | { ok: false; kind: TypedKind | null; field: TypedField | 'shape' };
 
 /**
  * What may be typed for each trigram, in the order of `TRIGRAM_BITS`, which is the number order of the Early Heaven
@@ -87,4 +97,43 @@ export function castFromHexagram(number: string, changing: string): TypedCast {
   const c = digits(changing).map(int);
   if (!c.every((x) => within(x, 1, 6)) || new Set(c).size !== c.length) return bad('changing');
   return { ok: true, lines: toValues(kingWenLines(n), c) };
+}
+
+/**
+ * One field, three shapes, told by the structure of what is typed and never by whether it reads: six digits in all that are
+ * six values (`789867`, `7 8 9 8 6 7`, `78 98 67`; digits that are not 6 to 9 count only when typed bare or one by one);
+ * else three words (`3 5 2`, `离 巽 2`) that are upper trigram, lower trigram and moving line; else a number first
+ * (`11`, `11 2 5`, `11 25`, `12 3456`) that is a hexagram and its changing lines. A first word of two digits or more cannot be
+ * a trigram, so `11 2 5` is a hexagram while `9 5 2` is a trigram pair with an upper trigram that does not exist. What fits no
+ * shape is `shape`. Null when nothing is typed.
+ */
+export function castFromTyped(text: string): TypedRead | null {
+  const words = plain(text)
+    .split(/[\s,;、]+/u)
+    .filter(Boolean);
+  if (!words.length) return null;
+  const [a = '', b = '', c = ''] = words;
+  const isInt = (w: string) => /^\d+$/u.test(w);
+  const all = words.join('');
+  const read = (kind: TypedKind, r: TypedCast, parts: () => number[]): TypedRead =>
+    r.ok ? { ok: true, kind, lines: r.lines, parts: parts() } : { ok: false, kind, field: r.field };
+
+  if (
+    words.every(isInt) &&
+    all.length === 6 &&
+    (/^[6-9]+$/u.test(all) || words.length === 1 || words.every((w) => w.length === 1))
+  )
+    return read('values', castFromValues(text), () => [...all].map(Number));
+  if (words.length === 3 && !(isInt(a) && a.length > 1))
+    return read('trigrams', castFromTrigrams(a, b, c), () => [
+      (trigramIndex(a) ?? -1) + 1,
+      (trigramIndex(b) ?? -1) + 1,
+      Number(c),
+    ]);
+  if (!isInt(a)) return { ok: false, kind: null, field: 'shape' };
+  const rest = words.slice(1).join(' ');
+  return read('hexagram', castFromHexagram(a, rest), () => [
+    Number(a),
+    ...digits(rest).map(Number),
+  ]);
 }

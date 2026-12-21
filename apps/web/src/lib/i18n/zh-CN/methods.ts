@@ -31,30 +31,33 @@ export default {
   // Typed entry (IChingTyped)
   'iching.typed.label': '直接输入起卦结果',
   'iching.typed.intro':
-    '已经有起卦的结果了？用下面三种方式之一输入，六爻会按你输入的内容设好。请核对，也可以逐爻修改。',
+    '已经有起卦的结果了？在下面的框里用三种方式之一输入，六爻会按你输入的内容设好。请核对，也可以逐爻修改。',
   'iching.typed.set': '设为六爻',
   'iching.typed.applied': '六爻已按你输入的内容设好。',
+  'iching.typed.field': '起卦结果',
+  'iching.typed.hint': '各部分之间用空格或逗号隔开。',
+  'iching.typed.read': '识别为：{kind}',
+  'iching.typed.got.trigrams': '上卦 {upper}，下卦 {lower}，动爻 {moving}',
+  'iching.typed.got.hexagram': '第 {n} 卦，{count, plural, =0 {没有变爻} other {变爻 {lines}}}',
   'iching.typed.values.label': '六爻数值',
-  'iching.typed.values.hint': '从最下面的一爻开始，用 6、7、8、9：例如 789867，或 7 8 9 8 6 7。',
+  'iching.typed.values.shape': '从最下面的一爻开始，每个是 6、7、8 或 9，不用分隔。',
   'iching.typed.trigrams.label': '上下两卦与动爻',
-  'iching.typed.trigrams.hint':
-    '卦用 1 到 8 的数字或卦名（乾、qian）。动爻从下往上数，1 到 6；没有动爻就留空。',
+  'iching.typed.trigrams.shape':
+    '先上卦，再下卦，最后是动爻，从 1（最下）到 6。卦用数字或卦名（乾、qian）。',
   'iching.typed.trigrams.numbers': '八卦数',
-  'iching.typed.upper': '上卦',
-  'iching.typed.lower': '下卦',
-  'iching.typed.moving': '动爻',
   'iching.typed.hexagram.label': '卦与变爻',
-  'iching.typed.hexagram.number': '卦序',
-  'iching.typed.hexagram.hint': '1 到 64，按文王序。',
-  'iching.typed.changing': '变爻',
-  'iching.typed.changing.hint': '从下往上数，1 到 6：例如 2 5。没有变爻就留空。',
+  'iching.typed.hexagram.shape':
+    '先写卦序（1 到 64，按文王序），再写变爻（1 到 6）。变爻可以不写。',
   'iching.typed.error.values':
     '请输入六个数值，每个都是 6、7、8 或 9，从最下面一爻开始：例如 789867。',
   'iching.typed.error.upper': '上卦是 1 到 8 的数字，或乾、qian 这样的卦名。',
   'iching.typed.error.lower': '下卦是 1 到 8 的数字，或乾、qian 这样的卦名。',
-  'iching.typed.error.moving': '动爻是 1（最下）到 6（最上）的数字，或留空。',
+  'iching.typed.error.moving': '动爻是 1（最下）到 6（最上）的数字。',
   'iching.typed.error.hexagram': '卦序是 1 到 64。',
-  'iching.typed.error.changing': '变爻是 1 到 6 的数字，每个只能出现一次：例如 2 5。也可以留空。',
+  'iching.typed.error.changing':
+    '变爻是 1 到 6 的数字，每个只能出现一次：例如 2 5。没有变爻就不写。',
+  'iching.typed.error.shape':
+    '不是这三种方式之一：六爻数值（789867）、上下两卦与动爻（3 5 2），或卦与变爻（11 2 5）。',
 
   // Hexagram figure and summary (HexagramFigure, HexagramSummary)
   'hexagram.figure': '卦象，由上爻到下爻：{lines}',

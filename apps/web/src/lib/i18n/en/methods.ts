@@ -35,35 +35,36 @@ export default {
   // Typed entry (IChingTyped)
   'iching.typed.label': 'Type the cast instead',
   'iching.typed.intro':
-    'Already have the result of your cast? Type it in one of the three ways below and the six lines are set from it. Check them, and change any line you like.',
+    'Already have the result of your cast? Type it into the box in one of the three ways below, and the six lines are set from it. Check them, and change any line you like.',
   'iching.typed.set': 'Set the lines',
   'iching.typed.applied': 'The six lines are set from what you typed.',
+  'iching.typed.field': 'Your cast',
+  'iching.typed.hint': 'Separate the parts with spaces or commas.',
+  'iching.typed.read': 'Reading as: {kind}',
+  'iching.typed.got.trigrams': 'upper trigram {upper}, lower trigram {lower}, moving line {moving}',
+  'iching.typed.got.hexagram':
+    'hexagram {n}, {count, plural, =0 {no changing lines} one {changing line {lines}} other {changing lines {lines}}}',
   'iching.typed.values.label': 'Six line values',
-  'iching.typed.values.hint':
-    'Bottom line first, using 6, 7, 8 and 9: for example 789867 or 7 8 9 8 6 7.',
+  'iching.typed.values.shape': 'Bottom line first, each 6, 7, 8 or 9. No separators needed.',
   'iching.typed.trigrams.label': 'Two trigrams and a moving line',
-  'iching.typed.trigrams.hint':
-    'A trigram is its number from 1 to 8 or its name (乾, qian). Count the moving line from the bottom, 1 to 6; leave it empty when no line moves.',
+  'iching.typed.trigrams.shape':
+    'Upper trigram, lower trigram, then the moving line from 1 (bottom) to 6. A trigram is its number or its name (乾, qian).',
   'iching.typed.trigrams.numbers': 'Trigram numbers',
-  'iching.typed.upper': 'Upper trigram (上卦)',
-  'iching.typed.lower': 'Lower trigram (下卦)',
-  'iching.typed.moving': 'Moving line',
   'iching.typed.hexagram.label': 'A hexagram and its changing lines',
-  'iching.typed.hexagram.number': 'Hexagram number',
-  'iching.typed.hexagram.hint': '1 to 64, in King Wen order.',
-  'iching.typed.changing': 'Changing lines',
-  'iching.typed.changing.hint':
-    'Counted from the bottom, 1 to 6: for example 2 5. Leave it empty when none change.',
+  'iching.typed.hexagram.shape':
+    'The hexagram, 1 to 64 in King Wen order, then any changing lines from 1 to 6. The lines may be left out.',
   'iching.typed.error.values':
-    'Type six values, each 6, 7, 8 or 9, bottom line first: for example 789867.',
+    'Six values are needed, each 6, 7, 8 or 9, bottom line first: for example 789867.',
   'iching.typed.error.upper':
     'The upper trigram is a number from 1 to 8 or a name such as 乾 or qian.',
   'iching.typed.error.lower':
     'The lower trigram is a number from 1 to 8 or a name such as 乾 or qian.',
-  'iching.typed.error.moving': 'The moving line is a number from 1 (bottom) to 6 (top), or empty.',
+  'iching.typed.error.moving': 'The moving line is a number from 1 (bottom) to 6 (top).',
   'iching.typed.error.hexagram': 'The hexagram number is from 1 to 64.',
   'iching.typed.error.changing':
-    'Changing lines are numbers from 1 to 6, each once: for example 2 5. Or leave it empty.',
+    'Changing lines are numbers from 1 to 6, each once: for example 2 5. Leave them out when none change.',
+  'iching.typed.error.shape':
+    'This is not one of the three ways: six line values (789867), two trigrams and a moving line (3 5 2), or a hexagram and its changing lines (11 2 5).',
 
   // Hexagram figure and summary (HexagramFigure, HexagramSummary)
   'hexagram.figure': 'Hexagram figure, top line to bottom: {lines}',

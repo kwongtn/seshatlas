@@ -2,7 +2,7 @@
 
 Status: accepted, 2026-12-21. The owner asked for the cast to be enterable "directly using text box and numbers (1 representing
 乾一, 2: 兑二 etc.)" and confirmed 乾一, not 坤一. Builds on [ADR-0040](0040-m5-web-entry.md) (the entry form) and SPEC §7.7. No SPEC
-edit, no pack change, no schema change, no migration.
+edit, no pack change, no schema change, no migration. Decision 2 and the forms of decision 5 are replaced by [ADR-0160](0160-one-typed-field.md) (one field).
 
 ## Context
 The entry form took six radio groups of 6, 7, 8 and 9 (the keys 6 to 9 move up a line). A person who already holds the result as

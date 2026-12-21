@@ -138,7 +138,7 @@ test('cast by buttons and the keys 6-9: Save waits for six lines, the hexagram i
   expect(bundle.content).toMatch(/63/);
 });
 
-test('typed entry: two trigrams by number and a moving line set the six lines, the person still saves them', async ({
+test('typed entry: one field, the shape told from what is typed; the person still saves the lines', async ({
   page,
   diary,
 }) => {
@@ -149,15 +149,17 @@ test('typed entry: two trigrams by number and a moving line set the six lines, t
   await page.getByLabel('The question you asked').fill('Typed, not chosen');
   await page.locator('label', { hasText: 'Other' }).click();
 
-  // Closed until opened; typing sets nothing until the person submits (Enter in a field, or the button).
+  // Closed until opened; typing shows what it was read as but sets nothing until the person presses Enter (or the button).
   const save = page.getByRole('button', { name: 'Save', exact: true });
   await page.getByText('Type the cast instead').click();
-  await page.getByRole('textbox', { name: 'Upper trigram (上卦)' }).fill('3');
-  await page.getByRole('textbox', { name: 'Lower trigram (下卦)' }).fill('5');
-  await page.getByRole('textbox', { name: /^Moving line/ }).fill('2');
+  const cast = page.getByRole('textbox', { name: 'Your cast' });
+  await cast.fill('3 5 2');
+  await expect(
+    page.getByText('Reading as: Two trigrams and a moving line: upper trigram 3 ☲ 离'),
+  ).toBeVisible();
   await expect(page.locator('input[name^="line-"]:checked')).toHaveCount(0);
   await expect(save).toBeDisabled();
-  await page.getByRole('textbox', { name: /^Moving line/ }).press('Enter');
+  await cast.press('Enter');
   await expect(page.locator('input[name^="line-"]:checked')).toHaveCount(6);
 
   const preview = page.getByRole('group', { name: 'Your hexagram' });
@@ -172,13 +174,25 @@ test('typed entry: two trigrams by number and a moving line set the six lines, t
   );
   await expect(preview).toContainText('Changing line: 2.');
 
-  // A field it cannot read keeps the lines as they were, says so at the field and takes the focus.
-  const upper = page.getByRole('textbox', { name: 'Upper trigram (上卦)' });
-  await upper.fill('9');
-  await upper.press('Enter');
-  await expect(upper).toBeFocused();
-  await expect(page.getByText('The upper trigram is a number from 1 to 8 or a name')).toBeVisible();
+  // What it cannot read keeps the lines as they were, says which shape it looked like and what is wrong, and keeps the focus.
+  await cast.fill('9 5 2');
+  await cast.press('Enter');
+  await expect(cast).toBeFocused();
+  await expect(page.getByText('Reading as: Two trigrams and a moving line')).toBeVisible();
+  await expect(
+    page.getByText('The upper trigram is a number from 1 to 8 or a name').first(),
+  ).toBeVisible();
   await expect(page.locator('input[name^="line-"]:checked')).toHaveCount(6);
+
+  // Six digits, and a hexagram with its changing lines, are told apart without being asked.
+  await cast.fill('789867');
+  await expect(page.getByText('Reading as: Six line values: 7 8 9 8 6 7')).toBeVisible();
+  await cast.fill('11 2 5');
+  await expect(
+    page.getByText('Reading as: A hexagram and its changing lines: hexagram 11'),
+  ).toBeVisible();
+  await cast.fill('3 5 2');
+  await cast.press('Enter');
 
   await save.click();
   const id = await savedReadingId(page);
