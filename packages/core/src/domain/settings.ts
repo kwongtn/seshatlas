@@ -9,6 +9,7 @@ import { ComputePerson } from '../rectify/types.js';
 import { IanaTz, Locale, PackId, TemplateId, Timestamp } from './common.js';
 import { RedactionProfile } from './export.js';
 import { ReadingFilter } from './filter.js';
+import { IChingSettings } from './iching-settings.js';
 import { ProfessionalSettings } from './professional.js';
 
 /**
@@ -716,6 +717,11 @@ const settingsFields = {
    * `DEFAULT_PROFESSIONAL` (off), so old documents and clients are unchanged (the same trick as `compute`).
    */
   professional: ProfessionalSettings.optional(),
+  /**
+   * How I Ching casts are shown and entered (ADR-0161). Absent means `DEFAULT_ICHING`, so old documents and clients are unchanged
+   * (the same trick as `professional`). It never changes what a cast stores.
+   */
+  iching: IChingSettings.optional(),
 };
 
 /** `PUT /api/settings` (whole document). */

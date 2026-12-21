@@ -4,6 +4,7 @@ export * from './entity.js';
 export * from './enums.js';
 export * from './export.js';
 export * from './filter.js';
+export * from './iching-settings.js';
 export * from './interpretation.js';
 export * from './orientation-model.js';
 export * from './people.js';

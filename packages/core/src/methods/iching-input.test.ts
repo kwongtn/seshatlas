@@ -5,6 +5,7 @@ import {
   castFromTrigrams,
   castFromTyped,
   castFromValues,
+  storedLine,
 } from './iching-input.js';
 import { ichingData } from './test-data.js';
 
@@ -184,5 +185,91 @@ describe('castFromTyped: one field, the shape told by its structure', () => {
   it('never reduces a number: 9 is not a trigram, 0x5 is not 5', () => {
     expect(castFromTyped('9 1 1')?.ok).toBe(false);
     expect(castFromTyped('0x5 1 1')?.ok).toBe(false);
+  });
+});
+
+describe('how this person reads what they type', () => {
+  it('reversed: 7 and 8 are the lines that change, 6 and 9 are young; a saved cast holds the usual values', () => {
+    // typed 7 8 9 8 6 7 -> 9 6 7 6 8 9: the 7s are old yang, the 8s old yin, the 9 young yang, the 6 young yin
+    expect(castFromValues('789867', { changing: 'reversed' })).toEqual({
+      ok: true,
+      lines: [9, 6, 7, 6, 8, 9],
+    });
+    expect([6, 7, 8, 9].map((n) => storedLine(n, 'reversed'))).toEqual([8, 9, 6, 7]);
+  });
+
+  it('none: a number is only yin or yang and nothing changes', () => {
+    expect(castFromValues('789867', { changing: 'none' })).toEqual({
+      ok: true,
+      lines: [7, 8, 7, 8, 8, 7],
+    });
+    expect([6, 7, 8, 9].map((n) => storedLine(n, 'none'))).toEqual([8, 7, 8, 7]);
+  });
+
+  it('the usual way is the default, and a number that is not 6 to 9 is no value', () => {
+    expect([6, 7, 8, 9].map((n) => storedLine(n))).toEqual([6, 7, 8, 9]);
+    expect(storedLine(5)).toBeNull();
+    expect(storedLine(10)).toBeNull();
+  });
+
+  it('from the top: the first of six values is the top line, so the cast is the same hexagram turned over', () => {
+    expect(castFromValues('789867', { from: 'top' })).toEqual({
+      ok: true,
+      lines: [7, 6, 8, 9, 8, 7],
+    });
+    expect(castFromTyped('789867', { from: 'top' })).toMatchObject({
+      ok: true,
+      kind: 'values',
+      parts: [7, 8, 9, 8, 6, 7],
+    });
+  });
+
+  it('the options reach the typed field; trigram and hexagram shapes name lines and are not translated', () => {
+    const t = (text: string, o: Parameters<typeof castFromTyped>[1]) => {
+      const r = castFromTyped(text, o);
+      return r?.ok ? r.lines : r && [r.kind, r.field];
+    };
+    expect(t('7 8 9 8 6 7', { changing: 'reversed', from: 'top' })).toEqual([9, 8, 6, 7, 6, 9]);
+    // 泰 11, line 2 changes: the same lines whatever 6 to 9 mean
+    expect(t('11 2', { changing: 'reversed' })).toEqual(t('11 2', {}));
+    expect(t('3 5 2', { changing: 'reversed' })).toEqual(t('3 5 2', {}));
+  });
+
+  it('a hexagram number is in the order the person uses', () => {
+    // Fu Xi 8 is 泰 (King Wen 11) and Fu Xi 1 is 乾; Mawangdui 2 is 否 (King Wen 12)
+    expect(castFromHexagram('8', '', 'fu-xi')).toEqual(castFromHexagram('11', ''));
+    expect(castFromHexagram('2', '', 'mawangdui')).toEqual(castFromHexagram('12', ''));
+    expect(castFromTyped('8 25', { order: 'fu-xi' })).toMatchObject({
+      ok: true,
+      kind: 'hexagram',
+      parts: [8, 2, 5],
+    });
+    expect(castFromTyped('8 25', { order: 'fu-xi' })).toEqual({
+      ...castFromTyped('11 25'),
+      parts: [8, 2, 5],
+    });
+    expect(castFromTyped('65', { order: 'fu-xi' })).toMatchObject({ ok: false, field: 'hexagram' });
+  });
+
+  it('when no line changes, a moving or changing line is refused and says so, never dropped', () => {
+    const none = { changing: 'none' } as const;
+    expect(castFromTyped('3 5 2', none)).toMatchObject({
+      ok: false,
+      kind: 'trigrams',
+      field: 'none',
+    });
+    expect(castFromTyped('11 25', none)).toMatchObject({
+      ok: false,
+      kind: 'hexagram',
+      field: 'none',
+    });
+    // a hexagram alone is fine, and a problem with the number is still reported as that
+    expect(castFromTyped('11', none)).toMatchObject({
+      ok: true,
+      kind: 'hexagram',
+      lines: [7, 7, 7, 8, 8, 8],
+    });
+    expect(castFromTyped('9 5 2', none)).toMatchObject({ ok: false, field: 'upper' });
+    expect(castFromTyped('65', none)).toMatchObject({ ok: false, field: 'hexagram' });
   });
 });

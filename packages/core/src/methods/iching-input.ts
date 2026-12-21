@@ -2,11 +2,31 @@
 // shapes, and this turns it into the six line values a cast stores, bottom line first. The shape is told from the structure
 // of what is typed (`castFromTyped`). It only reads (P1): a trigram number is 1 to 8 as typed and is never reduced with a
 // remainder, nothing is filled in, and what cannot be read is reported with the shape it looked like, never guessed.
-import { kingWenLines, TRIGRAM_BITS } from './iching-data.js';
+import { TRIGRAM_BITS } from './iching-data.js';
+import { type HexagramOrder, hexagramBits } from './iching-order.js';
 
 export type CastLine = 6 | 7 | 8 | 9;
-/** The field of the typed entry that could not be read. */
-export type TypedField = 'values' | 'upper' | 'lower' | 'moving' | 'hexagram' | 'changing';
+/**
+ * What the numbers 6 to 9 mean to the person who types them. `usual`: 6 and 9 are the lines that change. `reversed`: 7 and 8 are.
+ * `none`: no line changes, and each number is only yin (6, 8) or yang (7, 9). A saved cast always holds the usual values, so the
+ * number a person gives is translated once, when it is entered (`storedLine`).
+ */
+export const CHANGING_LINES = ['usual', 'reversed', 'none'] as const;
+export type ChangingLines = (typeof CHANGING_LINES)[number];
+export const ENTRY_FROM = ['bottom', 'top'] as const;
+/** The line a person starts with when they give six lines in a row. */
+export type EntryFrom = (typeof ENTRY_FROM)[number];
+/** How a person reads and numbers what they type; each key left out is the usual way. */
+export interface TypedOptions {
+  /** The numbering of a typed hexagram. */
+  order?: HexagramOrder | undefined;
+  /** The meaning of 6 to 9 in six typed values. */
+  changing?: ChangingLines | undefined;
+  /** The first of six typed values is this line. */
+  from?: EntryFrom | undefined;
+}
+/** The field of the typed entry that could not be read. `none`: it carries a changing line, which the person's setting says never happens. */
+export type TypedField = 'values' | 'upper' | 'lower' | 'moving' | 'hexagram' | 'changing' | 'none';
 export type TypedCast = { ok: true; lines: CastLine[] } | { ok: false; field: TypedField };
 /** The shape the single field was read as. */
 export type TypedKind = 'values' | 'trigrams' | 'hexagram';
@@ -67,12 +87,26 @@ const toValues = (bits: string, changing: readonly number[]): CastLine[] =>
     return b === '1' ? (moves ? 9 : 7) : moves ? 6 : 8;
   });
 
-/** Six values from 6, 7, 8 and 9, bottom line first: `789867`, `7 8 9 8 6 7` or `七八九八六七`. */
-export function castFromValues(text: string): TypedCast {
+const REVERSED: Record<number, CastLine> = { 6: 8, 7: 9, 8: 6, 9: 7 };
+/** The value a cast stores (6 to 9) for the number a person gives a line, 6 to 9, by what those numbers mean to them; null for any other number. */
+export function storedLine(n: number, changing: ChangingLines = 'usual'): CastLine | null {
+  if (!within(n, 6, 9)) return null;
+  if (changing === 'reversed') return REVERSED[n] ?? null;
+  return changing === 'none' ? (n % 2 ? 7 : 8) : (n as CastLine);
+}
+
+/**
+ * Six values from 6, 7, 8 and 9: `789867`, `7 8 9 8 6 7` or `七八九八六七`, the bottom line first unless `from` is `top`, and
+ * each number as the person means it (`changing`).
+ */
+export function castFromValues(
+  text: string,
+  { changing, from }: Pick<TypedOptions, 'changing' | 'from'> = {},
+): TypedCast {
   const v = digits(text).map(int);
-  return v.length === 6 && v.every((n) => within(n, 6, 9))
-    ? { ok: true, lines: v as CastLine[] }
-    : bad('values');
+  if (v.length !== 6 || !v.every((n) => within(n, 6, 9))) return bad('values');
+  const lines = v.map((n) => storedLine(n, changing) as CastLine);
+  return { ok: true, lines: from === 'top' ? lines.reverse() : lines };
 }
 
 /**
@@ -90,13 +124,17 @@ export function castFromTrigrams(upper: string, lower: string, moving: string): 
   return { ok: true, lines: toValues((TRIGRAM_BITS[l] ?? '') + (TRIGRAM_BITS[u] ?? ''), m) };
 }
 
-/** A hexagram by its King Wen number, 1 to 64, and its changing lines counted from the bottom (`2 5` or `25`; none when empty). */
-export function castFromHexagram(number: string, changing: string): TypedCast {
-  const n = int(plain(number).trim());
-  if (!within(n, 1, 64)) return bad('hexagram');
+/** A hexagram by its number, 1 to 64 (King Wen's unless `order` says another), and its changing lines counted from the bottom (`2 5` or `25`; none when empty). */
+export function castFromHexagram(
+  number: string,
+  changing: string,
+  order: HexagramOrder = 'king-wen',
+): TypedCast {
+  const bits = hexagramBits(order, int(plain(number).trim()));
+  if (!bits) return bad('hexagram');
   const c = digits(changing).map(int);
   if (!c.every((x) => within(x, 1, 6)) || new Set(c).size !== c.length) return bad('changing');
-  return { ok: true, lines: toValues(kingWenLines(n), c) };
+  return { ok: true, lines: toValues(bits, c) };
 }
 
 /**
@@ -105,9 +143,10 @@ export function castFromHexagram(number: string, changing: string): TypedCast {
  * else any three words (`3 5 2`, `离 巽 2`) that are upper trigram, lower trigram and moving line, so `9 5 2` is a trigram pair
  * with an upper trigram that does not exist, never a hexagram; else a number first, alone or with one more word
  * (`11`, `11 25`, `12 3456`), that is a hexagram and its changing lines. What fits no shape is `shape`. Null when nothing
- * is typed.
+ * is typed. `options` is how this person reads what they type: the numbering of a hexagram, the meaning of 6 to 9, and which line
+ * comes first in six values. When no line ever changes (`changing: none`) a moving or changing line is not read but refused (`none`).
  */
-export function castFromTyped(text: string): TypedRead | null {
+export function castFromTyped(text: string, options: TypedOptions = {}): TypedRead | null {
   const words = plain(text)
     .split(/[\s,;、]+/u)
     .filter(Boolean);
@@ -115,21 +154,31 @@ export function castFromTyped(text: string): TypedRead | null {
   const [a = '', b = '', c = ''] = words;
   const isInt = (w: string) => /^\d+$/u.test(w);
   const all = words.join('');
-  const read = (kind: TypedKind, r: TypedCast, parts: () => number[]): TypedRead =>
-    r.ok ? { ok: true, kind, lines: r.lines, parts: parts() } : { ok: false, kind, field: r.field };
+  const read = (kind: TypedKind, r: TypedCast, parts: () => number[], moves = false): TypedRead =>
+    !r.ok
+      ? { ok: false, kind, field: r.field }
+      : moves && options.changing === 'none'
+        ? { ok: false, kind, field: 'none' }
+        : { ok: true, kind, lines: r.lines, parts: parts() };
 
   if (
     words.every(isInt) &&
     all.length === 6 &&
     (/^[6-9]+$/u.test(all) || words.length === 1 || words.every((w) => w.length === 1))
   )
-    return read('values', castFromValues(text), () => [...all].map(Number));
+    return read('values', castFromValues(text, options), () => [...all].map(Number));
   if (words.length === 3)
-    return read('trigrams', castFromTrigrams(a, b, c), () => [
-      (trigramIndex(a) ?? -1) + 1,
-      (trigramIndex(b) ?? -1) + 1,
-      Number(c),
-    ]);
+    return read(
+      'trigrams',
+      castFromTrigrams(a, b, c),
+      () => [(trigramIndex(a) ?? -1) + 1, (trigramIndex(b) ?? -1) + 1, Number(c)],
+      true,
+    );
   if (!isInt(a) || words.length > 2) return { ok: false, kind: null, field: 'shape' };
-  return read('hexagram', castFromHexagram(a, b), () => [Number(a), ...digits(b).map(Number)]);
+  return read(
+    'hexagram',
+    castFromHexagram(a, b, options.order),
+    () => [Number(a), ...digits(b).map(Number)],
+    digits(b).length > 0,
+  );
 }
