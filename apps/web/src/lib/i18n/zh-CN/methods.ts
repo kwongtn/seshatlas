@@ -47,7 +47,7 @@ export default {
   'iching.typed.trigrams.numbers': '八卦数',
   'iching.typed.hexagram.label': '卦与变爻',
   'iching.typed.hexagram.shape':
-    '先写卦序（1 到 64，按文王序），再写变爻（1 到 6）。变爻可以不写。',
+    '先写卦序（1 到 64，按文王序），再写变爻（1 到 6），连在一起写（25 就是第 2、5 爻）。变爻可以不写。',
   'iching.typed.error.values':
     '请输入六个数值，每个都是 6、7、8 或 9，从最下面一爻开始：例如 789867。',
   'iching.typed.error.upper': '上卦是 1 到 8 的数字，或乾、qian 这样的卦名。',
@@ -55,9 +55,9 @@ export default {
   'iching.typed.error.moving': '动爻是 1（最下）到 6（最上）的数字。',
   'iching.typed.error.hexagram': '卦序是 1 到 64。',
   'iching.typed.error.changing':
-    '变爻是 1 到 6 的数字，每个只能出现一次：例如 2 5。没有变爻就不写。',
+    '变爻是 1 到 6 的数字，每个只能出现一次，连在一起写：例如 25。没有变爻就不写。',
   'iching.typed.error.shape':
-    '不是这三种方式之一：六爻数值（789867）、上下两卦与动爻（3 5 2），或卦与变爻（11 2 5）。',
+    '不是这三种方式之一：六爻数值（789867）、上下两卦与动爻（3 5 2），或卦与变爻（11 25）。',
 
   // Hexagram figure and summary (HexagramFigure, HexagramSummary)
   'hexagram.figure': '卦象，由上爻到下爻：{lines}',

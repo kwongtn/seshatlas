@@ -137,8 +137,8 @@ describe('castFromTyped: one field, the shape told by its structure', () => {
       expect(shape(text)).toEqual(['trigrams', '897787']);
   });
 
-  it('a number first is a hexagram and its changing lines, separated or not', () => {
-    for (const text of ['11 25', '11 2 5', '11,2,5', '11, 25']) {
+  it('a number first is a hexagram and its changing lines, which are one word', () => {
+    for (const text of ['11 25', '11,25', '11, 25', ' 11 ，25 ']) {
       const r = castFromTyped(text);
       expect(r).toMatchObject({ ok: true, kind: 'hexagram', parts: [11, 2, 5] });
     }
@@ -158,11 +158,10 @@ describe('castFromTyped: one field, the shape told by its structure', () => {
       kind: 'hexagram',
       parts: [12, 3, 4, 5, 6],
     });
-    // a first word of two digits cannot be a trigram
-    expect(castFromTyped('11 2 5')).toMatchObject({ ok: true, kind: 'hexagram' });
-    // three single digits are a trigram pair and a moving line, even when that cannot be read
+    // three words are a trigram pair and a moving line, even when that cannot be read
     expect(castFromTyped('3 5 2')).toMatchObject({ ok: true, kind: 'trigrams' });
     expect(shape('9 5 2')).toEqual(['trigrams', 'upper']);
+    expect(shape('11 2 5')).toEqual(['trigrams', 'upper']);
     // six digits bare or one by one are six values, even when they are not 6 to 9
     expect(shape('123456')).toEqual(['values', 'values']);
     expect(shape('1 2 3 4 5 6')).toEqual(['values', 'values']);
@@ -177,7 +176,8 @@ describe('castFromTyped: one field, the shape told by its structure', () => {
     expect(shape('11 7')).toEqual(['hexagram', 'changing']);
     expect(shape('11 22')).toEqual(['hexagram', 'changing']);
     expect(shape('hello')).toEqual([null, 'shape']);
-    expect(shape('1 2 3 4 5 6 7')).toEqual(['hexagram', 'changing']);
+    expect(shape('1 2 3 4 5 6 7')).toEqual([null, 'shape']);
+    expect(shape('11 2 5 3')).toEqual([null, 'shape']);
     expect(shape('16 5678')).toEqual(['hexagram', 'changing']);
   });
 

@@ -101,7 +101,7 @@
     <ul class="shapes">
       <li><strong>{t('iching.typed.values.label')}</strong> <code>789867</code> {t('iching.typed.values.shape')}</li>
       <li><strong>{t('iching.typed.trigrams.label')}</strong> <code>3 5 2</code> {t('iching.typed.trigrams.shape')}</li>
-      <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 2 5</code> {t('iching.typed.hexagram.shape')}</li>
+      <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 25</code> {t('iching.typed.hexagram.shape')}</li>
     </ul>
     <ul class="legend" aria-label={t('iching.typed.trigrams.numbers')}>
       {#each TRIGRAMS as [symbol, name], i (name)}

@@ -187,7 +187,7 @@ test('typed entry: one field, the shape told from what is typed; the person stil
   // Six digits, and a hexagram with its changing lines, are told apart without being asked.
   await cast.fill('789867');
   await expect(page.getByText('Reading as: Six line values: 7 8 9 8 6 7')).toBeVisible();
-  await cast.fill('11 2 5');
+  await cast.fill('11 25');
   await expect(
     page.getByText('Reading as: A hexagram and its changing lines: hexagram 11'),
   ).toBeVisible();

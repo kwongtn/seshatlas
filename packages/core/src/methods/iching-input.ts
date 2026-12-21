@@ -102,10 +102,10 @@ export function castFromHexagram(number: string, changing: string): TypedCast {
 /**
  * One field, three shapes, told by the structure of what is typed and never by whether it reads: six digits in all that are
  * six values (`789867`, `7 8 9 8 6 7`, `78 98 67`; digits that are not 6 to 9 count only when typed bare or one by one);
- * else three words (`3 5 2`, `离 巽 2`) that are upper trigram, lower trigram and moving line; else a number first
- * (`11`, `11 2 5`, `11 25`, `12 3456`) that is a hexagram and its changing lines. A first word of two digits or more cannot be
- * a trigram, so `11 2 5` is a hexagram while `9 5 2` is a trigram pair with an upper trigram that does not exist. What fits no
- * shape is `shape`. Null when nothing is typed.
+ * else any three words (`3 5 2`, `离 巽 2`) that are upper trigram, lower trigram and moving line, so `9 5 2` is a trigram pair
+ * with an upper trigram that does not exist, never a hexagram; else a number first, alone or with one more word
+ * (`11`, `11 25`, `12 3456`), that is a hexagram and its changing lines. What fits no shape is `shape`. Null when nothing
+ * is typed.
  */
 export function castFromTyped(text: string): TypedRead | null {
   const words = plain(text)
@@ -124,16 +124,12 @@ export function castFromTyped(text: string): TypedRead | null {
     (/^[6-9]+$/u.test(all) || words.length === 1 || words.every((w) => w.length === 1))
   )
     return read('values', castFromValues(text), () => [...all].map(Number));
-  if (words.length === 3 && !(isInt(a) && a.length > 1))
+  if (words.length === 3)
     return read('trigrams', castFromTrigrams(a, b, c), () => [
       (trigramIndex(a) ?? -1) + 1,
       (trigramIndex(b) ?? -1) + 1,
       Number(c),
     ]);
-  if (!isInt(a)) return { ok: false, kind: null, field: 'shape' };
-  const rest = words.slice(1).join(' ');
-  return read('hexagram', castFromHexagram(a, rest), () => [
-    Number(a),
-    ...digits(rest).map(Number),
-  ]);
+  if (!isInt(a) || words.length > 2) return { ok: false, kind: null, field: 'shape' };
+  return read('hexagram', castFromHexagram(a, b), () => [Number(a), ...digits(b).map(Number)]);
 }

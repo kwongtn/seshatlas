@@ -43,7 +43,7 @@ export default {
   'iching.typed.trigrams.numbers': '八卦數',
   'iching.typed.hexagram.label': '卦與變爻',
   'iching.typed.hexagram.shape':
-    '先寫卦序（1 到 64，按文王序），再寫變爻（1 到 6）。變爻可以不寫。',
+    '先寫卦序（1 到 64，按文王序），再寫變爻（1 到 6），連在一起寫（25 就是第 2、5 爻）。變爻可以不寫。',
   'iching.typed.error.values':
     '請輸入六個數值，每個都是 6、7、8 或 9，從最下面一爻開始：例如 789867。',
   'iching.typed.error.upper': '上卦是 1 到 8 的數字，或乾、qian 這樣的卦名。',
@@ -51,9 +51,9 @@ export default {
   'iching.typed.error.moving': '動爻是 1（最下）到 6（最上）的數字。',
   'iching.typed.error.hexagram': '卦序是 1 到 64。',
   'iching.typed.error.changing':
-    '變爻是 1 到 6 的數字，每個只能出現一次：例如 2 5。沒有變爻就不寫。',
+    '變爻是 1 到 6 的數字，每個只能出現一次，連在一起寫：例如 25。沒有變爻就不寫。',
   'iching.typed.error.shape':
-    '不是這三種方式之一：六爻數值（789867）、上下兩卦與動爻（3 5 2），或卦與變爻（11 2 5）。',
+    '不是這三種方式之一：六爻數值（789867）、上下兩卦與動爻（3 5 2），或卦與變爻（11 25）。',
   'hexagram.figure': '卦象，由上爻到下爻：{lines}',
   'hexagram.figureLine':
     '{kind, select, yang {陽} yin {陰} yangChanging {陽（變）} yinChanging {陰（變）} unset {未填} other {}}',

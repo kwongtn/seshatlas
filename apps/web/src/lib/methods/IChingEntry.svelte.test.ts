@@ -217,7 +217,7 @@ describe('IChingEntry', () => {
       await set();
       expect(checkedValues()).toEqual(['6', '8', '8', '7', '7', '7']);
       await userEvent.clear(field());
-      await type('11 2 5');
+      await type('11 25');
       expect(
         screen.getByText(
           'Reading as: A hexagram and its changing lines: hexagram 11, changing lines 2, 5',

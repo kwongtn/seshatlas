@@ -52,7 +52,7 @@ export default {
   'iching.typed.trigrams.numbers': 'Trigram numbers',
   'iching.typed.hexagram.label': 'A hexagram and its changing lines',
   'iching.typed.hexagram.shape':
-    'The hexagram, 1 to 64 in King Wen order, then any changing lines from 1 to 6. The lines may be left out.',
+    'The hexagram, 1 to 64 in King Wen order, then its changing lines from 1 to 6 written together (25 is lines 2 and 5). The lines may be left out.',
   'iching.typed.error.values':
     'Six values are needed, each 6, 7, 8 or 9, bottom line first: for example 789867.',
   'iching.typed.error.upper':
@@ -62,9 +62,9 @@ export default {
   'iching.typed.error.moving': 'The moving line is a number from 1 (bottom) to 6 (top).',
   'iching.typed.error.hexagram': 'The hexagram number is from 1 to 64.',
   'iching.typed.error.changing':
-    'Changing lines are numbers from 1 to 6, each once: for example 2 5. Leave them out when none change.',
+    'Changing lines are numbers from 1 to 6, each once, written together: for example 25. Leave them out when none change.',
   'iching.typed.error.shape':
-    'This is not one of the three ways: six line values (789867), two trigrams and a moving line (3 5 2), or a hexagram and its changing lines (11 2 5).',
+    'This is not one of the three ways: six line values (789867), two trigrams and a moving line (3 5 2), or a hexagram and its changing lines (11 25).',
 
   // Hexagram figure and summary (HexagramFigure, HexagramSummary)
   'hexagram.figure': 'Hexagram figure, top line to bottom: {lines}',
