@@ -135,6 +135,53 @@ test('cast by buttons and the keys 6-9: Save waits for six lines, the hexagram i
   expect(bundle.content).toMatch(/63/);
 });
 
+test('typed entry: two trigrams by number and a moving line set the six lines, the person still saves them', async ({
+  page,
+  diary,
+}) => {
+  test.setTimeout(60_000);
+  await openApp(page, '/readings/new');
+  await openStep(page, /^Method and deck/);
+  await page.getByRole('combobox', { name: 'Method' }).selectOption('iching');
+  await page.getByLabel('The question you asked').fill('Typed, not chosen');
+  await page.locator('label', { hasText: 'Other' }).click();
+
+  // Closed until opened; typing sets nothing until the person submits (Enter in a field, or the button).
+  const save = page.getByRole('button', { name: 'Save', exact: true });
+  await page.getByText('Type the cast instead').click();
+  await page.getByRole('textbox', { name: 'Upper trigram (上卦)' }).fill('3');
+  await page.getByRole('textbox', { name: 'Lower trigram (下卦)' }).fill('5');
+  await page.getByRole('textbox', { name: /^Moving line/ }).fill('2');
+  await expect(page.locator('input[name^="line-"]:checked')).toHaveCount(0);
+  await expect(save).toBeDisabled();
+  await page.getByRole('textbox', { name: /^Moving line/ }).press('Enter');
+  await expect(page.locator('input[name^="line-"]:checked')).toHaveCount(6);
+
+  const preview = page.getByRole('group', { name: 'Your hexagram' });
+  await expect(preview.getByRole('group', { name: 'Primary hexagram' })).toContainText(
+    'Hexagram 50',
+  );
+  await expect(preview.getByRole('group', { name: 'Relating hexagram' })).toContainText(
+    'Hexagram 56',
+  );
+  await expect(preview).toContainText('Changing line: 2.');
+
+  // A field it cannot read keeps the lines as they were, says so at the field and takes the focus.
+  const upper = page.getByRole('textbox', { name: 'Upper trigram (上卦)' });
+  await upper.fill('9');
+  await upper.press('Enter');
+  await expect(upper).toBeFocused();
+  await expect(page.getByText('The upper trigram is a number from 1 to 8 or a name')).toBeVisible();
+  await expect(page.locator('input[name^="line-"]:checked')).toHaveCount(6);
+
+  await save.click();
+  const id = await savedReadingId(page);
+  const { reading } = await diary.get<{
+    reading: { cast: { technique: string; lines: number[] } };
+  }>(`/api/readings/${id}`);
+  expect(reading.cast).toMatchObject({ technique: 'other', lines: [8, 9, 7, 7, 8, 7] });
+});
+
 test('search finds an I Ching reading by hexagram number and by Chinese name', async ({
   page,
   diary,

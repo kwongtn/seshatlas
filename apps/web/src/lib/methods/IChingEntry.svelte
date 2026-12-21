@@ -4,7 +4,9 @@
   // Nothing is preselected, nothing is drawn or suggested (P1). The hexagram appears only once all
   // six lines are set, derived from the pack's tables by core's `describeCast`.
   //
-  // Keyboard: Tab reaches the technique group, then each line's group, then the note. On a line's
+  // Typing the cast instead (IChingTyped) sits between the technique and the lines, closed until opened.
+  //
+  // Keyboard: Tab reaches the technique group, the typed entry, then each line's group, then the note. On a line's
   // group the arrow keys move within it, as for any radio group; pressing 6, 7, 8 or 9 sets that
   // line and moves focus to the next line (on line 6 focus stays put: the next Tab is the note).
   import { CAST_TECHNIQUES, describeCast, effectiveLocaleChain } from '@seshatlas/core';
@@ -14,6 +16,7 @@
   import { i18n, t } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import HexagramSummary from './HexagramSummary.svelte';
+  import IChingTyped from './IChingTyped.svelte';
   import { isLineValue, LINE_VALUES, type LineValue, NOTE_MAX, nameParts } from './iching.js';
 
   interface Props {
@@ -55,25 +58,33 @@
     return t('iching.lineName', { n: i + 1, pos: i === 0 ? 'bottom' : i === 5 ? 'top' : 'mid' });
   }
 
+  /** "Primary hexagram 6, 讼 Dispute." once all six lines are set and the table knows the hexagram; else nothing. */
+  function hexAnnouncement(next: (LineValue | null)[]): string {
+    const done = next.some((x) => !isLineValue(x))
+      ? null
+      : describeCast(next, methodData, technique);
+    if (done?.primary.number == null) return '';
+    const p = nameParts(done.primary.name, chain);
+    const name = [p.zh, p.gloss].filter(Boolean).join(' ');
+    return ` ${t(name ? 'iching.announceHexNamed' : 'iching.announceHex', { n: done.primary.number, name })}`;
+  }
+
   function setLine(i: number, v: LineValue) {
     const next = six.map((x, k) => (k === i ? v : x));
     lines = next;
-    const remaining = next.filter((x) => !isLineValue(x)).length;
-    let text = t('iching.announce', {
-      n: i + 1,
-      v,
-      name: t('iching.value', { v }),
-      left: remaining,
-    });
-    if (remaining === 0) {
-      const done = describeCast(next, methodData, technique);
-      if (done?.primary.number != null) {
-        const p = nameParts(done.primary.name, chain);
-        const name = [p.zh, p.gloss].filter(Boolean).join(' ');
-        text += ` ${t(name ? 'iching.announceHexNamed' : 'iching.announceHex', { n: done.primary.number, name })}`;
-      }
-    }
-    announcement = text;
+    announcement =
+      t('iching.announce', {
+        n: i + 1,
+        v,
+        name: t('iching.value', { v }),
+        left: next.filter((x) => !isLineValue(x)).length,
+      }) + hexAnnouncement(next);
+  }
+
+  /** Six values typed in (`IChingTyped`): they replace all six lines, which the person can still change one by one. */
+  function setTyped(next: LineValue[]) {
+    lines = next;
+    announcement = t('iching.typed.applied') + hexAnnouncement(next);
   }
 
   function focusRow(i: number) {
@@ -124,6 +135,8 @@
         </div>
       {/snippet}
     </Field>
+
+    <IChingTyped {disabled} onapply={setTyped} />
 
     <Field
       as="legend"

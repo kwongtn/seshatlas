@@ -47,7 +47,7 @@ describe('IChingEntry', () => {
   it('takes 6, 7, 8, 9, 7, 7 from the keyboard, bottom up, and shows the hexagram only after the sixth', async () => {
     mount();
     await userEvent.click(screen.getByRole('radio', { name: 'Three coins' }));
-    await userEvent.tab();
+    (within(row(1)).getAllByRole('radio')[0] as HTMLElement).focus();
     expect(row(1).contains(document.activeElement)).toBe(true);
     await userEvent.keyboard('6789');
     expect(checkedValues()).toEqual(['6', '7', '8', '9', null, null]);
@@ -87,7 +87,7 @@ describe('IChingEntry', () => {
   it('moves within a line with the arrow keys and ignores other keys and modified digits', async () => {
     mount();
     await userEvent.click(screen.getByRole('radio', { name: 'Yarrow stalks' }));
-    await userEvent.tab();
+    (within(row(1)).getAllByRole('radio')[0] as HTMLElement).focus();
     expect(row(1).contains(document.activeElement)).toBe(true);
     await userEvent.keyboard('a{Control>}7{/Control}');
     expect(checkedValues().every((v) => v === null)).toBe(true);
@@ -148,6 +148,101 @@ describe('IChingEntry', () => {
     expect(note).toHaveAttribute('maxlength', '500');
     await userEvent.type(note, 'Asked about the move');
     expect(note).toHaveValue('Asked about the move');
+  });
+
+  describe('typed entry', () => {
+    const open = async () => userEvent.click(screen.getByText('Type the cast instead'));
+    const type = async (label: string | RegExp, text: string) =>
+      userEvent.type(screen.getByRole('textbox', { name: label }), text);
+    const set = async (form: number) =>
+      userEvent.click(
+        screen.getAllByRole('button', { name: 'Set the lines' })[form] as HTMLElement,
+      );
+
+    it('sets all six lines from six typed values and names the hexagram, with no technique chosen for the person', async () => {
+      mount();
+      await open();
+      await type('Six line values', '789867');
+      await set(0);
+      expect(checkedValues()).toEqual(['7', '8', '9', '8', '6', '7']);
+      expect(
+        screen.getByText(
+          'The six lines are set from what you typed. Primary hexagram 22, 贲 Adornment.',
+          { selector: '[role="status"]' },
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Changing lines: 3, 5.')).toBeInTheDocument();
+      expect(
+        screen
+          .getAllByRole('radio')
+          .filter(
+            (r) =>
+              (r as HTMLInputElement).name.startsWith('tech-') && (r as HTMLInputElement).checked,
+          ),
+      ).toEqual([]);
+    });
+
+    it('sets the lines from two trigrams and a moving line: upper 3, lower 5, moving 2 is hexagram 50 changing to 56', async () => {
+      mount();
+      await open();
+      await type('Upper trigram (上卦)', '3');
+      await type('Lower trigram (下卦)', '5');
+      await type(/^Moving line/, '2');
+      await userEvent.keyboard('{Enter}');
+      expect(checkedValues()).toEqual(['8', '9', '7', '7', '8', '7']);
+      const preview = screen.getByRole('group', { name: 'Your hexagram' });
+      expect(within(preview).getByRole('group', { name: 'Primary hexagram' })).toHaveTextContent(
+        'Hexagram 50',
+      );
+      expect(within(preview).getByRole('group', { name: 'Relating hexagram' })).toHaveTextContent(
+        'Hexagram 56',
+      );
+    });
+
+    it('accepts a trigram by name and a hexagram by number with its changing lines', async () => {
+      mount();
+      await open();
+      await type('Upper trigram (上卦)', '乾');
+      await type('Lower trigram (下卦)', 'kun');
+      await set(1);
+      expect(checkedValues()).toEqual(['8', '8', '8', '7', '7', '7']);
+      await type('Hexagram number', '11');
+      await type(/^Changing lines/, '2 5');
+      await set(2);
+      expect(checkedValues()).toEqual(['7', '9', '7', '8', '6', '8']);
+    });
+
+    it('says which field it could not read, changes nothing, and clears the message when the person types again', async () => {
+      mount({ lines: [7, 7, 7, 7, 7, 7] as LineValue[] });
+      await open();
+      await type('Upper trigram (上卦)', '9');
+      await type('Lower trigram (下卦)', '1');
+      await set(1);
+      const upper = screen.getByRole('textbox', { name: 'Upper trigram (上卦)' });
+      expect(upper).toBeInvalid();
+      expect(upper).toHaveFocus();
+      expect(upper).toHaveAccessibleDescription(/number from 1 to 8 or a name/);
+      expect(checkedValues()).toEqual(['7', '7', '7', '7', '7', '7']);
+      await userEvent.type(upper, '1');
+      expect(upper).toBeValid();
+      await type('Hexagram number', '65');
+      await set(2);
+      expect(screen.getAllByText('The hexagram number is from 1 to 64.')[0]).toBeInTheDocument();
+    });
+
+    it('is accessible open, in English and in Chinese', async () => {
+      const { unmount } = mount();
+      await open();
+      expect(await axeViolations()).toEqual([]);
+      unmount();
+      i18n.locale = 'zh-CN';
+      mount();
+      await userEvent.click(screen.getByText('直接输入起卦结果'));
+      expect(await axeViolations()).toEqual([]);
+      await userEvent.type(screen.getByRole('textbox', { name: '六爻数值' }), '七八九八六七');
+      await userEvent.click(screen.getAllByRole('button', { name: '设为六爻' })[0] as HTMLElement);
+      expect(screen.getByRole('group', { name: '本卦' })).toHaveTextContent('第22卦');
+    });
   });
 
   it('is accessible in English and in Chinese, empty and complete', async () => {
