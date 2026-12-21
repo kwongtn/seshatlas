@@ -1,0 +1,90 @@
+// Typed entry of an I Ching cast (SPEC §7.7). Pure. The person types what they already have, in one of three shapes, and
+// this turns it into the six line values a cast stores, bottom line first. It only reads (P1): a trigram number is 1 to 8
+// as typed and is never reduced with a remainder, nothing is filled in for a field left empty, and an unreadable field
+// is reported, never guessed.
+import { kingWenLines, TRIGRAM_BITS } from './iching-data.js';
+
+export type CastLine = 6 | 7 | 8 | 9;
+/** The field of the typed entry that could not be read. */
+export type TypedField = 'values' | 'upper' | 'lower' | 'moving' | 'hexagram' | 'changing';
+export type TypedCast = { ok: true; lines: CastLine[] } | { ok: false; field: TypedField };
+
+/**
+ * What may be typed for each trigram, in the order of `TRIGRAM_BITS`, which is the number order of the Early Heaven
+ * (先天) numbers: 乾一 兑二 离三 震四 巽五 坎六 艮七 坤八. The number is the position here, never read from a pack, so
+ * a pack that lists its trigrams in another order cannot change what a typed 3 means.
+ */
+const TRIGRAM_WORDS = [
+  ['乾', 'qian', '☰'],
+  ['兑', '兌', 'dui', '☱'],
+  ['离', '離', 'li', '☲'],
+  ['震', 'zhen', '☳'],
+  ['巽', 'xun', '☴'],
+  ['坎', 'kan', '☵'],
+  ['艮', 'gen', '☶'],
+  ['坤', 'kun', '☷'],
+] as const;
+
+const NUMERALS = '零一二三四五六七八九';
+/** Full-width digits and commas become plain ones, and 一 to 九 become 1 to 9 (六七八九 is a natural way to type a cast). */
+const plain = (s: string) =>
+  s
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[一二三四五六七八九]/gu, (c) => String(NUMERALS.indexOf(c)));
+/** Words split at spaces and commas; a run of digits is split into single digits (`789867` is six values). */
+const digits = (s: string) =>
+  plain(s)
+    .split(/[\s,;、]+/u)
+    .filter(Boolean)
+    .flatMap((w) => (/^\d+$/u.test(w) ? [...w] : [w]));
+/** NaN for anything that is not plain digits (`Number('0x7')` is 7). */
+const int = (w: string) => (/^\d+$/u.test(w) ? Number(w) : Number.NaN);
+const within = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
+const bad = (field: TypedField): TypedCast => ({ ok: false, field });
+
+function trigramIndex(text: string): number | null {
+  const w = plain(text).trim();
+  if (/^[1-8]$/u.test(w)) return Number(w) - 1;
+  const i = TRIGRAM_WORDS.findIndex((words) => (words as readonly string[]).includes(w));
+  return i < 0 ? null : i;
+}
+
+/** Yang/yin bits bottom to top, with the 1-based changing lines, as the cast values 6 to 9. */
+const toValues = (bits: string, changing: readonly number[]): CastLine[] =>
+  [...bits].map((b, i) => {
+    const moves = changing.includes(i + 1);
+    return b === '1' ? (moves ? 9 : 7) : moves ? 6 : 8;
+  });
+
+/** Six values from 6, 7, 8 and 9, bottom line first: `789867`, `7 8 9 8 6 7` or `七八九八六七`. */
+export function castFromValues(text: string): TypedCast {
+  const v = digits(text).map(int);
+  return v.length === 6 && v.every((n) => within(n, 6, 9))
+    ? { ok: true, lines: v as CastLine[] }
+    : bad('values');
+}
+
+/**
+ * The upper and the lower trigram, each as a number 1 to 8 (乾一 兑二 离三 震四 巽五 坎六 艮七 坤八), a name (乾,
+ * 兑 or 兌, qian ...) or a symbol (☰), and the moving line counted from the bottom, 1 to 6. A moving line left empty
+ * means that no line changes. With one moving line this is the way a Meihua (梅花易数) cast is written down.
+ */
+export function castFromTrigrams(upper: string, lower: string, moving: string): TypedCast {
+  const u = trigramIndex(upper);
+  if (u === null) return bad('upper');
+  const l = trigramIndex(lower);
+  if (l === null) return bad('lower');
+  const m = digits(moving).map(int);
+  if (m.length > 1 || !m.every((n) => within(n, 1, 6))) return bad('moving');
+  return { ok: true, lines: toValues((TRIGRAM_BITS[l] ?? '') + (TRIGRAM_BITS[u] ?? ''), m) };
+}
+
+/** A hexagram by its King Wen number, 1 to 64, and its changing lines counted from the bottom (`2 5` or `25`; none when empty). */
+export function castFromHexagram(number: string, changing: string): TypedCast {
+  const n = int(plain(number).trim());
+  if (!within(n, 1, 64)) return bad('hexagram');
+  const c = digits(changing).map(int);
+  if (!c.every((x) => within(x, 1, 6)) || new Set(c).size !== c.length) return bad('changing');
+  return { ok: true, lines: toValues(kingWenLines(n), c) };
+}

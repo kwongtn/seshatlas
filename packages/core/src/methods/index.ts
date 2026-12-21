@@ -12,6 +12,14 @@ export {
   type TrigramRef,
 } from './iching.js';
 export { type DataProblem, ichingDataProblems, kingWenLines } from './iching-data.js';
+export {
+  type CastLine,
+  castFromHexagram,
+  castFromTrigrams,
+  castFromValues,
+  type TypedCast,
+  type TypedField,
+} from './iching-input.js';
 export type { LenormandCard, LenormandFacts, Pair } from './lenormand.js';
 export type { OracleFacts } from './oracle.js';
 export {

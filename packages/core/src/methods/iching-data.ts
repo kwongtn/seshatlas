@@ -4,7 +4,7 @@
 
 const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
 /** Trigram order used by `KING_WEN_*`: 0 Qian, 1 Dui, 2 Li, 3 Zhen, 4 Xun, 5 Kan, 6 Gen, 7 Kun. */
-const TRIGRAM_BITS = ['111', '110', '101', '100', '011', '010', '001', '000'];
+export const TRIGRAM_BITS = ['111', '110', '101', '100', '011', '010', '001', '000'];
 /** Lower and upper trigram of King Wen hexagram 1..64 (traditional table, derived independently of the packs). */
 const KING_WEN_LOWER = '0735055701072067341732733034526460722165130474542436612641511625';
 const KING_WEN_UPPER = '0756507540700273167426670661521303274253641017151236433241454352';
