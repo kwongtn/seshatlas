@@ -201,8 +201,8 @@ const nameWords = (n: HexagramRef['name']) =>
   n === null ? [] : typeof n === 'string' ? [n] : Object.values(n);
 
 /**
- * Search text of an I Ching cast (hexagram numbers and names, changing lines), for the `cards` FTS column:
- * "hexagram 11" and "泰" find it. Pack text and numbers only; never the cast note.
+ * Search text of an I Ching cast (primary, nuclear and relating hexagram numbers and names, changing lines), for the
+ * `cards` FTS column: "hexagram 11" and "泰" find it. Pack text and numbers only; never the cast note.
  */
 export async function castSearchText(
   app: AppContext,
@@ -217,6 +217,7 @@ export async function castSearchText(
     `${label} ${h.number ?? ''} 第${h.number ?? ''}卦 ${nameWords(h.name).join(' ')}`;
   return [
     hex(f.primary, 'Hexagram'),
+    hex(f.nuclear, 'nuclear hexagram'),
     ...(f.changing.length
       ? [`changing line ${f.changing.join(' ')}`, hex(f.relating, 'relating hexagram')]
       : []),

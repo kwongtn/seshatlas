@@ -81,6 +81,10 @@ describe('IChingEntry', () => {
     const relating = within(preview).getByRole('group', { name: 'Relating hexagram' });
     expect(relating).toHaveTextContent('Hexagram 61');
     expect(relating).toHaveTextContent('中孚');
+    // Lines 2-4 are the lower trigram (离) and 3-5 the upper (巽): 家人.
+    const nuclear = within(preview).getByRole('group', { name: 'Nuclear hexagram' });
+    expect(nuclear).toHaveTextContent('Hexagram 37');
+    expect(nuclear).toHaveTextContent('家人');
     expect(await axeViolations()).toEqual([]);
   });
 
@@ -110,6 +114,10 @@ describe('IChingEntry', () => {
     }
     expect(screen.getByText('No changing lines.')).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Relating hexagram' })).toBeNull();
+    // The nuclear hexagram does not depend on a line changing.
+    expect(screen.getByRole('group', { name: 'Nuclear hexagram' })).toHaveTextContent(
+      'Hexagram 64',
+    );
     unmount();
 
     mount({ methodData: null, lines: [7, 8, 7, 8, 7, 8] as LineValue[] });

@@ -2,7 +2,8 @@
   // Enter an I Ching cast by hand (SPEC §7.7). The person casts however they like and types in what
   // came up: how they cast, then six lines from the bottom (6, 7, 8 or 9), and optionally a note.
   // Nothing is preselected, nothing is drawn or suggested (P1). The hexagram appears only once all
-  // six lines are set, derived from the pack's tables by core's `describeCast`.
+  // six lines are set, derived from the pack's tables by core's `describeCast`: primary, relating (only when a
+  // line changes) and nuclear (always).
   //
   // Typing the cast instead (IChingTyped) sits between the technique and the lines, closed until opened.
   //
@@ -207,6 +208,12 @@
             help="iching:relating-hexagram"
           />
         {/if}
+        <HexagramSummary
+          hex={facts.nuclear}
+          title={t('hexagram.nuclear')}
+          {methodData}
+          localeChain={chain}
+        />
       {:else}
         <p class="quiet">{t('iching.noTable')}</p>
       {/if}
@@ -236,6 +243,11 @@
     }
     .preview {
       order: 0;
+    }
+  }
+  /* Sticky only when the whole preview (three hexagrams, about 50rem) fits the window: a taller one would hide its lower part. */
+  @media (min-width: 52rem) and (min-height: 54rem) {
+    .preview {
       position: sticky;
       top: var(--sp-4);
     }

@@ -71,6 +71,9 @@ test('cast by buttons and the keys 6-9: Save waits for six lines, the hexagram i
   await expect(relating).toContainText('Hexagram 17');
   await expect(relating).toContainText('随');
   await expect(relating).toContainText('Following');
+  const nuclear = preview.getByRole('group', { name: 'Nuclear hexagram' });
+  await expect(nuclear).toContainText('Hexagram 64');
+  await expect(nuclear).toContainText('Not yet across');
 
   await save.click();
   const id = await savedReadingId(page);
@@ -163,6 +166,9 @@ test('typed entry: two trigrams by number and a moving line set the six lines, t
   );
   await expect(preview.getByRole('group', { name: 'Relating hexagram' })).toContainText(
     'Hexagram 56',
+  );
+  await expect(preview.getByRole('group', { name: 'Nuclear hexagram' })).toContainText(
+    'Hexagram 43',
   );
   await expect(preview).toContainText('Changing line: 2.');
 

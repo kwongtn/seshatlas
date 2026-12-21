@@ -225,6 +225,8 @@ describe('I Ching', () => {
       note: 'zorbnote',
     }); // list rows carry the cast
     expect((await found('Following')).map((r) => r.id)).toEqual([id]); // the relating hexagram
+    expect((await found('Not yet across')).map((r) => r.id)).toEqual([id]); // the nuclear hexagram, 64
+    expect((await found('hexagram 64')).map((r) => r.id)).toEqual([id]);
     expect((await found('乾')).map((r) => r.id)).toEqual([other]);
     const hit = (await found('Already across'))[0];
     expect(hit?.snippet?.field).toBe('card');

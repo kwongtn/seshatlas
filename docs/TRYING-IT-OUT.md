@@ -113,9 +113,10 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     `10c`, `joker`; neither deck has pictures, so the faces are text (number or glyph, name, suit in words).
 
 17. **An I Ching cast:** choose **I Ching**, pick how you cast, then set the six lines from the bottom with the buttons or
-    the keys 6, 7, 8, 9. Nothing is pre-selected and Save stays off until all six are set. The figure, the hexagram and
-    (with changing lines) the relating hexagram appear as you go. The saved reading shows both hexagrams, the classical
-    卦辞 and the 爻辞 of the changing lines (labelled as public-domain text from the pack), and the nuclear hexagram.
+    the keys 6, 7, 8, 9. Nothing is pre-selected and Save stays off until all six are set. The figure, the hexagram, the
+    nuclear hexagram and (with changing lines) the relating hexagram appear as you go. The saved reading shows them too, the
+    classical 卦辞 and the 爻辞 of the changing lines (labelled as public-domain text from the pack). Search finds the reading
+    by the number or name of any of the three.
 
 18. **Library:** the **Methods** tab lists the I Ching and opens a table of the 64 hexagrams (search by number, pinyin or name);
     the Decks tab now shows Petit Lenormand, Playing cards and Elder Futhark.
