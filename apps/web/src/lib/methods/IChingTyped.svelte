@@ -1,13 +1,14 @@
 <script lang="ts">
-  // Type a cast instead of choosing each line (SPEC §7.7). One field: the person types the result of their cast in one of
-  // three shapes (six line values, two trigrams and a moving line, or a hexagram and its changing lines) and core's
-  // `castFromTyped` tells the shape from its structure. The shape it found, what it read and any problem are shown as
-  // they type; only Enter or the button sets the six lines, which the person still sees, checks and can change one by one.
-  // Nothing is suggested or filled in (P1).
+  // Type a cast instead of choosing each line (SPEC §7.7). One field, open by default: the person types the result of their
+  // cast in one of three shapes (six line values, two trigrams and a moving line, or a hexagram and its changing lines) and
+  // core's `castFromTyped` tells the shape from its structure. The shape it found, what it read and any problem are shown as
+  // they type; only Enter or the button (to the right of the box) sets the six lines, which the person still sees, checks and
+  // can change one by one. The explanation of the three shapes is in the toggletip beside the label (ADR-0160, amendment
+  // 2026-12-21). Nothing is suggested or filled in (P1).
   import { type CastLine, castFromTyped, type TypedRead } from '@seshatlas/core';
   import Button from '../components/Button.svelte';
-  import Disclosure from '../components/Disclosure.svelte';
-  import TextInput from '../components/TextInput.svelte';
+  import Field from '../components/Field.svelte';
+  import Hint from '../help/Hint.svelte';
   import { t, zhLang } from '../i18n/index.svelte.js';
 
   interface Props {
@@ -16,7 +17,6 @@
     onapply: (lines: CastLine[]) => void;
   }
 
-  const uid = $props.id();
   let { disabled = false, onapply }: Props = $props();
 
   let text = $state('');
@@ -94,66 +94,97 @@
   }
 </script>
 
-<Disclosure id="typed-{uid}" label={t('iching.typed.label')}>
-  <div class="typed" aria-labelledby="typed-{uid}" role="group">
-    <p class="intro">{t('iching.typed.intro')}</p>
-
-    <ul class="shapes">
-      <li><strong>{t('iching.typed.values.label')}</strong> <code>789867</code> {t('iching.typed.values.shape')}</li>
-      <li><strong>{t('iching.typed.trigrams.label')}</strong> <code>3 5 2</code> {t('iching.typed.trigrams.shape')}</li>
-      <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 25</code> {t('iching.typed.hexagram.shape')}</li>
-    </ul>
-    <ul class="legend" aria-label={t('iching.typed.trigrams.numbers')}>
-      {#each TRIGRAMS as [symbol, name], i (name)}
-        <li><span class="n">{i + 1}</span> <span aria-hidden="true">{symbol}</span> <span lang={zhLang()}>{name}</span></li>
-      {/each}
-    </ul>
-
-    <form onsubmit={run}>
-      <TextInput
-        label={t('iching.typed.field')}
-        hint={t('iching.typed.hint')}
-        error={tried ? problem : undefined}
-        bind:value={text}
-        bind:element={input}
-        oninput={() => (failure = '')}
-        onblur={() => {
-          if (!empty) tried = true;
-        }}
-        {disabled}
-        autocomplete="off"
-        spellcheck="false"
-      />
-      {#if read?.kind}
-        <p class="read">
-          {t('iching.typed.read', { kind: t(KIND[read.kind]) })}{#if read.ok}: {detail(read)}{/if}
-        </p>
-      {/if}
-      <Button type="submit" {disabled}>{t('iching.typed.set')}</Button>
-      <p class="visually-hidden" aria-live="polite">{failure}</p>
-    </form>
-  </div>
-</Disclosure>
+<div class="typed">
+  <form onsubmit={run}>
+    <Field label={t('iching.typed.field')} hint={t('iching.typed.hint')} error={tried ? problem : undefined}>
+      {#snippet aside()}
+        <Hint name={t('iching.typed.help')}>
+          <div class="explain">
+            <p class="intro">{t('iching.typed.intro')}</p>
+            <ul class="shapes">
+              <li><strong>{t('iching.typed.values.label')}</strong> <code>789867</code> {t('iching.typed.values.shape')}</li>
+              <li><strong>{t('iching.typed.trigrams.label')}</strong> <code>3 5 2</code> {t('iching.typed.trigrams.shape')}</li>
+              <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 25</code> {t('iching.typed.hexagram.shape')}</li>
+            </ul>
+            <ul class="legend" aria-label={t('iching.typed.trigrams.numbers')}>
+              {#each TRIGRAMS as [symbol, name], i (name)}
+                <li><span class="n">{i + 1}</span> <span aria-hidden="true">{symbol}</span> <span lang={zhLang()}>{name}</span></li>
+              {/each}
+            </ul>
+          </div>
+        </Hint>
+      {/snippet}
+      {#snippet children({ id, describedby, invalid })}
+        <div class="entry">
+          <input
+            bind:this={input}
+            class="control"
+            {id}
+            aria-describedby={describedby}
+            aria-invalid={invalid || undefined}
+            bind:value={text}
+            oninput={() => (failure = '')}
+            onblur={() => {
+              if (!empty) tried = true;
+            }}
+            {disabled}
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <Button type="submit" {disabled}>{t('iching.typed.set')}</Button>
+        </div>
+      {/snippet}
+    </Field>
+    {#if read?.kind}
+      <p class="read">
+        {t('iching.typed.read', { kind: t(KIND[read.kind]) })}{#if read.ok}: {detail(read)}{/if}
+      </p>
+    {/if}
+    <p class="visually-hidden" aria-live="polite">{failure}</p>
+  </form>
+</div>
 
 <style>
   .typed {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-    padding-block: var(--sp-3);
     min-width: 0;
   }
-  .intro {
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+  }
+  /* The (i) sits right after the label, not at the far end of the row. */
+  form :global(.row) {
+    justify-content: flex-start;
+  }
+  /* The input takes what the button leaves; the button keeps its size, so nothing overflows down to 320 px. */
+  .entry {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .entry > .control {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .entry > :global(.btn) {
+    flex: none;
+  }
+  .explain {
+    display: grid;
+    gap: var(--sp-3);
+    margin-top: var(--sp-2);
+  }
+  .explain p,
+  .explain ul {
     margin: 0;
-    color: var(--c-ink-muted);
   }
   .shapes {
     display: grid;
     gap: var(--sp-2);
-    margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--fs-sm);
   }
   .shapes strong {
     display: block;
@@ -161,16 +192,6 @@
   code {
     font-family: var(--font-mono);
     font-weight: var(--fw-semibold);
-  }
-  form {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--sp-3);
-    min-width: 0;
-  }
-  form > :global(.field) {
-    align-self: stretch;
   }
   .read {
     margin: 0;
@@ -180,10 +201,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--sp-1) var(--sp-4);
-    margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--fs-sm);
   }
   .n {
     font-weight: var(--fw-semibold);

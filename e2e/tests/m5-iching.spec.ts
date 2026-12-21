@@ -3,8 +3,8 @@
 // shows the figure, the classical text labelled as such, and the derived facts; search and the Library find it.
 import type { Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
-import { fitsWidth, ichingBody } from '../harness/m5.js';
-import { openStep, savedReadingId } from '../harness/ui.js';
+import { fitsWidth, ichingBody, settled } from '../harness/m5.js';
+import { openStep, savedReadingId, setPersonal } from '../harness/ui.js';
 
 /** The cast of the spec: 7 8 9 6 7 8 from the bottom = hexagram 63 (既济) changing lines 3 and 4 to 17 (随). */
 const CAST = [7, 8, 9, 6, 7, 8];
@@ -149,10 +149,30 @@ test('typed entry: one field, the shape told from what is typed; the person stil
   await page.getByLabel('The question you asked').fill('Typed, not chosen');
   await page.locator('label', { hasText: 'Other' }).click();
 
-  // Closed until opened; typing shows what it was read as but sets nothing until the person presses Enter (or the button).
+  // Open by default, the button to the right of the box; typing shows what it was read as but sets nothing until the person
+  // presses Enter (or the button).
   const save = page.getByRole('button', { name: 'Save', exact: true });
-  await page.getByText('Type the cast instead').click();
   const cast = page.getByRole('textbox', { name: 'Your cast' });
+  await expect(cast).toBeVisible();
+  const set = page.getByRole('button', { name: 'Set the lines' });
+  const [box, button] = await Promise.all([cast.boundingBox(), set.boundingBox()]);
+  expect(button?.x, 'the button is to the right of the box').toBeGreaterThanOrEqual(
+    (box?.x ?? 0) + (box?.width ?? 0),
+  );
+  expect(Math.abs((button?.y ?? 0) - (box?.y ?? 0)), 'on the same row').toBeLessThan(8);
+
+  // The explanation is in a toggletip next to the label, not on the page.
+  const help = page.getByRole('button', { name: 'How to type your cast' });
+  await expect(page.getByText('Two trigrams and a moving line', { exact: true })).toBeHidden();
+  await help.click();
+  const explain = page.getByRole('group', { name: 'How to type your cast' });
+  await expect(explain.getByText('Two trigrams and a moving line', { exact: true })).toBeVisible();
+  await expect(
+    explain.getByRole('list', { name: 'Trigram numbers' }).getByRole('listitem'),
+  ).toHaveCount(8);
+  await page.keyboard.press('Escape');
+  await expect(explain).toBeHidden();
+
   await cast.fill('3 5 2');
   await expect(
     page.getByText('Reading as: Two trigrams and a moving line: upper trigram 3 ☲ 离'),
@@ -201,6 +221,52 @@ test('typed entry: one field, the shape told from what is typed; the person stil
   }>(`/api/readings/${id}`);
   expect(reading.cast).toMatchObject({ technique: 'other', lines: [8, 9, 7, 7, 8, 7] });
 });
+
+// The typed field on a phone: the box takes what the button leaves, the button stays on its right, the error and the
+// (i) box fit, and nothing scrolls sideways, down to 320 px and in each language's button text.
+for (const [width, locale] of [
+  [390, 'en'],
+  [320, 'en'],
+  [320, 'zh-TW'],
+] as const) {
+  test(`typed entry fits ${width}px in ${locale}: button on the right of the box, no sideways scrolling`, async ({
+    page,
+    diary,
+  }) => {
+    test.setTimeout(60_000);
+    await diary.updateSettings({ ui_locale: locale });
+    await page.setViewportSize({ width, height: 844 });
+    await openApp(page);
+    await setPersonal(page, 'recent:method', JSON.stringify('iching'));
+    await page.goto('/readings/new');
+    await settled(page);
+    const cast = page.getByRole('textbox', { name: /^(Your cast|起卦結果)$/ });
+    const set = page.getByRole('button', { name: /^(Set the lines|設為六爻)$/ });
+    await expect(cast).toBeVisible();
+    const [box, button] = await Promise.all([cast.boundingBox(), set.boundingBox()]);
+    expect(box && button && button.x >= box.x + box.width, 'the button is on the right').toBe(true);
+    expect(button && box && Math.abs(button.y - box.y) < 8, 'on the same row').toBe(true);
+    expect(button && button.x + button.width <= width, 'the button is inside the screen').toBe(
+      true,
+    );
+    expect(box && box.width >= 120, 'the box keeps room to type').toBe(true);
+    expect(await fitsWidth(page), 'no sideways scrolling').toBe(true);
+
+    await cast.fill('9 5 2');
+    await cast.press('Enter'); // the problem shows, in words
+    await expect(page.locator('.error').first()).toBeVisible();
+    expect(await fitsWidth(page), 'with a problem showing').toBe(true);
+
+    await page.locator('button[data-toggletip]').click();
+    const pop = page.locator('[popover]:popover-open[data-placed]');
+    await expect(pop).toHaveCount(1);
+    const at = await pop.boundingBox();
+    expect(at && at.x >= 0 && at.x + at.width <= width, 'the (i) box is inside the screen').toBe(
+      true,
+    );
+    expect(await fitsWidth(page), 'with the (i) box open').toBe(true);
+  });
+}
 
 test('search finds an I Ching reading by hexagram number and by Chinese name', async ({
   page,

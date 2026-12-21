@@ -33,9 +33,9 @@ export default {
     'The hexagram table could not be loaded, so names are not shown. You can still save the six lines.',
 
   // Typed entry (IChingTyped)
-  'iching.typed.label': 'Type the cast instead',
+  'iching.typed.help': 'How to type your cast',
   'iching.typed.intro':
-    'Already have the result of your cast? Type it into the box in one of the three ways below, and the six lines are set from it. Check them, and change any line you like.',
+    'Already have the result of your cast? Type it in one of these three ways, and the six lines are set from it. Check them, and change any line you like.',
   'iching.typed.set': 'Set the lines',
   'iching.typed.applied': 'The six lines are set from what you typed.',
   'iching.typed.field': 'Your cast',

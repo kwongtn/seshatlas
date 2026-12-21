@@ -179,12 +179,14 @@ test('the I Ching entry works with the keyboard alone', async ({ page, diary }) 
   await keys.press('ArrowLeft'); // back to Three coins
   await keys.press('Space');
   await expect(page.getByRole('radio', { name: /Three coins/ })).toBeChecked();
-  // Tab goes on to the closed "Type the cast instead" (one stop, its fields are not reached while it is closed), then to
-  // line 1 (the group's first value, nothing is chosen yet); 6-9 set a line and move up.
+  // Tab goes on to the typed entry (its (i), the box, the "Set the lines" button on its right), then to line 1 (the group's
+  // first value, nothing is chosen yet); 6-9 set a line and move up.
   await keys.press('Tab', { delay: KEY_MS });
-  await expect(
-    page.getByText('Type the cast instead').locator('xpath=ancestor::summary'),
-  ).toBeFocused();
+  await expect(page.getByRole('button', { name: 'How to type your cast' })).toBeFocused();
+  await keys.press('Tab', { delay: KEY_MS });
+  await expect(page.getByRole('textbox', { name: 'Your cast' })).toBeFocused();
+  await keys.press('Tab', { delay: KEY_MS });
+  await expect(page.getByRole('button', { name: 'Set the lines' })).toBeFocused();
   await keys.press('Tab', { delay: KEY_MS });
   await expect(
     page

@@ -33,3 +33,30 @@ modulo, nothing set until Enter). No SPEC edit, no pack change, no schema change
   tests; the package exports only `castFromTyped` and its types.
 - Six digits typed with a slip (`78986` is five) are not guessed into another shape: they are a hexagram number that is too
   large, and the message says which shape they were taken for.
+
+## Amendment 2026-12-21: the field open by default, the button on its right, the explanation in a toggletip
+Owner's word, 2026-12-21. Web only: `castFromTyped`, the typing rules, the settings and every message are as above.
+1. **The field is visible by default.** The "Type the cast instead" disclosure is gone; the box sits between the technique and
+   the lines, where the closed disclosure was. Hiding the one fast way in behind a click made it easy to miss.
+2. **"Set the lines" is to the right of the box**, on the same row (`Field` with the box and the button in its control slot, so
+   the label stays above and the hint and the problem stay full width below). The box takes the width the button leaves
+   (`flex: 1 1 0; min-width: 0`) and the button keeps its size, so nothing scrolls sideways down to 320 px, in English and
+   Traditional Chinese (e2e). Only Enter or the button still calls `onapply`; the problem still waits for a try (Enter, the
+   button or leaving the box with text) and a failed Enter still refocuses the box and says the problem aloud.
+3. **The explanation is in a toggletip beside the label** (the intro, the three shapes with their examples, the trigram numbers):
+   a small (i) button that opens a box on click, tap, Enter or Space; Esc, the close button or a click outside closes it.
+   "Reading as: ..." and the problem stay on the page, because they answer what was just typed.
+   - `Hint` could not carry it as it was: it draws nothing with Beginner mode off, resolves a glossary term from lazily loaded
+     catalogs and carries `data-hint`, which the tests count against the density budget of [ADR-0084](0084-tradition-hints.md) and
+     expect to be absent with the mode off. These are the screen's own instructions (WCAG 3.3.2), not a glossary term, so they
+     must be there for everyone. `Hint` therefore has a second mode: given `children` and a `name`, it is the same toggletip
+     (the Popover API, the computed placement, the bottom sheet below 40rem, the 24 px target, the status announcement) around
+     those words, drawn in every mode, with `data-toggletip` and no `data-hint`, and its close button named from the eager
+     `common` catalog. Nothing else of `Hint` changed.
+   - **Budget:** the I Ching wizard has five tradition (i) at 390 px with the mode on; this is a sixth (i)-shaped button, so the
+     screen is at the limit of six. The density test does not count it (it counts `data-hint`), and it is not a Beginner hint.
+     Do not add another tradition term to that screen without removing one.
+   - The (i) sits in `Field`'s label row beside the label, never inside the `<label>`, so the box is still named "Your cast".
+     Tab order is now: technique, (i), box, "Set the lines", line 1.
+4. Strings: `iching.typed.label` (the disclosure) is gone; `iching.typed.help` ("How to type your cast") names the (i) and its box;
+   the intro no longer says "in the box below". en, zh-CN and zh-TW.

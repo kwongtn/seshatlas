@@ -25,9 +25,9 @@ export default {
   'iching.partial': '六爻全部填好後才會顯示卦象。',
   'iching.changing': '{count, plural, =0 {沒有變爻。} other {變爻：{lines}。}}',
   'iching.noTable': '無法載入卦表，因此不顯示卦名。你仍然可以儲存這六爻。',
-  'iching.typed.label': '直接輸入起卦結果',
+  'iching.typed.help': '怎樣輸入起卦結果',
   'iching.typed.intro':
-    '已經有起卦的結果了？在下面的框裡用三種方式之一輸入，六爻會按你輸入的內容設好。請核對，也可以逐爻修改。',
+    '已經有起卦的結果了？用下面三種方式之一輸入，六爻會按你輸入的內容設好。請核對，也可以逐爻修改。',
   'iching.typed.set': '設為六爻',
   'iching.typed.applied': '六爻已按你輸入的內容設好。',
   'iching.typed.field': '起卦結果',

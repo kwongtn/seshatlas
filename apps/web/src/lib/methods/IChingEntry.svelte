@@ -5,9 +5,11 @@
   // six lines are set, derived from the pack's tables by core's `describeCast`: primary, relating (only when a
   // line changes) and nuclear (always).
   //
-  // Typing the cast instead (IChingTyped) sits between the technique and the lines, closed until opened.
+  // Typing the cast instead (IChingTyped) sits between the technique and the lines, open by default, with its explanation in a
+  // toggletip beside its label.
   //
-  // Keyboard: Tab reaches the technique group, the typed entry, then each line's group, then the note. On a line's
+  // Keyboard: Tab reaches the technique group, the typed entry (its (i), the box, then the "Set the lines" button), then each
+  // line's group, then the note. On a line's
   // group the arrow keys move within it, as for any radio group; pressing 6, 7, 8 or 9 sets that
   // line and moves focus to the next line (on line 6 focus stays put: the next Tab is the note).
   import { CAST_TECHNIQUES, describeCast, effectiveLocaleChain } from '@seshatlas/core';

@@ -29,9 +29,9 @@ export default {
   'iching.noTable': '无法载入卦表，因此不显示卦名。你仍然可以保存这六爻。',
 
   // Typed entry (IChingTyped)
-  'iching.typed.label': '直接输入起卦结果',
+  'iching.typed.help': '怎样输入起卦结果',
   'iching.typed.intro':
-    '已经有起卦的结果了？在下面的框里用三种方式之一输入，六爻会按你输入的内容设好。请核对，也可以逐爻修改。',
+    '已经有起卦的结果了？用下面三种方式之一输入，六爻会按你输入的内容设好。请核对，也可以逐爻修改。',
   'iching.typed.set': '设为六爻',
   'iching.typed.applied': '六爻已按你输入的内容设好。',
   'iching.typed.field': '起卦结果',

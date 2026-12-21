@@ -1,6 +1,7 @@
 // <Hint> (ADR-0078): draws nothing while Beginner mode is off or when a term is unknown, and otherwise is a toggletip.
-import { cleanup, render, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
+import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
 import { installFakeApi } from '../../test/fake-api.js';
@@ -294,5 +295,28 @@ describe('placement', () => {
   it('stays inside the viewport on the left edge', async () => {
     const at = await placed({ top: 100, bottom: 124, left: 2, right: 26 });
     expect(at.left).toBe('8px');
+  });
+});
+
+// The same toggletip around a screen's own words: drawn in every mode, no glossary, no `data-hint`, nothing fetched.
+describe('with its own words (children and a name)', () => {
+  const words = createRawSnippet(() => ({ render: () => '<p>Type it in one of three ways.</p>' }));
+
+  it('is drawn with Beginner mode off, opens and closes by click, and is named by `name`', async () => {
+    await mode(false);
+    const user = userEvent.setup({ delay: null });
+    render(Hint, { name: 'How to type', children: words });
+    const button = screen.getByRole('button', { name: 'How to type' });
+    expect(button).toHaveAttribute('data-toggletip');
+    expect(button).not.toHaveAttribute('data-hint');
+    expect(screen.queryByText('Type it in one of three ways.')).not.toBeVisible();
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    const box = screen.getByRole('group', { name: 'How to type' });
+    expect(box).toHaveTextContent('Type it in one of three ways.');
+    expect(box).not.toHaveTextContent('Explains a term'); // no glossary footer
+    expect(screen.getByRole('status')).toHaveTextContent('How to type');
+    await user.click(within(box).getByRole('button', { name: 'Close' }));
+    expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 });

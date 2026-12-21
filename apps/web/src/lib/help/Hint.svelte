@@ -3,8 +3,10 @@
   // small popover on click, tap, Enter or Space. Hover and focus do not open it, so WCAG 1.4.13 does not apply and touch
   // works. The native Popover API gives the top layer, Esc and light dismiss, and keeps one open at a time; focus stays on
   // the button. It draws NOTHING while Beginner mode is off, and nothing when the term cannot be resolved.
+  // With `children` it is the same toggletip around the screen's OWN words (instructions for one field, not a glossary
+  // term): drawn in every mode, resolves nothing, carries no `data-hint` (so the density budget of ADR-0084 does not count it).
   // Never put one inside a <label> or an <option>: it would join the control's name or be unreachable.
-  import { tick } from 'svelte';
+  import { type Snippet, tick } from 'svelte';
   import Icon from '../components/Icon.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import { beginner } from './beginner.svelte.js';
@@ -12,16 +14,28 @@
   import { resolveTerm } from './resolve.js';
 
   interface Props {
-    /** A namespaced id: `app:bundle`. */
-    term: string;
+    /** A namespaced id: `app:bundle`. Not used with `children`. */
+    term?: string;
     /** The name used in "About {term}" when the visible words beside the (i) differ from the term's title. */
     label?: string;
     /** Where the popover prefers to sit; it flips when there is no room. Below 40rem it is pinned to the bottom edge. */
     placement?: 'auto' | 'above' | 'below';
     /** What the footer says this is not a reading of: the cards of a reading (default) or a chart. */
     subject?: 'cards' | 'chart' | undefined;
+    /** The screen's own words for the box, instead of a glossary entry. Needs `name`. */
+    children?: Snippet;
+    /** With `children`: the button's name and the box's title, already in the interface language. */
+    name?: string;
   }
-  let { term, label, placement = 'auto', subject = 'cards' }: Props = $props();
+  let {
+    term = '',
+    label,
+    placement = 'auto',
+    subject = 'cards',
+    children,
+    name = '',
+  }: Props = $props();
+  const own = $derived(children !== undefined);
 
   const uid = $props.id();
   const id = `hint-${uid}`;
@@ -29,13 +43,13 @@
   // Only a mounted Hint of a person who switched the mode on ever fetches the texts, and the guide of its scope (ADR-0081).
   // A failed guide request just leaves the catalog tier (or nothing) to answer; the next Hint to mount asks again.
   $effect(() => {
-    if (!beginner.on) return;
+    if (own || !beginner.on) return;
     beginner.ensure().catch(() => {});
     void guides.stamp; // a choice or an import in Settings: ask again
     guides.ensure(term, i18n.locale).catch(() => {});
   });
   const found = $derived(
-    beginner.on && beginner.ready ? resolveTerm(term, i18n.locale) : undefined,
+    !own && beginner.on && beginner.ready ? resolveTerm(term, i18n.locale) : undefined,
   );
 
   let button = $state<HTMLButtonElement>();
@@ -81,7 +95,10 @@
 
   function ontoggle(e: Event) {
     open = (e as ToggleEvent).newState === 'open';
-    if (open && found) {
+    if (open && own) {
+      announced = name;
+      place();
+    } else if (open && found) {
       announced = `${found.term}. ${found.short}`;
       place();
     } else {
@@ -110,14 +127,15 @@
   }
 </script>
 
-{#if found}
+{#if own || found}
   <span class="hint">
     <button
       bind:this={button}
       type="button"
       class="btn"
-      data-hint={term}
-      aria-label={t('help.open', { term: label ?? found.term })}
+      data-hint={own ? undefined : term}
+      data-toggletip={own || undefined}
+      aria-label={found ? t('help.open', { term: label ?? found.term }) : name}
       aria-expanded={open}
       aria-controls={id}
       popovertarget={id}
@@ -136,26 +154,30 @@
       {ontoggle}
     >
       <div class="head">
-        <p class="title" id="{id}-title" lang={found.lang}>{found.term}</p>
-        <button type="button" class="close" aria-label={t('help.close')} popovertarget={id} popovertargetaction="hide">
+        <p class="title" id="{id}-title" lang={found?.lang}>{found?.term ?? name}</p>
+        <button type="button" class="close" aria-label={found ? t('help.close') : t('common.close')} popovertarget={id} popovertargetaction="hide">
           <Icon name="close" size={16} />
         </button>
       </div>
-      <p class="short" lang={found.lang}>{found.short}</p>
-      {#if found.body}
-        <button type="button" class="more" aria-expanded={more} aria-controls="{id}-body" aria-label={more ? t('help.less') : undefined} onclick={toggleMore}>
-          {more ? '' : t('help.more')}
-        </button>
-        {#if more}
-<!-- A region that scrolls must take the keyboard focus (WCAG 2.1.1), so it has a tabindex. -->
-          <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-          <div class="body" id="{id}-body" tabindex="0" role="region" aria-label={t('help.moreOf', { term: label ?? found.term })} lang={found.lang}>
-            {#if Body}<Body source={found.body} />{/if}
-          </div>
+      {#if found}
+        <p class="short" lang={found.lang}>{found.short}</p>
+        {#if found.body}
+          <button type="button" class="more" aria-expanded={more} aria-controls="{id}-body" aria-label={more ? t('help.less') : undefined} onclick={toggleMore}>
+            {more ? '' : t('help.more')}
+          </button>
+          {#if more}
+            <!-- A region that scrolls must take the keyboard focus (WCAG 2.1.1), so it has a tabindex. -->
+            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+            <div class="body" id="{id}-body" tabindex="0" role="region" aria-label={t('help.moreOf', { term: label ?? found.term })} lang={found.lang}>
+              {#if Body}<Body source={found.body} />{/if}
+            </div>
+          {/if}
         {/if}
+        {#if found.glossary}<a class="glossary" href={found.glossary}>{t('help.glossary')}</a>{/if}
+        <p class="foot">{t('help.from', { from: found.from })} {t(subject === 'chart' ? 'help.footer.chart' : 'help.footer')}</p>
+      {:else if children}
+        {@render children()}
       {/if}
-      {#if found.glossary}<a class="glossary" href={found.glossary}>{t('help.glossary')}</a>{/if}
-      <p class="foot">{t('help.from', { from: found.from })} {t(subject === 'chart' ? 'help.footer.chart' : 'help.footer')}</p>
     </div>
     <span class="visually-hidden" role="status">{announced}</span>
   </span>

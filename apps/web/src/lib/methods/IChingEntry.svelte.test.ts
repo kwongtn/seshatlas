@@ -2,12 +2,15 @@ import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
+import { installPopover, resetPopovers } from '../../test/popover.js';
 import { i18n } from '../i18n/index.svelte.js';
 import IChingEntry from './IChingEntry.svelte';
 import { emptyCast, type LineValue } from './iching.js';
 import { ichingData } from './iching-fixture.js';
 
+installPopover();
 afterEach(() => {
+  resetPopovers();
   i18n.locale = 'en';
 });
 
@@ -21,6 +24,8 @@ const mount = (over: Record<string, unknown> = {}) => {
     ...over,
   });
 };
+/** The entry's own live region (the toggletip of the typed field has an empty one of its own). */
+const announced = () => document.querySelector('p[role="status"]') as HTMLElement;
 const row = (n: number) => screen.getByRole('group', { name: new RegExp(`^Line ${n}\\b`) });
 const checkedValues = () =>
   [1, 2, 3, 4, 5, 6].map((n) => {
@@ -52,9 +57,7 @@ describe('IChingEntry', () => {
     await userEvent.keyboard('6789');
     expect(checkedValues()).toEqual(['6', '7', '8', '9', null, null]);
     expect(row(5).contains(document.activeElement)).toBe(true);
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Line 4 set to 9, Old yang (changing). 2 lines left.',
-    );
+    expect(announced()).toHaveTextContent('Line 4 set to 9, Old yang (changing). 2 lines left.');
     expect(screen.queryByText(/^Hexagram \d/)).toBeNull();
     expect(
       screen.getByText('The hexagram appears once all six lines are set.'),
@@ -65,9 +68,7 @@ describe('IChingEntry', () => {
     await userEvent.keyboard('7');
     expect(checkedValues()).toEqual(['6', '7', '8', '9', '7', '7']);
     expect(row(6).contains(document.activeElement)).toBe(true); // the sixth stays put
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'All six lines are set. Primary hexagram 6, 讼 Dispute.',
-    );
+    expect(announced()).toHaveTextContent('All six lines are set. Primary hexagram 6, 讼 Dispute.');
 
     const preview = screen.getByRole('group', { name: 'Your hexagram' });
     const primary = within(preview).getByRole('group', { name: 'Primary hexagram' });
@@ -97,9 +98,7 @@ describe('IChingEntry', () => {
     expect(checkedValues().every((v) => v === null)).toBe(true);
     await userEvent.keyboard('{ArrowRight}');
     expect(checkedValues()[0]).toBe('7');
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Line 1 set to 7, Young yang. 5 lines left.',
-    );
+    expect(announced()).toHaveTextContent('Line 1 set to 7, Young yang. 5 lines left.');
     await userEvent.tab();
     expect(row(2).contains(document.activeElement)).toBe(true);
   });
@@ -159,14 +158,52 @@ describe('IChingEntry', () => {
   });
 
   describe('typed entry', () => {
-    const open = async () => userEvent.click(screen.getByText('Type the cast instead'));
     const field = () => screen.getByRole('textbox', { name: 'Your cast' });
     const type = async (text: string) => userEvent.type(field(), text);
     const set = async () => userEvent.click(screen.getByRole('button', { name: 'Set the lines' }));
 
+    it('is open by default, with the button to the right of the box and no disclosure', () => {
+      mount();
+      expect(document.querySelector('details')).toBeNull();
+      expect(screen.queryByText('Type the cast instead')).toBeNull();
+      const box = field();
+      expect(box).toBeVisible();
+      const button = screen.getByRole('button', { name: 'Set the lines' });
+      // Same row, the box first: the button follows it in the reading and tab order.
+      expect(box.parentElement).toBe(button.parentElement);
+      expect(box.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(box).toHaveAccessibleDescription('Separate the parts with spaces or commas.');
+    });
+
+    it('keeps the explanation in a toggletip beside the label that opens by click or key, and shows the shapes', async () => {
+      mount();
+      const help = screen.getByRole('button', { name: 'How to type your cast' });
+      expect(help).toHaveAttribute('aria-expanded', 'false');
+      expect(help).not.toHaveAttribute('data-hint'); // not a Beginner hint: drawn in every mode, not counted by ADR-0084
+      expect(screen.queryByRole('group', { name: 'How to type your cast' })).toBeNull();
+      // The label row, outside the label: the name of the field stays "Your cast".
+      expect(help.closest('label')).toBeNull();
+      expect(field()).toHaveAccessibleName('Your cast');
+
+      help.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(help).toHaveAttribute('aria-expanded', 'true');
+      const box = screen.getByRole('group', { name: 'How to type your cast' });
+      expect(within(box).getByText(/Already have the result of your cast/)).toBeInTheDocument();
+      for (const shape of [
+        'Six line values',
+        'Two trigrams and a moving line',
+        'A hexagram and its changing lines',
+      ])
+        expect(within(box).getByText(shape)).toBeInTheDocument();
+      expect(within(box).getByRole('list', { name: 'Trigram numbers' }).children).toHaveLength(8);
+      expect(await axeViolations()).toEqual([]);
+      await userEvent.keyboard('{Escape}');
+      expect(help).toHaveAttribute('aria-expanded', 'false');
+    });
+
     it('reads six typed values as such, shows it, and sets all six lines only when asked, with no technique chosen', async () => {
       mount();
-      await open();
       await type('789867');
       expect(screen.getByText('Reading as: Six line values: 7 8 9 8 6 7')).toBeInTheDocument();
       expect(checkedValues().every((v) => v === null)).toBe(true); // typing alone sets nothing
@@ -191,7 +228,6 @@ describe('IChingEntry', () => {
 
     it('reads three words as two trigrams and a moving line: 3 5 2 is hexagram 50 changing to 56', async () => {
       mount();
-      await open();
       await type('3 5 2');
       expect(
         screen.getByText(
@@ -212,7 +248,6 @@ describe('IChingEntry', () => {
 
     it('reads trigram names, and a number first as a hexagram with its changing lines', async () => {
       mount();
-      await open();
       await type('乾, kun, 1');
       await set();
       expect(checkedValues()).toEqual(['6', '8', '8', '7', '7', '7']);
@@ -232,7 +267,6 @@ describe('IChingEntry', () => {
 
     it('stays quiet while typing, then says what is wrong once asked or left, changes nothing, and follows the next keystroke', async () => {
       mount({ lines: [7, 7, 7, 7, 7, 7] as LineValue[] });
-      await open();
       await type('9 1 1');
       // The shape is shown at once; the problem waits for Enter or leaving the field.
       expect(screen.getByText('Reading as: Two trigrams and a moving line')).toBeInTheDocument();
@@ -264,7 +298,6 @@ describe('IChingEntry', () => {
 
     it('is accessible open, with a problem showing, in English and in Chinese', async () => {
       const { unmount } = mount();
-      await open();
       expect(await axeViolations()).toEqual([]);
       await type('9 1 1');
       await userEvent.keyboard('{Enter}');
@@ -272,7 +305,6 @@ describe('IChingEntry', () => {
       unmount();
       i18n.locale = 'zh-CN';
       mount();
-      await userEvent.click(screen.getByText('直接输入起卦结果'));
       expect(await axeViolations()).toEqual([]);
       await userEvent.type(screen.getByRole('textbox', { name: '起卦结果' }), '七八九八六七');
       expect(screen.getByText('识别为：六爻数值: 7 8 9 8 6 7')).toBeInTheDocument();
