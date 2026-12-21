@@ -68,6 +68,44 @@ export default {
   'settings.redaction.stripHint':
     'Sections about people are left out; each mention becomes a role word, such as “[a colleague]”.',
 
+  'settings.iching.title': 'I Ching',
+  'settings.iching.lead':
+    'How a cast is shown and how you type it. These change the screen and how your entry is read. A saved cast always holds the same six values, so readings, search and exports are the same whichever you choose.',
+  'settings.iching.order.label': 'Hexagram order',
+  'settings.iching.order.hint':
+    'Changes the number shown for a hexagram and the number you type, such as “11 25”. Saved readings, search and exports always keep the King Wen number.',
+  'settings.iching.order.kingWen': 'King Wen (the traditional order, 乾 1, 坤 2)',
+  'settings.iching.order.fuXi': 'Fu Xi (Shao Yong’s binary order, 乾 1 to 坤 64)',
+  'settings.iching.order.mawangdui': 'Mawangdui (the silk manuscript, 乾, 否, 遁, 履 …)',
+  'settings.iching.sequence.label': 'Where the three hexagrams sit',
+  'settings.iching.sequence.hint':
+    'First to last, in the preview and on the reading page. The relating hexagram only shows when a line changes.',
+  'settings.iching.sequence.option': '{first}, {second}, {third}',
+  'settings.iching.part.primary': 'Primary',
+  'settings.iching.part.relating': 'Relating',
+  'settings.iching.part.nuclear': 'Nuclear',
+  'settings.iching.flow.label': 'How the hexagrams sit',
+  'settings.iching.flow.column': 'Stacked',
+  'settings.iching.flow.row': 'Side by side where there is room',
+  'settings.iching.flow.hint': 'Where there is no room they are stacked.',
+  'settings.iching.mark.label': 'Mark for a changing line',
+  'settings.iching.mark.traditional': 'Traditional: a ring on yang, a cross on yin',
+  'settings.iching.mark.dot': 'A dot at the centre of the line',
+  'settings.iching.mark.cross': 'A cross at the centre of the line',
+  'settings.iching.mark.hint':
+    'Preview, from the bottom: changing yang, changing yin, then yang and yin that stay.',
+  'settings.iching.lines.label': 'Which lines change',
+  'settings.iching.lines.usual': '6 and 9 change (the usual way)',
+  'settings.iching.lines.reversed': '7 and 8 change (the other way round)',
+  'settings.iching.lines.none': 'No line changes (only yin and yang)',
+  'settings.iching.lines.hint':
+    'A saved cast always holds the usual 6, 7, 8 and 9. The number you type or tap is translated when you enter it.',
+  'settings.iching.from.label': 'Start entering from',
+  'settings.iching.from.bottom': 'Bottom line first',
+  'settings.iching.from.top': 'Top line first',
+  'settings.iching.from.hint':
+    'The order of the six lines on the entry screen, and of six typed values.',
+
   'settings.filters.title': 'Saved filters',
   'settings.filters.lead': 'Filters you saved on the timeline. Remove the ones you no longer use.',
   'settings.filters.emptyTitle': 'No saved filters yet',

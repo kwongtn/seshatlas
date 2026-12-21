@@ -17,6 +17,7 @@
   import DefaultsSection from '#lib/settings/DefaultsSection.svelte';
   import EntityRedactionSection from '#lib/settings/EntityRedactionSection.svelte';
   import HelpSection from '#lib/settings/HelpSection.svelte';
+  import IChingSection from '#lib/settings/IChingSection.svelte';
   import IcsSection from '#lib/settings/IcsSection.svelte';
   import MirrorSection from '#lib/settings/MirrorSection.svelte';
   import PassphraseSection from '#lib/settings/PassphraseSection.svelte';
@@ -41,6 +42,7 @@
     { id: 'languages', label: t('settings.cardLang.title') },
     { id: 'help', label: t('settings.help.title') },
     { id: 'defaults', label: t('settings.defaults.title') },
+    { id: 'iching', label: t('settings.iching.title') },
     { id: 'privacy', label: t('settings.privacy.title') },
     { id: 'people-exports', label: t('settings.entityRedaction.title') },
     { id: 'context', label: t('settings.context.title') },
@@ -212,6 +214,7 @@
         <CardLanguageSection />
         <HelpSection />
         <DefaultsSection />
+        <IChingSection />
         <RedactionOptionsSection />
         <EntityRedactionSection />
         <ContextSection />
