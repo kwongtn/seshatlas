@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/svelte';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
+import { withIching } from '../../test/iching-settings.js';
 import { i18n } from '../i18n/index.svelte.js';
 import HexagramFigure from './HexagramFigure.svelte';
 
 afterEach(() => {
   i18n.locale = 'en';
+  vi.restoreAllMocks();
 });
 
 describe('HexagramFigure', () => {
@@ -21,6 +23,24 @@ describe('HexagramFigure', () => {
     expect(container.querySelectorAll('circle.ring')).toHaveLength(1);
     expect(container.querySelectorAll('path.cross')).toHaveLength(1);
     expect(container.querySelectorAll('rect.unset')).toHaveLength(1);
+  });
+
+  it('marks a changing line with a dot or a cross at the centre when the person chose that', () => {
+    const lines = [9, 6, 7, 8] as const;
+    const dot = render(HexagramFigure, { lines, mark: 'dot' }).container;
+    expect(dot.querySelectorAll('circle.dot')).toHaveLength(2);
+    expect(dot.querySelectorAll('circle.ring, path.cross')).toHaveLength(0);
+    const cross = render(HexagramFigure, { lines, mark: 'cross' }).container;
+    expect(cross.querySelectorAll('path.cross')).toHaveLength(2);
+    expect(cross.querySelectorAll('circle')).toHaveLength(0);
+    // the mark on a solid (yang) bar takes the paper colour so it shows on the accent colour
+    expect(cross.querySelectorAll('path.cross.on')).toHaveLength(1);
+  });
+
+  it("follows the person's setting when no mark is given", () => {
+    withIching({ changing_mark: 'dot' });
+    const { container } = render(HexagramFigure, { lines: [9, 6] });
+    expect(container.querySelectorAll('circle.dot')).toHaveLength(2);
   });
 
   it('draws the top line at the top', () => {

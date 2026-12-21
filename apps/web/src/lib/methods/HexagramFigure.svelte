@@ -1,10 +1,13 @@
 <script lang="ts">
   // A hexagram (or a part of one) drawn as SVG, top line at the top, line 1 at the bottom.
   // 1 / 7 solid, 0 / 8 broken. A changing line (9 old yang, 6 old yin) carries a mark besides the
-  // accent colour: a ring on the bar (9) or a cross in the gap (6). A line not set yet is a faint
-  // dashed outline. Nothing here chooses a value; it only draws what it is given.
+  // accent colour, which the person chooses (Settings, ADR-0161): by default a ring on the bar (9) or a cross in the gap (6),
+  // or a dot, or a cross, at the centre of either. A line not set yet is a faint dashed outline. Nothing here chooses a
+  // value; it only draws what it is given.
+  import type { IChingSettings } from '@seshatlas/core';
   import { t } from '../i18n/index.svelte.js';
   import { type FigureLine, lineKind } from './iching.js';
+  import { ichingPrefs } from './iching-prefs.js';
 
   interface Props {
     /** Bottom line first. */
@@ -14,9 +17,12 @@
     label?: string | undefined;
     /** The text beside it already says everything: hide it from assistive technology. */
     decorative?: boolean;
+    /** How a changing line is marked; the person's setting unless a screen shows the choices. */
+    mark?: IChingSettings['changing_mark'] | undefined;
   }
 
-  let { lines, size = 'md', label, decorative = false }: Props = $props();
+  let { lines, size = 'md', label, decorative = false, mark: markProp }: Props = $props();
+  const mark = $derived(markProp ?? ichingPrefs().changing_mark);
 
   const W = 120;
   const BAR = 10;
@@ -61,13 +67,18 @@
           <rect x="70" y={r.y} width="50" height={BAR} rx="1.5" />
         {/if}
       </g>
-      {#if r.kind === 'yangChanging'}
-        <circle class="ring" cx={MID} cy={r.y + BAR / 2} r="6.5" />
-      {:else if r.kind === 'yinChanging'}
-        <path
-          class="cross"
-          d="M{MID - 6},{r.y + 0.5} L{MID + 6},{r.y + BAR - 0.5} M{MID + 6},{r.y + 0.5} L{MID - 6},{r.y + BAR - 0.5}"
-        />
+      {#if changing}
+        {#if mark === 'dot'}
+          <circle class="dot" class:on={yang} cx={MID} cy={r.y + BAR / 2} r="3.5" />
+        {:else if mark === 'cross' || !yang}
+          <path
+            class="cross"
+            class:on={yang}
+            d="M{MID - 6},{r.y + 0.5} L{MID + 6},{r.y + BAR - 0.5} M{MID + 6},{r.y + 0.5} L{MID - 6},{r.y + BAR - 0.5}"
+          />
+        {:else}
+          <circle class="ring" cx={MID} cy={r.y + BAR / 2} r="6.5" />
+        {/if}
       {/if}
     {/if}
   {/each}
@@ -112,5 +123,15 @@
     stroke: var(--c-accent);
     stroke-width: 2.5;
     stroke-linecap: round;
+  }
+  .dot {
+    fill: var(--c-accent);
+  }
+  /* On a solid bar, which is the accent colour, a mark takes the paper colour to show. */
+  .dot.on {
+    fill: var(--c-paper-raised);
+  }
+  .cross.on {
+    stroke: var(--c-paper-raised);
   }
 </style>

@@ -6,6 +6,7 @@
   import { i18n, t, zhLang } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import { type FigureLine, hexagramInfo, nameParts } from './iching.js';
+  import { hexagramLabel } from './iching-prefs.js';
 
   interface Props {
     hex: HexagramRef;
@@ -44,7 +45,7 @@
       <p class="quiet">{t('hexagram.unknown')}</p>
     {:else}
       <p class="name">
-        <strong>{t('hexagram.number', { n: hex.number })}</strong>
+        <strong>{hexagramLabel(hex)}</strong>
         {#if name.zh}<span class="zh" lang={zhLang()}>{name.zh}</span>{/if}
         {#if info.pinyin}<span class="pinyin" lang="zh-Latn-pinyin">{info.pinyin}</span>{/if}
         {#if name.gloss}<span class="gloss">{name.gloss}</span>{/if}

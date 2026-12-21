@@ -12,12 +12,16 @@ export default {
   'iching.requiredTechnique': '请选择起卦方式。',
   'iching.lines.label': '六爻',
   'iching.lines.hint':
-    '从最下面的一爻开始。为每一爻选择数值，也可以在某一爻上按 6、7、8 或 9 来设置，并自动移到上一爻。',
+    '{from, select, top {从最上面的一爻开始。} other {从最下面的一爻开始。}}{mode, select, none {为每一爻选择阴或阳} other {为每一爻选择数值}}，也可以在某一爻上按 6、7、8 或 9 来设置，并自动移到{from, select, top {下一爻} other {上一爻}}。',
   'iching.lineName': '第{n}爻{pos, select, bottom {（最下）} top {（最上）} other {}}',
   'iching.value': '{v, select, 6 {老阴（变）} 7 {少阳} 8 {少阴} 9 {老阳（变）} other {}}',
+  'iching.plain': '{v, select, 7 {阳} 8 {阴} other {}}',
+  'iching.order': '{order, select, fu-xi {伏羲序} mawangdui {帛书序} other {文王序}}',
   'iching.requiredLine': '请为这一爻选择数值。',
   'iching.announce':
     '第{n}爻设为{v}，{name}。{left, plural, =0 {六爻已全部填好。} other {还剩 # 爻。}}',
+  'iching.announcePlain':
+    '第{n}爻设为{name}。{left, plural, =0 {六爻已全部填好。} other {还剩 # 爻。}}',
   'iching.announceHex': '本卦为第{n}卦。',
   'iching.announceHexNamed': '本卦为第{n}卦，{name}。',
   'iching.left': '{left, plural, =0 {六爻已全部填好。} other {还剩 # 爻。}}',
@@ -39,23 +43,26 @@ export default {
   'iching.typed.read': '识别为：{kind}',
   'iching.typed.got.trigrams': '上卦 {upper}，下卦 {lower}，动爻 {moving}',
   'iching.typed.got.hexagram': '第 {n} 卦，{count, plural, =0 {没有变爻} other {变爻 {lines}}}',
-  'iching.typed.values.label': '六爻数值',
-  'iching.typed.values.shape': '从最下面的一爻开始，每个是 6、7、8 或 9，不用分隔。',
+  'iching.typed.values.label': '{from, select, top {六爻数值，从最上爻起} other {六爻数值}}',
+  'iching.typed.values.shape':
+    '{from, select, top {从最上面的一爻开始} other {从最下面的一爻开始}}，每个是 6、7、8 或 9，不用分隔。{mode, select, none {只分阴阳：6、8 是阴，7、9 是阳。} reversed {按你的设置，7 和 8 是变的爻。} other {}}',
   'iching.typed.trigrams.label': '上下两卦与动爻',
   'iching.typed.trigrams.shape':
     '先上卦，再下卦，最后是动爻，从 1（最下）到 6。卦用数字或卦名（乾、qian）。',
   'iching.typed.trigrams.numbers': '八卦数',
   'iching.typed.hexagram.label': '卦与变爻',
   'iching.typed.hexagram.shape':
-    '先写卦序（1 到 64，按文王序），再写变爻（1 到 6），连在一起写（25 就是第 2、5 爻）。变爻可以不写。',
+    '先写卦序（1 到 64，{order}），再写变爻（1 到 6），连在一起写（25 就是第 2、5 爻）。变爻可以不写。',
   'iching.typed.error.values':
-    '请输入六个数值，每个都是 6、7、8 或 9，从最下面一爻开始：例如 789867。',
+    '请输入六个数值，每个都是 6、7、8 或 9，{from, select, top {从最上面一爻开始} other {从最下面一爻开始}}：例如 789867。',
   'iching.typed.error.upper': '上卦是 1 到 8 的数字，或乾、qian 这样的卦名。',
   'iching.typed.error.lower': '下卦是 1 到 8 的数字，或乾、qian 这样的卦名。',
   'iching.typed.error.moving': '动爻是 1（最下）到 6（最上）的数字。',
   'iching.typed.error.hexagram': '卦序是 1 到 64。',
   'iching.typed.error.changing':
     '变爻是 1 到 6 的数字，每个只能出现一次，连在一起写：例如 25。没有变爻就不写。',
+  'iching.typed.error.none':
+    '按你的设置，没有爻会变，所以不能设动爻或变爻。请不写它，或到设置里修改。',
   'iching.typed.error.shape':
     '不是这三种方式之一：六爻数值（789867）、上下两卦与动爻（3 5 2），或卦与变爻（11 25）。',
 
@@ -68,6 +75,7 @@ export default {
   'hexagram.relating': '变卦',
   'hexagram.nuclear': '互卦',
   'hexagram.number': '第{n}卦',
+  'hexagram.numberIn': '第{n}卦（{order}）',
   'hexagram.unknown': '卦表中没有找到这一卦',
   'hexagram.lower': '下卦',
   'hexagram.upper': '上卦',

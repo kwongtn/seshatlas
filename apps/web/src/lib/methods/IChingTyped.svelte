@@ -10,6 +10,7 @@
   import Field from '../components/Field.svelte';
   import Hint from '../help/Hint.svelte';
   import { t, zhLang } from '../i18n/index.svelte.js';
+  import { ichingPrefs } from './iching-prefs.js';
 
   interface Props {
     disabled?: boolean;
@@ -26,7 +27,15 @@
   /** What a failed Enter says aloud: the field already has the focus, so nothing else would be read. */
   let failure = $state('');
 
-  const read = $derived(castFromTyped(text));
+  // How this person numbers hexagrams, reads 6 to 9 and orders six values (Settings, ADR-0161).
+  const prefs = $derived(ichingPrefs());
+  const read = $derived(
+    castFromTyped(text, {
+      order: prefs.hexagram_order,
+      changing: prefs.changing_lines,
+      from: prefs.entry_from,
+    }),
+  );
   const empty = $derived(read === null);
   $effect(() => {
     if (empty) tried = false;
@@ -44,9 +53,18 @@
     moving: 'iching.typed.error.moving',
     hexagram: 'iching.typed.error.hexagram',
     changing: 'iching.typed.error.changing',
+    none: 'iching.typed.error.none',
     shape: 'iching.typed.error.shape',
   } as const;
-  const problem = $derived(!read ? t(ERROR.shape) : read.ok ? undefined : t(ERROR[read.field]));
+  const problem = $derived(
+    !read ? t(ERROR.shape) : read.ok ? undefined : t(ERROR[read.field], { from: prefs.entry_from }),
+  );
+  /** The words of the shapes that depend on the person's settings. */
+  const wording = $derived({
+    from: prefs.entry_from,
+    mode: prefs.changing_lines,
+    order: t('iching.order', { order: prefs.hexagram_order }),
+  });
 
   /** Trigram numbers, 先天数: the order of the table is the number. */
   const TRIGRAMS = [
@@ -75,7 +93,7 @@
         moving: third,
       });
     return t('iching.typed.got.hexagram', {
-      n: first,
+      n: prefs.hexagram_order === 'king-wen' ? first : `${first} (${wording.order})`,
       count: r.parts.length - 1,
       lines: r.parts.slice(1).join(', '),
     });
@@ -102,9 +120,9 @@
           <div class="explain">
             <p class="intro">{t('iching.typed.intro')}</p>
             <ul class="shapes">
-              <li><strong>{t('iching.typed.values.label')}</strong> <code>789867</code> {t('iching.typed.values.shape')}</li>
+              <li><strong>{t('iching.typed.values.label', wording)}</strong> <code>789867</code> {t('iching.typed.values.shape', wording)}</li>
               <li><strong>{t('iching.typed.trigrams.label')}</strong> <code>3 5 2</code> {t('iching.typed.trigrams.shape')}</li>
-              <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 25</code> {t('iching.typed.hexagram.shape')}</li>
+              <li><strong>{t('iching.typed.hexagram.label')}</strong> <code>11 25</code> {t('iching.typed.hexagram.shape', wording)}</li>
             </ul>
             <ul class="legend" aria-label={t('iching.typed.trigrams.numbers')}>
               {#each TRIGRAMS as [symbol, name], i (name)}
@@ -137,7 +155,7 @@
     </Field>
     {#if read?.kind}
       <p class="read">
-        {t('iching.typed.read', { kind: t(KIND[read.kind]) })}{#if read.ok}: {detail(read)}{/if}
+        {t('iching.typed.read', { kind: t(KIND[read.kind], wording) })}{#if read.ok}: {detail(read)}{/if}
       </p>
     {/if}
     <p class="visually-hidden" aria-live="polite">{failure}</p>

@@ -5,10 +5,11 @@
   // no heading. Nothing is shown for a missing or unusable cast.
   import { castLinesValid, describeCast, effectiveLocaleChain } from '@seshatlas/core';
   import Hint from '../help/Hint.svelte';
-  import { i18n, t, zhLang } from '../i18n/index.svelte.js';
+  import { i18n, t } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import HexagramSummary from './HexagramSummary.svelte';
   import { hexagramInfo, isTechnique, nameParts } from './iching.js';
+  import { ichingPrefs } from './iching-prefs.js';
 
   interface Props {
     cast: Record<string, unknown> | null;
@@ -36,9 +37,7 @@
       : [],
   );
   const hasClassical = $derived(!!info.judgment_zh || lineTexts.length > 0 || !!extra);
-  const nuclear = $derived(
-    facts ? nameParts(facts.nuclear.name, chain) : { zh: null, gloss: null },
-  );
+  const prefs = $derived(ichingPrefs());
   const trigramText = (r: {
     name: Parameters<typeof nameParts>[0];
     key: string | null;
@@ -76,25 +75,37 @@
     </div>
 
     {#if methodData}
-      <div class="hexes">
-        <HexagramSummary
-          hex={facts.primary}
-          title={t('hexagram.primary')}
-          figure={lines}
-          {methodData}
-          localeChain={chain}
-          heading="h3"
-          help="iching:primary-hexagram"
-        />
-        {#if facts.changing.length}
-          <HexagramSummary
-            hex={facts.relating}
-            title={t('hexagram.relating')}
-            {methodData}
-            localeChain={chain}
-            heading="h3"
-          />
-        {/if}
+      <!-- The person's order: 本卦, 之卦 (only when a line changes) and 互卦, stacked or side by side (Settings, ADR-0161). -->
+      <div class="hexes" class:row={prefs.hexagram_flow === 'row'}>
+        {#each prefs.hexagram_sequence as part (part)}
+          {#if part === 'primary'}
+            <HexagramSummary
+              hex={facts.primary}
+              title={t('hexagram.primary')}
+              figure={lines}
+              {methodData}
+              localeChain={chain}
+              heading="h3"
+              help="iching:primary-hexagram"
+            />
+          {:else if part === 'relating' && facts.changing.length}
+            <HexagramSummary
+              hex={facts.relating}
+              title={t('hexagram.relating')}
+              {methodData}
+              localeChain={chain}
+              heading="h3"
+            />
+          {:else if part === 'nuclear'}
+            <HexagramSummary
+              hex={facts.nuclear}
+              title={t('hexagram.nuclear')}
+              {methodData}
+              localeChain={chain}
+              heading="h3"
+            />
+          {/if}
+        {/each}
       </div>
 
       {#if hasClassical}
@@ -137,18 +148,6 @@
               <th scope="row">{t('hexagram.changingLines')} <Hint term="iching:changing-line" /></th>
               <td>{facts.changing.length ? facts.changing.join(', ') : t('hexagram.noChanging')}</td>
             </tr>
-            <tr>
-              <th scope="row">{t('hexagram.nuclear')}</th>
-              <td>
-                {#if facts.nuclear.number === null}
-                  {t('hexagram.unknown')}
-                {:else}
-                  {t('hexagram.number', { n: facts.nuclear.number })}
-                  {#if nuclear.zh}<span lang={zhLang()}>{nuclear.zh}</span>{/if}
-                  {#if nuclear.gloss}{nuclear.gloss}{/if}
-                {/if}
-              </td>
-            </tr>
           </tbody>
         </table>
       </section>
@@ -180,6 +179,13 @@
     flex-wrap: wrap;
     gap: var(--sp-5);
     align-items: flex-start;
+  }
+  /* Stacked unless the person chose side by side; each then takes the room of its figure and words. */
+  .hexes:not(.row) {
+    flex-direction: column;
+  }
+  .hexes.row > :global(*) {
+    flex: 1 1 16rem;
   }
   .meta {
     display: flex;

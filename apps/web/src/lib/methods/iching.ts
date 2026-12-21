@@ -1,6 +1,12 @@
 // I Ching entry helpers (SPEC §7.7). Pure. The person types the six values they cast; nothing here
 // ever picks, defaults or draws one (P1): a fresh cast is six empty lines and no technique.
-import { CAST_TECHNIQUES, type CastTechnique, toDisplayText } from '@seshatlas/core';
+import {
+  CAST_TECHNIQUES,
+  type CastTechnique,
+  type ChangingLines,
+  storedLine,
+  toDisplayText,
+} from '@seshatlas/core';
 
 export type LineValue = 6 | 7 | 8 | 9;
 /** 6 old yin, 7 young yang, 8 young yin, 9 old yang. */
@@ -20,6 +26,23 @@ export const isTechnique = (v: unknown): v is CastTechnique =>
 /** Old yin (6) and old yang (9) are the changing lines. */
 export const isChanging = (v: unknown): boolean => v === 6 || v === 9;
 export const isYang = (v: unknown): boolean => v === 7 || v === 9;
+
+/**
+ * The choices a line offers, in the order shown, by what 6 to 9 mean to the person (Settings, ADR-0161). `stored` is the value
+ * a cast keeps; `shown` is the number the person knows it by (null when only yin and yang are chosen: 7 yang, 8 yin).
+ */
+export interface LineChoice {
+  stored: LineValue;
+  shown: number | null;
+}
+export function lineChoices(changing: ChangingLines): LineChoice[] {
+  if (changing === 'none')
+    return [
+      { stored: 7, shown: null },
+      { stored: 8, shown: null },
+    ];
+  return LINE_VALUES.map((n) => ({ stored: storedLine(n, changing) as LineValue, shown: n }));
+}
 
 export function emptyCast(technique: string | null = null): CastDraft {
   return { technique, lines: Array<LineValue | null>(6).fill(null), note: '' };

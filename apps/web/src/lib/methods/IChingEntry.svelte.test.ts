@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../test/axe.js';
+import { withIching } from '../../test/iching-settings.js';
 import { installPopover, resetPopovers } from '../../test/popover.js';
 import { i18n } from '../i18n/index.svelte.js';
 import IChingEntry from './IChingEntry.svelte';
@@ -12,6 +13,7 @@ installPopover();
 afterEach(() => {
   resetPopovers();
   i18n.locale = 'en';
+  vi.restoreAllMocks();
 });
 
 const mount = (over: Record<string, unknown> = {}) => {
@@ -310,6 +312,120 @@ describe('IChingEntry', () => {
       expect(screen.getByText('识别为：六爻数值: 7 8 9 8 6 7')).toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: '设为六爻' }));
       expect(screen.getByRole('group', { name: '本卦' })).toHaveTextContent('第22卦');
+    });
+  });
+
+  describe("the person's conventions (Settings, ADR-0161)", () => {
+    const lineNames = () =>
+      screen
+        .getAllByRole('group', { name: /^Line \d/ })
+        .map((g) => g.textContent?.match(/^Line \d/)?.[0]);
+    const previewNames = () =>
+      within(screen.getByRole('group', { name: 'Your hexagram' }))
+        .getAllByRole('group')
+        .map((g) => document.getElementById(g.getAttribute('aria-labelledby') ?? '')?.textContent);
+    /** 泰 (King Wen 11): three yang under three yin, and the lines of the 讼 cast, which changes. */
+    const tai = [7, 7, 7, 8, 8, 8] as LineValue[];
+
+    it('lists the lines from the top and moves down as the person presses 6 to 9, when they start from the top', async () => {
+      withIching({ entry_from: 'top' });
+      mount();
+      expect(lineNames()).toEqual(['Line 6', 'Line 5', 'Line 4', 'Line 3', 'Line 2', 'Line 1']);
+      expect(screen.getByText(/^Start with the top line\./)).toBeInTheDocument();
+      (within(row(6)).getAllByRole('radio')[0] as HTMLElement).focus();
+      await userEvent.keyboard('7896');
+      expect(checkedValues()).toEqual([null, null, '6', '9', '8', '7']);
+      expect(row(2).contains(document.activeElement)).toBe(true);
+    });
+
+    it('reads 6 to 9 the other way round: 7 and 8 are the lines that change, and a saved cast holds the usual values', async () => {
+      withIching({ changing_lines: 'reversed' });
+      mount();
+      expect(
+        within(row(1)).getByRole('radio', { name: '7 Old yang (changing)' }),
+      ).toBeInTheDocument();
+      expect(
+        within(row(1)).getByRole('radio', { name: '8 Old yin (changing)' }),
+      ).toBeInTheDocument();
+      expect(within(row(1)).getByRole('radio', { name: '9 Young yang' })).toBeInTheDocument();
+      (within(row(1)).getAllByRole('radio')[0] as HTMLElement).focus();
+      await userEvent.keyboard('78');
+      // typed 7 is the old yang 9 and typed 8 the old yin 6
+      expect(checkedValues()).toEqual(['9', '6', null, null, null, null]);
+      expect(announced()).toHaveTextContent('Line 2 set to 8, Old yin (changing).');
+    });
+
+    it('offers only yin and yang when no line changes, takes 6 to 9 by their parity and keeps a stored 6 as yin', async () => {
+      withIching({ changing_lines: 'none' });
+      const first = mount();
+      expect(screen.getAllByRole('radio')).toHaveLength(5 + 6 * 2);
+      expect(
+        within(row(1))
+          .getAllByRole('radio')
+          .map((r) => r.getAttribute('value')),
+      ).toEqual(['7', '8']);
+      (within(row(1)).getAllByRole('radio')[0] as HTMLElement).focus();
+      await userEvent.keyboard('69');
+      expect(checkedValues()).toEqual(['8', '7', null, null, null, null]);
+      expect(announced()).toHaveTextContent('Line 2 set to Yang. 4 lines left.');
+      first.unmount();
+      mount({ lines: [6, 7, 7, 7, 7, 7] });
+      expect(within(row(1)).getByRole('radio', { name: 'Yin' })).toBeChecked();
+    });
+
+    it('numbers the hexagram in the order the person chose and says so', () => {
+      withIching({ hexagram_order: 'fu-xi' });
+      mount({ technique: 'dice', lines: tai });
+      // 泰 is 11 in King Wen's order and 8 in Fu Xi's
+      expect(screen.getByRole('group', { name: 'Primary hexagram' })).toHaveTextContent(
+        'Hexagram 8 (Fu Xi order)',
+      );
+    });
+
+    it('shows the hexagrams in the order and layout the person chose', () => {
+      withIching({ hexagram_sequence: ['nuclear', 'relating', 'primary'], hexagram_flow: 'row' });
+      const { container } = mount({ technique: 'dice', lines: [6, 7, 8, 9, 7, 7] as LineValue[] });
+      expect(previewNames()).toEqual(['Nuclear hexagram', 'Relating hexagram', 'Primary hexagram']);
+      expect(container.querySelector('.entry')).toHaveClass('row');
+    });
+
+    it('reads what is typed by the same conventions', async () => {
+      withIching({ hexagram_order: 'fu-xi', entry_from: 'top' });
+      mount();
+      const box = screen.getByRole('textbox', { name: 'Your cast' });
+      // Fu Xi 8 is 泰
+      await userEvent.type(box, '8{Enter}');
+      expect(checkedValues()).toEqual(['7', '7', '7', '8', '8', '8']);
+      expect(
+        screen.getByText(
+          'Reading as: A hexagram and its changing lines: hexagram 8 (Fu Xi order), no changing lines',
+        ),
+      ).toBeInTheDocument();
+      // six values from the top: the first typed is line 6
+      await userEvent.clear(box);
+      await userEvent.type(box, '789867{Enter}');
+      expect(checkedValues()).toEqual(['7', '6', '8', '9', '8', '7']);
+    });
+
+    it('refuses a moving line when no line changes, and says why', async () => {
+      withIching({ changing_lines: 'none' });
+      mount();
+      await userEvent.type(screen.getByRole('textbox', { name: 'Your cast' }), '3 5 2{Enter}');
+      expect(checkedValues()).toEqual([null, null, null, null, null, null]);
+      expect(screen.getAllByText(/Your settings say that no line changes/).length).toBeGreaterThan(
+        0,
+      );
+    });
+
+    it('is accessible under the other conventions', async () => {
+      withIching({
+        entry_from: 'top',
+        changing_lines: 'none',
+        hexagram_flow: 'row',
+        changing_mark: 'dot',
+      });
+      mount({ technique: 'dice', lines: tai });
+      expect(await axeViolations()).toEqual([]);
     });
   });
 

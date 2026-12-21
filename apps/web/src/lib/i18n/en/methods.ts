@@ -12,13 +12,18 @@ export default {
   'iching.requiredTechnique': 'Choose how you cast.',
   'iching.lines.label': 'Your six lines',
   'iching.lines.hint':
-    'Start with the bottom line. Choose a value for each line, or press 6, 7, 8 or 9 on a line to set it and move up to the next one.',
+    '{from, select, top {Start with the top line.} other {Start with the bottom line.}} {mode, select, none {Choose yin or yang for each line} other {Choose a value for each line}}, or press 6, 7, 8 or 9 on a line to set it and move {from, select, top {down} other {up}} to the next one.',
   'iching.lineName': 'Line {n}{pos, select, bottom { (bottom)} top { (top)} other {}}',
   'iching.value':
     '{v, select, 6 {Old yin (changing)} 7 {Young yang} 8 {Young yin} 9 {Old yang (changing)} other {}}',
+  'iching.plain': '{v, select, 7 {Yang} 8 {Yin} other {}}',
+  'iching.order':
+    '{order, select, fu-xi {Fu Xi order} mawangdui {Mawangdui order} other {King Wen order}}',
   'iching.requiredLine': 'Choose a value for this line.',
   'iching.announce':
     'Line {n} set to {v}, {name}. {left, plural, =0 {All six lines are set.} one {1 line left.} other {# lines left.}}',
+  'iching.announcePlain':
+    'Line {n} set to {name}. {left, plural, =0 {All six lines are set.} one {1 line left.} other {# lines left.}}',
   'iching.announceHex': 'Primary hexagram {n}.',
   'iching.announceHexNamed': 'Primary hexagram {n}, {name}.',
   'iching.left':
@@ -44,17 +49,19 @@ export default {
   'iching.typed.got.trigrams': 'upper trigram {upper}, lower trigram {lower}, moving line {moving}',
   'iching.typed.got.hexagram':
     'hexagram {n}, {count, plural, =0 {no changing lines} one {changing line {lines}} other {changing lines {lines}}}',
-  'iching.typed.values.label': 'Six line values',
-  'iching.typed.values.shape': 'Bottom line first, each 6, 7, 8 or 9. No separators needed.',
+  'iching.typed.values.label':
+    '{from, select, top {Six line values, top line first} other {Six line values}}',
+  'iching.typed.values.shape':
+    '{from, select, top {Top line first} other {Bottom line first}}, each 6, 7, 8 or 9. No separators needed.{mode, select, none { Only yin and yang count: 6 and 8 are yin, 7 and 9 are yang.} reversed { By your setting 7 and 8 are the lines that change.} other {}}',
   'iching.typed.trigrams.label': 'Two trigrams and a moving line',
   'iching.typed.trigrams.shape':
     'Upper trigram, lower trigram, then the moving line from 1 (bottom) to 6. A trigram is its number or its name (乾, qian).',
   'iching.typed.trigrams.numbers': 'Trigram numbers',
   'iching.typed.hexagram.label': 'A hexagram and its changing lines',
   'iching.typed.hexagram.shape':
-    'The hexagram, 1 to 64 in King Wen order, then its changing lines from 1 to 6 written together (25 is lines 2 and 5). The lines may be left out.',
+    'The hexagram, 1 to 64 ({order}), then its changing lines from 1 to 6 written together (25 is lines 2 and 5). The lines may be left out.',
   'iching.typed.error.values':
-    'Six values are needed, each 6, 7, 8 or 9, bottom line first: for example 789867.',
+    'Six values are needed, each 6, 7, 8 or 9, {from, select, top {top line first} other {bottom line first}}: for example 789867.',
   'iching.typed.error.upper':
     'The upper trigram is a number from 1 to 8 or a name such as 乾 or qian.',
   'iching.typed.error.lower':
@@ -63,6 +70,8 @@ export default {
   'iching.typed.error.hexagram': 'The hexagram number is from 1 to 64.',
   'iching.typed.error.changing':
     'Changing lines are numbers from 1 to 6, each once, written together: for example 25. Leave them out when none change.',
+  'iching.typed.error.none':
+    'Your settings say that no line changes, so a moving or changing line cannot be set. Leave it out, or change this in Settings.',
   'iching.typed.error.shape':
     'This is not one of the three ways: six line values (789867), two trigrams and a moving line (3 5 2), or a hexagram and its changing lines (11 25).',
 
@@ -75,6 +84,7 @@ export default {
   'hexagram.relating': 'Relating hexagram',
   'hexagram.nuclear': 'Nuclear hexagram',
   'hexagram.number': 'Hexagram {n}',
+  'hexagram.numberIn': 'Hexagram {n} ({order})',
   'hexagram.unknown': 'Not found in the hexagram table',
   'hexagram.lower': 'Lower trigram',
   'hexagram.upper': 'Upper trigram',

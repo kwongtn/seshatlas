@@ -8,11 +8,14 @@
   // Typing the cast instead (IChingTyped) sits between the technique and the lines, open by default, with its explanation in a
   // toggletip beside its label.
   //
+  // The person's conventions (Settings, ADR-0161) shape it: which line comes first, what 6 to 9 mean to them (the choices of a
+  // line and the keys are translated to the usual stored 6 to 9), and the order and layout of the hexagrams in the preview.
+  //
   // Keyboard: Tab reaches the technique group, the typed entry (its (i), the box, then the "Set the lines" button), then each
-  // line's group, then the note. On a line's
-  // group the arrow keys move within it, as for any radio group; pressing 6, 7, 8 or 9 sets that
-  // line and moves focus to the next line (on line 6 focus stays put: the next Tab is the note).
-  import { CAST_TECHNIQUES, describeCast, effectiveLocaleChain } from '@seshatlas/core';
+  // line's group, then the note. On a line's group the arrow keys move within it, as for any radio group; pressing 6, 7, 8 or 9
+  // sets that line and moves focus to the next line in the order the person enters them (on the last one focus stays put: the
+  // next Tab is the note).
+  import { CAST_TECHNIQUES, describeCast, effectiveLocaleChain, storedLine } from '@seshatlas/core';
   import Field from '../components/Field.svelte';
   import TextInput from '../components/TextInput.svelte';
   import Hint from '../help/Hint.svelte';
@@ -20,7 +23,15 @@
   import HexagramFigure from './HexagramFigure.svelte';
   import HexagramSummary from './HexagramSummary.svelte';
   import IChingTyped from './IChingTyped.svelte';
-  import { isLineValue, LINE_VALUES, type LineValue, NOTE_MAX, nameParts } from './iching.js';
+  import {
+    isLineValue,
+    isYang,
+    type LineValue,
+    lineChoices,
+    NOTE_MAX,
+    nameParts,
+  } from './iching.js';
+  import { ichingPrefs, shownNumber } from './iching-prefs.js';
 
   interface Props {
     /** Bottom line first; six entries, null = not set. */
@@ -50,6 +61,10 @@
   }: Props = $props();
 
   const chain = $derived(localeChain ?? effectiveLocaleChain({ ui_locale: i18n.locale }));
+  const prefs = $derived(ichingPrefs());
+  /** The lines in the order the person enters them: line numbers from the bottom, 0 to 5. */
+  const order = $derived(prefs.entry_from === 'top' ? [5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5]);
+  const choices = $derived(lineChoices(prefs.changing_lines));
   const six = $derived(Array.from({ length: 6 }, (_, i) => lines[i] ?? null));
   const left = $derived(six.filter((v) => !isLineValue(v)).length);
   const facts = $derived(left === 0 ? describeCast(six, methodData, technique) : null);
@@ -66,22 +81,24 @@
     const done = next.some((x) => !isLineValue(x))
       ? null
       : describeCast(next, methodData, technique);
-    if (done?.primary.number == null) return '';
+    const n = done ? shownNumber(done.primary) : null;
+    if (!done || n === null) return '';
     const p = nameParts(done.primary.name, chain);
     const name = [p.zh, p.gloss].filter(Boolean).join(' ');
-    return ` ${t(name ? 'iching.announceHexNamed' : 'iching.announceHex', { n: done.primary.number, name })}`;
+    return ` ${t(name ? 'iching.announceHexNamed' : 'iching.announceHex', { n, name })}`;
   }
 
+  /** `v` is the value a cast stores; the words and the number said aloud are the person's own (6 to 9 as they mean them). */
   function setLine(i: number, v: LineValue) {
     const next = six.map((x, k) => (k === i ? v : x));
     lines = next;
+    const left = next.filter((x) => !isLineValue(x)).length;
+    const shown = choices.find((c) => c.stored === v)?.shown ?? null;
     announcement =
-      t('iching.announce', {
-        n: i + 1,
-        v,
-        name: t('iching.value', { v }),
-        left: next.filter((x) => !isLineValue(x)).length,
-      }) + hexAnnouncement(next);
+      (shown === null
+        ? t('iching.announcePlain', { n: i + 1, name: t('iching.plain', { v }), left })
+        : t('iching.announce', { n: i + 1, v: shown, name: t('iching.value', { v }), left })) +
+      hexAnnouncement(next);
   }
 
   /** Six values typed in (`IChingTyped`): they replace all six lines, which the person can still change one by one. */
@@ -100,12 +117,19 @@
 
   function onLineKey(e: KeyboardEvent, i: number) {
     if (disabled || e.ctrlKey || e.metaKey || e.altKey) return;
-    const v = Number(e.key);
-    if (e.key.length !== 1 || !isLineValue(v)) return;
+    const v = e.key.length === 1 ? storedLine(Number(e.key), prefs.changing_lines) : null;
+    if (v === null) return;
     e.preventDefault();
     setLine(i, v);
-    focusRow(i + 1);
+    const next = order[order.indexOf(i) + 1];
+    if (next !== undefined) focusRow(next);
   }
+
+  /** Whether a choice is the one this line has: under `none` any yin value is the yin choice, so a stored 6 still shows as yin. */
+  const isChosen = (c: { stored: LineValue }, value: LineValue | null) =>
+    prefs.changing_lines === 'none'
+      ? isLineValue(value) && isYang(value) === isYang(c.stored)
+      : value === c.stored;
 
   const techniqueError = $derived(
     errors?.get('cast/technique') ??
@@ -117,7 +141,7 @@
   const changingList = $derived(facts ? facts.changing.join(', ') : '');
 </script>
 
-<div class="entry">
+<div class="entry" class:row={prefs.hexagram_flow === 'row'}>
   <div class="inputs">
     <Field as="legend" label={t('iching.technique.label')} error={techniqueError} hint={t('iching.technique.hint')}>
       {#snippet children()}
@@ -145,28 +169,38 @@
       as="legend"
       label={t('iching.lines.label')}
       error={errors?.get('cast/lines')}
-      hint={t('iching.lines.hint')}
+      hint={t('iching.lines.hint', { from: prefs.entry_from, mode: prefs.changing_lines })}
     >
       {#snippet children()}
         <div class="rows">
-          {#each six as value, i (i)}
+          {#each order as i (i)}
+            {@const value = six[i] ?? null}
             <Field as="legend" label={lineLabel(i)} error={lineError(i)}>
               {#snippet children()}
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div class="opts values" bind:this={rows[i]} onkeydown={(e) => onLineKey(e, i)}>
-                  {#each LINE_VALUES as v (v)}
-                    <label class="opt" class:checked={value === v}>
+                <div
+                  class="opts values"
+                  class:two={choices.length === 2}
+                  bind:this={rows[i]}
+                  onkeydown={(e) => onLineKey(e, i)}
+                >
+                  {#each choices as c (c.stored)}
+                    <label class="opt" class:checked={isChosen(c, value)}>
                       <input
                         type="radio"
                         name="line-{uid}-{i}"
-                        value={v}
-                        checked={value === v}
+                        value={c.stored}
+                        checked={isChosen(c, value)}
                         {disabled}
-                        onchange={() => setLine(i, v)}
+                        onchange={() => setLine(i, c.stored)}
                       />
-                      <HexagramFigure lines={[v]} size="sm" decorative />
-                      <span class="num">{v}</span>
-                      <span class="words">{t('iching.value', { v })}</span>
+                      <HexagramFigure lines={[c.stored]} size="sm" decorative />
+                      {#if c.shown !== null}<span class="num">{c.shown}</span>{/if}
+                      <span class="words"
+                        >{c.shown === null
+                          ? t('iching.plain', { v: c.stored })
+                          : t('iching.value', { v: c.stored })}</span
+                      >
                     </label>
                   {/each}
                 </div>
@@ -193,29 +227,36 @@
     {#if facts}
       <p class="changing">{t('iching.changing', { count: facts.changing.length, lines: changingList })} <Hint term="iching:changing-line" /></p>
       {#if methodData}
-        <HexagramSummary
-          hex={facts.primary}
-          title={t('hexagram.primary')}
-          figure={six}
-          {methodData}
-          localeChain={chain}
-          help="iching:primary-hexagram"
-        />
-        {#if facts.changing.length}
-          <HexagramSummary
-            hex={facts.relating}
-            title={t('hexagram.relating')}
-            {methodData}
-            localeChain={chain}
-            help="iching:relating-hexagram"
-          />
-        {/if}
-        <HexagramSummary
-          hex={facts.nuclear}
-          title={t('hexagram.nuclear')}
-          {methodData}
-          localeChain={chain}
-        />
+        <!-- The person's order and layout of 本卦, 之卦 (only when a line changes) and 互卦 (Settings, ADR-0161). -->
+        <div class="hexes">
+          {#each prefs.hexagram_sequence as part (part)}
+            {#if part === 'primary'}
+              <HexagramSummary
+                hex={facts.primary}
+                title={t('hexagram.primary')}
+                figure={six}
+                {methodData}
+                localeChain={chain}
+                help="iching:primary-hexagram"
+              />
+            {:else if part === 'relating' && facts.changing.length}
+              <HexagramSummary
+                hex={facts.relating}
+                title={t('hexagram.relating')}
+                {methodData}
+                localeChain={chain}
+                help="iching:relating-hexagram"
+              />
+            {:else if part === 'nuclear'}
+              <HexagramSummary
+                hex={facts.nuclear}
+                title={t('hexagram.nuclear')}
+                {methodData}
+                localeChain={chain}
+              />
+            {/if}
+          {/each}
+        </div>
       {:else}
         <p class="quiet">{t('iching.noTable')}</p>
       {/if}
@@ -249,9 +290,31 @@
   }
   /* Sticky only when the whole preview (three hexagrams, about 50rem) fits the window: a taller one would hide its lower part. */
   @media (min-width: 52rem) and (min-height: 54rem) {
-    .preview {
+    .entry:not(.row) .preview {
       position: sticky;
       top: var(--sp-4);
+    }
+  }
+  /* The hexagrams stacked, or, when the person chose side by side, in a row (the preview is then the full width above the form). */
+  .hexes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    min-width: 0;
+  }
+  .row .hexes {
+    flex-flow: row wrap;
+    gap: var(--sp-3) var(--sp-5);
+  }
+  .row .hexes > :global(*) {
+    flex: 1 1 16rem;
+  }
+  @media (min-width: 52rem) {
+    .entry.row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .entry.row .preview {
+      order: -1;
     }
   }
   /* The four values of a line sit two by two, or all in one row when there is room: never three and one. */
@@ -263,7 +326,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   @container (min-width: 36rem) {
-    .opts.values {
+    .opts.values:not(.two) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }

@@ -116,7 +116,12 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     the keys 6, 7, 8, 9. Nothing is pre-selected and Save stays off until all six are set. The figure, the hexagram, the
     nuclear hexagram and (with changing lines) the relating hexagram appear as you go. The saved reading shows them too, the
     classical 卦辞 and the 爻辞 of the changing lines (labelled as public-domain text from the pack). Search finds the reading
-    by the number or name of any of the three.
+    by the number or name of any of the three. Or type the cast in the box above the lines (six values `789867`, two trigrams
+    and a moving line `3 5 2`, or a hexagram and its changing lines `11 25`; the (i) beside the label explains them) and
+    press Enter. **Settings, I Ching** (ADR-0161): number the hexagrams King Wen, Fu Xi or Mawangdui, choose which of the
+    three comes first and whether they sit stacked or side by side, mark a changing line with the traditional ring and cross,
+    a dot or a cross, read 6 to 9 the other way round (or as yin and yang only), and start from the top line. A saved cast
+    always holds the usual 6 to 9.
 
 18. **Library:** the **Methods** tab lists the I Ching and opens a table of the 64 hexagrams (search by number, pinyin or name);
     the Decks tab now shows Petit Lenormand, Playing cards and Elder Futhark.
