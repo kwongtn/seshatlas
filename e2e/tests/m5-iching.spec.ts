@@ -3,7 +3,7 @@
 // shows the figure, the classical text labelled as such, and the derived facts; search and the Library find it.
 import type { Page } from '@playwright/test';
 import { expect, openApp, test } from '../fixtures.js';
-import { fitsWidth, ichingBody, settled } from '../harness/m5.js';
+import { fitsWidth, ichingBody, serious, settled } from '../harness/m5.js';
 import { openStep, savedReadingId, setPersonal } from '../harness/ui.js';
 
 /** The cast of the spec: 7 8 9 6 7 8 from the bottom = hexagram 63 (既济) changing lines 3 and 4 to 17 (随). */
@@ -224,18 +224,19 @@ test('typed entry: one field, the shape told from what is typed; the person stil
 
 // The typed field on a phone: the box takes what the button leaves, the button stays on its right, the error and the
 // (i) box fit, and nothing scrolls sideways, down to 320 px and in each language's button text.
-for (const [width, locale] of [
-  [390, 'en'],
-  [320, 'en'],
-  [320, 'zh-TW'],
+for (const [width, locale, scheme] of [
+  [390, 'en', 'light'],
+  [320, 'en', 'dark'],
+  [320, 'zh-TW', 'light'],
 ] as const) {
-  test(`typed entry fits ${width}px in ${locale}: button on the right of the box, no sideways scrolling`, async ({
+  test(`typed entry fits ${width}px in ${locale}, ${scheme}: button on the right of the box, no sideways scrolling, axe clean with the (i) box open`, async ({
     page,
     diary,
   }) => {
     test.setTimeout(60_000);
     await diary.updateSettings({ ui_locale: locale });
     await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: scheme });
     await openApp(page);
     await setPersonal(page, 'recent:method', JSON.stringify('iching'));
     await page.goto('/readings/new');
@@ -265,6 +266,7 @@ for (const [width, locale] of [
       true,
     );
     expect(await fitsWidth(page), 'with the (i) box open').toBe(true);
+    expect(await serious(page), 'axe with the problem showing and the (i) box open').toEqual([]);
   });
 }
 

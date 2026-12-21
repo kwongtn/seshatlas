@@ -53,8 +53,8 @@ Owner's word, 2026-12-21. Web only: `castFromTyped`, the typing rules, the setti
      (the Popover API, the computed placement, the bottom sheet below 40rem, the 24 px target, the status announcement) around
      those words, drawn in every mode, with `data-toggletip` and no `data-hint`, and its close button named from the eager
      `common` catalog. Nothing else of `Hint` changed.
-   - **Budget:** the I Ching wizard has five tradition (i) at 390 px with the mode on; this is a sixth (i)-shaped button, so the
-     screen is at the limit of six. The density test does not count it (it counts `data-hint`), and it is not a Beginner hint.
+   - **Budget:** the I Ching wizard has five (i) at 390 px with the mode on (two app hints, three tradition terms); this is a sixth
+     (i)-shaped button, so the screen is at the limit of six. The density test does not count it (it counts `data-hint`), and it is not a Beginner hint.
      Do not add another tradition term to that screen without removing one.
    - The (i) sits in `Field`'s label row beside the label, never inside the `<label>`, so the box is still named "Your cast".
      Tab order is now: technique, (i), box, "Set the lines", line 1.
