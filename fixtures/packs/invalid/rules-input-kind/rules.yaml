@@ -1,0 +1,6 @@
+schema: seshatlas/method-data/v1
+method: rules
+rules:
+  - id: one
+    label: { en: "Example rule one" }
+    when: { reading: { method: iching } }

@@ -112,7 +112,7 @@ export interface StatsHooks {
 
 export interface MethodAdapter<Facts = unknown> {
   id: string;
-  inputKind: 'cards' | 'cast' | 'chart' | 'freeform';
+  inputKind: 'cards' | 'cast' | 'chart' | 'freeform' | 'none';
   /** Placements and/or cast against deck, spread and method data. */
   validate(reading: ReadingLike, ctx: AdapterContext): ValidationResult;
   /** Deterministic derived facts; null when there are none (freeform) or the cast is unusable. */

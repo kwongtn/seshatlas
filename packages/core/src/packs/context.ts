@@ -37,6 +37,8 @@ export const BUILTIN_ADAPTERS: readonly string[] = [
   'chart-diagram',
   // Question banks and technique tables of the Reverse engineer section (MRE, ADR-0105): data only.
   'rectification',
+  // A person's own declarative rules that flag readings (SPEC §6.6): data only, matched in the browser.
+  'rules',
 ];
 
 export interface PackContext {

@@ -1,0 +1,30 @@
+# Generic example rules: names only, no meaning.
+schema: seshatlas/method-data/v1
+method: rules
+rules:
+  - id: career-nuclear-64-line-3
+    label: { en: "Career, nuclear 未济, line 3 moving", zh-CN: "事业，互卦未济，三爻动" }
+    when:
+      all:
+        - reading: { method: iching, tags: [career] }
+        - iching: { nuclear: 64, changing: 3 }
+        - prediction: { status: open }
+  - id: example-two
+    label: { en: "Example rule two" }
+    when:
+      any:
+        - iching: { primary: [1, 2], relating: 42 }
+        - iching: { hexagram: 29, trigram: [kan, li], changing: [1, 3], changing_count: 2 }
+  - id: example-three
+    label: { en: "Example rule three" }
+    when:
+      all:
+        - reading: { tags_any: [alpha, beta], question_category: career }
+        - not:
+            prediction: { status: [missed, withdrawn], contains: example }
+  - id: example-four
+    label: { en: "Example rule four" }
+    when:
+      all:
+        - reading: { question_category: [career, health] }
+        - iching: { regroup: [28, 62], trigram: qian }

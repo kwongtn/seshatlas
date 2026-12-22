@@ -1,0 +1,8 @@
+schema: seshatlas/method/v1
+id: rules-no-file
+version: 1.0.0
+name: { en: "rules-no-file" }
+license: { spdx: "CC0-1.0" }
+adapter: rules
+input_kind: none
+data: []

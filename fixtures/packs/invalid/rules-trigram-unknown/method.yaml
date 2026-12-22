@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: rules-trigram-unknown
+version: 1.0.0
+name: { en: "rules-trigram-unknown" }
+license: { spdx: "CC0-1.0" }
+adapter: rules
+input_kind: none
+data:
+  - ./rules.yaml

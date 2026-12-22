@@ -1,0 +1,9 @@
+schema: seshatlas/method/v1
+id: rules-input-kind
+version: 1.0.0
+name: { en: "rules-input-kind" }
+license: { spdx: "CC0-1.0" }
+adapter: rules
+input_kind: cards
+data:
+  - ./rules.yaml

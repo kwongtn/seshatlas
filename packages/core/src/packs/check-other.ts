@@ -16,6 +16,7 @@ import { vedicDataIssues } from '../providers/chart-data-vedic.js';
 import { ziweiDataIssues } from '../providers/chart-data-ziwei.js';
 import { westernDataProblems } from '../providers/western-data.js';
 import { rectifyDataIssues } from '../rectify/pack/parse.js';
+import { rulesProblems } from '../rules/index.js';
 import { BUILTIN_ADAPTERS } from './context.js';
 import { packFileKind } from './files.js';
 import {
@@ -191,6 +192,25 @@ export function checkMethod(run: Run, doc: Doc<MethodManifest>, base: string): L
       );
     for (const p of rectifyDataIssues(loaded.data).problems)
       report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file) ?? p.file });
+  }
+  // rule packs (SPEC §6.6): the person's own rules; refused, never ignored. A pack that could flag nothing is a fault too.
+  if (method.adapter === 'rules') {
+    if (method.input_kind !== 'none')
+      reportAt(run, doc, '/input_kind', 'SCHEMA', 'A rules pack has `input_kind: none`.');
+    for (const p of rulesProblems(loaded.data))
+      report(run, 'SCHEMA', p.message, { file: resolveRef(base, p.file ?? '') });
+    const files = Object.entries(
+      loaded.data as Record<string, { method?: unknown; rules?: unknown }>,
+    );
+    const own = files.filter(([, d]) => d?.method === 'rules' || d?.rules !== undefined);
+    // A listed file that is missing or unreadable already has its own finding.
+    if (own.length === 0 && data.length === (method.data?.length ?? 0))
+      reportAt(run, doc, '/data', 'SCHEMA', 'A rules pack needs a data file with `method: rules`.');
+    for (const [ref, d] of own)
+      if (Array.isArray(d.rules) && d.rules.length === 0)
+        report(run, 'SCHEMA', 'A rules file needs at least one rule.', {
+          file: resolveRef(base, ref),
+        });
   }
   // ziwei / bazi / mesoamerican / hebrew / human-design / vedic / feng-shui / numerology / gematria / kp chart-data packs (ADR-0052, MM.3a, MM.3b, MM.6, MM.5a, MM.7, MM.3c, MM.5c): invalid tables are refused; star names the lists do not know are only warned about.
   const chartIssues = Object.hasOwn(CHART_DATA_ISSUES, method.adapter)
