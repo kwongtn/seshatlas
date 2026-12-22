@@ -164,7 +164,7 @@ Any fault refuses the whole pack. Messages are `<pointer>: <message>`, for examp
 | more than 200 rules in the pack (all data files together) | `a pack holds at most 200 rules.` |
 | a rule is not a table | `a rule is a table with id, label and when.` |
 | `id`: 1 to 63 of `a-z`, `0-9`, `-`, not starting with `-` | `an id is 1 to 63 of a-z, 0-9 and -, not starting with -.` |
-| repeated `id` in a file | ``the id `x` is repeated.`` |
+| repeated `id` in the pack (all its data files together) | ``the id `x` is repeated.`` |
 | `label`: 1 to 8 locales (`en`, `zh-CN` ...), each 1 to 120 characters | `a label is 1 to 8 locales, each with 1 to 120 characters.` |
 | a condition is not a table | `a condition is a table with one operator or term.` |
 | not exactly one operator or term | `a condition has exactly one of all, any, not, reading, iching, prediction.` |
@@ -207,6 +207,4 @@ version of each pack id runs, so publish a change under a higher `version`. Ther
 - Badges show on the reading page only: no `rule:` filter, no statistics over matches, no badges in lists, no per-person on/off.
 - Only I Ching has its own term; other methods match through `reading` and `prediction`.
 - A method, tag or category name that does not exist is not flagged; the rule just never matches.
-- Ids are checked for repeats per data file only. With several files, a repeated id passes the check and then the pack matches nothing in
-  the browser: use one data file.
 - A rule cannot ask about the nuclear hexagram of the relating hexagram, or which role a `hexagram` or `trigram` match came from.

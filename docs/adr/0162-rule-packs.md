@@ -48,6 +48,6 @@ with `fixtures/packs/valid/rules-example` and `fixtures/packs/invalid/rules-*`.
 - Editing a pack (a new version) relabels every reading at once; nothing stale exists.
 - **The app has no route to uninstall or disable an imported pack.** A rules pack stays, and its labels stay visible to every account.
   A newer version replaces what runs, but cannot be empty.
-- Ids are checked for repeats per data file, not across files, while the merged data the browser reads is checked as one list. Keep a
-  pack to one data file (SPEC 6.6 says one).
+- Ids are unique across all the data files of a pack (one set for the pack, fixed in 4c6e5f84 after the packs agent found that a per-file set let a
+  repeat through, which made the merged data the browser reads match nothing).
 - A tag, method or category that a rule names is not checked against what exists: a typo loads and never matches.
