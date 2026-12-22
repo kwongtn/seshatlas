@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mergeMethodData } from '../methods/common.js';
 import { kingWenLines, TRIGRAM_BITS } from '../methods/iching-data.js';
 import {
   matchRules,
@@ -6,6 +7,7 @@ import {
   type RuleCondition,
   type RuleInput,
   rulesOf,
+  rulesOfMerged,
   rulesProblems,
 } from './index.js';
 
@@ -207,5 +209,26 @@ describe('rulesProblems', () => {
     const many = (n: number) => Array.from({ length: n }, (_, i) => rule(ok, `r${i}`));
     expect(rulesProblems(file(many(200)))).toEqual([]);
     bad(file(many(201)), 'at most 200');
+  });
+});
+
+describe('rulesOfMerged', () => {
+  const first = rule({ reading: { tags: ['career'] } }, 'first');
+  const second = rule({ iching: { nuclear: 64 } }, 'second');
+  const files = {
+    'a.yaml': { schema: 'seshatlas/method-data/v1', method: 'rules', rules: [first] },
+    'b.yaml': { schema: 'seshatlas/method-data/v1', method: 'rules', rules: [second] },
+  };
+
+  it('reads the merged data that the data route serves, and the plain files agree', () => {
+    expect(rulesOfMerged(mergeMethodData(files)).map((r) => r.id)).toEqual(['first', 'second']);
+    expect(rulesOf(files).map((r) => r.id)).toEqual(['first', 'second']);
+  });
+
+  it('returns nothing for a fault or for data that holds no rules', () => {
+    expect(rulesOfMerged({ rules: [rule({ iching: { primary: 65 } })] })).toEqual([]);
+    expect(rulesOfMerged({ hexagrams: [] })).toEqual([]);
+    expect(rulesOfMerged(null)).toEqual([]);
+    expect(rulesOfMerged({ rules: 'x' })).toEqual([]);
   });
 });

@@ -1,5 +1,5 @@
 export { matchRules } from './match.js';
-export { rulesOf, rulesProblems } from './parse.js';
+export { rulesOf, rulesOfMerged, rulesProblems } from './parse.js';
 export type {
   IChingTerm,
   PredictionTerm,

@@ -195,3 +195,14 @@ export const rulesProblems = (
 
 /** The validated rules of a pack's loaded data; none when the data has a fault. */
 export const rulesOf = (data: Record<string, unknown>): Rule[] => parseRules(data).rules;
+
+/**
+ * The validated rules of the data that `GET /api/methods/:ref/data` serves: `mergeMethodData` joins the lists of all the
+ * data files into one object and drops `schema` and `method`, so `rulesOf` cannot read it. None when anything is wrong.
+ */
+export const rulesOfMerged = (merged: unknown): Rule[] =>
+  isObj(merged) && Array.isArray(merged.rules)
+    ? rulesOf({
+        merged: { schema: 'seshatlas/method-data/v1', method: 'rules', rules: merged.rules },
+      })
+    : [];
