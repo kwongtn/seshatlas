@@ -74,7 +74,8 @@ describe('reading page: rules', () => {
       },
     });
     render(ReadingRoute);
-    await userEvent.click(await screen.findByRole('radio', { name: 'Upper half' }));
+    await userEvent.click(await screen.findByText('Regrouped halves (半相重组)'));
+    await userEvent.click(screen.getByRole('radio', { name: 'Upper half' }));
     expect(screen.queryByText('Lower only')).toBeNull();
     await userEvent.click(screen.getByRole('radio', { name: 'Lower half' }));
     expect(await screen.findByRole('list', { name: 'Matched rules' })).toHaveTextContent(

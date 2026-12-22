@@ -8,6 +8,7 @@ import RegroupPanel from './RegroupPanel.svelte';
 
 const panel = (lines: number[]) =>
   render(RegroupPanel, { lines, methodData: ichingData, chain: ['en'] });
+const open = () => userEvent.click(screen.getByText('Regrouped halves (半相重组)'));
 const numbers = () =>
   screen
     .getAllByRole('listitem')
@@ -19,8 +20,13 @@ afterEach(() => {
 });
 
 describe('RegroupPanel', () => {
-  it('shows six hexagrams for the changing half, with no choice', () => {
-    panel([7, 7, 8, 7, 7, 6]);
+  it('shows six hexagrams for the changing half, with no choice, closed until opened', async () => {
+    const { container } = panel([7, 7, 8, 7, 7, 6]);
+    const details = container.querySelector('details');
+    expect(details).not.toHaveAttribute('open');
+    await open();
+    expect(details).toHaveAttribute('open');
+    expect(screen.getByRole('region', { name: 'Regrouped halves (半相重组)' })).toBeVisible();
     expect(numbers()).toEqual(
       [
         ['12', 28],
@@ -36,6 +42,7 @@ describe('RegroupPanel', () => {
 
   it('asks for the half when both change, and picks none itself', async () => {
     panel([7, 9, 8, 7, 6, 8]);
+    await open();
     expect(screen.getByText(/choose the half to regroup/)).toBeInTheDocument();
     expect(screen.queryAllByRole('listitem')).toEqual([]);
     for (const r of screen.getAllByRole('radio')) expect(r).not.toBeChecked();
@@ -59,6 +66,8 @@ describe('RegroupPanel', () => {
         const { container } = panel([7, 7, 8, 7, 7, 6]);
         expect(await axeViolations(container)).toEqual([]);
         const both = panel([7, 9, 8, 7, 6, 8]);
+        expect(await axeViolations(both.container)).toEqual([]);
+        for (const d of document.querySelectorAll('details')) d.open = true;
         expect(await axeViolations(both.container)).toEqual([]);
         expect(await axeViolations(container)).toEqual([]);
       });

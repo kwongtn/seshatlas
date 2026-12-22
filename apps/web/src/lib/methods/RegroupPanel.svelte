@@ -1,7 +1,9 @@
 <script lang="ts">
   // Regrouped halves (半相重组, SPEC §7.7): six hexagrams from the half that holds the changing lines, as numbers and
-  // names only (P2). With changing lines in both halves the person chooses; the app never picks one (P1).
+  // names only (P2). With changing lines in both halves the person chooses; the app never picks one (P1). Closed by
+  // default, as most casts have a changing line; whether it is open is not stored.
   import { describeCast, kingWenLines, type RegroupHalf, regroup } from '@seshatlas/core';
+  import Disclosure from '../components/Disclosure.svelte';
   import Segmented from '../components/Segmented.svelte';
   import { t, zhLang } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
@@ -37,54 +39,53 @@
 
 {#if result.ok || result.reason === 'both_halves'}
   <section class="regroup" aria-labelledby="rg-{uid}">
-    <h3 id="rg-{uid}">{t('regroup.title')}</h3>
-    {#if both}
-      <Segmented
-        label={t('regroup.half')}
-        options={[
-          { value: 'lower', label: t('regroup.lower') },
-          { value: 'upper', label: t('regroup.upper') },
-        ]}
-        value={half ?? ''}
-        onchange={(v) => (half = v === 'upper' ? 'upper' : 'lower')}
-      />
-    {/if}
-    {#if result.ok}
-      <p class="legend">{t('regroup.legend')}</p>
-      <ul>
-        {#each rows as { pair, hex } (pair)}
-          {#if hex}
-            {@const name = nameParts(hex.name, chain)}
-            <li>
-              <span class="pair">{pair}</span>
-              <HexagramFigure lines={hex.lines.map((b) => (b ? 1 : 0))} size="sm" decorative />
-              <span class="words">
-                <strong>{hexagramLabel(hex) ?? t('hexagram.unknown')}</strong>
-                {#if name.zh}<span class="zh" lang={zhLang()}>{name.zh}</span>{/if}
-                {#if name.gloss}<span class="gloss">{name.gloss}</span>{/if}
-              </span>
-            </li>
-          {/if}
-        {/each}
-      </ul>
-    {:else}
-      <p class="legend">{t('regroup.choose')}</p>
-    {/if}
+    <Disclosure id="rg-{uid}" label={t('regroup.title')}>
+      <div class="body">
+      {#if both}
+        <Segmented
+          label={t('regroup.half')}
+          options={[
+            { value: 'lower', label: t('regroup.lower') },
+            { value: 'upper', label: t('regroup.upper') },
+          ]}
+          value={half ?? ''}
+          onchange={(v) => (half = v === 'upper' ? 'upper' : 'lower')}
+        />
+      {/if}
+      {#if result.ok}
+        <p class="legend">{t('regroup.legend')}</p>
+        <ul>
+          {#each rows as { pair, hex } (pair)}
+            {#if hex}
+              {@const name = nameParts(hex.name, chain)}
+              <li>
+                <span class="pair">{pair}</span>
+                <HexagramFigure lines={hex.lines.map((b) => (b ? 1 : 0))} size="sm" decorative />
+                <span class="words">
+                  <strong>{hexagramLabel(hex) ?? t('hexagram.unknown')}</strong>
+                  {#if name.zh}<span class="zh" lang={zhLang()}>{name.zh}</span>{/if}
+                  {#if name.gloss}<span class="gloss">{name.gloss}</span>{/if}
+                </span>
+              </li>
+            {/if}
+          {/each}
+        </ul>
+      {:else}
+        <p class="legend">{t('regroup.choose')}</p>
+      {/if}
+      </div>
+    </Disclosure>
   </section>
 {/if}
 
 <style>
   .regroup {
+    min-width: 0;
+  }
+  .body {
     display: flex;
     flex-direction: column;
     gap: var(--sp-2);
-    min-width: 0;
-  }
-  h3 {
-    margin: 0;
-    font-size: var(--fs-sm);
-    font-weight: var(--fw-medium);
-    color: var(--c-ink-muted);
   }
   .legend {
     margin: 0;
