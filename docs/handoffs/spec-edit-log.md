@@ -405,3 +405,5 @@ The text is `docs/handoffs/rules-spec-proposal.md`: E1 (6.6, the adapter `rules`
 Checks: `corepack pnpm schemas:check` clean (13 schemas); `meta`, `spec-blocks`, `appendix-b` and `parity` tests in core (164 tests) and `skill.test.ts` in mcp (3) pass; core typecheck clean.
 
 **Contradiction left in SPEC (not edited):** 6.6 still calls `rectification` and the MM chart adapters "planned and not built yet".
+
+**Amendment to E1 (2026-12-22, orchestrator, within the same authorisation).** The sentence "every installed and enabled `rules` pack runs" now reads "the newest version of every installed and enabled `rules` pack runs": the SPEC writer asked what happens when two versions of one pack id are installed, and the web reads the packs through `GET /api/methods`, which lists the newest enabled version of each id. No other word changed.
