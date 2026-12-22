@@ -160,6 +160,8 @@ export function parseRules(data: Readonly<Record<string, unknown>>): {
 } {
   const problems: DataProblem[] = [];
   const rules: Rule[] = [];
+  // One set for the whole pack: the web reads the files merged, where a repeated id in two files is a repeat too.
+  const ids = new Set<string>();
   let count = 0;
   for (const [file, doc] of Object.entries(data)) {
     // A file with `rules` but a mistyped `method` is refused, not skipped.
@@ -180,7 +182,6 @@ export function parseRules(data: Readonly<Record<string, unknown>>): {
       add('/rules', `a pack holds at most ${MAX_RULES} rules.`);
       continue;
     }
-    const ids = new Set<string>();
     doc.rules.forEach((r, i) => {
       rule(r, `/rules/${i}`, add, ids);
       rules.push(r as Rule);

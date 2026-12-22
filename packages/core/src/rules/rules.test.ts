@@ -225,6 +225,15 @@ describe('rulesOfMerged', () => {
     expect(rulesOf(files).map((r) => r.id)).toEqual(['first', 'second']);
   });
 
+  it('refuses an id that two data files share, as the merged data would see it twice', () => {
+    const twice = {
+      'a.yaml': files['a.yaml'],
+      'b.yaml': { ...files['b.yaml'], rules: [rule({ iching: { nuclear: 64 } }, 'first')] },
+    };
+    expect(rulesProblems(twice).length).toBeGreaterThan(0);
+    expect(rulesOf(twice)).toEqual([]);
+  });
+
   it('returns nothing for a fault or for data that holds no rules', () => {
     expect(rulesOfMerged({ rules: [rule({ iching: { primary: 65 } })] })).toEqual([]);
     expect(rulesOfMerged({ hexagrams: [] })).toEqual([]);
