@@ -61,7 +61,7 @@ Meanings fixed here, so a shared rule means the same cast to everyone:
 
 **Worked case** (checked against the numbering code, 2026-12-22). The cast `[7,8,9,8,7,7]`, bottom line first, gives primary 37 家人, changing line 3,
 relating 42 益 and nuclear 64 未济. So the rule above matches it when the reading is tagged `career` and has an open prediction. Negative cases, each of which must
-be a test: `[7,8,8,8,7,7]` has nuclear 64 and no changing line (no match); `[7,8,9,8,9,7]` has nuclear 64 and lines 3 and 5 changing (matches `changing: 3`, does not
+be a test: `[7,8,7,8,7,7]` has primary 37, nuclear 64 and no changing line (no match); `[7,8,9,8,9,7]` has nuclear 64 and lines 3 and 5 changing (matches `changing: 3`, does not
 match `changing: 3` with `changing_count: 1`).
 
 ## 4. The other terms
