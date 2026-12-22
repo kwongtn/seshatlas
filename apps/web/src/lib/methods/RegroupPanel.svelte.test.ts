@@ -58,5 +58,8 @@ describe('RegroupPanel', () => {
         document.documentElement.dataset.theme = theme;
         const { container } = panel([7, 7, 8, 7, 7, 6]);
         expect(await axeViolations(container)).toEqual([]);
+        const both = panel([7, 9, 8, 7, 6, 8]);
+        expect(await axeViolations(both.container)).toEqual([]);
+        expect(await axeViolations(container)).toEqual([]);
       });
 });

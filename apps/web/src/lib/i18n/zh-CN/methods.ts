@@ -165,8 +165,8 @@ export default {
   'regroup.half': '重组哪一半',
   'regroup.lower': '下半',
   'regroup.upper': '上半',
-  'regroup.choose': '上下两半都有动爻：请选择要重组的一半。',
-  'regroup.legend': '1 为本卦，2 为互卦，3 为之卦。每一对中第一个数字取上卦，第二个取下卦。',
+  'regroup.choose': '上下两半都有变爻：请选择要重组的一半。',
+  'regroup.legend': '1 为本卦，2 为互卦，3 为变卦。每一对中第一个数字取上卦，第二个取下卦。',
 
   // 资料库：方法标签页与六十四卦表（routes/library）
   'library.methods': '方法',
