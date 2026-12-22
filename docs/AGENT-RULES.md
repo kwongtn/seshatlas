@@ -6,7 +6,7 @@ Be kind to the next person (or agent) who reads your work.
 ## Files you must not damage
 - `SPEC.md` and `README.md` belong to the owner. Never modify them unless your brief says the owner authorised it.
   Authorisation is per round and lists the exact edits (2026-11-06, round 1: the build catch-up, commit `3c314b2`; round 2:
-  the edits listed in decision 27; round 3: the edits listed in decision 28; round 4: decision 29; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
+  the edits listed in decision 27; round 3: the edits listed in decision 28; round 4: decision 29; the rules round: decision 32; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
   search-and-replace over `*.md` or `*.yaml` outside your own area (Biome skips them on purpose).
 - Commits: work is committed as you go, with the procedure in "Commit as you go" below and nothing else. No other
   state-changing git commands (stash, checkout, reset, rebase, clean, `--amend`), and no push unless the owner asks.
@@ -193,6 +193,10 @@ subset and the reasons are in `docs/ideas/m11-postgres.md` section 4; the short 
     c. Accuracy and speed matter. Sub-agents nest to any depth; the model follows section "Sub-agents and models" (Sonnet
        with the advisor by default, Opus only for difficult work: the owner's later word of 2026-12-09, after the usage
        limit was hit). The owner may be asked anything that is genuinely unsure.
+32. (2026-12-22) The owner said "go, commit the regroup code as part of the app" after the plan in `docs/ideas/rules-packs.md` and
+    authorised the SPEC edit round of `docs/handoffs/rules-spec-proposal.md`: exactly E1 to E4, applied as drafted (the `rules`
+    adapter in 6.6, `input_kind: none` in Appendix A.9, rule matches in 10.5, regrouping in 7.7). Nothing else in SPEC.md or
+    README.md is authorised; the `rule:` filter key and statistics over matches are NOT authorised yet.
 Not decided yet (keep current behaviour): mirror and trashed readings, deselecting predictions at paste time.
 
 ## Sub-agents and models
