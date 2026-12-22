@@ -1,6 +1,6 @@
 // Loader check of a `rules` pack's data (docs/ideas/rules-packs.md): untrusted YAML, so every key and type is checked and
 // an unknown one is refused, never ignored. One problem per fault, with a JSON pointer; never throws.
-import { I18nObject, TagName } from '../domain/common.js';
+import { Locale, TagName } from '../domain/common.js';
 import { PredictionStatus } from '../domain/enums.js';
 import { type DataProblem, isObj } from '../methods/iching-data.js';
 import { TRIGRAM_KEYS } from '../methods/iching-regroup.js';
@@ -147,8 +147,7 @@ function rule(v: unknown, at: string, add: Add, ids: Set<string>): void {
   if (
     entries.length < 1 ||
     entries.length > 8 ||
-    !I18nObject.safeParse(label).success ||
-    !entries.every(([, text]) => chars(text, 120))
+    !entries.every(([locale, text]) => Locale.safeParse(locale).success && chars(text, 120))
   )
     add(`${at}/label`, 'a label is 1 to 8 locales, each with 1 to 120 characters.');
   condition(when, `${at}/when`, add, 1);

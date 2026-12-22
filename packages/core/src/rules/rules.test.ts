@@ -196,6 +196,9 @@ describe('rulesProblems', () => {
     bad(file([{ id: 'a', when: ok }]), '/label');
     bad(file([{ ...rule(ok), label: { en: 'x'.repeat(121) } }]), '/label');
     bad(file([{ ...rule(ok), label: {} }]), '/label');
+    bad(file([{ ...rule(ok), label: JSON.parse('{"en":"x","__proto__":"y"}') }]), '/label');
+    const nine = ['en', 'de', 'fr', 'es', 'it', 'ja', 'ko', 'pt', 'ru'].map((l) => [l, 'x']);
+    bad(file([{ ...rule(ok), label: Object.fromEntries(nine) }]), '/label');
     bad(file([{ ...rule(ok), extra: 1 }]), 'unknown key `extra`');
     bad(file([rule(ok)], { extra: 1 }), 'unknown key `extra`');
     bad(file([rule(ok)], { schema: 'v2' }), '/schema');
