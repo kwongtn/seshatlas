@@ -268,7 +268,7 @@ export interface MethodManifest {
   private?: boolean;
   requires?: Requires;
   adapter: string;
-  input_kind: "cards" | "cast" | "chart" | "freeform" | "questionnaire";
+  input_kind: "cards" | "cast" | "chart" | "freeform" | "questionnaire" | "none";
   cast_schema?: string;
   data?: string[];
   bundle_template?: string;

@@ -61,7 +61,8 @@
         "cast",
         "chart",
         "freeform",
-        "questionnaire"
+        "questionnaire",
+        "none"
       ]
     },
     "cast_schema": {

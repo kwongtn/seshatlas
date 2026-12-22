@@ -521,7 +521,7 @@ Generated grid position keys are `r1c1 … r{rows}c{cols}`, `order` row-major, `
 
 ### 6.6 Method pack
 
-A method pack carries **data** for a divination system and names the **adapter** (code) that interprets that data. Built-in adapters: `tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, `iching`, `freeform`, plus chart-based `ziwei`, `bazi`, `western-astrology` (these are context providers rather than placement methods; see §12). The adapters `chart-style` and `chart-diagram` carry data for the chart pictures and calculate nothing; each has `input_kind: chart`. A `chart-style` pack changes how the built-in pictures are drawn (a palette, glyphs, layout numbers and short labels; `docs/CHART-STYLE-PACKS.md`), and a `chart-diagram` pack draws a picture of its own from a template (§12.18). A further adapter, `rectification` (birth-time rectification, milestone MRE in §16), is planned and not built yet; its input kind is `questionnaire`. Further chart adapters are planned and not built yet (milestone MM in §16): `mesoamerican`, `hebrew`, `human-design`, `vedic`, `kp`, `numerology`, `gematria` and `feng-shui`. Each is added to this list when it ships.
+A method pack carries **data** for a divination system and names the **adapter** (code) that interprets that data. Built-in adapters: `tarot`, `lenormand`, `oracle`, `runes`, `playing-cards`, `iching`, `freeform`, plus chart-based `ziwei`, `bazi`, `western-astrology` (these are context providers rather than placement methods; see §12). The adapters `chart-style` and `chart-diagram` carry data for the chart pictures and calculate nothing; each has `input_kind: chart`. A `chart-style` pack changes how the built-in pictures are drawn (a palette, glyphs, layout numbers and short labels; `docs/CHART-STYLE-PACKS.md`), and a `chart-diagram` pack draws a picture of its own from a template (§12.18). The adapter `rules` is built: it carries a person's own rules that flag readings, calculates nothing and has `input_kind: none` (rule packs, below). A further adapter, `rectification` (birth-time rectification, milestone MRE in §16), is planned and not built yet; its input kind is `questionnaire`. Further chart adapters are planned and not built yet (milestone MM in §16): `mesoamerican`, `hebrew`, `human-design`, `vedic`, `kp`, `numerology`, `gematria` and `feng-shui`. Each is added to this list when it ships.
 
 ```yaml
 schema: seshatlas/method/v1
@@ -530,7 +530,7 @@ version: 1.0.0
 name: { en: "I Ching", zh-CN: "周易" }
 license: { spdx: "CC0-1.0", note: "Hexagram structure and classical 卦辞 are public domain; translations are not included." }
 adapter: iching                   # must be a registered adapter id
-input_kind: cast                  # cards | cast | chart | freeform | questionnaire
+input_kind: cast                  # cards | cast | chart | freeform | questionnaire | none
 cast_schema: ./cast.schema.json   # JSON Schema for Reading.cast
 data:
   - ./hexagrams.yaml
@@ -543,7 +543,7 @@ Adapter contract (TypeScript, `packages/core/src/methods/`):
 ```ts
 export interface MethodAdapter<Cast = unknown, Facts = unknown> {
   id: string;
-  inputKind: 'cards' | 'cast' | 'chart' | 'freeform' | 'questionnaire';
+  inputKind: 'cards' | 'cast' | 'chart' | 'freeform' | 'questionnaire' | 'none';
   /** Validate placements and/or cast against deck/spread/method data. */
   validate(reading: ReadingDraft, ctx: AdapterContext): ValidationResult;
   /** Deterministic derived facts: second hexagram, elemental balance, house assignments, adjacency pairs. */
@@ -562,6 +562,8 @@ Third-party method packs MAY ship data for an existing adapter (e.g. a Kipper de
 **Chart-data packs.** A method pack with `adapter: ziwei`, `bazi` or `western-astrology` and `input_kind: chart` carries the calculation tables of that provider as YAML, so the owner can swap in a table instead of waiting for code (§12.8). The built-in packs `ziwei-default`, `bazi-default` and `western-astrology` write out the common tables.
 
 **Rectification packs.** A method pack with `adapter: rectification` and `input_kind: questionnaire` carries a question bank (`questions.yaml`) and, optionally, the rules of the soft techniques (`techniques.yaml`) and named presets (`schools.yaml`), all listed in `data`. Like chart-data packs they follow the several-packs-per-adapter rule above (the person chooses the active bank), and the loader checks their data in code (unknown predicate kinds, oversize tables and unknown fields refused). A rectification pack holds questions and rules, never interpretation text (P2); a rule table is shown only as "rule of pack X held or not".
+
+**Rule packs.** A method pack with `adapter: rules` and `input_kind: none` carries, in one data file listed in `data`, rules that the person or another author wrote to flag readings: each rule has an id, a label and a condition on the reading, its I Ching cast and its predictions. The pack calculates nothing at import. Its rules are evaluated at read time against the reading that the person has open. Unlike the other method packs there is no active pack and no choice: every installed and enabled `rules` pack runs, because rules add up and do not replace each other. The data file is checked in code like that of the other data-only adapters (unknown keys and values refused), with at most 200 rules in a pack, a condition at most 4 levels deep and lists of at most 64 entries; the key tables are in the authors' guide, `docs/RULES-PACKS.md`. A match is a derived fact (P3) and is never stored. A rule label is a name that the author wrote and never a meaning (P2). The built-in set ships no rules. Import is admin-only and instance-wide, as for every pack, so the labels of an imported pack are visible to every account.
 
 ### 6.7 Prompt pack
 
@@ -1750,6 +1752,10 @@ cast:
 
 Derived facts produced by the `iching` adapter for that cast: primary hexagram 1 乾 (all yang), changing line 1 (bottom), relating hexagram 44 姤 (bottom line flips to yin), lower trigram 乾 → 巽 after change, upper trigram 乾. The adapter also computes the nuclear hexagram (lines 2–4 and 3–5) when `opts.include_nuclear` is set. Line texts (爻辞) MAY be added to `hexagrams.yaml` as `lines_zh: ["初九：潜龙勿用。", ...]`; English line texts are left to the user (overlay) or Legge.
 
+**Regrouping (半相重组).** For a cast with at least one changing line, the reading page shows six further hexagrams made from one half of the lines, the 用卦: the lower half (lines 1 to 3) or the upper half (lines 4 to 6), whichever holds the changing lines. Three trigrams are taken from that same half: T1 of the primary hexagram, T2 of the nuclear hexagram of the primary and T3 of the relating hexagram. They are paired in the order 12, 21, 13, 31, 23, 32, where the first trigram of a pair is the upper one and the second the lower, as a hexagram's name reads. For the cast `[7,7,8,7,7,6]`, bottom line first (primary 58, nuclear 37, relating 10), the six are 28, 61, 43, 10, 9 and 44. When there are changing lines in both halves the app picks neither (P1): the block is unavailable until the person names the half on the reading page, and that choice is not stored. With no changing line there is no block. The hexagrams are given by King Wen number and name only (P2).
+
+A rule (§6.6) reads the six through the key `iching.regroup`, a number or a list of numbers: it matches when any of the six is that number or is in the list. It needs a changing line and, when both halves change, the half that the person named on the page.
+
 ### 7.8 Kipper, Sibilla, Gypsy/Zigeuner decks
 
 These are numbered, mostly non-reversed decks read by combination, exactly like Lenormand. Model them as `system: lenormand`-adapter decks with `structure.type: numbered` and the correct `count` (Kipper 36, Sibilla 52, Zigeuner 36); the adapter's adjacency and house facts apply unchanged. Do not ship card names for these in v1; the user imports.
@@ -2341,6 +2347,8 @@ Resolution: effective profile = max(destination default, per-client setting, eve
 **Charts leave through one gate.** A chart carries the birth date and time, so everything that sends one (the bundle `charts` section, the chart prompt variables, the copy of a chart on the entity page, MCP `get_entity_chart`) passes the same test: profile `none`, or `pseudonymize` with `keep_birth_data` on and `coarsen_dates` not `month`. `strip` never carries a chart, whatever the options. A Western chart's houses and angles also give away the birth place to about a kilometre, so they leave only under profile `none` or with `keep_locations` on; otherwise the chart is sent without houses and angles and says so. The sky of a reading (planets at that moment, no birth data) is not personal and is not gated. Copying a chart is an export: it writes an ExportRecord with `chart_ref` (§5.13) and an audit event, and if that record cannot be written nothing is copied. A picture drawn from a diagram pack (§12.18) takes the chart gate like every chart, and the place gate as well when the pack declares `reads_place`.
 
 **Numbers derived from a name.** A chart system that reads a name (numerology and gematria, milestone MM, §16) reads a spelling that the person typed on the entity (`spellings`, §5.9) and never the entity's `name`; the spelling reaches the system only as an input and enters its cache key only as a hash. Its payload and its text hold numbers and the school only: no spelling, no count of letters and no value of a single letter or word. Those numbers leave through the chart gate above and through no other, at every site that gate covers. Under `pseudonymize` with `keep_birth_data` on they are computed from the real spelling and travel beside the pseudonym: a number narrows a name to the names that share it, and the person accepts that by switching those options on. The spellings are name terms (the table above), so a spelling typed into a note, a question or an accepted interpretation is replaced under `pseudonymize` and `strip`. The bundle's entity block and the MCP entity reads do not carry `spellings`. The plain-file mirror, a backup, the entity's own export and an entity transfer carry them as the owner's own copies of the data, and the placeholder that stands for an entity in a transfer never does.
+
+**Rule matches stay in the browser.** A match of a rules pack (§6.6) is worked out in the browser from a reading that the person has open. Nothing about a match is stored, exported, copied, bundled, mirrored or returned over MCP. The data of the rules pack itself is served like the data of any pack.
 
 Every export (clipboard, file, MCP tool response that includes reading or entity content) writes an ExportRecord. The entity page shows "what has left the system about this entity", when, to which destination, with which profile.
 
@@ -3750,7 +3758,7 @@ A block's `id` prefix MUST equal its `category` (semantic check). Template `bloc
     "private": { "type": "boolean", "default": false },
     "requires": { "$ref": "common.v1.json#/$defs/requires" },
     "adapter": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "input_kind": { "enum": ["cards", "cast", "chart", "freeform", "questionnaire"] },
+    "input_kind": { "enum": ["cards", "cast", "chart", "freeform", "questionnaire", "none"] },
     "cast_schema": { "type": "string" },
     "data": { "type": "array", "items": { "type": "string" } },
     "bundle_template": { "type": "string" }
@@ -3759,7 +3767,7 @@ A block's `id` prefix MUST equal its `category` (semantic check). Template `bloc
 }
 ```
 
-Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`. The data files of chart-data packs (§12.8) carry their own ids, such as `seshatlas/ziwei-brightness/v1` and `seshatlas/bazi-schools/v1`, and the pack loader checks them in code (reserved keys, sizes, lengths of lists, branches and stems that exist, circular rules). The data files of a rectification pack (`adapter: rectification`, `input_kind: questionnaire`, §6.6) are checked in the same way; `adapter` stays an open pattern, so only the new `input_kind` value is a schema change.
+Data files referenced in `data` use `schema: seshatlas/method-data/v1` with a `method` field and adapter-specific content (the `iching` adapter expects `trigrams[]` and `hexagrams[]` as in §7.7); each adapter publishes a JSON Schema for its data files under `schemas/method-data/<adapter>.v1.json`. The data files of chart-data packs (§12.8) carry their own ids, such as `seshatlas/ziwei-brightness/v1` and `seshatlas/bazi-schools/v1`, and the pack loader checks them in code (reserved keys, sizes, lengths of lists, branches and stems that exist, circular rules). The data files of a rectification pack (`adapter: rectification`, `input_kind: questionnaire`, §6.6) are checked in the same way, and so is the data file of a rules pack (`adapter: rules`, `input_kind: none`, §6.6); `adapter` stays an open pattern, so only the new `input_kind` values are schema changes.
 
 ### A.10 `entity.v1.json`
 
