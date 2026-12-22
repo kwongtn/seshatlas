@@ -158,6 +158,16 @@ export default {
   'facts.cap.themes': '主题',
   'facts.cap.elements': '元素',
 
+  // 读数页的规则匹配与半相重组
+  'rules.matched': '匹配的规则',
+  'rules.fromPack': '来自方法包：{name}',
+  'regroup.title': '半相重组',
+  'regroup.half': '重组哪一半',
+  'regroup.lower': '下半',
+  'regroup.upper': '上半',
+  'regroup.choose': '上下两半都有动爻：请选择要重组的一半。',
+  'regroup.legend': '1 为本卦，2 为互卦，3 为之卦。每一对中第一个数字取上卦，第二个取下卦。',
+
   // 资料库：方法标签页与六十四卦表（routes/library）
   'library.methods': '方法',
   'library.none': '尚未安装任何方法',
@@ -165,7 +175,7 @@ export default {
   'library.version': '版本 {version}',
   'library.adapter': '适配器：{adapter}',
   'library.inputKind':
-    '输入：{kind, select, cards {牌} cast {手动起卦的六爻} chart {命盘} freeform {自由文本} other {{kind}}}',
+    '输入：{kind, select, cards {牌} cast {手动起卦的六爻} chart {命盘} freeform {自由文本} none {无} other {{kind}}}',
   'library.browse': '浏览六十四卦',
   'library.back': '返回方法列表',
   'library.noTable': '这个方法没有可浏览的表格。',

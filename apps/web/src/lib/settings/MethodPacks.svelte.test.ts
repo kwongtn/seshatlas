@@ -74,6 +74,24 @@ describe('MethodPacks', () => {
     ).toBeInTheDocument();
   });
 
+  it('gives a rules pack no choice and no "In use"', async () => {
+    const rules: MethodSummary = {
+      ...wilhelm,
+      id: 'mine',
+      name: 'Mine',
+      ref: 'mine@1.0.0',
+      adapter: 'rules',
+      input_kind: 'none',
+    };
+    await server([rules, { ...rules, id: 'other', name: 'Other', ref: 'other@1.0.0' }]);
+    render(MethodPacks);
+    const region = within(await screen.findByRole('region', { name: 'Method packs' }));
+    expect(region.getByRole('heading', { level: 3, name: 'Rules' })).toBeInTheDocument();
+    expect(region.getByText(/there is nothing to choose/)).toBeInTheDocument();
+    expect(region.queryByRole('button', { name: /Use this one/ })).toBeNull();
+    expect(region.queryByText('In use for new readings')).toBeNull();
+  });
+
   it('lists the packs of a method, marks the one in use and switches on request', async () => {
     const api = await server([builtin, wilhelm]);
     render(MethodPacks);

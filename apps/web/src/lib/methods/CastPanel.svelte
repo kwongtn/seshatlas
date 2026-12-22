@@ -3,23 +3,31 @@
   // note, the primary and relating hexagram, the classical text of the pack (shown as source text,
   // never as the app's words, P2) and the facts worked out from the line values. The caller adds
   // no heading. Nothing is shown for a missing or unusable cast.
-  import { castLinesValid, describeCast, effectiveLocaleChain } from '@seshatlas/core';
+  import {
+    castLinesValid,
+    describeCast,
+    effectiveLocaleChain,
+    type RegroupHalf,
+  } from '@seshatlas/core';
   import Hint from '../help/Hint.svelte';
   import { i18n, t } from '../i18n/index.svelte.js';
   import HexagramFigure from './HexagramFigure.svelte';
   import HexagramSummary from './HexagramSummary.svelte';
   import { hexagramInfo, isTechnique, nameParts } from './iching.js';
   import { ichingPrefs } from './iching-prefs.js';
+  import RegroupPanel from './RegroupPanel.svelte';
 
   interface Props {
     cast: Record<string, unknown> | null;
     /** The method's data tables; null when not loaded or unavailable. */
     methodData: Record<string, unknown> | null;
     localeChain?: readonly string[] | undefined;
+    /** The half the regroup block uses when changing lines are in both; the person's choice. */
+    half?: RegroupHalf | undefined;
   }
 
   const uid = $props.id();
-  let { cast, methodData, localeChain }: Props = $props();
+  let { cast, methodData, localeChain, half = $bindable() }: Props = $props();
 
   const chain = $derived(localeChain ?? effectiveLocaleChain({ ui_locale: i18n.locale }));
   const lines = $derived(cast && castLinesValid(cast.lines) ? cast.lines : null);
@@ -107,6 +115,8 @@
           {/if}
         {/each}
       </div>
+
+      <RegroupPanel {lines} {methodData} {chain} bind:half />
 
       {#if hasClassical}
         <section class="classical" aria-labelledby="cl-{uid}">

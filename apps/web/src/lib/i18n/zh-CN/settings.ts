@@ -135,6 +135,8 @@ export default {
   'settings.packs.methods.languages': '语言：{list}',
   'settings.packs.methods.schools': '流派：{list}',
   'settings.packs.methods.presets': '容许度预设：{list}',
+  'settings.packs.methods.rulesTitle': '规则',
+  'settings.packs.methods.rulesNote': '已安装的每个规则包都会在读数页上运行，无需选择。',
   'settings.packs.methods.chartNote':
     '排盘资料包让你用自己的 YAML 替换星表、流派、相位和容许度。像导入其他资料包一样在上面导入；它会出现在这里，内置的旁边，排盘设置里就能选它的流派和预设。',
   'settings.packs.guides.title': '指南',

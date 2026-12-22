@@ -170,6 +170,17 @@ export default {
   'facts.cap.themes': 'Themes',
   'facts.cap.elements': 'Elements',
 
+  // Rule packs on the reading page, and the regrouped halves of a cast
+  'rules.matched': 'Matched rules',
+  'rules.fromPack': 'From the pack {name}',
+  'regroup.title': 'Regrouped halves (半相重组)',
+  'regroup.half': 'Half to regroup',
+  'regroup.lower': 'Lower half',
+  'regroup.upper': 'Upper half',
+  'regroup.choose': 'Changing lines are in both halves: choose the half to regroup.',
+  'regroup.legend':
+    '1 is the primary, 2 the nuclear and 3 the relating hexagram. In each pair the first digit gives the upper trigram and the second the lower.',
+
   // Library: methods tab and the hexagram table (routes/library)
   'library.methods': 'Methods',
   'library.none': 'No methods installed',
@@ -178,7 +189,7 @@ export default {
   'library.version': 'Version {version}',
   'library.adapter': 'Adapter: {adapter}',
   'library.inputKind':
-    'Input: {kind, select, cards {cards} cast {cast lines} chart {chart} freeform {free text} other {{kind}}}',
+    'Input: {kind, select, cards {cards} cast {cast lines} chart {chart} freeform {free text} none {none} other {{kind}}}',
   'library.browse': 'Browse the 64 hexagrams',
   'library.back': 'Back to methods',
   'library.noTable': 'This method has no table to browse.',

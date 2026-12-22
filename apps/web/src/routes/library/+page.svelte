@@ -88,7 +88,7 @@
                     <Badge>{t('library.adapter', { adapter: m.adapter })}</Badge>
                     <Badge>{t('library.inputKind', { kind: m.input_kind })}</Badge>
                     <Badge>{t('browse.source', { source: m.source })}</Badge>
-                    {#if m.active}<Badge tone="success" icon="check">{t('library.method.active')}</Badge>{/if}
+                    {#if m.active && m.adapter !== 'rules'}<Badge tone="success" icon="check">{t('library.method.active')}</Badge>{/if}
                   </p>
                 </div>
               </li>

@@ -49,7 +49,9 @@
               ? t('charts.style.title')
               : adapter === 'chart-diagram'
                 ? t('settings.dp.title')
-                : (builtin?.name ?? adapter),
+                : adapter === 'rules'
+                  ? t('settings.packs.methods.rulesTitle')
+                  : (builtin?.name ?? adapter),
           items: sorted,
           inUse: sorted.find((m) => m.active) ?? builtin,
         };
@@ -57,8 +59,8 @@
   });
 
   const CHART_ADAPTERS = ['ziwei', 'bazi', 'western-astrology'];
-  // Not an active method of an adapter: a style is chosen for each family and a diagram pack's pictures are ticked one by one (Settings > Charts), so no "Use this one".
-  const CHOSEN_ELSEWHERE = ['chart-style', 'chart-diagram'];
+  // Not an active method of an adapter: a style is chosen for each family and a diagram pack's pictures are ticked one by one (Settings > Charts), so no "Use this one". Every rules pack runs (SPEC §6.6), so there is nothing to choose there either.
+  const CHOSEN_ELSEWHERE = ['chart-style', 'chart-diagram', 'rules'];
   const rowId = (m: MethodSummary) => `method-pack-${m.id}`;
 
   async function choose(adapter: string, m: MethodSummary) {
@@ -121,6 +123,7 @@
     {#if groups.some((g) => CHART_ADAPTERS.includes(g.adapter))}<p class="note">{t('settings.packs.methods.chartNote')}</p>{/if}
     {#if groups.some((g) => g.adapter === 'chart-style')}<p class="note">{t('charts.style.packsNote')}</p>{/if}
     {#if groups.some((g) => g.adapter === 'chart-diagram')}<p class="note">{t('settings.dp.chosenNote')}</p>{/if}
+    {#if groups.some((g) => g.adapter === 'rules')}<p class="note">{t('settings.packs.methods.rulesNote')}</p>{/if}
   </SettingsSection>
 {/if}
 

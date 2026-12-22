@@ -6,6 +6,7 @@
     type AttachmentView,
     type DeckDetail,
     type PlacementView,
+    type RegroupHalf,
     type Revision,
     shortId,
   } from '@seshatlas/core';
@@ -44,6 +45,9 @@
   import { houseNamer, positionWhere } from '#lib/reading/position-label.js';
   import SessionCard from '#lib/reading/SessionCard.svelte';
   import SpreadLayout, { type LaidCard } from '#lib/reading/SpreadLayout.svelte';
+  import { loadRulePacks } from '#lib/rules/load.js';
+  import { ruleInput, ruleMatches } from '#lib/rules/match.js';
+  import RuleBadges from '#lib/rules/RuleBadges.svelte';
   import { toasts, toastUndo } from '#lib/toast.svelte.js';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
@@ -61,6 +65,13 @@
   const detail = resource((signal) => call('GET /api/readings/:id', { params: { id }, signal }));
 
   const reading = $derived(detail.data?.reading);
+  // Rule packs run in the browser (SPEC 10.5): the matches and the chosen half live here only, for this reading.
+  const rulePacks = resource(loadRulePacks);
+  let chosenHalf = $state.raw<{ id: string; half: RegroupHalf } | null>(null);
+  const half = $derived(chosenHalf && chosenHalf.id === reading?.id ? chosenHalf.half : undefined);
+  const matches = $derived(
+    detail.data && rulePacks.data ? ruleMatches(rulePacks.data, ruleInput(detail.data, half)) : [],
+  );
   const title = $derived(
     reading?.question.trim() ||
       (reading?.kind === 'daily_draw' ? t('reading.dailyTitle') : t('reading.noQuestion')),
@@ -293,6 +304,7 @@
         {#if reading.revision > 1}<Badge icon="history">{t('detail.revision', { n: reading.revision })}</Badge>{/if}
         {#each reading.tags as tag (tag)}<Badge icon="tag">{tag}</Badge>{/each}
       </div>
+      <RuleBadges {matches} />
       {#if mentioned.length}
         <div class="mentions">
           <p class="meta" id="h-mentions">{t('detail.mentions')}</p>
@@ -332,7 +344,11 @@
     {/if}
 
     {#if isCast}
-      <CastPanel cast={reading.cast} {methodData} />
+      <CastPanel
+        cast={reading.cast}
+        {methodData}
+        bind:half={() => half, (v) => (chosenHalf = v && reading ? { id: reading.id, half: v } : null)}
+      />
       {#if packNote}<p class="meta pack-note" role="note">{packNote}</p>{/if}
     {/if}
 

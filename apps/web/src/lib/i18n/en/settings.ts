@@ -145,6 +145,9 @@ export default {
   'settings.packs.methods.languages': 'Languages: {list}',
   'settings.packs.methods.schools': 'Schools: {list}',
   'settings.packs.methods.presets': 'Orb presets: {list}',
+  'settings.packs.methods.rulesTitle': 'Rules',
+  'settings.packs.methods.rulesNote':
+    'Every rules pack that is installed runs on the reading page; there is nothing to choose.',
   'settings.packs.methods.chartNote':
     'Chart data packs let you replace star tables, schools, aspects and orbs with your own YAML. Import one above like any other pack; it appears here beside the built-in one, and the chart settings offer its schools and presets.',
   'settings.packs.guides.title': 'Guides',
