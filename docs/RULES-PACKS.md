@@ -134,9 +134,10 @@ For a cast with a changing line, the reading page shows six further hexagrams ma
 relating hexagram. They are paired 12, 21, 13, 31, 23, 32, the first of a pair being the upper trigram. The six are given by number and name.
 
 - No changing line: no block, and `regroup` never matches.
-- Changing lines in **both** halves: the app picks neither. You name the half on the reading page; the choice is not stored. Until then there
-  is no block and `regroup` does not match.
+- Changing lines in **both** halves: the app picks neither. You name the half on the reading page; the choice is not stored. Until then the block
+  shows that choice and no hexagrams, and `regroup` does not match.
 - With changing lines in one half only, the half is that one.
+- The page may number the six in the order you chose in Settings (Fu Xi, Mawangdui). In a rule always write the King Wen number.
 
 ## Worked cases
 
@@ -149,7 +150,7 @@ Cast `[7,7,8,7,7,6]`: primary 58, changing line 6, relating 10, nuclear 37. The 
 ## Limits and checks
 
 Any fault refuses the whole pack. Messages are `<pointer>: <message>`, for example `/rules/0/when/iching/primary: a hexagram is a whole number from
-1 to 64.`, with the file name. At most 100 problems are reported.
+1 to 64.`, with the file name (the first three checks below give the sentence alone). At most 100 problems are reported.
 
 | Check | Message |
 |---|---|

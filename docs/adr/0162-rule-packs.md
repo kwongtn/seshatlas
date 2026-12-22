@@ -30,8 +30,8 @@ not planned. A declarative pack does the job without running anyone's code and w
    that means "an I Ching reading without X" also says `reading: { method: iching }`.
 10. **Regrouping (半相重组)** (SPEC 7.7) is shown on the reading page and readable by rules (`iching.regroup`). It uses the half that
     holds the changing lines: T1 from the primary hexagram, T2 from the same half of its nuclear hexagram, T3 from the same half of the
-    relating hexagram. Six hexagrams, 12, 21, 13, 31, 23, 32, the first of a pair being the upper trigram, given by King Wen number and name
-    only. With changing lines in both halves the app picks nothing (P1): the person names the half on the page and the choice is not stored.
+    relating hexagram. Six hexagrams, 12, 21, 13, 31, 23, 32, the first of a pair being the upper trigram, given by number and name only (the
+    page shows the number in the person's hexagram order, ADR-0161; rules always use King Wen). With changing lines in both halves the app picks nothing (P1): the person names the half on the page and the choice is not stored.
     With no changing line there is no block.
 
 ## Not built
