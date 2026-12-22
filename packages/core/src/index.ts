@@ -18,6 +18,7 @@ export * from './prompts/index.js';
 export * from './providers/index.js';
 export * from './rectify/index.js';
 export * from './redaction/index.js';
+export * from './rules/index.js';
 export * from './search/fold.js';
 export * from './search/well-formed.js';
 export * from './spreads/index.js';

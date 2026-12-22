@@ -31,6 +31,14 @@ export {
   hexagramBits,
   hexagramNumber,
 } from './iching-order.js';
+export {
+  type Regroup,
+  type RegroupHalf,
+  type RegroupPair,
+  regroup,
+  TRIGRAM_KEYS,
+  type TrigramKey,
+} from './iching-regroup.js';
 export type { LenormandCard, LenormandFacts, Pair } from './lenormand.js';
 export type { OracleFacts } from './oracle.js';
 export {
