@@ -1,6 +1,6 @@
 # RP ideas: rule packs, a person's own patterns that flag their records (ideation)
 
-Status: **ideation only. Nothing here is built, decided or promised, and SPEC.md is untouched.** Written 2026-12-22 in chat for the owner. The working name `RP`
+Status: **slice 1 built 2026-12-22: see [ADR-0162](../adr/0162-rule-packs.md) and [RULES-PACKS.md](../RULES-PACKS.md), which win where this note differs.** Written 2026-12-22 in chat for the owner. The working name `RP`
 (rule packs) is mine; the owner names it. Facts about the repository come from reading `packages/core/src/domain/filter.ts`, `domain/prediction.ts`,
 `methods/iching.ts` and SPEC sections 5.14, 6.6, 8.5 and 12.7 on 2026-12-22.
 

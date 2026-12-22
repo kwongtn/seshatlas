@@ -409,6 +409,15 @@ Open <http://localhost:8731>. Only this mode exercises the strict security heade
     reload) forgets it; nothing is saved to the record. Switch Beginner mode on: the labs' own words (the ghost, interpolated and exact numbers, following the clock, the layers) get an (i); with the mode off none is drawn. Stop
     the server (or go offline) and move to a date far away: "This section needs your server" appears and the last chart stays readable. Look at it at 390 px and in 简体中文.
 
+40. **Rule packs and regrouping (ADR-0162; guide in `docs/RULES-PACKS.md`):** zip the folder `fixtures/packs/valid/rules-example`
+    (`cd fixtures/packs/valid/rules-example && zip -r ../../../../rules-example.zip .`, files at the archive root) and import it as an administrator in Settings, **Packs**
+    ("Check and install"). There is nothing to choose afterwards, and every account sees its labels; the app has no way to remove it again, so use a throwaway data folder
+    if that matters. Enter an I Ching reading with the cast `7 8 9 8 7 7` (bottom line first), tag it `career` and give it an open prediction (in an accepted interpretation).
+    Its reading page shows the matched-rule badge "Career, nuclear 未济, line 3 moving"; take the tag away and the badge goes. Then try `7 7 8 7 7 6` with the question
+    category `career`: the page shows the regrouped hexagrams 28, 61, 43, 10, 9, 44 and the badge "Example rule four". Try `7 8 9 8 9 7` (lines 3 and 5 change, one in
+    each half): no hexagrams are shown until you say which half; choose one, reload, and it asks again. A cast with no changing line has no such block. Badges appear on
+    the reading page only, and nothing about a match is stored or appears in a copy, an export or MCP.
+
 Also worth a look at 390 px width (browser dev tools device mode), in dark mode, and with the keyboard
 only (`?` opens the shortcut sheet; Ctrl/Cmd+Enter saves from a text field).
 
