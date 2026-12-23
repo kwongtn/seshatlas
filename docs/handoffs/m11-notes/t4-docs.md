@@ -1,7 +1,7 @@
 # T4-DOCS notes: making the M11 documents true after Tier 4
 
 Track DOCS (Sonnet 5.5 with the advisor). Brief: `briefs/T4-docs.md` (with its additions of 2026-12-12). Started 2026-12-12 on branch `m11-t4`
-(HEAD fba5903c). PART 1 is everything that does not describe `db export|import|verify|migrate`, `backup` on PostgreSQL or the outage
+(HEAD f525e116). PART 1 is everything that does not describe `db export|import|verify|migrate`, `backup` on PostgreSQL or the outage
 answers; PART 2 waits for C1 and H2 and for main's message.
 
 Every claim written into a document was read at HEAD (`git grep ... HEAD -- <path>`, `git show HEAD:<path>`), not in the working tree,
@@ -42,7 +42,7 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
 
 ## Found, not fixed (files I do not own, PART 1)
 1. `docs/handoffs/m11-search-pg.md`, "Rebuilding the index": "Nothing calls it yet: `seshatctl db migrate` (track C1) is the first caller."
-   Since b2759d00 `apps/server/src/dbtool/reindex.ts` calls `rebuildSearch` and `db import` and `db migrate` run it after a load.
+   Since 3c2af12a `apps/server/src/dbtool/reindex.ts` calls `rebuildSearch` and `db import` and `db migrate` run it after a load.
 2. `docs/handoffs/m11-differential.md` and `t4-D1.md` carry today's result as of before S1 (6 same, 34 DIFFERENT). It is dated history, but
    the differential smoke was not rerun after S1 to S3 landed: that run is main's. Nobody should read the old table as the current state.
 3. `deploy/docker-compose.postgres.yml`, the comment on the `postgres-data` volume (not header): it says a purge needs free space of
@@ -56,9 +56,9 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
   project and `db migrate` are done). ADR-0142: decision 11 (`REPACK`, not `VACUUM (FULL)`) and a dated paragraph (CI jobs, the guide, roles and
   secrets replaced decisions 10 and 12 and the superuser consequence). ADR-0145: a dated paragraph before "Context" (the CLI exists, ADR-0151).
   ADR-0147: Tier 3 ran every claims file on PostgreSQL (13 of 16 green, the other three failed only at `MATCH`); the Tier 4 run is pending.
-  ADR-0148: the marker bullet and a dated paragraph at the end (what closed, what is still open). ADR-0150: the trigram warning (`9b4dbd7a`) and
-  the rebuild after a load (`b2759d00`). ADR-0153: "Not done here" is done (compose header, 1bb05877). ADR-0157 decision 7: `CLUSTER` and the
-  clustered-index flag (review R4 S4). ADR-0156 needed nothing: its limits were stated in 998c20d1.
+  ADR-0148: the marker bullet and a dated paragraph at the end (what closed, what is still open). ADR-0150: the trigram warning (`b5503b27`) and
+  the rebuild after a load (`3c2af12a`). ADR-0153: "Not done here" is done (compose header, 32813492). ADR-0157 decision 7: `CLUSTER` and the
+  clustered-index flag (review R4 S4). ADR-0156 needed nothing: its limits were stated in 24d98d68.
 - `t4-S2.md`, `t4-H4.md`, `t4-H5.md`: one dated update line each.
 - `docs/POSTGRES.md` Purge: the `pg_stat_activity` query, the hand finish, `ALTER ROLE ... SET statement_timeout = 0` and the statistics steps from
   H5's proposal.
@@ -76,7 +76,7 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
 ### Group F and G: the status doc, the backlog and the triage (one commit)
 - `m11-status.md`: a new state paragraph (2026-12-12; the Tier 3 state is kept below it as dated history), `Verification: pending, filled in by main`; decisions 17 to
   25 (both backends stay, legacy rows, `REPACK`, the room lock, `OUTCOME_UNKNOWN`, the cap, silent importers, CI v7, three agents at once); the slice rows M11.2 to
-  M11.5 rewritten; a new "Tier 4" section (one row per track with its commits taken from each note's `## Commits` and checked against `git log 24da079c..HEAD`; the
+  M11.5 rewritten; a new "Tier 4" section (one row per track with its commits taken from each note's `## Commits` and checked against `git log 7745fa28..HEAD`; the
   five reviews with what each found and the commit that fixed it); a new "Open at the end of Tier 4" section with the eight items the brief names, the orchestrator's owed
   questions and the smaller open items; a banner on "Paused after Tier 3" (kept as written); the Owner-only item for the SPEC and README proposal.
 - `m11-stage3-backlog.md`: banners on sections 5 and 6, and a new section 6a: one row per item of section 6 with what Tier 4 did (closed with the commit, still open, or unchanged).
@@ -86,7 +86,7 @@ that C1 or H2 are still changing, the text points to the document or ADR instead
   (the orchestrator's log and the S2 notes disagree: written as "not settled"); the CI jobs on GitHub (never run there); `mcp/queue.ts` like escape is still at `:254`
   (read at HEAD, not run); that the web still maps `SERVICE_UNAVAILABLE` to "took too long" (not re-read).
 
-## PART 2 (after C1 `768e47da` and H2 `4d09a131` finished; one commit)
+## PART 2 (after C1 `52ba7223` and H2 `ee999433` finished; one commit)
 
 Read first: `t4-C1.md` and `t4-C2.md` (after review R3), ADR-0151, 0152 and 0155, and `m11-cli-matrix.md` (C1's, read only). Every command and flag was
 copied from `packages/cli/src/db.ts` and `data.ts` at HEAD and checked against how `packages/cli/src/db.test.ts` runs them (`tsx main.ts db <args>`;
@@ -139,6 +139,6 @@ the way back is `migrate --from postgres --data-dir <new folder> --via <dump>`, 
 - That `docker compose ... config` still passes after PART 2 (no deploy file changed in PART 2).
 
 ## Commits (branch `m11-t4`, all by explicit path)
-`75c139f9` group C, the stale lines; `1c1877cf` POSTGRES.md (search, purge) and the compose header; `ff9c55c3` the ADR amendments and the three notes; `c0cbf677` `m11-boot.md`;
-`5083a535` the status doc, the backlog and the triage; `c0a2bd81` PART 2 (POSTGRES.md Backups, Outage behaviour and Moving a diary; the contract, dbtool, backup, pg-migrate and boot
+`5eb8b91c` group C, the stale lines; `17d8f2a5` POSTGRES.md (search, purge) and the compose header; `d6ac914d` the ADR amendments and the three notes; `d07307b0` `m11-boot.md`;
+`27c89306` the status doc, the backlog and the triage; `c9f56b5b` PART 2 (POSTGRES.md Backups, Outage behaviour and Moving a diary; the contract, dbtool, backup, pg-migrate and boot
 handoffs); and the commit that adds this section (review fixes: the nightly-backup sentence of the outage section, three small wordings, the status row).

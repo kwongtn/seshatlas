@@ -1,4 +1,4 @@
-# T2-A: instance and user settings, scheduler, OAuth connected apps (clone m11-t2, base bf1a190)
+# T2-A: instance and user settings, scheduler, OAuth connected apps (clone m11-t2, base e06d6fe)
 
 Fixer T2-A (Sonnet, advisor consulted once before the first edit). Method and rules: `briefs/T2-common.md`, task: `briefs/T2-A.md`.
 Tests are in `settings/m11-claims.test.ts` (new), `oauth/m11-claims.test.ts` (extended), `jobs/m11-claims.test.ts` (new); the facade only,
@@ -74,7 +74,7 @@ Fix (`oauth/api.ts:223-311`): the `own(await clientById(tx, params.id), userId)`
 app" check move INSIDE the existing `db.tx` (the `AppError` NOT_FOUND rolls back and comes out unchanged). `c.id` after the tx became
 `params.id` (the same value). The read-back after the commit is left as it was: a delete between the commit and the read-back still answers
 404 for a change that took effect, which is serial order [change, delete] with the answer built later. Revoking an app twice still writes
-two `mcp.client_revoked` rows and answers 200 twice: the base has no status guard (`git show 565ffea:apps/server/src/oauth/api.ts`
+two `mcp.client_revoked` rows and answers 200 twice: the base has no status guard (`git show f7a5a32:apps/server/src/oauth/api.ts`
 :258-280), so that is the serial result and was kept.
 Anchors: `connected-app-own` matches `if (!client || client.user_id !== userId)` in `own()`, untouched; `connected-apps-list` untouched.
 Green: `oauth/` (all) + `mcp/{permissions,access,records,mcp-users,review-j}.test.ts`: 19 files, 533 tests passed.
@@ -168,7 +168,7 @@ Green: `jobs/` 7 files, 36 tests passed (scheduler.test.ts, instance-jobs.test.t
   owner just granted shows `pending` once more; the app already has the permission, so the dialog is stale but harmless. Proposed: carry the
   principal's `verifiedAt` into `recordPermissionRequest` and skip when the row's `decided_ms` is newer.
 - `exchangeCode` issues from the client snapshot of `authenticateClient` (`x.client.status`, `x.client.scopes`), not a re-read inside the final tx (the
-  refresh grant was fixed that way in Tier 1, 151b98a). [Corrected by the orchestrator after review R3 N3: a revoke in the window is already refused,
+  refresh grant was fixed that way in Tier 1, 7a2f465). [Corrected by the orchestrator after review R3 N3: a revoke in the window is already refused,
   because `revokeClientTokens` sets `revoked_ms` on every grant of the client and the issue transaction re-reads the grant with `tx` and throws on it
   (`oauth/store.ts` ~458-461): the answer is 400 `invalid_grant` with no token and no `oauth.token_issued` row, where serial order gives 401
   `invalid_client`; only the code differs. What the snapshot still lets through is a scope set narrowed in the window: the token is capped by the live
@@ -199,9 +199,9 @@ Green: `jobs/` 7 files, 36 tests passed (scheduler.test.ts, instance-jobs.test.t
 No anchor of `scripts/mutation-user-scope.mjs` matches a changed line; `mcp/**` and `mirror/**` untouched; `mcp/architecture.test.ts` (P10) green.
 
 ## Commits
-- 1e50621 fix(server): saveInstance writes only the keys it was given (A F1, H-H1-05)
-- e5fed50 fix(server): PUT /api/settings and PATCH /api/settings/charts read and write in one transaction (A F2, H-H1-06)
-- 89ce2e4 fix(server): connected-apps PATCH, revoke and DELETE read the app inside their transaction (H-H2-07..09)
-- 0c435d7 fix(server): oauth requests that meet a deleted or revoked app answer what serial order gives (H-H2-03..06)
-- 0c7ec13 fix(server): Scheduler.start() and stop() no longer race each other (A F3)
+- e21b517 fix(server): saveInstance writes only the keys it was given (A F1, H-H1-05)
+- b7c39d8 fix(server): PUT /api/settings and PATCH /api/settings/charts read and write in one transaction (A F2, H-H1-06)
+- 682dd57 fix(server): connected-apps PATCH, revoke and DELETE read the app inside their transaction (H-H2-07..09)
+- 53d44b0 fix(server): oauth requests that meet a deleted or revoked app answer what serial order gives (H-H2-03..06)
+- 7fbdc4b fix(server): Scheduler.start() and stop() no longer race each other (A F3)
 - the follow-up commit (last in `git log` for this branch): the `oauth/m11-claims.test.ts` limiter reset made portable, `recordScopeUse` early return, these notes

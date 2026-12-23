@@ -149,7 +149,7 @@ and [ADR-0146](0146-backend-switch.md) (the backend switch). How to run and test
   (as before on SQLite).
 - The MCP endpoint and the OAuth endpoints answer a busy or unreachable database with 503 and `Retry-After` in their own wire forms
   (a JSON-RPC internal error with HTTP 503 on `/mcp`; the OAuth error `temporarily_unavailable` on authorize, token, register and revoke;
-  T3-N2b, `da3a4222`). Two limits remain: a tool that fails after the `/mcp` stream has started stays a tool error, and the OAuth
+  T3-N2b, `8f8fe22a`). Two limits remain: a tool that fails after the `/mcp` stream has started stays a tool error, and the OAuth
   metadata answers 503 during an outage unless `SESHATLAS_MCP_ENABLED` is set (the switch is a database row).
 - A database name with a literal `@` in it is refused by `config.ts`: a password with an unencoded `/` makes `URL` read part of it as
   the port and the database name, and the opening line and the messages then printed it.
@@ -165,9 +165,9 @@ not built; an error that is not an `Error` and sits under a log key other than `
 (no call site does it).
 
 *Amended 2026-12-12 (end of Tier 4).* What the paragraph above listed, and what became of it:
-- **Closed.** The search tables exist (migration `0001_search`, commit 866fbd28, [ADR-0150](0150-pg-search-tables-and-adapter.md)); the write paths use
-  them and the stand-in tables of the `server-pg` project are deleted (142f272a), so saving and searching work on a real database (the Docker
-  smoke saves and searches a reading: 1bb05877); `seshatctl db export|import|verify|migrate` is built ([ADR-0151](0151-seshatctl-db-commands.md)).
+- **Closed.** The search tables exist (migration `0001_search`, commit a2192eb3, [ADR-0150](0150-pg-search-tables-and-adapter.md)); the write paths use
+  them and the stand-in tables of the `server-pg` project are deleted (d4ffcecf), so saving and searching work on a real database (the Docker
+  smoke saves and searches a reading: 32813492); `seshatctl db export|import|verify|migrate` is built ([ADR-0151](0151-seshatctl-db-commands.md)).
   The lost-COMMIT gap is closed by [ADR-0155](0155-facade-items-after-tier-3.md), as noted under "Consequences and limits".
 - **Still open.** The boot does not look for the search tables. The migration makes them, so only a database that someone changed by hand could
   lack them; no check was added. Nothing of the pooler and zombie-backend limits above changed.

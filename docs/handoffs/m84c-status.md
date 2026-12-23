@@ -10,7 +10,7 @@ Built 2026-11-08. SPEC.md, README.md, `docs/IMPLEMENTATION.md`, `docs/WORDING-RE
 - **Web:** `help/chart-terms.svelte.ts` resolves a term, then its group (`of(term)` for the (i), `explained` de-duplicated by the resolved id for the legend); `SceneFigure.svelte` gives the Hint the group id, the row names the mark and the
   (i) is named `About {mark} (see {group})`; `ChartLegend.svelte` lists a group once under the kind of the first mark that uses it. New string `charts.fig.via` in en, zh-CN and the generated zh-TW (all in the `charts` area).
 - **Repository gap test:** `packages/packs/chart-terms-coverage.test.ts`, with an empty `KNOWN_NO_TEXT`; `docs/CHART-TERMS.md` has a "Text" column per id that the test keeps identical.
-- Commits: `b8a080e` (core), `45c9a31` (web), `0b2f024` (packs test and the doc column), `7ab35a8` (e2e). This file and ADR-0085 follow.
+- Commits: `9b81488` (core), `9f4d7aa` (web), `216dd0c` (packs test and the doc column), `fdc4c54` (e2e). This file and ADR-0085 follow.
 
 ## Coverage, per chart picture (ids: own / group / none)
 

@@ -1,6 +1,6 @@
 # MU.3 status: per-user settings and packs, per-user time zones, device storage and cache clearing
 
-Written 2026-11-19 by the MU.3 writer. Contract: `docs/handoffs/mu-contracts.md` sections 3.7, 3.8, 3.12, 3.13 (plan T15, T16); decisions: [ADR-0116](../adr/0116-mu-multi-user-decisions.md). Commits: `271d467` (the session names the account id), the server commit (pack replace guard, per-user zones) and `8583005` (web). The web half was written by a forked helper of the same writer; the e2e proof is `e2e/tests/mu3-two-users.spec.ts`.
+Written 2026-11-19 by the MU.3 writer. Contract: `docs/handoffs/mu-contracts.md` sections 3.7, 3.8, 3.12, 3.13 (plan T15, T16); decisions: [ADR-0116](../adr/0116-mu-multi-user-decisions.md). Commits: `5b64645` (the session names the account id), the server commit (pack replace guard, per-user zones) and `501c7ac` (web). The web half was written by a forked helper of the same writer; the e2e proof is `e2e/tests/mu3-two-users.spec.ts`.
 
 ## What exists
 

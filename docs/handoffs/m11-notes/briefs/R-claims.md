@@ -5,7 +5,7 @@ You are READ-ONLY: change, stage and commit nothing, in any tree. Rules: `/Users
 
 ## What and where
 Until the conversion every statement was synchronous, so a read followed by a write that depends on it could not be interleaved by another request. Now each `await` lets another request in.
-The code is in the scratch clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` (HEAD 542ed6a; the conversion is `git diff 565ffea..m11-integ`).
+The code is in the scratch clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` (HEAD 266e3ac; the conversion is `git diff f7a5a32..m11-integ`).
 Read first, in the clone: `docs/handoffs/m11-conversion.md` section 9 and 11; `docs/handoffs/m11-contracts.md` sections 1 to 4 (transactions are serialised by a FIFO gate; BEGIN IMMEDIATE on SQLite; a tx body may await only statements);
 `/private/tmp/claude-501/s/361461587217/scratchpad/m11/stage3-brief.md` ("Why these flows are now racy" and the rules). A static inventory of 88 check-then-write flows (ids H-H1-01 ... H-H5-xx) is in
 `/private/tmp/claude-501/s/361461587217/scratchpad/m11/c3-raw-sql.md` section (h): it is a lead list written before the conversion, half of it never re-checked. Do not trust its verdicts.

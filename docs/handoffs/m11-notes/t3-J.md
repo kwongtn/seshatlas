@@ -15,25 +15,25 @@ person (a reader or querent label, up to 100 characters, a question that a snaps
 itself (`safeError` cuts a job's error text at 200 UTF-16 units, which can split a pair).
 
 ## What I built, in the order of the commits
-1. **`wellFormed(s)`** (`c5bc0012`): `packages/core/src/search/well-formed.ts`, exported from `@seshatlas/core`. An unpaired surrogate becomes
+1. **`wellFormed(s)`** (`32987562`): `packages/core/src/search/well-formed.ts`, exported from `@seshatlas/core`. An unpaired surrogate becomes
    U+FFFD, U+0000 is removed (`/\p{Cs}/gu` matches only an UNPAIRED surrogate, a valid pair is one code point under `u`). `search/fold.ts`
    uses it in one line (`foldForSearch` starts with `wellFormed(text)`) and its own `LONE_SURROGATE` is gone. Old fold against new fold over
    4.49 million generated inputs (lone high and low at every position, pairs, NUL, mixed): no difference. 4 unit tests.
-2. **An app's name** (`962db375`): `oauth/clients.ts` `cleanName` is `wellFormed(raw.normalize('NFC').replace(CONTROL, ' '))...`. The order
+2. **An app's name** (`39f5bfa7`): `oauth/clients.ts` `cleanName` is `wellFormed(raw.normalize('NFC').replace(CONTROL, ' '))...`. The order
    matters: a NUL still becomes a space as before (`'a\0b'` gives `'a b'`); only an unpaired surrogate changes. `cleanName` serves
    registration, the PATCH of a name, `mcp/cli.ts` and the author `name` of `add_interpretation` (`mcp/tools-readings.ts`, unchanged: it
    already called `cleanName`). New: `mcp/author-jsonb.test.ts` (4 tests).
-3. **A mirror or an entity file** (`ab34c849`): `mirror/import.ts` `insertInterpretations` builds the author through `wellFormedAuthor`
+3. **A mirror or an entity file** (`f9427282`): `mirror/import.ts` `insertInterpretations` builds the author through `wellFormedAuthor`
    (`name`, and `client_id` of an app author); the spread keeps the key order, so an honest document is byte for byte what it was. The entity
    transfer (`entities/transfer/commit.ts`) calls the same function, so it is covered. New: `mirror/author-jsonb.test.ts` (1 test, four
    interpretation rows: two app rows, two manual or human rows, one of them with an escaped valid pair that must stay).
-4. **The dump preflight** (`a0370ae3`): `dbtool/format.ts` `problemOf`, json-text branch: after the document parses, when the text holds `\u`
+4. **The dump preflight** (`bd89b133`): `dbtool/format.ts` `problemOf`, json-text branch: after the document parses, when the text holds `\u`
    (an exact prefilter: a raw NUL or surrogate is refused earlier in the same function), an iterative walk (`illFormedJson`, a stack, so a deep
    document cannot overflow) checks every string AND every object key. Wording: "holds a NUL or a lone surrogate in a JSON string or key, which
    PostgreSQL's jsonb refuses". Same severity and same naming as the neighbours (table, row ordinal in key order, opaque key columns, column;
    never a value). It is `problemOf`, so the scan of a database and the reader of a dump file both use it. ADR-0145 decision 8 and
    `m11-dbtool.md` (the `format.ts` row) say so.
-5. **The PostgreSQL JSON codec** (`5d140aba`, `e29786dd`, `e8c1bb3d`), the item the coordinator marked most important: `db/pg-codecs.ts`
+5. **The PostgreSQL JSON codec** (`8decd4a7`, `04954ba8`, `dee15e19`), the item the coordinator marked most important: `db/pg-codecs.ts`
    `toJsonText` is the `toDriver` of `jsonText`. It is `JSON.stringify(value)`; only when that text holds an escape of U+0000 or of an
    unpaired surrogate (`/\\u(?:0000|d[89a-f][0-9a-f]{2})/`) does it stringify again with a replacer that applies `wellFormed` to every string
    VALUE. Every one of the 46 JSON columns of `schema.pg.ts` goes through it (`readings.reader`, `querent`, `revisions.snapshot`,
@@ -117,7 +117,7 @@ Privacy (P7): no test title and no finding holds a value; the finding names tabl
 | preflight: no NUL half | 2 of 9 fail | 2 of 20 fail |
 
 The end-to-end mutation was first run when B's pages (`readingIdsOf`, `readingCounts`) had no account condition, and then B's calls failed.
-The last run is at `e8c1bb3d` plus T3-K's `4ce4ade1` (the entity pages read the owner's readings only): B's four answers stay 200, A's own
+The last run is at `dee15e19` plus T3-K's `be201533` (the entity pages read the owner's readings only): B's four answers stay 200, A's own
 four are 500 (A's own reader cast fails), and the stored-text test fails, so the end-to-end tests still need the codec.
 
 ## Found, not fixed
@@ -125,10 +125,10 @@ four are 500 (A's own reader cast fails), and the stored-text test fails, so the
    `revisions.snapshot`, the audit `details` and `interpretations.author`. The coordinator is correcting it. With the codec it can say: new
    writes on PostgreSQL are cleaned in `jsonText`; a row written earlier is not.
 2. **A poisoned row that exists already is not repaired.** A SQLite journal keeps new poison too (the person's text on SQLite is untouched),
-   and a PostgreSQL database that ran before `5d140aba` may hold some. The preflight finds them at export or scan time, by table and row;
+   and a PostgreSQL database that ran before `8decd4a7` may hold some. The preflight finds them at export or scan time, by table and row;
    nothing rewrites them, and the copy stops. A repair path (a `db` subcommand or a `--clean-json` option that applies `wellFormed` to every
    string value of the json-text columns and reports the rows it changed) does not exist.
-3. **S1, S2 and N1 of the review still read other accounts' documents** (B1 is T3-K's `4ce4ade1`, now on the branch): `entities/purge.ts:274-281`
+3. **S1, S2 and N1 of the review still read other accounts' documents** (B1 is T3-K's `be201533`, now on the branch): `entities/purge.ts:274-281`
    casts `revisions.snapshot` with the account scope only in a semi-join (S1); `jobs/run.ts:217` `latest` casts every `mirror.*` job row, which
    `Scheduler.start()` awaits before the server serves (S2); `mcp/queue.ts:132` casts `interpretations.author` with the account condition on the
    joined table (N1). With the codec they fail only on a row written before it (see 2), so they are a legacy-row risk, not a new-write one,
@@ -174,14 +174,14 @@ four are 500 (A's own reader cast fails), and the stored-text test fails, so the
 - this file (new)
 
 ## Commits
-- `c5bc0012` feat(core): wellFormed(), unpaired surrogates to U+FFFD and U+0000 removed, for text that reaches a JSON document (M11)
-- `962db375` fix(server): an app's name is well-formed before it reaches an author document: one unpaired surrogate no longer stops every app on PostgreSQL (M11)
-- `ab34c849` fix(server): a mirror or an entity file cannot bring an author document that PostgreSQL's jsonb refuses (M11)
-- `a0370ae3` feat(server): the dump preflight finds a JSON document that PostgreSQL's jsonb refuses: an escaped NUL or lone surrogate in a string or key (M11.3)
-- `5d140aba` fix(server): the PostgreSQL JSON codec cleans a string value that jsonb refuses: one person's reader label no longer fails other accounts' queries (M11)
-- `e29786dd` test(server): each kind of string that jsonb refuses is cleaned on its own, so a gap in the codec's detection pattern cannot hide (M11)
-- `e8c1bb3d` docs(server): the codec's limit on object keys is written as a shortcut, and says the keys were not audited column by column (M11)
-- `b7357f91` docs: the T3-J notes: JSON documents that PostgreSQL's jsonb refuses, the helper, the preflight and the codec, with the evidence and what is left
+- `32987562` feat(core): wellFormed(), unpaired surrogates to U+FFFD and U+0000 removed, for text that reaches a JSON document (M11)
+- `39f5bfa7` fix(server): an app's name is well-formed before it reaches an author document: one unpaired surrogate no longer stops every app on PostgreSQL (M11)
+- `f9427282` fix(server): a mirror or an entity file cannot bring an author document that PostgreSQL's jsonb refuses (M11)
+- `bd89b133` feat(server): the dump preflight finds a JSON document that PostgreSQL's jsonb refuses: an escaped NUL or lone surrogate in a string or key (M11.3)
+- `8decd4a7` fix(server): the PostgreSQL JSON codec cleans a string value that jsonb refuses: one person's reader label no longer fails other accounts' queries (M11)
+- `04954ba8` test(server): each kind of string that jsonb refuses is cleaned on its own, so a gap in the codec's detection pattern cannot hide (M11)
+- `dee15e19` docs(server): the codec's limit on object keys is written as a shortcut, and says the keys were not audited column by column (M11)
+- `bec66cf6` docs: the T3-J notes: JSON documents that PostgreSQL's jsonb refuses, the helper, the preflight and the codec, with the evidence and what is left
 - the commit that edits this file after the advisor's review (it touches this file only)
 
 ## Commands to re-run

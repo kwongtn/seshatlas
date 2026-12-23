@@ -90,7 +90,7 @@ describe('a one-person instance with SESHATLAS_MAX_USERS=10 answers like one wit
       (Object.entries(routes) as [RouteKey, (typeof routes)[RouteKey]][]).filter(
         ([, s]) => accessOf(s) === 'admin',
       ).length,
-    ).toBe(19); // 18 and GET /api/settings/storage (6c5c2e3f)
+    ).toBe(19); // 18 and GET /api/settings/storage (e419aa58)
     const refused = await one.client.post('/api/people/invites', { role: 'member' });
     expect(refused.status).toBe(409);
     expect(((await refused.json()) as { code: string }).code).toBe('MAX_USERS_REACHED');

@@ -101,7 +101,7 @@ Every candidate was judged by these rules. They are the acceptance rules of this
 
 ### 5.1 What a new provider is wired into
 
-Measured on `bazi` and `ziwei` (word search, 2026-11-24): `bazi` is named in 120 non-test code and data files, about 65 test files, 16 e2e specs and 28 ADRs; `ziwei` in 146, about 86, 20 and 31 (word search; a count that includes test-support files gives 91 and 121). Most of that is **later features that name the provider** (pictures, the learners' section, rectification, glossaries), and the first provider commit (9d10bf2) added five providers at once, so the real cost of one provider cannot be read from it.
+Measured on `bazi` and `ziwei` (word search, 2026-11-24): `bazi` is named in 120 non-test code and data files, about 65 test files, 16 e2e specs and 28 ADRs; `ziwei` in 146, about 86, 20 and 31 (word search; a count that includes test-support files gives 91 and 121). Most of that is **later features that name the provider** (pictures, the learners' section, rectification, glossaries), and the first provider commit (ae94097) added five providers at once, so the real cost of one provider cannot be read from it.
 What a new id must be **registered in** is a short list:
 
 | Layer | Registration points |

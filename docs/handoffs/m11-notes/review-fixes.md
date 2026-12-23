@@ -1,15 +1,15 @@
 # Review R-fixes: the four critical-flow fix commits (M11.0, clone branch m11-integ)
 
-Reviewer: Opus, read-only. Date 2026-12-09. Commits: `151b98a` (OAuth), `78394c0` (purge), `5369656` + `548f59b` (MCP cap,
-derive test). HEAD of the clone at review time: `a840cab` (touches only scripts/package.json, none of the reviewed files).
+Reviewer: Opus, read-only. Date 2026-12-09. Commits: `7a2f465` (OAuth), `3164786` (purge), `bbc03f1` + `25457f3` (MCP cap,
+derive test). HEAD of the clone at review time: `c6b4a93` (touches only scripts/package.json, none of the reviewed files).
 
 Verdict: **0 blockers, 0 should fix, 6 notes.** Each fix does what its notes claim, follows contract 4.1, and keeps the
 HTTP and tool answers. The notes are residual edges and suggestions, ranked by how much they matter.
 
-Evidence run (brief's command, from the clone, at a840cab, all four areas together):
+Evidence run (brief's command, from the clone, at c6b4a93, all four areas together):
 `vitest run --project server --maxWorkers=2 oauth people account mcp rectify/m11-claims.test.ts` -> **43 files, 808 tests
 passed**, no TX_YIELDED (strict mode is on in the server project). Log: `review/fixes-work/focused.log`.
-Guards run read-only at a840cab: `check-sql-portability` ok, `check-async-misuse` ok, `check-db-access` ok.
+Guards run read-only at c6b4a93: `check-sql-portability` ok, `check-async-misuse` ok, `check-db-access` ok.
 
 ## Findings (most severe first)
 
@@ -78,7 +78,7 @@ Guards run read-only at a840cab: `check-sql-portability` ok, `check-async-misuse
 
 ## Looked at and found sound
 
-**OAuth `refreshTokens` (151b98a), `store.ts:478-556`.**
+**OAuth `refreshTokens` (7a2f465), `store.ts:478-556`.**
 - Token, grant, account (`accountActive(tx)`) and current client are all read inside one `app.db.tx`. Everything inside is
   statements or synchronous work (`issuePair`'s `newSecret`/`sha256Hex`; `recordAudit` → `userNow` are app.db statements
   that join).
@@ -97,13 +97,13 @@ Guards run read-only at a840cab: `check-sql-portability` ok, `check-async-misuse
 - The 8-in-one-tick outcome is 1x200 + 7x400, one reuse row, grant revoked, 0 live tokens, which is what a serial order
   gives. This is the RFC 9700 behaviour the claims review asked to keep.
 
-**Registration cap (151b98a), `routes.ts:288-313`.**
+**Registration cap (7a2f465), `routes.ts:288-313`.**
 - Count, insert and audit run in one tx. `sweepClients` and `readLimited` stay outside.
 - `requestFacts`/`coarsenIp` moved before the tx. They are pure and cannot throw, so a full server still answers 429 first.
 - A `!r.ok` validation answer still comes after the cap check, as before.
 - `registerClient` and `pendingClientTotal` have no other non-test caller.
 
-**Purge (78394c0), `people/purge.ts:71-177`.**
+**Purge (3164786), `people/purge.ts:71-177`.**
 - The first statements of the tx are, in order: the account read (NOT_FOUND), `requireDisabled` (VALIDATION_FAILED, same
   detail text as `people/routes.ts:210-213`), `assertNotLastAdmin(tx)` (LAST_ADMIN), then the files read.
 - Nothing is written before these checks, so a refusal rolls back nothing. The AppError comes out unchanged (rule 7), so the
@@ -127,7 +127,7 @@ Guards run read-only at a840cab: `check-sql-portability` ok, `check-async-misuse
 - No production path needs to purge the last active admin.
 - In-process (SQLite and PG) the in-tx check is atomic. Cross-process SQLite is covered by `BEGIN IMMEDIATE`.
 
-**MCP cap (5369656).**
+**MCP cap (bbc03f1).**
 - `tools-readings.ts:514-565`: count, cap test and the single insert run in one `atomically` tx.
 - The `ToolError('UNAVAILABLE')` thrown in the body rolls back and comes out unchanged. `run()` → `toolFromApp` passes it
   through, so the tool answer is unchanged.
@@ -137,7 +137,7 @@ Guards run read-only at a840cab: `check-sql-portability` ok, `check-async-misuse
   still holds and the guard is green.
 - `detectLanguage` (synchronous, samples at most 50k chars) inside the body is short synchronous work, which rule 2 allows.
 
-**Derive (548f59b).** Test only. No production change; the analysis that `checkQuotas` and `jobs.start` share one synchronous
+**Derive (25457f3).** Test only. No production change; the analysis that `checkQuotas` and `jobs.start` share one synchronous
 stretch is right (`derive.ts`).
 
 **Tests would fail on the old production code, and none passes vacuously.**

@@ -7,7 +7,7 @@ Plan: `docs/ideas/m8-beginner-mode.md` (5, 5.1, 5.2, 6). Pilot habits: `docs/han
 ## What shipped
 
 - `packages/packs/guides/ziwei-glossary/`: `guide.yaml` (id `ziwei-glossary`, 1.0.0, publisher `builtin`, `CC0-1.0`, scope `ziwei`, locales `en` and `zh-CN`, `targets` the built-in method pack
-  `ziwei-default` `^1.0.0`), `terms/en.yaml`, `terms/zh-CN.yaml`, `ATTRIBUTION.md`. Commit `34342cb`.
+  `ziwei-default` `^1.0.0`), `terms/en.yaml`, `terms/zh-CN.yaml`, `ATTRIBUTION.md`. Commit `1e97c9c`.
 - **Namespaces: `ziwei`, `ziwei-palace`, `ziwei-star`, `ziwei-hua`.** The three chart namespaces are the ones `docs/CHART-TERMS.md` requires. `namespaces` replaces the default `[<scope>]`, so `ziwei` is listed too: it
   holds the 30 concept words (五行局, 大限, 亮度, 流派 ...) that no picture mark carries but the table headings and the settings use. A later `<Hint term="ziwei:...">` can use them.
 - **62 terms** (124 items), all `review: draft` by an agent, 3 to 6 sources each (263 source entries per language). Terms only, no `background/` file.

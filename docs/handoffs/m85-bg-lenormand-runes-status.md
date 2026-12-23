@@ -7,8 +7,8 @@ SPEC.md, README.md, `schemas/`, `packages/core`, `apps/*`, `docs/WORDING-REVIEW.
 
 | Guide | Version | Entries | Items (en + zh-CN) | Source items (en / zh-CN) | Distinct URLs | Quotations per locale | Certainty | Commit |
 |---|---|---:|---:|---|---:|---:|---|---|
-| `lenormand-glossary` | 1.0.0 to 1.1.0 | 6 | 12 | 40 / 40 | 19 | 3 (O'Donoghue 1901, public domain) | 4 documented, 1 disputed, 1 unknown | `5da2d40` |
-| `runes-glossary` | 1.0.0 to 1.1.0 | 7 | 14 | 32 / 34 | 16 (en), 17 (zh-CN) | 7 (Dickins 5, Tacitus in English 1 and in Latin 1; public domain) | 5 documented, 2 disputed | `c5998af` |
+| `lenormand-glossary` | 1.0.0 to 1.1.0 | 6 | 12 | 40 / 40 | 19 | 3 (O'Donoghue 1901, public domain) | 4 documented, 1 disputed, 1 unknown | `f408e03` |
+| `runes-glossary` | 1.0.0 to 1.1.0 | 7 | 14 | 32 / 34 | 16 (en), 17 (zh-CN) | 7 (Dickins 5, Tacitus in English 1 and in Latin 1; public domain) | 5 documented, 2 disputed | `2c06009` |
 
 Both guides: `background/en.yaml` and `background/zh-CN.yaml` added (no zh-TW), `guide.yaml` version bumped to 1.1.0 (description and licence note updated; `locales` unchanged; `targets` unchanged because every deck, spread and term the entries name was already there or is a `term` target), `ATTRIBUTION.md` extended. Every entry has `review: { status: draft, drafted_by: agent, date: "2026-11-08" }`.
 `seshatctl pack validate <absolute path>`: valid, 0 errors, 0 warnings, for both. `packages/packs` gate: 4 files, 129 tests passed. Server `src/guides src/packs`: 64 of 65 pass; **one test fails because of my Lenormand entries and I may not edit it** (below).

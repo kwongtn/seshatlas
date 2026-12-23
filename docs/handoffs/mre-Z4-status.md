@@ -9,7 +9,7 @@ Date 2026-11-12. Brief Z4 (W11) plus the close items the orchestrator listed. Co
 - X1 strict mode: `packages/core/src/rectify/boundary.test.ts` 11 of 11, P2 lint strict over en, zh-CN and zh-TW (run by Z4).
 
 ## Done
-- X1 status file: resolved (test in 774b1d3, wording fix in 4717e5b). Was "BLOCKED".
+- X1 status file: resolved (test in d03783c, wording fix in cd993d2). Was "BLOCKED".
 - DS1 status file (untracked until now) committed with this close.
 - Index `docs/handoffs/mre-status.md`: T1, T1b and T2 rows added (landed); F1 to F6, Z1, Z2, Z2b, Z3, Z3b and Z4 rows added; the "not started" line removed; open items current.
 - `docs/OPEN-QUESTIONS.md`, MRE section: the final list is MRE-1 to MRE-31. New from this close: MRE-21 to MRE-31 (Z1, Z2, Z2b, Z3, F2, F5, F6 status files, the X1 and DS1 files, the README roadmap). MRE-6 now points at the pilot steps.
@@ -30,7 +30,7 @@ Date 2026-11-12. Brief Z4 (W11) plus the close items the orchestrator listed. Co
 None to `types.ts` or `api.ts`.
 
 ## Trailer used
-The close commit 9e351a3 ends with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`; the retry commit ends with `Claude Sonnet 5.5`. Both are the line of that agent's own attribution instructions (AGENT-RULES, commit step 4). The brief text and contract 15.3 name `Claude Code`. Which line the next work uses is MRE-29.
+The close commit f4b112f ends with `Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>`; the retry commit ends with `Claude Sonnet 5.5`. Both are the line of that agent's own attribution instructions (AGENT-RULES, commit step 4). The brief text and contract 15.3 name `Claude Code`. Which line the next work uses is MRE-29.
 
 ## Owner questions
 Final list: `docs/OPEN-QUESTIONS.md`, MRE-1 to MRE-31. Decisions the owner is asked for next: MRE-1 (SPEC edits), MRE-21 to MRE-28 (purge, compare, Adopt, sizes, budget, shared components, auto-start, whole span), MRE-30 (README). The pilot (MRE-6) is the owner's work.

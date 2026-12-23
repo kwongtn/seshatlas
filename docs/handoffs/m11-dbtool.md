@@ -1,7 +1,7 @@
 # M11.3 dbtool: the dump, the copy engine and verify (library of `seshatctl db`)
 
 Status: DONE 2026-12-09 (stages 1 to 5); the independent review (Opus, 2026-12-10) found one blocker and two should-fix items, all fixed the
-same day, and the export got its own count at the coordinator's request ("Review fixes" below). Stages 1 to 3 (SQLite at both ends) are on main (19fde12); stage 4 (the PostgreSQL ends)
+same day, and the export got its own count at the coordinator's request ("Review fixes" below). Stages 1 to 3 (SQLite at both ends) are on main (c67291b); stage 4 (the PostgreSQL ends)
 and the rest of stage 5 (this file, ADR-0145 "Open points") were built by T3-L4 on branch `m11-t3` and proved against PostgreSQL 19:
 36 tests, 13 mutations that each break at least one of them, and a database of 92,061 rows. Commits, decisions, the statement ledger and
 what was found but not fixed: [m11-notes/t3-L4.md](m11-notes/t3-L4.md). Left: the CLI, the owner's item S2 (no gate runs the PostgreSQL tests),
@@ -30,7 +30,7 @@ SQLite source handle that is read alone and never migrated, the engine `run.ts`,
 - Not verified here, as before: a diary of a real size through the commands (the library moved 92,061 rows; the CLI runs measured 8,000), and the tool's own connection over
   TLS to a remote server that offers it.
 
-## What exists (`apps/server/src/dbtool/`; stages 1 to 3 committed in 19fde12, the PostgreSQL files in the T3-L4 commits)
+## What exists (`apps/server/src/dbtool/`; stages 1 to 3 committed in c67291b, the PostgreSQL files in the T3-L4 commits)
 
 | File | What |
 |---|---|
@@ -76,7 +76,7 @@ corepack pnpm exec tsc --noEmit -p apps/server
 corepack pnpm exec biome check apps/server/src/dbtool
 node scripts/check-no-randomness.mjs; node scripts/check-sql-portability.mjs; node scripts/check-async-misuse.mjs; node scripts/check-db-access.mjs
 ```
-Guards on `dbtool/` at 19fde12: async misuse ok (0 findings, 553 files); portability ok (adapter entry for `dbtool/backend.ts`
+Guards on `dbtool/` at c67291b: async misuse ok (0 findings, 553 files); portability ok (adapter entry for `dbtool/backend.ts`
 added to `scripts/sql-portability-baseline.json`: `fts-table`, `sqlite-internal`); db access 0 findings under `dbtool/`; the
 randomness guard fails on `apps/server/src/db/backend.ts:21` (an exported `pick`, N1b's file, not dbtool).
 
@@ -142,11 +142,11 @@ was red on the code before it and green after; nothing outside `apps/server/src/
 
 | Finding | What was wrong | Fix | Commit |
 |---|---|---|---|
-| B1 (blocker) | `restart` of a finished copy deleted the rows of every table the progress table names, which by then held what the app wrote since, reloaded the old source and reported a green verify; a finished copy run with other options was told to "restart it" | `load` looks at the finished state first: the same run again only verifies; a `restart`, or other options or another tool version, is `NOT_EMPTY` in words that never say "restart"; an unfinished run's restart counts every table it names against the progress row, inside the transaction and before the first DELETE (`NOT_EMPTY` naming the table, nothing deleted); `importDump` the same | `eca6c21` |
-| S1 | verify compared the copy's reader with itself on both sides: a reader that drops the same rows for the copy and for both reads gave equal digests and `ok` | each database's own `SELECT count(*)` per table (target always, source when `sourceDb` is given), a table fails when it differs from its read; a NULL key at a page end throws `UNFIT` unless a `report` is given; `columns.ts` refuses a key column that is not NOT NULL (also on the primary-key path) | `7d957dd` |
-| N3 | `sequenceProblems` read `pg_sequence_last_value` | reads `last_value` and `is_called` of the sequence: `setval(max + 1, false)` passes, a missing SELECT is named ("cannot read the sequence (SQLSTATE 42501)", no value) | `525ec28` |
-| N4, N7, N8, N12 | a manifest could give a table another table's file; a `batch` of 0, 1.5 or NaN was accepted; `lines()` rescanned the whole line for each chunk and had no cap; `verify` with no tables said ok | `checkDump` requires `file === <table>.ndjson`; `RangeError` for a `batch` that is not a positive integer in `load`, `exportDump`, `verify`; only the new chunk is searched and a line over 64 Mi characters is a `DUMP` error while it is still being read; `verify` with no tables is a `RangeError` | `2322c5c` |
-| S1, export side (coordinator's follow-up) | a manifest's `rows` and `checksum` come from the reader that wrote the files, so a reader that drops rows (the review's M1) gave a short dump that agreed with its own manifest and imported green: the `--via` path had no independent count | `exportDump` asks the database for `SELECT count(*)` of each table once its reader is done and refuses with `DUMP`, naming the table and the two numbers and no value, when it differs from the rows written; no manifest is written then (`countRows` in `source.ts`, shared with verify) | `021e2e7` |
+| B1 (blocker) | `restart` of a finished copy deleted the rows of every table the progress table names, which by then held what the app wrote since, reloaded the old source and reported a green verify; a finished copy run with other options was told to "restart it" | `load` looks at the finished state first: the same run again only verifies; a `restart`, or other options or another tool version, is `NOT_EMPTY` in words that never say "restart"; an unfinished run's restart counts every table it names against the progress row, inside the transaction and before the first DELETE (`NOT_EMPTY` naming the table, nothing deleted); `importDump` the same | `10f7ee8` |
+| S1 | verify compared the copy's reader with itself on both sides: a reader that drops the same rows for the copy and for both reads gave equal digests and `ok` | each database's own `SELECT count(*)` per table (target always, source when `sourceDb` is given), a table fails when it differs from its read; a NULL key at a page end throws `UNFIT` unless a `report` is given; `columns.ts` refuses a key column that is not NOT NULL (also on the primary-key path) | `cb4834b` |
+| N3 | `sequenceProblems` read `pg_sequence_last_value` | reads `last_value` and `is_called` of the sequence: `setval(max + 1, false)` passes, a missing SELECT is named ("cannot read the sequence (SQLSTATE 42501)", no value) | `a38587b` |
+| N4, N7, N8, N12 | a manifest could give a table another table's file; a `batch` of 0, 1.5 or NaN was accepted; `lines()` rescanned the whole line for each chunk and had no cap; `verify` with no tables said ok | `checkDump` requires `file === <table>.ndjson`; `RangeError` for a `batch` that is not a positive integer in `load`, `exportDump`, `verify`; only the new chunk is searched and a line over 64 Mi characters is a `DUMP` error while it is still being read; `verify` with no tables is a `RangeError` | `7bd365d` |
+| S1, export side (coordinator's follow-up) | a manifest's `rows` and `checksum` come from the reader that wrote the files, so a reader that drops rows (the review's M1) gave a short dump that agreed with its own manifest and imported green: the `--via` path had no independent count | `exportDump` asks the database for `SELECT count(*)` of each table once its reader is done and refuses with `DUMP`, naming the table and the two numbers and no value, when it differs from the rows written; no manifest is written then (`countRows` in `source.ts`, shared with verify) | `d8da13d` |
 
 Evidence (SQLite and PostgreSQL 19 on the shared server, 2026-12-10):
 - Red first, on the code before each fix: B1 3 of 18 in `copy.test.ts` (a finished copy emptied; "restart it" for a finished copy run with other options; a
@@ -183,8 +183,8 @@ files takes under 1.5 s. No artificial load was generated.
 ## The CLI (`seshatctl db`), T4-C1, 2026-12-11
 
 Decisions and the list of what it does not do: [ADR-0151](../adr/0151-seshatctl-db-commands.md). What may run beside a server and the refusals in
-order: [m11-cli-matrix.md](m11-cli-matrix.md) section 6. Commits: `a4eafd06` (`--clean`), `aa386504` (ends, checks, backup, the four commands),
-`b2759d00` (the app's search rebuild), `0fb4e908` (the commands), then tests (`5f723a43`, `764c3cff`, `03ac7d9d`, `36ec3c9e`).
+order: [m11-cli-matrix.md](m11-cli-matrix.md) section 6. Commits: `4c94360b` (`--clean`), `76a936a8` (ends, checks, backup, the four commands),
+`3c2af12a` (the app's search rebuild), `1de4027b` (the commands), then tests (`10e6f0a9`, `adea5534`, `5c986d98`, `490a8d90`).
 
 How the open points below were settled:
 

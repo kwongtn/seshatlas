@@ -1,6 +1,6 @@
 # MRE RG status: regression sweep of the older e2e specs (2026-11-12)
 
-Done. Commits: `test(e2e): older specs follow the MRE packs and nav (MRE RG)` (9b68dbc) and this file. No code regression found. SPEC.md, README.md, `types.ts`, `api.ts` untouched.
+Done. Commits: `test(e2e): older specs follow the MRE packs and nav (MRE RG)` (b17c127) and this file. No code regression found. SPEC.md, README.md, `types.ts`, `api.ts` untouched.
 
 ## Run
 `corepack pnpm e2e --project=chromium` over the 81 spec files that are not `mre-*` (5 workers, load average 4 to 16 from other processes): 714 tests, **670 passed, 23 skipped (the a11y specs' own skips: m4, m41, m5, m6, m61), 21 failed** in 37 min. Each failure was then rerun alone (one worker); the three stale files were rerun whole after the fix: 25 passed, 4 skipped, 0 failed.

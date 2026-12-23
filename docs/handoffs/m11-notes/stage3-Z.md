@@ -1,6 +1,6 @@
 # Stage 3, task Z: pending-interpretation cap, derive quota check, racy limits found by the reviews
 
-Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` (work started on 151b98a; my two commits sit on top of 78394c0, fixer X's purge commit). Model: Sonnet 5.5, advisor called twice (before the production change, and before reporting).
+Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` (work started on 7a2f465; my two commits sit on top of 3164786, fixer X's purge commit). Model: Sonnet 5.5, advisor called twice (before the production change, and before reporting).
 
 ## H-H3-01 `add_interpretation`: the per-client cap of waiting interpretations
 
@@ -54,8 +54,8 @@ Residual, PG only, NOT fixed (review `claims.md` pitfalls, H-H5-02): a job's sta
 - Guards: `check-async-misuse`, `check-db-access`, `check-user-scope` (302 statements, 124 annotated, as before), `check-sql-portability`, `check-no-randomness`: ok. Biome check on the four files: clean. `tsc --noEmit -p apps/server`: exit 0.
 
 ## Commits (branch m11-integ, explicit paths, nothing pushed)
-- 5369656 fix(server): the add_interpretation cap test and its one write run in one transaction (mcp/ctx.ts, mcp/tools-readings.ts, mcp/m11-claims.test.ts; "cap test" in the subject means the cap check, not a unit test)
-- 548f59b test(server): the daily derive limit holds when searches start together (rectify/m11-claims.test.ts)
+- bbc03f1 fix(server): the add_interpretation cap test and its one write run in one transaction (mcp/ctx.ts, mcp/tools-readings.ts, mcp/m11-claims.test.ts; "cap test" in the subject means the cap check, not a unit test)
+- 25457f3 test(server): the daily derive limit holds when searches start together (rectify/m11-claims.test.ts)
 
 ## Files changed
 - `apps/server/src/mcp/ctx.ts` (new export `atomically`, one type import)

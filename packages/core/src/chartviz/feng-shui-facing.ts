@@ -19,7 +19,7 @@
 // facing.{degrees, mountain, palace}, sitting.{mountain, palace}}` and `payload.labels.mountain`. It reads no `kua`, no `annual` (so no Tai
 // Sui and no Three Killings: they are never drawn), no period, no plates, no other label, no option and no pack. Feng Shui has no place and no
 // birth-time rule beyond the chart gate (apps/server/src/context/feng-shui-gate.test.ts: "There is no place gate"; cycles-pictures-gate.test.ts:
-// "NO PLACE GATE"), and the facing and sitting marks are on the layer `degrees` as the plate's are (commit dd51677), so the route's place
+// "NO PLACE GATE"), and the facing and sitting marks are on the layer `degrees` as the plate's are (commit 16a68ef), so the route's place
 // backstop `sceneCarriesPlace` applies and stays meaningful: no layer `houses` or `angles`, no key of the place.
 //
 // Names and numbers only (P2). Neutral tones only (ink, muted, face, line.strong, paper). No new tone, role, layer name, glyph key or node

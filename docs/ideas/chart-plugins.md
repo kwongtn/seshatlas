@@ -4,7 +4,7 @@ Status: **ideation only. Nothing here is built or promised; the owner's request 
 
 > **Owner request (2026-11-29, verbatim).** "please also explore the possibility of a plugin system for the birth charts, so we can allow for custom pages while not keeping ourselves restricted to actual licenses -- the users can import their own."
 
-**Tags.** A `file:line` was re-read by me today. `(c)` = a collector's cite I did not re-read. `(w)` = a web statement from P3, not opened by me. Licence readings are readings, not legal advice. SPEC.md is moving (R-3a4 was applied in commit 62d2e37), so SPEC is cited by section number only.
+**Tags.** A `file:line` was re-read by me today. `(c)` = a collector's cite I did not re-read. `(w)` = a web statement from P3, not opened by me. Licence readings are readings, not legal advice. SPEC.md is moving (R-3a4 was applied in commit a78300b), so SPEC is cited by section number only.
 
 ## At a glance
 | Item | State |

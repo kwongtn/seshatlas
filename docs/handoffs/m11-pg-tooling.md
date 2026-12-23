@@ -10,7 +10,7 @@ Rules in force: AGENT-RULES decision 31 (PostgreSQL 19 only, container runtime k
 |---|---|
 | `scripts/pg.mjs` | `up`, `down`, `status`, `psql [args]`, `url`, `reset` for the container `seshatlas-pg-test` |
 | `scripts/pg.test.ts` | 20 unit tests of the pure parts (arguments, URL, `docker run` arguments, inspect reader, reset SQL, error texts, the protocol probe against fake local servers) |
-| `package.json` | six added scripts: `pg:up`, `pg:down`, `pg:status`, `pg:psql`, `pg:url`, `pg:reset` (already in HEAD: the orchestrator's sweep, commit `7541ed9`, took them) |
+| `package.json` | six added scripts: `pg:up`, `pg:down`, `pg:status`, `pg:psql`, `pg:url`, `pg:reset` (already in HEAD: the orchestrator's sweep, commit `035a1a2`, took them) |
 | `deploy/docker-compose.postgres.yml` | the operator override of `deploy/docker-compose.yml` |
 | `docs/adr/0142-pg-test-tooling.md` | the decisions, the port allocation, why the settings are test-only, why an override |
 
@@ -543,7 +543,7 @@ networks:   []
 
 ## Needs the orchestrator
 
-1. **Root `package.json`.** Nothing to do: the six `pg:*` lines were swept into `7541ed9` before `scripts/pg.mjs` was committed,
+1. **Root `package.json`.** Nothing to do: the six `pg:*` lines were swept into `035a1a2` before `scripts/pg.mjs` was committed,
    so HEAD had scripts that pointed at a missing file for a short while; the commit of this track closes that. I never
    committed the file myself (it held other agents' hunks at the time, AGENT-RULES 7).
 2. **Docs that still say the old thing** (not my paths, left alone): plan `docs/ideas/m11-postgres.md` 6.1 "Support Postgres

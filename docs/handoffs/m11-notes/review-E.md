@@ -2,9 +2,9 @@
 
 Reviewer: E (Sonnet), 2026-12-09. READ-ONLY on every git tree; nothing changed, staged or committed.
 
-Code reviewed: scratch clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ`. The brief named HEAD 542ed6a;
-the fixers moved it while I worked (78394c0, 548f59b, a840cab). **None of my 32 files changed in those commits**
-(`git diff 542ed6a..HEAD -- apps/server/src/rectify apps/server/src/mirror` = one new file, `rectify/m11-claims.test.ts`, the fixer's test for
+Code reviewed: scratch clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ`. The brief named HEAD 266e3ac;
+the fixers moved it while I worked (3164786, 25457f3, c6b4a93). **None of my 32 files changed in those commits**
+(`git diff 266e3ac..HEAD -- apps/server/src/rectify apps/server/src/mirror` = one new file, `rectify/m11-claims.test.ts`, the fixer's test for
 the H-H5-02 follow-up). A working-tree mutation of `rectify/derive.ts` (`used + running` weakened to `used`) appeared for a while and was gone before
 the next commit (the fixer's teeth check); I reviewed committed text only.
 
@@ -102,7 +102,7 @@ Proof material (scratch, outside the repo):
 `rectify/derive.ts:388` `checkQuotas(app, userId, jobs, await usedToday(app, userId))` then `jobs.start(...)` at L389. The `await` is an argument evaluated before the call, `checkQuotas` (L143-161) is
 synchronous and reads `jobs.running(userId)` itself, and nothing awaits between it and `jobs.start`: the in-process claim is one synchronous stretch, so two requests cannot both pass with one free slot.
 Both limits are decided there (`running >= concurrent`, then `used + running >= jobs_per_day`). The order of the checks (own, gate, pack, body, quotas, estimate, tz input, quotas again, start) is unchanged.
-The fixer's `rectify/m11-claims.test.ts` (committed 548f59b, 8 searches in one tick against a limit of 2) covers the daily limit; `z1-review.test.ts` covers the concurrent limit. Only the L119-161 undercount
+The fixer's `rectify/m11-claims.test.ts` (committed 25457f3, 8 searches in one tick against a limit of 2) covers the daily limit; `z1-review.test.ts` covers the concurrent limit. Only the L119-161 undercount
 window of E-7 remains.
 
 ## Looked at and found sound
@@ -123,7 +123,7 @@ Production, each read as a whole function with its callers one level out:
   `userNow` inside `audit()` and `writeRevision` is read once per row, as before. `req.tz` memo is kept.
 - Dropped promises (C1): none in the 15 production files (the async-misuse guard is green and my own grep for `.then(`, `Promise.all`, `forEach`, `.map(async`, `.some(async`, `.catch(` found only the pre-existing `Promise.all` over file reads in `import.ts:426`,
   the `finished.then(async ...)` above, and `.catch(() => null)` on `readFile` calls that were already async).
-- Tests (C6): all 19 test files of the group (plus the new `m11-claims.test.ts`) compared hunk by hunk with 565ffea: assertion-bearing line counts equal or +1 from line wrapping, `it(` counts equal, no `skip/todo/only` added, `rejects.toThrow` conversions in
+- Tests (C6): all 19 test files of the group (plus the new `m11-claims.test.ts`) compared hunk by hunk with f7a5a32: assertion-bearing line counts equal or +1 from line wrapping, `it(` counts equal, no `skip/todo/only` added, `rejects.toThrow` conversions in
   `mu6-usernames.test.ts` keep the error-code matcher, `vi.waitFor(async () => expect(await ...))` in `derive.test.ts` still fails on timeout, the fake in `mu6-usernames.test.ts` gained `row`. 12 files gained a `// sqlite-only` first line (mirror: clients, import-as, mirror, mu6-usernames, not-shared, per-user, property, sessions, spellings; rectify: case-versions, mirror, purge); they are among the 98 marked files of conversion doc section 7, which the brief lists as known (at least `rectify/purge.test.ts` and `case-versions.test.ts` query `sqlite_master`, so they are genuine SQLite files, not part of the 54 generic ones). I did not re-classify them.
 - Focused run: 26 files, 226 tests, all green (clone, `--maxWorkers=2`).
 

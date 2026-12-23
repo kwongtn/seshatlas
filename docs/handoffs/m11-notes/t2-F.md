@@ -1,14 +1,14 @@
 # T2-F: professional reports and exports, context snapshots (Sonnet + advisor)
 
-Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2`, base `bf1a190`. Written 2026-12-09. Paths owned:
+Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2`, base `e06d6fe`. Written 2026-12-09. Paths owned:
 `apps/server/src/professional/**`, `apps/server/src/context/**`. Tests: `professional/m11-claims.test.ts` (new), `context/m11-claims.test.ts` (extended).
 Method as in `briefs/T2-common.md`: claim test first (red on the current code), smallest fix, focused tests, the four guards and tsc, one commit per flow.
 
-State of T2-B1 (the entity purge) when I started and now: its fix, `2759364` "entity purge checks, plans and applies in one transaction", was already in the
+State of T2-B1 (the entity purge) when I started and now: its fix, `635a799` "entity purge checks, plans and applies in one transaction", was already in the
 clone. So the brief's "P1 waits for T2-B1" no longer applies: P1 is closed by my fix alone, and P1b (the other order) is closed by B1's.
 
 Seeds (`review/F-work/proof/f-proof{1,2,3}.test.ts`) reproduced on the unmodified clone: P1 `nameSurvives:true`, P2 `orphanReports:1`, P3 `statuses:[200,200]`,
-S1 `nameInExport:true`. Q1 no longer reproduces: its hook spies on `db.row`, and since `1524f64` the alive check goes through `tx.row`, so the hook never fired
+S1 `nameInExport:true`. Q1 no longer reproduces: its hook spies on `db.row`, and since `c19b06e` the alive check goes through `tx.row`, so the hook never fired
 (`armedLeft:true`, `purgeStatus:0`). I adapted it (F3 below). Two corrections to the review, from my reading:
 - **S1 as written is not a violation.** The stranger is created after the `people` read and the reading text already existed, so the zip equals the serial order
   "export, then create the person". A real torn state needs the person AND a text that names them to land after the `people` read (serial order allows "both
@@ -16,7 +16,7 @@ S1 `nameInExport:true`. Q1 no longer reproduces: its hook spies on `db.row`, and
 - The seed P1 (hook at the report's first transaction) goes green with the F1 fix alone; only the other order needs B1.
 
 ## F1 (H-H3-10): `POST /api/readings/:id/reports` built from many reads, inserted by a transaction that re-checked nothing
-- R/W before (`professional/reports.ts` at `bf1a190`): :53 `ownReading` R, :55 `loadReading` R, :63-75 client row R, :82 `localeChain` + `readingDetail` R (about ten
+- R/W before (`professional/reports.ts` at `e06d6fe`): :53 `ownReading` R, :55 `loadReading` R, :63-75 client row R, :82 `localeChain` + `readingDetail` R (about ten
   statements), :98 `settingsDoc` R, :120 `reqNow` R, :155-185 `db.tx` W insert + W audit, :186 `ownReport` R. Every `await` is a gap.
 - Verdict: RACY, privacy (P1 purged text survives in a frozen report, P2 orphan report of a purged client with its name, P2b FK 500 where serial order gives 404).
   A "still live" re-check cannot close P1 (the purge only rewrites text), so the reads that build `content` move into the insert transaction.
@@ -24,7 +24,7 @@ S1 `nameInExport:true`. Q1 no longer reproduces: its hook spies on `db.row`, and
   - P1 red: `AssertionError: expected '{"title":"Yara Client A · 2026-10-31"…' not to contain 'Qzxjvmom Lina'` (the summary still names the purged person).
   - P2 red: `AssertionError: expected 201 to be 422` (a report was made for a purged client). Fixed: 422 `SESSION_CLIENT_REQUIRED`, no row.
   - P2b red: `AssertionError: expected 500 to be 404`. Fixed: 404, no row.
-  - P1b (the report lands between the purge's plan and its transaction): GREEN on arrival, because B1's `2759364` reads the plan inside the purge's transaction. I did not see it red
+  - P1b (the report lands between the purge's plan and its transaction): GREEN on arrival, because B1's `635a799` reads the plan inside the purge's transaction. I did not see it red
     (that needs the pre-B1 purge, which I do not own). It is the cross-area proof: it fails if the purge goes back to planning outside its transaction.
 - Fix (`reports.ts:56-193`): the handler body is `return await app.db.tx(async (tx) => { ... })`: `ownReading`, `loadReading(tx)`, the client row on `tx`, `readingDetail`,
   `settingsDoc`, `reqNow` (root handles join by async context), the insert, the audit, and the `ownReport` read-back (so a delete in between cannot turn the 201 into a 404).
@@ -34,7 +34,7 @@ S1 `nameInExport:true`. Q1 no longer reproduces: its hook spies on `db.row`, and
 - Green: `professional/` 11 files, 68 tests (final run), after F1: 11 files, 66 tests.
 
 ## F2 (H-H3-07): `subjectExport` read its subject in a dozen-plus statements
-- R/W before (`professional/subject-export.ts` at `bf1a190`): :106 `ownEntity`, :110 `aliasesOf`, :111-165 links, stories, consents, photos, reports, consent texts, :168-178
+- R/W before (`professional/subject-export.ts` at `e06d6fe`): :106 `ownEntity`, :110 `aliasesOf`, :111-165 links, stories, consents, photos, reports, consent texts, :168-178
   links back, :179 `people` (the redaction set), :192 `aliasesOf` for them, :201 `asQuerent`, :217 mentions, :244 `renderJournal` (all rows of the account, then one `toReading` per kept
   reading), :277 `reqNow`, :382 the `readFile` loop, :391 `clientTimeline` (after the files), :417 the audit insert. Everything before :382 was one synchronous stretch before M11.
 - Verdict: RACY, privacy (a stranger's real name can reach the zip), plus README and `audit.csv` counts from a later moment than the rest.
@@ -57,7 +57,7 @@ S1 `nameInExport:true`. Q1 no longer reproduces: its hook spies on `db.row`, and
 - Green: `professional/` 11 files, 68 tests.
 
 ## F3 and F4 (H-H4a-06, H-H5-04, H-H5-05): the purge guard of the snapshot write
-- Verdict, entity path (`context/charts.ts:480-501` `ensureEntitySnapshots`): ALREADY FIXED by `1524f64` (alive check on `tx`, then `writeSnapshots(tx)`, one `db.tx`). Verified, not redone.
+- Verdict, entity path (`context/charts.ts:480-501` `ensureEntitySnapshots`): ALREADY FIXED by `c19b06e` (alive check on `tx`, then `writeSnapshots(tx)`, one `db.tx`). Verified, not redone.
   Regression test (adapted Q1, `context/m11-claims.test.ts` "H-H4a-06: a person purged just before the chart snapshots are written gets none"): the spy runs the purge at the first `db.tx` of the page request,
   asserts `fired`, purge 200, entity row gone, no snapshot rows. It passes on the current code. Mutation proof that it can fail: with the alive check moved out of the transaction (before `app.db.tx`) it is red
   (`expected [ Array(3) ] to deeply equal []`: lunar, moon, western-astrology, the 3 orphan rows of the reviewer's Q1); `charts.ts` restored byte for byte (`git diff` empty) before any other edit. The page answers 200 after the purge
@@ -103,9 +103,9 @@ PostgreSQL itself (no server here; every statement is reasoned from the facade, 
 `apps/server/src/context/snapshots.ts`, `apps/server/src/context/charts.ts`, `apps/server/src/context/m11-claims.test.ts`, this file.
 
 ## Commits
-- `d40d405` fix(server): a session report is read and inserted in one transaction (F1)
-- `20bb785` fix(server): deleting a report is a claim, so a second delete is a 404 (F5)
-- `f19ea97` fix(server): the subject export reads its whole subject in one transaction (F2)
-- `1181844` fix(server): a reading purged before its context snapshots are written gets none (F3/F4)
-- `547f87c` fix(server): chartsAsOf reads the cache epoch before its first await (F6)
+- `8d57bcd` fix(server): a session report is read and inserted in one transaction (F1)
+- `1f703fa` fix(server): deleting a report is a claim, so a second delete is a 404 (F5)
+- `b5abd42` fix(server): the subject export reads its whole subject in one transaction (F2)
+- `9d0b9e7` fix(server): a reading purged before its context snapshots are written gets none (F3/F4)
+- `5b7b9b2` fix(server): chartsAsOf reads the cache epoch before its first await (F6)
 - the notes commit (this file)

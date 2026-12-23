@@ -1,6 +1,6 @@
 # Review B: entities (M11.0 async conversion). Reviewer R-B, 2026-12-09
 
-Code: clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` @ 542ed6a. Nothing in the clone or the main tree was changed by me
+Code: clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` @ 266e3ac. Nothing in the clone or the main tree was changed by me
 (my directory `apps/server/src/entities` is byte-equal to HEAD; the clone's working tree carries someone else's uncommitted `oauth/routes.ts`,
 `oauth/store.ts` and `oauth/m11-claims.test.ts`, which I did not touch or review). All line numbers below are the clone's (post-conversion), not c3's.
 
@@ -93,7 +93,7 @@ Fix: `WHERE id AND user_id` plus the expected state, `changes === 1` or NOT_FOUN
 
 ## Looked at and found sound (traced in full on the clone)
 
-Production, every function of these files was read whole, with its diff against 565ffea:
+Production, every function of these files was read whole, with its diff against f7a5a32:
 - `entities/store.ts` (all): `allocatePseudonym` :340-368 and `pseudonymTaken`: both callers run it inside a `tx` (`createEntity` :468, `freshPseudonym`
   `commit.ts:70` from the tx at :306), the gate serialises transactions, the unique index `entities_pseudonym` is the backstop. **Proved** by `proof/b-proof5.test.ts`:
   30 creates in one tick got 30 distinct generated pseudonyms and no error; 10 creates with one chosen pseudonym gave exactly one 201 and no 500.

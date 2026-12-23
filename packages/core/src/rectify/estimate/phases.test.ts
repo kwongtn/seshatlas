@@ -99,7 +99,7 @@ describe('countUnits: the question phase', () => {
   it('the base counts are the same as before, and the extra fields are optional on a plain UnitCounts', () => {
     const u = countUnits(args({}, { year_pillar: answered(yearPillar) }));
     expect(UnitCounts.parse(baseUnitsOf(u)).segments).toBe(95_445);
-    // the base keys exactly; the five optional phase fields (ce0988f put them on UnitCounts) are stripped by baseUnitsOf
+    // the base keys exactly; the five optional phase fields (76f61ef put them on UnitCounts) are stripped by baseUnitsOf
     expect(Object.keys(baseUnitsOf(u)).sort()).toEqual([
       'angle_solves',
       'charts',

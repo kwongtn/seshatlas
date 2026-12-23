@@ -1,7 +1,7 @@
 # Review A: oauth, mcp, jobs, settings (57 changed files)
 
 Reviewer A, M11.0 async conversion. Scratch clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ`
-HEAD `542ed6a` against base `565ffea`. Read-only: nothing in any git tree was changed, staged or committed. Known items (conversion
+HEAD `266e3ac` against base `f7a5a32`. Read-only: nothing in any git tree was changed, staged or committed. Known items (conversion
 doc sections 10 and 12, the 54 generic sqlite-only test files, `apps/server/scripts/pg-parity.ts`, H-H1-01, H-H1-02, H-H1-03,
 H-H2-01, H-H2-02, H-H3-01, H-H5-01, H-H5-02) are not repeated.
 
@@ -70,7 +70,7 @@ limits and auth flows to audit, not these four.
   only set in `arm()` after `await lastScheduledSlot(...)` (one per job) and `await this.settle()`.
 - Failure: two `start()` calls in flight both pass the guard and arm two timer chains (reproduced: timers armed = 2; after
   `stop()` one chain is never cleared and keeps ticking). The base `start(): void` was synchronous (read from base code,
-  `git show 565ffea:apps/server/src/jobs/scheduler.ts` lines 62-68, not run), so its second call returned at the guard and armed
+  `git show f7a5a32:apps/server/src/jobs/scheduler.ts` lines 62-68, not run), so its second call returned at the guard and armed
   one chain. A `stop()` issued while `start()` is still awaiting finds `handle === null`, clears nothing, and `start()` then arms
   a timer: a stopped scheduler runs (reproduced: armed 1, cleared 0).
   Not reachable in production today: `main.ts:41` awaits `scheduler.start()` before the stop handler is registered at :52, and the

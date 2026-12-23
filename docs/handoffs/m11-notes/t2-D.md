@@ -139,5 +139,5 @@ Every test asserts its hook fired. All tests are portable (facade only, no `sqli
 `apps/server/src/auth/{routes,session,invites,reset,m11-claims.test}.ts`, `apps/server/src/people/{routes,cli,purge,step-up,m11-claims.test}.ts`, this file.
 
 ## Commits
-ed8fb1b (R12), 10d268f (R4, R8), 0b36334 (R11), 91556ef (F6), ac457ba (F7), 0fb7a0e (F8), 2a84f69 (accept sessions), a886e1c (notes),
-ce7fa2d (R1 S1), and the commit of this update.
+b90b774 (R12), ea3b5fe (R4, R8), b0d9686 (R11), 2567fa0 (F6), 923ec7e (F7), 0af212a (F8), 868c870 (accept sessions), eb86603 (notes),
+6f87c36 (R1 S1), and the commit of this update.

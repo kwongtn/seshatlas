@@ -11,8 +11,8 @@ One `background/` folder in each existing guide (never a second guide for a scop
 
 | Guide | Commit | Entries | Sources per locale | Quotations per locale | `reports_dispute` per locale | Certainty |
 |---|---|---:|---:|---:|---:|---|
-| `spreads-glossary` 1.1.0 | `c475a33` | 7 | 26 | 5 | 3 | documented 2, disputed 1, unknown 4 |
-| `playing-cards-glossary` 1.1.0 | `55345c8` | 9 | 35 | 6 | 14 | documented 8, disputed 1 |
+| `spreads-glossary` 1.1.0 | `be957b7` | 7 | 26 | 5 | 3 | documented 2, disputed 1, unknown 4 |
+| `playing-cards-glossary` 1.1.0 | `f6181c4` | 9 | 35 | 6 | 14 | documented 8, disputed 1 |
 
 16 entries, 32 items. The brief asked for about 10 (spreads) and about 8 (playing cards): spreads is 7 because the two Grand Tableau entries were dropped (below), playing cards is 9 because Etteilla and the court-card names were each well sourced.
 `seshatctl pack validate` (absolute path): valid, 0 errors, 0 warnings, for both. Gates before each commit: `packages/packs` 4 files, 129 tests pass; `apps/server` `src/guides` and `src/packs` 8 files, 65 tests pass (the spreads run had one failure, see "Tests outside my area").
@@ -50,7 +50,7 @@ the printed works of Dummett, Parlett and Depaulis; ctext.org (not used by rule)
 
 | Candidate | Why it is not there |
 |---|---|
-| Spreads: the Grand Tableau in 9x4 and in 8x4 + 4 (two entries, written and committed in my draft, removed before the commit) | The Lenormand guide (`5da2d40`) holds two better entries on the same spreads, `grand-tableau-leaflet` and `grand-tableau-9x4-origin`, built on the Game of Hope leaflet (British Museum, Es-Tragon translation). Mine rested on a Substack's free opening and practitioners and would have repeated or contradicted theirs. The lines (`lenormand-line`) stay, since no other guide covers them. |
+| Spreads: the Grand Tableau in 9x4 and in 8x4 + 4 (two entries, written and committed in my draft, removed before the commit) | The Lenormand guide (`f408e03`) holds two better entries on the same spreads, `grand-tableau-leaflet` and `grand-tableau-9x4-origin`, built on the Game of Hope leaflet (British Museum, Es-Tragon translation). Mine rested on a Substack's free opening and practitioners and would have repeated or contradicted theirs. The lines (`lenormand-line`) stay, since no other guide covers them. |
 | Spreads: the Lenormand 3x3 box | Only practitioner descriptions (Riding's "Square of Nine", Labyrinthos); no documented history to report. The glossary term `spreads:box` has the shape. |
 | Spreads: the I Ching cast (`iching-cast`) | It has no layout and no positions; the history of the three-coin and yarrow methods is in `iching-glossary` (`yarrow-and-coin-dating`). |
 | Spreads: Waite's 42-card and 35-card methods | Not built-in spreads. They are mentioned in `waite-celtic-method` and described nowhere. |
@@ -106,8 +106,8 @@ Playing cards:
 
 ## Tests outside my area
 
-The first spreads run showed one failing server test, `apps/server/src/guides/guides.test.ts` "entries come from the first guide that has the target": the Lenormand tranche (`5da2d40`) had added background to the built-in `lenormand-glossary`, which that test said had none.
-It was not caused by this work; it was fixed by another agent's commit `b13ea65` before my second run, which was green (8 files, 65 tests). No test of `apps/*` pins the version or the entry count of `spreads-glossary` or `playing-cards-glossary`, as far as the runs showed.
+The first spreads run showed one failing server test, `apps/server/src/guides/guides.test.ts` "entries come from the first guide that has the target": the Lenormand tranche (`f408e03`) had added background to the built-in `lenormand-glossary`, which that test said had none.
+It was not caused by this work; it was fixed by another agent's commit `b6c1d4d` before my second run, which was green (8 files, 65 tests). No test of `apps/*` pins the version or the entry count of `spreads-glossary` or `playing-cards-glossary`, as far as the runs showed.
 
 ## For the owner: what to look at first
 

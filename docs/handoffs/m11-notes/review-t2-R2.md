@@ -3,14 +3,14 @@
 # R2: independent review of the M11 Tier 2 fixes (entities, entity transfer import, reports and exports, snapshots, rectify cases, mirror render)
 
 Reviewer: R2 (Opus, read only). Written 2026-12-09. Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2`.
-I made a throwaway copy of the committed tree at `c8415e6` (`git archive`, with the clone's `node_modules` symlinked) at
+I made a throwaway copy of the committed tree at `00bf0d0` (`git archive`, with the clone's `node_modules` symlinked) at
 `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review-t2/copy`. Every proof ran there, never in the clone.
 
 Commits reviewed (`git show`, plus the whole function around each hunk):
-- T2-B1: 2759364, 8a9c825, 1ac1b0a, 343f9c1, 050bd24, 3937ac5
-- T2-B2: 6c5a5ad
-- T2-F: d40d405, 20bb785, f19ea97, 1181844, 547f87c
-- T2-E: 6ef1b88, 15ff3ff, d15b7c1, c565402, bd784e1
+- T2-B1: 635a799, 3d2b5bf, c59f6fe, 42ceffb, c8ba1a6, 60bcdda
+- T2-B2: c3b7472
+- T2-F: 8d57bcd, 1f703fa, b5abd42, 9d0b9e7, 5b7b9b2
+- T2-E: d37bdfb, 684f2ff, 8d3c8df, f2e3c26, 020f750
 
 I also read the fixers' notes `t2-B1.md`, `t2-B2.md`, `t2-F.md` and `t2-E.md`.
 
@@ -54,8 +54,8 @@ None. I found no hole in the T2 hunks that breaks serial equivalence, user scope
 - No cross-user recipe purges with scrub on while another account holds a link note.
 
 **History.**
-- It predates T2: the same unscoped select is at bf1a190 `purge.ts:455`, and T2 did not change these lines.
-- 2759364 now runs this read inside the purge transaction, which is why it falls under brief item 5 ("a statement moved into a transaction keeps its `user_id` filter").
+- It predates T2: the same unscoped select is at e06d6fe `purge.ts:455`, and T2 did not change these lines.
+- 635a799 now runs this read inside the purge transaction, which is why it falls under brief item 5 ("a statement moved into a transaction keeps its `user_id` filter").
 - It is not in `review-B.md`, `t2-B1.md` or the stage 3 backlog.
 
 **Smallest fix.**
@@ -66,7 +66,7 @@ None. I found no hole in the T2 hunks that breaks serial equivalence, user scope
 
 ## Notes
 
-### N1. `chartsAsOf` epoch (547f87c) narrows the window but does not close it. Read, not proved.
+### N1. `chartsAsOf` epoch (5b7b9b2) narrows the window but does not close it. Read, not proved.
 
 **Where.** `context/charts.ts:347` now takes `startedAt` at the start of `chartsAsOf`. Every caller reads the entity row earlier and awaits statements before calling it:
 - `context/charts-route.ts` `entityCharts`: the row comes in, then `chartSource` :20, `todayOf` and `storedSnapshots` :32, then `chartsAsOf` :33.
@@ -82,7 +82,7 @@ None. I found no hole in the T2 hunks that breaks serial equivalence, user scope
 
 **Smallest fix.** The caller takes the epoch before its row read and passes it in, as `ChartRun.startedAt`, with an exported reader of `epoch`.
 
-### N2. `planHolds` (6c5a5ad) is stricter than serial order; it misses no state the commit writes from.
+### N2. `planHolds` (c3b7472) is stricter than serial order; it misses no state the commit writes from.
 
 **Over-strict.**
 - It compares each merge target's whole row and working state (`plan.ts:238-263`). An edit that the merge does not write from still refuses the commit with 422 `TRANSFER_BLOCKED` ("check again"):
@@ -122,9 +122,9 @@ A side effect: a purge with scrub that rewrites a merge target's summary, storie
 - `/healthz` touches no database, so the Kubernetes liveness probe is safe. `/readyz` queues behind the gate (5 s timeout, 3 failures).
 
 **Two consequences worth knowing.**
-1. `renderMirror` (c565402) is called read-only, but on SQLite it is `BEGIN IMMEDIATE`.
+1. `renderMirror` (f2e3c26) is called read-only, but on SQLite it is `BEGIN IMMEDIATE`.
    - A second process (`seshatctl`) writing during a render waits at most `busy_timeout = 5000` (`db/sqlite.ts:172`). A render longer than that, roughly 12k readings at the measured rate, makes that write fail with `SQLITE_BUSY`.
-   - Before c565402 the render took no write lock. The facade has no read-only or deferred option, and `db/**` is not the fixers' to change.
+   - Before f2e3c26 the render took no write lock. The facade has no read-only or deferred option, and `db/**` is not the fixers' to change.
 2. `GET /api/entities/:id/subject-export` has no per-person concurrency cap, unlike `exportMe`. Repeated exports of a large diary serialise everyone else behind them.
    - The gate is FIFO, so nothing starves. The caller must be logged in and own a client.
 
@@ -138,11 +138,11 @@ TX_HELD_TOO_LONG (10 s) is a test hook only. It would need diaries far beyond th
 - A purge with scrub on that commits between those reads deletes the person and scrubs the texts.
 - The bundle then holds the old text with the name, but the person is no longer in the redaction set, so the name goes to the app in clear.
 - Serial order gives either redacted (before the purge) or scrubbed (after it).
-- This is the class f19ea97 closed for the subject export.
+- This is the class b5abd42 closed for the subject export.
 - The bundle awaits chart computation in the middle (`ensureSnapshots`), so the window is wider than a few statements.
 - No T2 group owns it: `review-F.md` and `review-C.md` mention `bundle.ts` only for the snapshot write. The orchestrator should decide whether it joins a tier.
 - Moving the strangers read before the text reads would not fix it. A person created after the stranger read, plus a text naming them written before the text read, still puts the name in clear. No serial order gives that; it is the corrected S1 seed in t2-F.md.
-- Smallest fix, in the shape of f19ea97: compute the snapshots first (that can be real work), then read the reading, the related texts and the strangers in one `db.tx`.
+- Smallest fix, in the shape of b5abd42: compute the snapshots first (that can be real work), then read the reading, the related texts and the strangers in one `db.tx`.
 
 ### N5. Second-writer claim branches answer differently from serial order. The fixers noted it.
 
@@ -153,17 +153,17 @@ Both are unreachable in one process, because the checks ran in the same transact
 
 ## Looked at and found sound
 
-### 1. Entity purge (2759364)
+### 1. Entity purge (635a799)
 - The checks run inside the transaction, in the old order: `ownEntity(req, id, false, tx)`, `ENTITY_NOT_DELETED`, then the confirm check.
 - `plan(tx, ...)` runs on the transaction. The preview keeps the root handle (an estimate).
 - Files come from `DELETE ... RETURNING`, and `removeUnreferencedFiles` and `checkpoint` run after the commit.
 - The tombstone and the audit row are written once.
 
-### 2. Entity trash and restore (`setDeleted` in 2759364)
+### 2. Entity trash and restore (`setDeleted` in 635a799)
 - The claim answers 404 after a purge, before the reindex.
 - Leaving out a state clause keeps the serial "second trash is 200".
 
-### 3. `patchEntity` (8a9c825, 1ac1b0a)
+### 3. `patchEntity` (3d2b5bf, c59f6fe)
 - The row is re-read in the transaction: 404 when it is trashed or gone.
 - The checks run on that fresh row. The error order is property, birth, client.
 - Both callers are covered:
@@ -171,41 +171,41 @@ Both are unreachable in one process, because the checks ran in the same transact
   - `rectify/adopt.ts:150` and `:214`, which run inside their own transaction (`personOf` checks live and owner, and the nested `tx` is a savepoint, so the rollback semantics are unchanged).
 - `entityRow` by id is safe because `user_id` never changes.
 
-### 4. Stories (343f9c1)
+### 4. Stories (42ceffb)
 - The PATCH writes only the keys sent, filters `deleted_at IS NULL`, and answers from the row `RETURNING` gives back.
 - Trash and restore carry their state clause, and the loser gets 404.
 - Story add checks the person (`ownEntity(..., true, tx)`) inside the transaction.
 
-### 5. Links and consent (050bd24)
+### 5. Links and consent (c8ba1a6)
 - Same check order as before.
 - `missingEntities(tx, uid, ...)` keeps the user clause.
 - The consent stamps are taken after the gate, so `entities.consent` is the newest history row.
 - `citedText` and `settingsDoc` are statements only.
 
-### 6. Report create (d40d405)
+### 6. Report create (8d57bcd)
 - The whole build is one transaction.
 - The client is checked live, as a client and in this account, on the transaction.
 - The P10 accepted-only set comes from `readingDetail`.
 - The read-back is inside the transaction.
 - The purge in either order is serial, which closes P1 and P2.
-- P1b is a real cross-area guard. With `purge.ts` swapped back to 2759364^ in the copy, it goes red: `expected '{"title":"Yara Client B …' not to contain 'Qzxjvmom Lina'` (`proof-p1b-oldpurge.log`).
+- P1b is a real cross-area guard. With `purge.ts` swapped back to 635a799^ in the copy, it goes red: `expected '{"title":"Yara Client B …' not to contain 'Qzxjvmom Lina'` (`proof-p1b-oldpurge.log`).
 
-### 7. Report delete (20bb785)
+### 7. Report delete (1f703fa)
 - The claim filters id, `user_id` and `deleted_at IS NULL`.
 - The loser gets 404 with no audit row.
 - The mutation anchor `report-by-id` is untouched.
 
-### 8. Subject export (f19ea97)
+### 8. Subject export (b5abd42)
 - In one transaction: the client's rows, the linked set (both directions), all people including trashed ones, the readings, `renderJournal`, and the audit timeline.
 - The redaction set and every text it is applied to come from the same snapshot.
 - File reads and the zip come after the commit. A photo purged meanwhile is counted as missing, not as a 500.
 - No other caller of `subjectExport`.
 - `entities/export.ts` (per-entity export, no redaction) still reads in steps. Review F9 lists it as info, and it has no privacy effect.
 
-### 9. Snapshot write (1181844)
+### 9. Snapshot write (9d0b9e7)
 - The existence check and the write are one transaction. A trashed owner still gets its snapshots, which matches serial "read, then purge".
 
-### 10. Case trash, restore and purge (6ef1b88, bd784e1)
+### 10. Case trash, restore and purge (d37bdfb, 020f750)
 - Every statement carries the caller: the UPDATE has `user_id`; the re-read and the purge check compare `user_id`; the purge DELETE has `user_id`.
 - Answers match serial order:
   - second trash: 200 with the first stamp, no audit;
@@ -214,18 +214,18 @@ Both are unreachable in one process, because the checks ran in the same transact
   - purge after a restore: 422 `CASE_NOT_DELETED`;
   - another person's case: 404.
 - Audit rows are written only on `changes === 1`.
-- `be4ee9f` (another agent) added user-scope mutation anchors for these clauses.
+- `115a4e3` (another agent) added user-scope mutation anchors for these clauses.
 
-### 11. Case create and patch (15ff3ff)
+### 11. Case create and patch (684f2ff)
 - The person is re-checked as the first statement of the write transaction. The early check stays, so the error order is kept.
 - The new in-transaction order (person 422 before case 404) is the serial answer when both were purged first.
 - The create audit row now commits with the row.
 
-### 12. Summary settle (d15b7c1)
+### 12. Summary settle (8d3c8df)
 - Read, compare and write are one transaction, with the stamp taken before it.
-- The control test (bd784e1) proves the write still happens.
+- The control test (020f750) proves the write still happens.
 
-### 13. Mirror render (c565402)
+### 13. Mirror render (f2e3c26)
 - One transaction. The body reads and computes only; copies and writes come after the commit.
 - Callers: `exportNow` (in `inQueue`) and `accountFiles` (`me/export.ts:35`, from `exportMe` and `exportAccountToDir`). None of them runs inside a transaction or holds the gate.
 
@@ -251,7 +251,7 @@ None of them is a login or token path, so queueing them is not a brute-force con
 
 ### 17. Tests and guards
 - No existing test outside the `m11-claims.test.ts` files was changed by these commits.
-- The `rectify/m11-claims.test.ts` deletions in 15ff3ff only moved helpers that 6ef1b88 had added.
+- The `rectify/m11-claims.test.ts` deletions in 684f2ff only moved helpers that d37bdfb had added.
 - New tests assert state as well as status.
 - Every hook asserts that it fired.
 - No `$client`, no `sqlite-only` marker.

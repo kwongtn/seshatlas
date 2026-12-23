@@ -24,7 +24,7 @@ Three of these break a privacy guarantee (purge, redaction): they rank above the
    in one `db.tx` (the `readFile` loop stays outside). State the cost in your notes: the transaction holds the write gate for the whole render, so a large diary stalls other requests for that long, and a test with a
    huge diary can hit `TX_HELD_TOO_LONG`. Measure how long the gate is held for a realistic seeded diary (a few hundred readings) and say so; do not change the fix because of it unless it exceeds a second.
 3. **F3 (leads H-H4a-06, H-H5-04, MEDIUM, privacy): the purge-race guard of `ensureEntitySnapshots` and the write are not atomic** (`context/charts.ts`), and **F4 (the same finding as B F2)**:
-   `writeSnapshots` is two root statements. Tier 1 commit 1524f64 already made the alive check and `writeSnapshots(tx)` one transaction: VERIFY against the seed `f-proof2.test.ts` (Q1) and the
+   `writeSnapshots` is two root statements. Tier 1 commit c19b06e already made the alive check and `writeSnapshots(tx)` one transaction: VERIFY against the seed `f-proof2.test.ts` (Q1) and the
    existing tests; if it is closed, say so in your notes and add the regression test if none exists. If a path is still open (the reviewer found `ensureSnapshots` for readings has no alive check: `context/snapshots.ts`,
    callers `context/routes.ts`, `llm/bundle.ts`), fix that path here.
 4. **F5 (lead H-H3-11, LOW): `DELETE /api/reports/:id` answers 200 twice and writes two audit rows** (`professional/reports.ts`): make the delete a conditional statement

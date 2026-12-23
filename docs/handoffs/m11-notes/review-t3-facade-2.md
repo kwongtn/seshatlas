@@ -3,7 +3,7 @@
 # R-facade, second pass: the fixes of S1, S2, S3, N1 and N3
 
 Reviewer: R-facade (Opus, read-only), 2026-12-10.
-- **What was judged:** `m11-t3` at `a3853ef7`.
+- **What was judged:** `m11-t3` at `a7fee50f`.
 - **How:** in a throwaway APFS copy (`review-t3/facade-copy`), reset to that commit. I removed every proof file and restored
   every mutation afterwards.
 - **Database:** the scratch prefix was `m11rf_` and `--maxWorkers` was at most 2. No `m11rf_` or `m11f_` database was left
@@ -131,7 +131,7 @@ None.
   - Production uses the constants only on outermost transactions: `auth/routes.ts:154`, `people/routes.ts:171`,
     `people/cli.ts:91`, `people/purge.ts:170` and `mirror/import.ts:826`.
   - None of these flows is reached inside another transaction's async context.
-- **N3.** `d117e1cc` and `a3853ef7` forward `opts` in 13 spies, `dbtool/fixtures-dbtool.ts:159-161` included. Only the two in
+- **N3.** `3c3fea10` and `a7fee50f` forward `opts` in 13 spies, `dbtool/fixtures-dbtool.ts:159-161` included. Only the two in
   N-c remain.
 - **The runs:**
   - Static guards: user-scope, portability, db-access, async-misuse, and Biome on `apps/server/src/db`, all clean

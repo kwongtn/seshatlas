@@ -1,7 +1,7 @@
 # R-claims: atomicity review of the claim flows in the converted M11.0 code
 
 Reviewer: independent claim-flow reviewer (read-only), 2026-12-09. Code: scratch clone
-`/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` (HEAD 542ed6a). Lines below are the
+`/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` (HEAD 266e3ac). Lines below are the
 converted code's, paths under `apps/server/src`. Nothing in any tree was changed.
 
 ## How reachability was judged (read once)
@@ -290,7 +290,7 @@ Files: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review/claims-proo
 `vi.mock`s the clone's `auth/passphrase.ts` so one `hashPassphrase` (R4) or one `verifyPassphrase` (R11) waits on a gate the
 test releases: deterministic, no timing. Run:
 `cd <clone>/apps/server && corepack pnpm exec vitest run --config <scratch>/review/claims-proof/vitest.claims.config.ts --maxWorkers=2`.
-Result on m11-integ 542ed6a: 3 of 3 FAIL as the race predicts (log `claims-proof/run.log`):
+Result on m11-integ 266e3ac: 3 of 3 FAIL as the race predicts (log `claims-proof/run.log`):
 - R4: Bea (admin) makes an admin invitation; the invitee's accept passes `openLink`; Bea is disabled (`PATCH` 200); the hash
   finishes. `expected 201 to be 404`; `created [{"role":"admin","key":"newcomer"}]`: an admin account from a dead link.
 - R11: an intruder's login with Bea's passphrase verifies; Bea changes her passphrase (200, `revokeOtherSessions` runs); the

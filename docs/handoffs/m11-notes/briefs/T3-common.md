@@ -6,7 +6,7 @@ same folder (commit identity, privacy, containers). All three bind you. Where `c
 Accuracy matters more than speed. The owner's usage limit is real: stay in your lane, do not wander, do not start subagents of your own.
 
 ## Where you work
-- Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t3` (main at cb013e2 plus these briefs). NOT the owner's tree
+- Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t3` (main at 79fe841 plus these briefs). NOT the owner's tree
   `/Users/kwongtn/seshatlas` (read only, never edit there). Other agents edit other paths of the same clone at the same time: touch only the paths
   your task file says you own. If a correct change needs a file you do not own, do not edit it: describe the change in your notes and in your report.
   (`common-rules.md` says "shared working tree /Users/kwongtn/seshatlas": for you the shared tree is the clone above.)

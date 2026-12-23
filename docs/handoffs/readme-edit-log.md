@@ -1,7 +1,7 @@
 # README.md edit log (2026-11-06)
 
 The owner authorised one editing pass over `README.md` (docs/AGENT-RULES.md normally forbids it). The original is commit
-`ebb9cee`, so `git diff -- README.md` shows exactly this pass: 13 targeted edits, 47 lines added, 15 removed, file now 174 lines
+`abd80c2`, so `git diff -- README.md` shows exactly this pass: 13 targeted edits, 47 lines added, 15 removed, file now 174 lines
 (was 142). No formatter was run. The owner's wording and structure were kept; sections were extended, not rewritten.
 
 ## What changed
@@ -52,7 +52,7 @@ Line ranges are in the README after the edit.
 ## Round 2, 2026-11-06
 
 A second authorised pass after the owner's decisions of the same day (`docs/AGENT-RULES.md` decision 27). Targeted edits only, no
-formatter and no search-and-replace tool; `git diff 3c314b2 -- README.md` shows exactly this round (5 hunks, 4 lines added, 4 removed).
+formatter and no search-and-replace tool; `git diff f3ef9d3 -- README.md` shows exactly this round (5 hunks, 4 lines added, 4 removed).
 Line numbers are after the edit; the file is still 174 lines.
 
 | Lines | What changed | Why |

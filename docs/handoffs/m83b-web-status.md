@@ -8,8 +8,8 @@ Decision record: [ADR-0084](../adr/0084-tradition-hints.md) (the placements as a
 
 ## Commits
 
-- `738a2ab` feat(web): the placements, `lib/help/tradition.ts`, `PackNote`, the `help` on `Page`/`HexagramSummary`/facts heads, the catalogs (en, zh-CN, generated zh-TW), the removal of the sample line, the unit tests.
-- `f3ca727` test(e2e): `m83-tradition-hints.spec.ts`, the `m80` and `m81` edits.
+- `f65e98e` feat(web): the placements, `lib/help/tradition.ts`, `PackNote`, the `help` on `Page`/`HexagramSummary`/facts heads, the catalogs (en, zh-CN, generated zh-TW), the removal of the sample line, the unit tests.
+- `a6c17f7` test(e2e): `m83-tradition-hints.spec.ts`, the `m80` and `m81` edits.
 - docs (this file, ADR-0084, a note in `docs/TRYING-IT-OUT.md`): the commit after this one.
 
 ## Counts

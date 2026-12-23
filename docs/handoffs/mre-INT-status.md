@@ -11,9 +11,9 @@ New case (1985 to 1994, Kuala Lumpur, female) made through the API, then only th
 
 ## Screenshots read (1280 and 390 px, Life events and Candidates; kept only in the scratchpad)
 - No cut-off text, overlap or sideways scroll at either width. (The sidebar or bottom bar seen mid-image is a full-page capture artefact of sticky bars.) No second person.
-- Fixed: for about 0.4 s after the ranking switched on by itself the soft part said "No ticked technique can run here, so nothing is counted" beside "checking which techniques can run here…" (a plan made with the stage off was read as "nothing to run"; measured 658 to 1074 ms). `run.svelte.ts` now trusts a nothing-to-run plan only for today's soft settings (25f2717, test in `run-soft.test.ts`).
-- Fixed: the "Rules for this window" disclosure listed events by answer key (bereavement, illness, marriage), the Life events step by the pack's order. Now the pack's order (c58fd76; one test expectation changed with a comment).
-- Fixed, zh-CN: 生活事件 became 人生事件 and 软技法 became 软性技法 on the Candidates note, zh-TW regenerated (8730a84, d94cf31).
+- Fixed: for about 0.4 s after the ranking switched on by itself the soft part said "No ticked technique can run here, so nothing is counted" beside "checking which techniques can run here…" (a plan made with the stage off was read as "nothing to run"; measured 658 to 1074 ms). `run.svelte.ts` now trusts a nothing-to-run plan only for today's soft settings (1dc4ffe, test in `run-soft.test.ts`).
+- Fixed: the "Rules for this window" disclosure listed events by answer key (bereavement, illness, marriage), the Life events step by the pack's order. Now the pack's order (99a9fe3; one test expectation changed with a comment).
+- Fixed, zh-CN: 生活事件 became 人生事件 and 软技法 became 软性技法 on the Candidates note, zh-TW regenerated (7c068cf, 42dd5c0).
 - Left as owner questions (MRE-40): a rule line ends in its outcome and repeats "Named from memory, not checked." on every line; the Candidates lead says "not ranked by likelihood" above a list ordered by support; Life events uses the narrow page width (like Questions and Set-up). Existing, not touched: the feasible-time meter wraps "24 h / a day" at 390 px.
 
 ## Open questions added (docs/OPEN-QUESTIONS.md)

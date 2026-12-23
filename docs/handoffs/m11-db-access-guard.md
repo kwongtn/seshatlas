@@ -29,7 +29,7 @@ The guard that keeps every database execution behind the `Db`/`Exec` facade (con
 - `corepack pnpm exec vitest run scripts/check-db-access.test.ts`.
 - Mutation proof: `node /private/tmp/claude-501/s/361461587217/scratchpad/m11/dbguard/mut/run.mjs` (scratch, not in the repo).
 
-## Baseline: `--report` on the tree (2026-12-09, HEAD 69b4617 plus the working tree; 537 files)
+## Baseline: `--report` on the tree (2026-12-09, HEAD 50a6e21 plus the working tree; 537 files)
 
 "Test" below is test support: `*.test.ts`, `testing.ts`, `fixtures-*.ts`, `apps/server/src/test/**`.
 

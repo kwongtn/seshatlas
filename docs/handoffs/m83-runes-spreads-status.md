@@ -1,6 +1,6 @@
 # M8.3 status: the runes glossary and the spreads glossary
 
-Guides: `packages/packs/guides/runes-glossary/` (scope `runes`, commit `aa86cfc`) and `packages/packs/guides/spreads-glossary/` (scope `spreads`, commit `0871b42`). Both 1.0.0, locales `en` and `zh-CN`,
+Guides: `packages/packs/guides/runes-glossary/` (scope `runes`, commit `40938e3`) and `packages/packs/guides/spreads-glossary/` (scope `spreads`, commit `d33adc5`). Both 1.0.0, locales `en` and `zh-CN`,
 licence CC0-1.0, publisher `builtin`. Pattern and habits: [ADR-0082](../adr/0082-built-in-guides.md) and `docs/handoffs/m83-pilot-status.md`. Written 2026-11-08.
 SPEC.md, README.md, `schemas/`, `docs/WORDING-REVIEW.md`, `docs/IMPLEMENTATION.md`, packages/core, apps/server, apps/web and the zh-TW conversion table were not touched.
 

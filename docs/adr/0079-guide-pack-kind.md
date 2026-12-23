@@ -1,7 +1,7 @@
 # ADR-0079: The guide pack kind (M8.1a: core, server, CLI)
 
 Status: accepted, 2026-11-08. Step M8.1 of `docs/ideas/m8-beginner-mode.md` (sections 4, 5 and 7), first half: the pack kind, its validator, the installer and the read
-API. The contract is SPEC section 6.10 and Appendix A.12 to A.14 (owner edit round 4, decision 29, commit `8a67ea0`). The web half (Settings > Packs > Guides, the glossary
+API. The contract is SPEC section 6.10 and Appendix A.12 to A.14 (owner edit round 4, decision 29, commit `c782dd4`). The web half (Settings > Packs > Guides, the glossary
 page, the resolver tier) is M8.1b; the guide content is M8.3 and later. Builds on [ADR-0045](0045-pluggable-method-packs.md) (several packs, the person chooses),
 [ADR-0052](0052-chart-data-packs-and-schools.md) and [ADR-0075](0075-chart-style-packs.md) (a pack kind whose faults are refused with their own finding) and
 [ADR-0078](0078-beginner-mode-switch-and-hint.md) (the resolver seam this feeds). SPEC.md, README.md and `schemas/` were not touched.

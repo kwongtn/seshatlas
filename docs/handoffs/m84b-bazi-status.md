@@ -7,7 +7,7 @@ Closed list of ids: `docs/CHART-TERMS.md`. The pilot and the habits: `docs/hando
 ## What shipped
 
 - `packages/packs/guides/bazi-glossary/`: `guide.yaml` (id `bazi-glossary`, 1.0.0, publisher `builtin`, `CC0-1.0`, scope `bazi`, locales `en` and `zh-CN`, the nine `bazi-*` namespaces, `targets` the method pack `bazi-default` `^1.0.0`),
-  `terms/en.yaml`, `terms/zh-CN.yaml`, `ATTRIBUTION.md`. Commit `2f84677`.
+  `terms/en.yaml`, `terms/zh-CN.yaml`, `ATTRIBUTION.md`. Commit `90a29cc`.
 - **35 terms** (70 items), all `review: draft` by an agent. 3 to 5 sources each: 123 source entries per language, 20 short quotations of classical texts (`quote_license: public-domain`, each checked by script against the
   fetched text), 6 sources flagged `reports_dispute`.
 - `seshatctl pack validate` (absolute path): valid, 0 errors, 0 warnings. `packages/packs/guides.test.ts`: 29 tests pass (it also covers the other agents' folders as they stood).

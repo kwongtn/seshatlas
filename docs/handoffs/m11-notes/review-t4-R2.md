@@ -1,6 +1,6 @@
 # Review T4-R2: the input rule and credentials (H4)
 
-Reviewer R2 (Opus 5.5), 2026-12-11, branch `m11-t4` at `63661ddf`, committed state only. Proofs ran in a throwaway test
+Reviewer R2 (Opus 5.5), 2026-12-11, branch `m11-t4` at `9adf8bb6`, committed state only. Proofs ran in a throwaway test
 (`apps/server/src/zz-r2-probe.test.ts`, deleted), one worker, on SQLite (`--project server`) and on PostgreSQL 19 (the shared
 container, `vitest.pg.config.ts`, prefix `m11r2_`; none left, checked in `pg_database`).
 

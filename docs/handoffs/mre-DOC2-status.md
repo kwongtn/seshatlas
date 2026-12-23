@@ -3,7 +3,7 @@
 Done 2026-11-12. Commit `docs: MRE status after SW, EF and RG (MRE DOC2)`. No ADR (the brief names none). Docs only: `types.ts`, `api.ts`, SPEC.md, README.md, `schemas/` and all code untouched.
 
 ## What changed
-- `docs/handoffs/mre-status.md`: new section "After the close: SW, EF, RG" (SW `5145c58`; EF `176bd5f`, `66501a7`, `0259f6f`; RG `9b68dbc`, `fd895f0`; DOC2 this commit). Owner list now MRE-1 to MRE-35. The open-items bullets on the e2e flake and on the soft stage not being started are closed. No table row said "not wired"; the two bullets were the ones that did.
+- `docs/handoffs/mre-status.md`: new section "After the close: SW, EF, RG" (SW `49c06c6`; EF `103b690`, `3c91ba3`, `edd4d0a`; RG `b17c127`, `0cdfd13`; DOC2 this commit). Owner list now MRE-1 to MRE-35. The open-items bullets on the e2e flake and on the soft stage not being started are closed. No table row said "not wired"; the two bullets were the ones that did.
 - `docs/OPEN-QUESTIONS.md` (MRE section): MRE-32 to MRE-35 appended. MRE-27 gets EF's measurement (the question stands). MRE-29 gets the trailers of SW, EF, RG and DOC2.
 - `docs/handoffs/mre-Z3-status.md`: an "Update" line under finding 1 (fixed by EF) and under finding 4 (fixed by SW).
 

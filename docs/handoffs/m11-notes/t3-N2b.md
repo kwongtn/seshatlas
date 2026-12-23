@@ -6,7 +6,7 @@ clone; nothing was pushed. No boot file was edited (`db/{open,boot-pg,storage-gu
 ADR-0148, `m11-boot.md`).
 
 ## What I built
-1. **A busy or unreachable database answers 503 on `/mcp` and on every OAuth endpoint** (`da3a4222`). The one predicate and the one set of
+1. **A busy or unreachable database answers 503 on `/mcp` and on every OAuth endpoint** (`8f8fe22a`). The one predicate and the one set of
    values stay in `http/dispatch.ts`: new there are `STORAGE_UNAVAILABLE_DETAIL` (the wording that never promises that nothing was written),
    `StorageOutage` and `storageOutage(app, c, error)` (returns the outage, with its `retryAfterS`, for a retryable `DbError`, after the throttled
    warning; undefined for anything else). `storageUnavailable()` and `toProblem` use them, so the three boundaries cannot drift.
@@ -17,7 +17,7 @@ ADR-0148, `m11-boot.md`).
      the authorization endpoint only; the brief asked for it on every OAuth endpoint, and the token and registration endpoints use it with the
      same 503 and `Retry-After`, which is what a client acts on.
    - Two new test files, 12 tests (`mcp/storage-unavailable.test.ts`) and 22 (`oauth/storage-unavailable.test.ts`).
-2. **seshatctl accepts a PostgreSQL deployment's data folder** (`6c9749a0`). `withDataDir` in `packages/cli/src/data.ts` is exported and
+2. **seshatctl accepts a PostgreSQL deployment's data folder** (`e3371b48`). `withDataDir` in `packages/cli/src/data.ts` is exported and
    `users.ts` uses it in place of its own copy; a command that needs a deployment accepts a folder with `db.sqlite` or `.storage-backend`, and
    stops before it opens or makes anything for a folder with neither. Tests: 2 on SQLite (`data.test.ts`), 4 on PostgreSQL
    (`postgres.test.ts`, new).
@@ -100,8 +100,8 @@ ADR-0148, `m11-boot.md`).
    `check-db-access` once reported D8 findings in `apps/server/src/readings/purge.test.ts` (T3-C's work in progress); a later run was green.
 10. **Stale lines in files I may not edit**, for the coordinator:
    - ADR-0148, the limits: the bullet "The MCP endpoint and the OAuth endpoints catch their own errors and answer 500 during an outage, not 503"
-     is no longer true (`da3a4222`). The same sentence is in `m11-boot.md` ("the follow-up of T3-N2b").
-   - `m11-boot.md`: the bullet about `data.ts:20` and `users.ts:28` (done: `6c9749a0`, and the check is "`db.sqlite` or the marker", not "the
+     is no longer true (`8f8fe22a`). The same sentence is in `m11-boot.md` ("the follow-up of T3-N2b").
+   - `m11-boot.md`: the bullet about `data.ts:20` and `users.ts:28` (done: `e3371b48`, and the check is "`db.sqlite` or the marker", not "the
      configuration names PostgreSQL", on purpose: a stray URL must not decide); the paragraph "Commands that must not run beside a server" can
      point at the verdict of the matrix (section 4: `delete` and `import` stay, `disable`, `enable` and `reset` do not need it). The sentence
      "so 'export and list are fine' now holds without the build caveat" is true on PostgreSQL only, and only for the schema (item 8).
@@ -131,10 +131,10 @@ ADR-0148, `m11-boot.md`).
 - `docs/handoffs/m11-cli-matrix.md` (new), this file (new)
 
 ## Commits
-- `da3a4222` feat(server): /mcp and /oauth answer a busy or unreachable database with 503 and Retry-After, in their own wire forms
-- `6c9749a0` feat(cli): seshatctl accepts a PostgreSQL deployment's data folder (db.sqlite or the .storage-backend marker); users and data commands share one opener
-- `ac29ab1e` docs: seshatctl on SQLite and PostgreSQL, command by command (works, refused, beside a server), and the notes of T3-N2b
-- `e7c7a4cf` docs: the CLI matrix says 'beside a server' means a server of the same build (after the advisor's review)
+- `8f8fe22a` feat(server): /mcp and /oauth answer a busy or unreachable database with 503 and Retry-After, in their own wire forms
+- `e3371b48` feat(cli): seshatctl accepts a PostgreSQL deployment's data folder (db.sqlite or the .storage-backend marker); users and data commands share one opener
+- `8b8c5e72` docs: seshatctl on SQLite and PostgreSQL, command by command (works, refused, beside a server), and the notes of T3-N2b
+- `0c3c4315` docs: the CLI matrix says 'beside a server' means a server of the same build (after the advisor's review)
 - the commit that wrote these hashes into this list
 
 ## Commands to re-run

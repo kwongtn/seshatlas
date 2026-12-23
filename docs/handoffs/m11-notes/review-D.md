@@ -1,7 +1,7 @@
 # Review D: M11.0 async conversion, group D
 
 Group D = auth, people, account, me, review, perf, time, main/context, db, test harness, packages/cli, scripts (59 files).
-Reviewer D, 2026-12-09. Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` at 542ed6a, diff base 565ffea.
+Reviewer D, 2026-12-09. Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-integ` at 266e3ac, diff base f7a5a32.
 Read-only: nothing in any git tree was changed; scratch files only under `.../scratchpad/m11/review/` (`D-*`).
 
 ## 0. Summary and counts
@@ -112,7 +112,7 @@ Tests and support (compared with the originals):
 
 ## 3. Could not check
 
-- Clone state. My test runs ended 14:24:49 and my proof ran at 14:26. At 14:37 `git status` in the clone shows uncommitted edits by another agent to `apps/server/src/oauth/routes.ts` and `oauth/store.ts` (modified 14:36) and a new `oauth/m11-claims.test.ts` (14:37). None is a group D file and none is mine. I believe my runs saw committed code (542ed6a), but I did not run `git status` before them, so the 174-test cross-user result (it exercises oauth code) is the one to treat with care.
+- Clone state. My test runs ended 14:24:49 and my proof ran at 14:26. At 14:37 `git status` in the clone shows uncommitted edits by another agent to `apps/server/src/oauth/routes.ts` and `oauth/store.ts` (modified 14:36) and a new `oauth/m11-claims.test.ts` (14:37). None is a group D file and none is mine. I believe my runs saw committed code (266e3ac), but I did not run `git status` before them, so the 174-test cross-user result (it exercises oauth code) is the one to treat with care.
 - PostgreSQL behaviour. There is no PostgreSQL server here and `SESHATLAS_TEST_DATABASE_URL` is unset, so F2, F6, the cross-process note and the PostgreSQL side of F5(b) are argued from the facade code (`db/mutex.ts`, `db/facade.ts`, `db/pg.ts`), not run. The PostgreSQL half of `db/pg.test.ts` did not run.
 - `scripts/mutation-user-scope.mjs` itself (16 mutations, each a full run of the user-scope tests) was not run. I checked only that the anchors apply (section 2), so whether every mutation still turns a test red is unverified.
 - No scratch proof for F2 to F8; each is read from the code with the interleaving written out. F3, F4, F5(a), F7 and F8 have the argon2 gap and could be proved with the F1 trick (raise `ctx.argon`, start two requests); I did not, to stay inside the token budget. F1 was proved because c3 marked it CRITICAL-grade.

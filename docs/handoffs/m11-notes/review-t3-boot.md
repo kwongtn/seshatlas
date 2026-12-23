@@ -2,7 +2,7 @@
 
 # R-boot: review of the boot wiring, the one-server lock and the outage boundary (T3-N2), 2026-12-10
 
-Reviewer: R-boot (Opus, read-only). Clone `m11-t3` at `767d6ce` (no boot file changed since `ebe632a`). Code read: `db/{open,boot-pg,storage-guards,pg,exec,facade,migrate-pg,pg-locks,pg-codecs}.ts`,
+Reviewer: R-boot (Opus, read-only). Clone `m11-t3` at `76d97b8` (no boot file changed since `ecfe881`). Code read: `db/{open,boot-pg,storage-guards,pg,exec,facade,migrate-pg,pg-locks,pg-codecs}.ts`,
 `main.ts`, `lib.ts`, `context.ts`, `log.ts`, `http/dispatch.ts`, `app.ts`, and their tests. Experiments ran in a throwaway APFS copy
 (`review-t3/boot-copy`). The probe scripts are in `review-t3/boot-probes/`. The mutation log is `review-t3/boot-mutations.txt`. The one PostgreSQL probe used a
 scratch database `m11rb_lock_<pid>` on the shared container, which it dropped afterwards (checked: no `m11rb%` database and no session left).
@@ -107,7 +107,7 @@ Counts: **0 blockers, 4 should fix, 12 notes.**
   - **A missing caveat, as on SQLite.** `openDataDir` runs `migratePg` whenever something is pending, so a **newer** seshatctl migrates the schema under an **older** running server. "Export and list are fine" holds only when both are the same build.
   - **Cheap fix:** when something is pending, look without taking anything. Run `SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND classid = <high 32 bits> AND objid = <low 32 bits> AND objsubid = 1 AND granted`, and if a row comes back, refuse with "stop the server first". Do not use a try-lock and unlock: a server starting at that instant would exit 78.
 - **N9. The runtime login's rights are never checked at boot** (read). `inspect` and the migrations use the migration login (`boot-pg.ts:379-386`), and the pool's ping is `SELECT 1`. A runtime role that was never granted the tables the migration role created starts fine, then answers 500 to everything (42501 maps to kind `other`). **Fix:** run one `SELECT 1 FROM users LIMIT 0` with the runtime login before `writeMarker`, and refuse with a grant hint.
-- **N10. The guard (a) flake** (item 8). N2's likely cause is a connect timeout or 53300 at a step after the first probe, which used to fail at once. It fits the old code; `git show cf75257` shows the lock and the inspection outside the wait. `cf75257` fixes it, except at the pool step (S2). Still not retried: class 53 codes other than 53300 (53000, 53100 disk full on the tmpfs container, 53200 out of memory), 57P04 and 57P05. Under heavy load on the shared tmpfs container these would still give exit 1.
+- **N10. The guard (a) flake** (item 8). N2's likely cause is a connect timeout or 53300 at a step after the first probe, which used to fail at once. It fits the old code; `git show a6448cf` shows the lock and the inspection outside the wait. `a6448cf` fixes it, except at the pool step (S2). Still not retried: class 53 codes other than 53300 (53000, 53100 disk full on the tmpfs container, 53200 out of memory), 57P04 and 57P05. Under heavy load on the shared tmpfs container these would still give exit 1.
 - **N11. Two test files ignore the scratch-database prefix.** `boot-pg.test.ts` (`seshatlas_boot_`) and `test/pg-cluster.ts` (`seshatlas_proc_`) hardcode their prefixes and ignore `SESHATLAS_TEST_DB_PREFIX`. The `pg-scratch.ts` sweep never collects their leftovers from a killed run.
 - **N12. Smaller behaviours in `main.ts`** (read).
   - A second SIGINT does not force an exit: it waits out the 10 s timer.

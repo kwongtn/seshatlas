@@ -2,9 +2,9 @@
 
 # Review: the PostgreSQL port of the raw SQL that is not search (T3-C), R-port, 2026-12-10
 
-Reviewer: Opus, read-only. Brief: `docs/handoffs/m11-notes/briefs/T3-review-port.md`. I judged commits `3a7f04a1 7f0f62b1 2b700e9c a5a31a55 348ba98c 8001b3d7 8a306c8e af2a2b4a a3301dd0`
-on branch `m11-t3`. Every mutation and probe ran in an APFS copy at `review-t3/port-copy`, reset to `ac29ab1e`. **I never touched the clone itself.**
-Between `ac29ab1e` and the clone's HEAD at the end (`962db375`), no product file I reviewed changed; only tests did. The probes ran on the shared
+Reviewer: Opus, read-only. Brief: `docs/handoffs/m11-notes/briefs/T3-review-port.md`. I judged commits `32a97efc 925d4eb2 4c13149b 3ea096e8 3aebe5ae 57c9639e 72fb9b19 a15ac9d6 17d77c1a`
+on branch `m11-t3`. Every mutation and probe ran in an APFS copy at `review-t3/port-copy`, reset to `8b8c5e72`. **I never touched the clone itself.**
+Between `8b8c5e72` and the clone's HEAD at the end (`39f5bfa7`), no product file I reviewed changed; only tests did. The probes ran on the shared
 `seshatlas-pg-test` (PostgreSQL 19) with the prefix `m11rp_`, `--maxWorkers` 1 or 2, and each scratch database was dropped by the harness.
 The probe files I wrote are kept under `review-t3/probes/` (`zz-review-poison.test.ts`, `zz-review-probe2.test.ts`,
 `zz-review-cost.test.ts`), with their outputs in `review-t3/probe-*.json`, `probe2-*.json`, `cost-*.json` and `mut-*.txt`. All proof values
@@ -51,7 +51,7 @@ Count: **1 blocker, 2 should fix, 6 notes.**
 - **No honest row is lost (proved, both backends):** account A cannot name B's entity as reader, querent or mention (422 for each), so no
   reading of another account can name B's entity.
 - **What the fix leaves:** a person's poisoned reading still fails their own entity pages. That is the M11.4 input rule (`wellFormed` on the
-  person's text at the write boundary, as T3-J did for author names in `962db375`).
+  person's text at the write boundary, as T3-J did for author names in `39f5bfa7`).
 
 ### S1 (should fix, proved under a hash plan): the idle purge's revision filter can cast another account's snapshots
 - **Where:** `entities/purge.ts:274-281`. `revisions` has no `user_id`. The account scope is the semi-join `reading_id IN (SELECT id FROM
@@ -86,7 +86,7 @@ Count: **1 blocker, 2 should fix, 6 notes.**
 ### N1 (note, read): the pending-queue filter casts the authors of every account under a join plan
 `mcp/queue.ts:132` casts `interpretations.author`, but the account condition sits on the joined `readings` (`waiting()`, `queue.ts:26-33`).
 Under a hash join, the cast runs on every pending interpretation of every account. The column is `interpretations.author`, which T3-J now
-cleans at the write boundary (`962db375`). I list it so that the list of cross-account sites below is complete.
+cleans at the write boundary (`39f5bfa7`). I list it so that the list of cross-account sites below is complete.
 
 ### N2 (note, proved): a NUL in the tag substring fails on PostgreSQL only
 - **Proof:** `tagCounts(ctx, user, 'b\u0000')` gives 22021 on PostgreSQL and 0 rows on SQLite. A `%` or `_` in the needle is literal on both

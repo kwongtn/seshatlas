@@ -1,6 +1,6 @@
 # Review T4-R1: search on PostgreSQL (S1, S2, S3)
 
-Reviewer R1, Opus, 2026-12-11. Read-only review of the committed state of branch `m11-t4` at `e62de36f` (base `24da079c`). Two throwaway
+Reviewer R1, Opus, 2026-12-11. Read-only review of the committed state of branch `m11-t4` at `2624b5a3` (base `7745fa28`). Two throwaway
 tests were written, run and deleted: `zz-r1-explain` (PostgreSQL, 10,000 seeded readings) and `zz-r1-probe` (both backends). Scratch
 databases used the prefix `m11r1_`; none remain.
 

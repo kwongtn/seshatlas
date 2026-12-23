@@ -91,7 +91,7 @@ as a process run in `boot-process.test.ts`; the first needs the container of the
   and guard (f) a target without tables in a folder that has the marker.)* The `serverRunning`
   read of `inspect` (a `pg_locks` query, never a try-lock) is the way to ask "is a server running on this database" without disturbing it.
 - **`packages/cli/src/data.ts` and `users.ts`** used to refuse with "no database in <dir>" when `db.sqlite` is missing, which a PostgreSQL
-  deployment's data folder never has. Done (T3-N2b, `6c9749a0`): the folder must exist and hold `db.sqlite` or the `.storage-backend` marker, and
+  deployment's data folder never has. Done (T3-N2b, `e3371b48`): the folder must exist and hold `db.sqlite` or the `.storage-backend` marker, and
   the two commands share one opener.
 - **Commands that must not run beside a server.** The code said it for two groups: `seshatctl import mirror`, both modes (`lib.ts`: "Stop the
   server before an import"), and `seshatctl users disable|enable|reset|delete` (`users.ts`: "Stop the server first, or restart it afterwards":
@@ -108,7 +108,7 @@ as a process run in `boot-process.test.ts`; the first needs the container of the
   server holds the lock refuses ("stop the server first"). "Beside a server" holds only for a server of the same build: SQLite has no
   counterpart of that refusal, and nothing guards a different build's built-in packs.
 - **The scheduler.** `Scheduler.start()` used to stop the server on PostgreSQL (`json_extract` in `jobs/run.ts`); M11.2 ported that statement
-  (`7f0f62b`) and the process tests now start the real scheduler on both backends (`8001b3d` deleted the preload stub).
+  (`925d4eb`) and the process tests now start the real scheduler on both backends (`57c9639` deleted the preload stub).
 - **The compose file** (`deploy/docker-compose.postgres.yml`): `restart: unless-stopped` restarts a refusal (exit 78) too, with the message in
   `docker compose logs` each time. The app waits for PostgreSQL by itself (60 s) besides the healthcheck.
 - **What `waitForPg` may be given.** It reruns the whole attempt, and it waits on an `outcome_unknown` COMMIT and a codeless migration failure

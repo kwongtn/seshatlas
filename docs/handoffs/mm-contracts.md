@@ -6,7 +6,7 @@ Read first: `AGENTS.md`, `docs/AGENT-RULES.md`, the plan sections named per slic
 `docs/handoffs/et-status.md` (the last change to the entity domain, mirror and transfer). `SPEC.md`, `README.md` and `schemas/` are NOT touched by
 the build (section 2.2). The working name "MM" is the plan's; the owner has not named it.
 
-Facts about the code below were collected read-only on 2026-11-24 at commit `7ef189b` (`file:line`). **Read each file again right before you edit it**;
+Facts about the code below were collected read-only on 2026-11-24 at commit `8ff1ea1` (`file:line`). **Read each file again right before you edit it**;
 line numbers drift in a shared tree.
 
 ## 1. What the owner asked for (2026-11-24)

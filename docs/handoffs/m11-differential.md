@@ -77,7 +77,7 @@ allowance should turn into "equal" once M11.2 lands; until then it covers a hit 
 listed as `DIFFERENT` on purpose: the classes of ADR-0140 that go the other way (FTS5-only: a lone accent, a zero-width space, カ against a
 decomposed ガ) are not in the corpus. To add a known difference add a rule to `KNOWN` and name it in a step; do not widen a rule.
 
-## Today's result (2026-12-10, image of `4e4ef08f`, the tree before Tier 4)
+## Today's result (2026-12-10, image of `aba83ac5`, the tree before Tier 4)
 
 ```
  #  request                                                           sqlite                postgres              result

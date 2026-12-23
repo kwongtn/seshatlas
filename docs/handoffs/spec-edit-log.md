@@ -1,6 +1,6 @@
 # SPEC.md edit log (2026-11-06)
 
-Authorised by the owner for this one pass (SPEC.md only, by this agent only). The owner's original is commit `ebb9cee`; `git diff -- SPEC.md`
+Authorised by the owner for this one pass (SPEC.md only, by this agent only). The owner's original is commit `abd80c2`; `git diff -- SPEC.md`
 shows exactly what changed (51 hunks, +134 / -61 lines). Edits were made one at a time with targeted replacements, no formatter, no
 search-and-replace tool. Nothing outside SPEC.md was changed except this log.
 
@@ -108,7 +108,7 @@ Old M7 became M9 and old M8 became M10 in the table; there were no other referen
 ## Round 2, 2026-11-06
 
 A second authorised pass, after the owner's decisions of the same day (`docs/AGENT-RULES.md` decision 27). Targeted edits only, one at a
-time, no formatter and no search-and-replace tool; `git diff 3c314b2 -- SPEC.md` shows exactly this round (11 hunks, 10 lines added, 10
+time, no formatter and no search-and-replace tool; `git diff f3ef9d3 -- SPEC.md` shows exactly this round (11 hunks, 10 lines added, 10
 removed). Line numbers are after the edit. No Appendix A schema text changed.
 
 | Line | What changed | Why |

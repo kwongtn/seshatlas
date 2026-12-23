@@ -15,8 +15,8 @@ Written 2026-11-19 by the MU.0a writer. Contract: `docs/handoffs/mu-contracts.md
 - **134 triage comments** in the source, `// scope: <reason>` in 44 files of `apps/server/src`, and 2 holes fixed (below).
 
 ## Commits
-`5eb3546` (fix: the two holes, their tests and the triage comments of those two files), `f19de9f` (the guard, `accessOf` and the route declarations, `package.json`; at this commit alone `corepack pnpm guard` is red because the 42 annotated files
-follow), `0dc075d` (134 comments in the other 42 server files plus the dispatcher comment; guard green from here), and the docs commit with this file and the `docs/security-review.md` section.
+`4372d0f` (fix: the two holes, their tests and the triage comments of those two files), `38ddd07` (the guard, `accessOf` and the route declarations, `package.json`; at this commit alone `corepack pnpm guard` is red because the 42 annotated files
+follow), `7100b2c` (134 comments in the other 42 server files plus the dispatcher comment; guard green from here), and the docs commit with this file and the `docs/security-review.md` section.
 
 ## Counts
 | | |

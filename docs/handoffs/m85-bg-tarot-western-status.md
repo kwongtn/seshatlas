@@ -7,8 +7,8 @@ SPEC.md, README.md, `schemas/`, `packages/core`, `apps/*`, `docs/WORDING-REVIEW.
 
 | Guide | Version | Entries | Items (en + zh-CN) | Sources (en / zh-CN) | Certainty | Commit |
 |---|---|---:|---:|---|---|---|
-| `tarot-glossary` | 1.0.0 to 1.1.0 | 10 | 20 | 57 / 64 source items, 26 distinct URLs, 10 quotations per locale (Waite, public domain) | 7 documented, 3 disputed | `cf0f22a` (a wording fix follows in a later commit) |
-| `western-astrology-glossary` | 1.0.0 to 1.1.0 | 6 | 12 | 20 / 23 source items, 13 distinct URLs, 1 quotation per locale (Ptolemy, Ashmand's translation, public domain) | 5 documented, 1 disputed | `f9d8018` |
+| `tarot-glossary` | 1.0.0 to 1.1.0 | 10 | 20 | 57 / 64 source items, 26 distinct URLs, 10 quotations per locale (Waite, public domain) | 7 documented, 3 disputed | `eb29b19` (a wording fix follows in a later commit) |
+| `western-astrology-glossary` | 1.0.0 to 1.1.0 | 6 | 12 | 20 / 23 source items, 13 distinct URLs, 1 quotation per locale (Ptolemy, Ashmand's translation, public domain) | 5 documented, 1 disputed | `0a9f8cf` |
 
 Both guides: `background/en.yaml` and `background/zh-CN.yaml` added, `guide.yaml` version bumped to 1.1.0 (`locales` and `targets` unchanged: every tarot entry targets the deck `rws-1909`, already in `targets`; every Western entry targets the method `western-astrology`, already in `targets`), `ATTRIBUTION.md` extended. Every entry has `review: { status: draft, drafted_by: agent, date: "2026-11-08" }`. `seshatctl pack validate` says valid with 0 errors and 0 warnings for both. `packages/packs` tests: 4 files, 129 tests passed.
 The repository citation check (`scripts/check-guide-citations.mjs --guide ...`) over the finished guides (terms and entries together): tarot 41 URLs ok, 36 quotations found, 0 broken; Western 91 URLs, 89 ok and 2 redirected (both in terms of the first tranche, not mine), 4 quotations found, 0 broken. I also checked every quotation in my own entries by script against the text I fetched (`scratchpad/tools/checkquotes.mjs`): all found.

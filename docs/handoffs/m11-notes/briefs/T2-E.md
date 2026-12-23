@@ -5,7 +5,7 @@ Model: Sonnet, with the `advisor` tool (at most three calls). Notes file: `docs/
 
 ## You own (nobody else writes these)
 `apps/server/src/rectify/**`, `apps/server/src/mirror/**`. Extend `rectify/m11-claims.test.ts` (it exists: the Tier 1 derive daily-limit test); add `mirror/m11-claims.test.ts`.
-`runMirror` (Tier 1, 31bb337) and the derive daily-limit test are done: do not redo them.
+`runMirror` (Tier 1, 50b5dbe) and the derive daily-limit test are done: do not redo them.
 
 ## Flows
 Source: `docs/handoffs/m11-notes/review-E.md` (read all of it), backlog section 3 group E. Seeds (written against the old tree, adapt them):

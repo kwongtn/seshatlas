@@ -3,15 +3,15 @@
 # R3 review: readings, predictions and follow-ups (T2-C1); settings, scheduler and OAuth connected apps (T2-A) (M11 Tier 2)
 
 Reviewer R3 (Opus, read-only), 2026-12-09. Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2`.
-- HEAD moved to f254b6b while I worked (the R1/R2 fixes). `git diff 23aa184..HEAD` is empty for `readings/ llm/ settings/ oauth/ jobs/`, so every line number below holds at both commits.
+- HEAD moved to cf97df3 while I worked (the R1/R2 fixes). `git diff 783511f..HEAD` is empty for `readings/ llm/ settings/ oauth/ jobs/`, so every line number below holds at both commits.
 - Commits reviewed:
-  - T2-C1: 5c15ad6, bc597a3, 9ad47a4, b4e0cc8, eeee24b, c8415e6.
-  - T2-A: 1e50621, e5fed50, 89ce2e4, 0c435d7, 23aa184, 0c7ec13.
+  - T2-C1: 846e727, a6b7419, 1b57ebc, 49c62e4, 416d15f, 00bf0d0.
+  - T2-A: e21b517, b7c39d8, 682dd57, 53d44b0, 783511f, 7fbdc4b.
 - All paths are under `apps/server/src` unless the path says otherwise.
 - Proof files are under `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review-t2/`:
   - `R3-copy/`: a `git archive m11-t2` with the clone's `node_modules` symlinked in, holding two scratch tests (`readings/R3-probe.test.ts`, `jobs/R3-sched.test.ts`).
   - logs: `R3-probe.log`, `R3-sched.log`, `R3-T2A-red.log`;
-  - reverse patches: `R3-e5fed50.patch`, `R3-89ce2e4.patch`.
+  - reverse patches: `R3-b7c39d8.patch`, `R3-682dd57.patch`.
 
 Count: **0 blockers, 0 should fix, 5 notes.**
 
@@ -27,7 +27,7 @@ None.
 
 ## Notes
 
-### N1. A timer chain still leaks when `stop(); start()` runs while a tick is in flight (proved; predates M11; not a regression of 0c7ec13)
+### N1. A timer chain still leaks when `stop(); start()` runs while a tick is in flight (proved; predates M11; not a regression of 7fbdc4b)
 - **Where:** `jobs/scheduler.ts:79-87`, `arm()`.
   - The callback re-arms in `.finally(() => { if (this.handle !== null) this.arm(); })`.
   - It decides on `handle`, not on the new `epoch`.
@@ -87,7 +87,7 @@ None.
 
 ## Looked at and found sound
 
-- **eeee24b `patchReading` (H-H4b-02), reviewed hardest.**
+- **416d15f `patchReading` (H-H4b-02), reviewed hardest.**
   - **No false "changed" in an uncontended request (proved).**
     - `current` and `stored` both come from `loadReading` → `toReading` (`readings/store.ts:61-147`). Every field is a stored column or a parsed JSON column; nothing is derived or time-dependent.
     - Every list has a deterministic order:
@@ -113,7 +113,7 @@ None.
     - The guard test "two core patches started together" covers it.
   - **Trash and purge in the gap:** `notFound('Reading')` inside the transaction, the answer `ownReading(live)` gives in serial order. `ReadingChanged` is a plain `Error`. `db.tx` rethrows the body's error unchanged (contract 4.1 rule 7), and the route catches only that class. There is one caller (grep).
   - **Columns `writeRows` writes that are not in the view** (`occurred_ms`, `querent_key`, `deck_id`, `spread_id`, `user_id`) are all derived from fields that are in it, except `canonical` (N4).
-- **5c15ad6 (prediction and follow-up PATCH).**
+- **846e727 (prediction and follow-up PATCH).**
   - **Null versus absent is unchanged:**
     - `text`, `confidence`, `status`, `outcome`, `rating` and `recorded_at` use `!== undefined`, so `null` clears;
     - a falsy `horizon` keeps the stored one, as the old `body.horizon ? … : p.horizon` did;
@@ -121,12 +121,12 @@ None.
   - The `WHERE id AND deleted_at IS NULL ... RETURNING` answer is the stored row, which is the serial answer for whatever committed first.
   - A trashed or purged row is the 404 that `ownPrediction` / `ownFollowUp` give in serial order.
   - The follow-up `syncPredictionStatus` uses `row.prediction_id` from the returned row, inside the same transaction.
-- **bc597a3 (`softDelete` claim).**
+- **a6b7419 (`softDelete` claim).**
   - The second delete or restore answers 404, which is exactly what the old synchronous code answered:
     - `ownInterpretation` / `ownFollowUp` with `'live'` refuse a trashed row;
     - with `'trashed'` they refuse a live one (`llm/records.ts:40-75`).
   - The trash and the reindex or sync commit together. `reindexReading` is a savepoint under the caller's transaction. One `now` replaces two clock reads; harmless.
-- **9ad47a4 (`purgeReading`).**
+- **1b57ebc (`purgeReading`).**
   - **The transaction body** awaits only statements: `readingRow`, the five plan reads, `dropReadingIndex`, `DELETE ... RETURNING`, `deleteSnapshots`, the tag sweep, the reading delete, tombstone, audit. No fs, no clock await.
   - **The file list** comes from the transaction's own `RETURNING`. `removeUnreferencedFiles` (per-sha lock, re-checks for any row) and `checkpoint()` run after the commit, outside the gate.
   - **The answers:**
@@ -138,16 +138,16 @@ None.
   - **`setDeleted`:** `changes !== 1` → 404 after a purge. Trash after trash stays 200 (no state clause), as before.
   - **The other caller:** `people/purge.ts` ignores the new return value.
   - **Gate cost:** the plan plus about twelve statements, as the notes say.
-- **b4e0cc8 (`rederivePlacements`).**
+- **49c62e4 (`rederivePlacements`).**
   - The SELECT is the first statement of the writing transaction (`tx.rawRows`).
   - `derivePlacement` is synchronous.
   - The caller `packs/install.ts` keeps its signature.
-- **c8415e6 (follow-up POST).**
+- **00bf0d0 (follow-up POST).**
   - `liveReadingOf(req, id, tx)` (the owner and live check, P7) and `assertPredictionOfReading(..., tx)` are the first statements of the inserting transaction.
   - The order of answers is kept: 404 before 422. `reqNow` moved before them; it is only a read.
   - The other callers of the two helpers take the default `req.app.db`.
   - The anchors `reading-by-id` and `interpretation-chain` match once each (checked by script, without running the mutation suite).
-- **1e50621 (`saveInstance`).**
+- **e21b517 (`saveInstance`).**
   - The first insert takes the full `next` (defaults plus the given keys). The conflict branch writes `given` plus `updated_at`: `null` clears, `undefined` is filtered out.
   - An unknown key in `given` would have broken the old `set: next` just the same.
   - **The four callers:**
@@ -156,16 +156,16 @@ None.
     - `oauth/api.ts:168`, inside its transaction;
     - `mirror/import.ts:852`, inside the import transaction, with five named keys.
   - None relied on a whole-row overwrite: the old code wrote back the keys it had just read, so no caller ever reset `default_quota_bytes` or `mcp_available`.
-- **e5fed50 (settings PUT and PATCH).**
+- **b7c39d8 (settings PUT and PATCH).**
   - Between `row(req)` and the write there are only synchronous validators (`keepAbsentGroups`, `checkActive*`, `checkChart*`, `chartChoiceProblems`, `changedChoices`, `mergeCharts`) and statements (`loadSettings`, `instanceDoc`, `serverNow` → `instanceTz`, `soleAccount`, `saveInstance`). I read each one.
   - `ADMIN_ONLY`, `VALIDATION_FAILED` and 404 are thrown in the same order as before and roll back unchanged.
   - The answers are built after the commit from the transaction's values.
   - Other writers of `settings` touch other columns: `mcp_enabled` (`settings/mcp.ts:52`), `ics_feed_id`, and setup inside its own transaction.
-- **89ce2e4 (connected apps).**
+- **682dd57 (connected apps).**
   - `own(await clientById(tx, id))` and the approved check are the first statements of each transaction.
   - `cleanName` (now before `own`) never throws, so the order of answers is unchanged.
   - A second DELETE gives 404 and no audit row. A double revoke still gives 200 twice with two rows; that is the serial result, since the old code had no status guard.
-- **0c435d7 and 23aa184 (oauth).**
+- **53d44b0 and 783511f (oauth).**
   - **`createRequest`:**
     - It returns `string | undefined`, and its one caller (`oauth/routes.ts:385-395`) answers the same 400 error page as the earlier check.
     - The in-transaction `usableClient(app, id, tx)` is the same predicate, and `kind` is immutable.
@@ -177,11 +177,11 @@ None.
     - The approved check covers the insert path. The update path cannot meet a revoked app, because revoking deletes its requests.
     - Local MCP clients are created `approved` (`oauth/store.ts:713-714`), so they are not suppressed.
     - **The granted half, left open, is bounded as the notes say.** `denyPermissionRequest` (`oauth/permissions.ts:310-328`) only sets `denied` and the mute; it never removes a scope. A re-opened request after a grant is a stale dialog, not a loss of access. It predates M11 (the MCP SDK's own awaits sit between `verifyBearer` and the challenge).
-  - **Test helper change (23aa184):**
+  - **Test helper change (783511f):**
     - `resetOAuth` also deleted every `oauth_clients` row and reset the token and MCP limiters.
     - The new describes reset only the register limiter.
     - Their assertions filter by client id (`audits(srv, action, client_id)`, `permissionRequests.client_id`, `clientScopeUsage.client_id`), so no assertion depended on the cleared state, and the file stays portable.
-- **0c7ec13 (Scheduler).** Every interleaving of `start()` against `start()` and `stop()` arms at most one chain, and a `stop()` during `start()` stays stopped:
+- **7fbdc4b (Scheduler).** Every interleaving of `start()` against `start()` and `stop()` arms at most one chain, and a `stop()` during `start()` stays stopped:
   - two starts: only the newest epoch arms;
   - `start, stop`: the epoch moved, no arm;
   - `start, stop, start`: one arm;
@@ -191,7 +191,7 @@ None.
   - No existing test file outside the `m11-claims.test.ts` files was changed by these 12 commits (`git show --stat`).
   - The removed lines inside those files are imports and the old `before` hook signature, whose default (`times = 1`) still asserts it fired.
   - **The independent red check on T2-A:**
-    - I reverse-applied the production hunks of e5fed50 and 89ce2e4 in `R3-copy`. 7 of 22 failed (`R3-T2A-red.log`): the 3 settings tests and the 4 connected-apps tests, with exactly the assertions the fixer quotes.
+    - I reverse-applied the production hunks of b7c39d8 and 682dd57 in `R3-copy`. 7 of 22 failed (`R3-T2A-red.log`): the 3 settings tests and the 4 connected-apps tests, with exactly the assertions the fixer quotes.
     - The hook tests assert `hook.fired`.
     - The copy was then restored and matches the clone, apart from my two scratch tests.
   - T2-C1's red logs are on disk with the counts the notes state: `item1-red.log` 9 failed, `flow2-red.log` 4, `flow3-red.log` 3. I did not re-run them.

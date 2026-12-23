@@ -1,6 +1,6 @@
 # MRE X1 status: boundary rules as tests (MRE.1)
 
-Date 2026-11-12. **Resolved: committed and green.** Test committed in `774b1d3` (`test(core): MRE boundary rules - isomorphic, P1, P2, P10 (MRE.1 X1)`); the P2 wording it found was fixed in `4717e5b` (`fix(web): MRE copy without second person or predictive wording`). Re-run by Z4 on 2026-11-12: `packages/core/src/rectify/boundary.test.ts` 11 of 11, P2 lint strict over en, zh-CN and zh-TW.
+Date 2026-11-12. **Resolved: committed and green.** Test committed in `d03783c` (`test(core): MRE boundary rules - isomorphic, P1, P2, P10 (MRE.1 X1)`); the P2 wording it found was fixed in `cd993d2` (`fix(web): MRE copy without second person or predictive wording`). Re-run by Z4 on 2026-11-12: `packages/core/src/rectify/boundary.test.ts` 11 of 11, P2 lint strict over en, zh-CN and zh-TW.
 
 ## What exists
 - `packages/core/src/rectify/boundary.test.ts`, 11 tests:

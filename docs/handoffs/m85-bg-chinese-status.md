@@ -11,13 +11,13 @@ One `background/` folder in each existing guide (never a second guide for a scop
 
 | Guide | Commit | Entries | Sources per locale | Quotations per locale | `reports_dispute` per locale |
 |---|---|---:|---:|---:|---:|
-| `iching-glossary` 1.1.0 | `1c48278`, fixes `698374a`, `c820a49` | 8 | 46 | 30 | 14 |
-| `ziwei-glossary` 1.1.0 | `ac550e7` | 4 | 17 | 7 | 4 |
-| `bazi-glossary` 1.1.0 | `fe09ba9` | 5 | 30 | 26 | 9 |
+| `iching-glossary` 1.1.0 | `6b4871d`, fixes `494910b`, `4e53531` | 8 | 46 | 30 | 14 |
+| `ziwei-glossary` 1.1.0 | `21a3967` | 4 | 17 | 7 | 4 |
+| `bazi-glossary` 1.1.0 | `1c014d3` | 5 | 30 | 26 | 9 |
 
 17 entries, 34 items: iching 8 and bazi 5 as planned, ziwei 4 against about 6 in the plan (the 20th-century entry was dropped and the school split is one entry; see below).
 `seshatctl pack validate` (absolute path): valid, 0 errors, 0 warnings, for all three. Gates: `packages/packs` 4 files, 129 tests pass; `apps/server` `src/guides` and `src/packs` 8 files, 65 tests pass (run for each guide before its commit).
-The mechanical citation check (`scripts/check-guide-citations.mjs --guide <id>`, run after the commits) on the three whole guides: every URL answered (iching 46, ziwei 27, bazi 23 distinct URLs; one redirect in iching, fixed in `698374a`) and every quotation was found
+The mechanical citation check (`scripts/check-guide-citations.mjs --guide <id>`, run after the commits) on the three whole guides: every URL answered (iching 46, ziwei 27, bazi 23 distinct URLs; one redirect in iching, fixed in `494910b`) and every quotation was found
 on its page (iching 184, ziwei 110, bazi 92, terms included). That checks that a page exists and holds the quotation, not that it supports the sentence.
 
 ## Entry ids (same in both locales)
@@ -116,7 +116,7 @@ The by-eye pass on the Chinese found no 应当, 应该, 将会, 吉, 凶, 好运
 
 ## Found while checking (not mine to fix)
 
-- `packages/packs/guides/iching-glossary/ATTRIBUTION.md` (first section) still says the guide "has no `targets` entry for them yet, because the repository gate installs only decks"; `guide.yaml` has had its targets again since `9fdcfff`. I left that sentence.
+- `packages/packs/guides/iching-glossary/ATTRIBUTION.md` (first section) still says the guide "has no `targets` entry for them yet, because the repository gate installs only decks"; `guide.yaml` has had its targets again since `d44815b`. I left that sentence.
 - Chinese Wikipedia's canonical page titles are **Simplified** (the API returned 马王堆汉墓, 二进制, 紫微斗数, 理雅各, 王亭之, 干支; the Traditional titles redirect). The citation-check handoff advised the Traditional form; the URLs in these entries use the title the API returns, so no redirect is flagged.
 - The Wikisource page of the *Yuanhai Ziping* carries a banner that its source is unverified and its author field (杨淙, Ming) is Wikisource's. The entries that use it say so. No Siku abstract of the book was found among the pages read.
 - The Wikipedia article 紫微斗数 has a "needs sources" banner; the revision read on 2026-11-08 differs from the revision (`oldid=95419063`) that the M8.4b guide cites (it now lists the four systems, the 1581 *Jielan* and the 1607 *Xu Daozang* text). Anything cited from it is cited as a report.

@@ -712,10 +712,10 @@ Decisions and deviations: `docs/adr/0129-mm5c-kp.md`. SPEC 12.17 and 12.8 (R-5c,
 ### What exists
 | Area | Where |
 |---|---|
-| Core | `packages/core/src/providers/{kp.ts, kp-kernel.ts, kp-render.ts, chart-data-kp.ts, kp-test-util.ts}`; registration in `registry.ts`, `chart.ts`, `api/views/context.ts`, `packs/*`, `domain/settings.ts` (group `kp`) (commits 8c67095 and 7c0320f) |
+| Core | `packages/core/src/providers/{kp.ts, kp-kernel.ts, kp-render.ts, chart-data-kp.ts, kp-test-util.ts}`; registration in `registry.ts`, `chart.ts`, `api/views/context.ts`, `packs/*`, `domain/settings.ts` (group `kp`) (commits b3979f0 and 4d3eafd) |
 | Pack | `packages/packs/methods/kp-default/` (method, schools, signs, nakshatras, proportions, the 249-row table, `ATTRIBUTION.md`; CC0-1.0); `packages/packs/kp-pack.test.ts` (30 tests) |
-| Server | `context/{chart-options,chart-packs,charts}.ts`, `packs/chart-choices.ts`; tests `kp-{vectors,states,switch,gate,wiring}.test.ts` (120) (commit 54b111a) |
-| Web | `charts/KpChart.svelte` and the chart registrations, the `KP` Settings group, the Composer variables, en and zh-CN (zh-TW generated) (commit e62fa48) |
+| Server | `context/{chart-options,chart-packs,charts}.ts`, `packs/chart-choices.ts`; tests `kp-{vectors,states,switch,gate,wiring}.test.ts` (120) (commit 54321cc) |
+| Web | `charts/KpChart.svelte` and the chart registrations, the `KP` Settings group, the Composer variables, en and zh-CN (zh-TW generated) (commit 6573b81) |
 | E2E and Docker | `e2e/tests/mm-kp.spec.ts` (12 tests), `scripts/docker-kp-smoke.mjs`; stale counts in `m61-a11y.spec.ts` (Charts groups 12 to 13, pack list 16 to 17) and `m61-chart-packs.spec.ts` |
 
 ### Proof

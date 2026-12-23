@@ -739,7 +739,7 @@ Things I had to decide where the plan was silent or not machine-checkable. Each 
     Appendix A.12 to A.14) for M8"; the version and date are yours to set. E1 to E4 and E11 are vocabulary and test notes and can be skipped without
     breaking anything else.
 15. **Names already in the code.** `beginner_mode` (optional boolean) and `help_asked_at` (optional timestamp) already exist in
-    `packages/core/src/domain/settings.ts` (commit f552122; M8.0 is being built), and E5 uses those names. `guide_packs` does not exist yet.
+    `packages/core/src/domain/settings.ts` (commit 0a6f17b; M8.0 is being built), and E5 uses those names. `guide_packs` does not exist yet.
 
 ## What M8.1 must do once the SPEC is applied (code, not SPEC)
 

@@ -6,11 +6,11 @@ other traditions are written. Nothing was placed on a screen (no `<Hint term="ta
 
 ## What shipped
 
-- **Infrastructure** (commit `3b8a7e9`): `packages/packs/guides/<id>/` is a built-in root (`guidesDir`), installed at boot last as `source: builtin`, copied by the server build, gated by `packages/packs/guides.test.ts`,
+- **Infrastructure** (commit `c6fbb73`): `packages/packs/guides/<id>/` is a built-in root (`guidesDir`), installed at boot last as `source: builtin`, copied by the server build, gated by `packages/packs/guides.test.ts`,
   proven in the read-only image by `scripts/docker-guide-smoke.mjs`; `docs/GUIDE-PACKS.md` has a "Built-in guides" section.
-- **Content** (commit `e689c7c`): one guide, `tarot-glossary` 1.0.0, scope `tarot`, terms only, `en` and `zh-CN`, **31 terms** (62 items), all `review: draft` by an agent, 1 to 5 sources each (84 source entries in `en`, 99 in `zh-CN`),
+- **Content** (commit `e38e61e`): one guide, `tarot-glossary` 1.0.0, scope `tarot`, terms only, `en` and `zh-CN`, **31 terms** (62 items), all `review: draft` by an agent, 1 to 5 sources each (84 source entries in `en`, 99 in `zh-CN`),
   `ATTRIBUTION.md`. `seshatctl pack validate` says valid with 0 errors and 0 warnings.
-- **Tests adapted** (same commit and `5bc6906`): the four server guide tests and the M8.1b Playwright spec assumed there was no built-in guide; they now expect this one (see "What other areas must know").
+- **Tests adapted** (same commit and `956829b`): the four server guide tests and the M8.1b Playwright spec assumed there was no built-in guide; they now expect this one (see "What other areas must know").
 - **Docs** (the docs commit): ADR-0082, this file, a dated section of `docs/WORDING-REVIEW.md`, the M8 row of `docs/IMPLEMENTATION.md`, one row in `packages/packs/README.md`.
 
 ## The sources

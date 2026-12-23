@@ -1,6 +1,6 @@
 # Review T4-R5: the purge rewrite on PostgreSQL (H5, dialog text H3)
 
-Reviewer R5 (Opus 5.5, read-only), 2026-12-11. Committed state of `m11-t4` at `e2367404` (`git show HEAD:<path>`). Proofs ran in my own
+Reviewer R5 (Opus 5.5, read-only), 2026-12-11. Committed state of `m11-t4` at `65263875` (`git show HEAD:<path>`). Proofs ran in my own
 container `seshatlas-m11-r5` (postgres:19, 19.0, 127.0.0.1:55465, no tmpfs, `autovacuum_naptime=1`), scratch database `m11r5_av`, then removed.
 No vitest was run and no throwaway test was written.
 
@@ -32,7 +32,7 @@ horizon", and ADR-0157 decision 5 (lines 68, 71) says "the background workers ha
 **B2. The dialog says the purge "then rewrites the tables that held them". In three reachable cases it never does, and only the server's log knows.**
 `apps/web/src/lib/i18n/en/settings.ts:272` (`settings.purge.pg.erased`; zh-CN and zh-TW say the same). The three cases:
 - (a) A login without MAINTAIN gets 42501. That gives reason `privilege` and no retry (`purge-rewrite.ts:254`), and the request still
-  answers success. H5's role test shows this; I did not re-run it. The bundled role now has MAINTAIN (347bc0c5), but an operator's own login
+  answers success. H5's role test shows this; I did not re-run it. The bundled role now has MAINTAIN (f6a45bcb), but an operator's own login
   may not.
 - (b) A holder that stays open longer than the 14 s of `RETRY_MS`: an operator's `psql` transaction, a `pg_dump`, or a `seshatctl backup` or
   `db export` from another process. After it, `RETRY_GAVE_UP`, and the debt lives only in a `WeakMap` (:96) until the next purge.
@@ -76,7 +76,7 @@ account (up to `MAX_USERS`).
 
 ## Nits
 
-- N1. ADR-0157 decision 9 (line 100) still calls the statistics line "a line the dialog does not have yet". d69ba079 added it
+- N1. ADR-0157 decision 9 (line 100) still calls the statistics line "a line the dialog does not have yet". 2bdea1b6 added it
   (`PurgeStorageNote.svelte:22`, all three languages).
 - N2. `kept.copies` (:278) says "the backups Seshatlas has already written". A `seshatctl backup` or `db export` in another process that
   began before the purge also holds the text when it finishes after it, and it holds the rewrite back. In-process backups hold the gate

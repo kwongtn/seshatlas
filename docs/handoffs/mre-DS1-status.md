@@ -31,4 +31,4 @@ None to `types.ts` or `api.ts`.
 ## Open
 
 - Decision 1 names brief E1b (W4); section 10 has no E1b entry yet. The orchestrator adds it.
-- Commit: only `docs/handoffs/mre-contracts.md` was committed (2f8f0c1). This status file was swept into the Z4 closing commit (2026-11-12).
+- Commit: only `docs/handoffs/mre-contracts.md` was committed (2b49390). This status file was swept into the Z4 closing commit (2026-11-12).

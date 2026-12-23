@@ -5,7 +5,7 @@ completely, then your own task file `T4-<id>.md` in the same folder, then `commo
 containers). All three bind you. Accuracy matters more than speed. Several tracks run at once on one machine: stay in your lane.
 
 ## Where you work
-- Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t4` (main at 24da079c plus these briefs). NOT the owner's tree
+- Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t4` (main at 7745fa28 plus these briefs). NOT the owner's tree
   `/Users/kwongtn/seshatlas` (read only, never edit there). Other agents edit other paths of the same clone at the same time: touch only the paths
   your task file says you own. If a correct change needs a file you do not own, do not edit it: describe the change in your notes and in your report
   (or `SendMessage` to `main` when it blocks you).

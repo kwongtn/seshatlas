@@ -1,6 +1,6 @@
 # Review C: readings, llm, search, attachments, learn, guides, stats, lookup, annotations, glyphs, diagrams, packs
 
-Clone `m11-integ` (read at 151b98a, HEAD 548f59b when I finished; `git log 542ed6a..m11-integ -- <the 12 directories>` is empty, so no file of this group changed under me and every line number below is valid at HEAD; diff base 565ffea). Read-only. All 53 files of the group read as full diffs (-U6 to -U20), the surrounding functions read where
+Clone `m11-integ` (read at 7a2f465, HEAD 25457f3 when I finished; `git log 266e3ac..m11-integ -- <the 12 directories>` is empty, so no file of this group changed under me and every line number below is valid at HEAD; diff base f7a5a32). Read-only. All 53 files of the group read as full diffs (-U6 to -U20), the surrounding functions read where
 the hunk hid them. Focused tests of the 12 directories: **44 files, 553 passed, 1 skipped** (`C-tests.log` in this folder, `--maxWorkers=2`, strict tx mode on).
 Scratch proofs (outside the repo): `scratch/c-race.test.ts`, `c-race2.test.ts`, `c-race3.test.ts`, `fts5dup.mjs`, config `scratch/vitest.config.ts`.
 Run: `cd <clone> && corepack pnpm exec vitest run --config <scratch>/vitest.config.ts --maxWorkers=1`.

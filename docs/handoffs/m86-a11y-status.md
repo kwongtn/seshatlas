@@ -20,8 +20,8 @@ Settings > Packs, and a 3 px clip of Chinese labels), the "In use for new readin
 
 ## Commits
 
-- `1ba757d` fix(web): the spread table, the (i) in a table head, Backups, `Button` labels and the Packs badge (`Hint`, the spread page, `BackupsSection`, `MethodPacks`, `Button`).
-- `3ceefc9` fix(web): the phone Pending link and the scroll padding (`AppShell`, `base.css`, `routes/layout.svelte.test.ts`).
+- `8fe68ca` fix(web): the spread table, the (i) in a table head, Backups, `Button` labels and the Packs badge (`Hint`, the spread page, `BackupsSection`, `MethodPacks`, `Button`).
+- `b5f15c2` fix(web): the phone Pending link and the scroll padding (`AppShell`, `base.css`, `routes/layout.svelte.test.ts`).
 - the commit after those: `test(e2e)` for `m86-reflow-a11y.spec.ts` and `harness/m86.ts`.
 - docs (this file and ADR-0087): the commit after that.
 - The zh-TW conversion table did not change (no string was added), so there is no chore commit; `i18n:zh-tw --check` is clean.
@@ -54,7 +54,7 @@ Settings > Packs, and a 3 px clip of Chinese labels), the "In use for new readin
   taken out again, the "library at 390 px", "focus stays clear at 390 px" and "200% text" tests failed, and they passed with the fixes back.
 - The M8 and M7 chart specs, one run: `m80`, `m81`, `m82` (both files), `m83`, `m84`, `m84c`, `m85`, `m71`, `m73`, `m75`, `m76b`, `m7r`, `m61-a11y`, `a11y`: **133 passed, 4 skipped (not mine), 1 failed.**
   The failure is `m85-backgrounds.spec.ts` "the chart tab: below the chart, closed ...": it expects NO Background on the 八字 tab, and the built-in Bazi guide has since gained background entries for `bazi-default`
-  (commit `fe09ba9`, another agent). That assertion is stale, not broken by this slice (nothing here touches `Background` or the guides); the owner of `m85` should change the expectation. I did not edit it.
+  (commit `1c014d3`, another agent). That assertion is stale, not broken by this slice (nothing here touches `Background` or the guides); the owner of `m85` should change the expectation. I did not edit it.
 - Web unit: the whole suite, **1283 passed (112 files)**. `corepack pnpm typecheck` clean for every package (the first attempt was killed by the busy machine; the e2e typecheck error in my own spec was fixed and re-run).
   Biome clean on my paths. The full e2e suite and the root `corepack pnpm check` were NOT run.
 

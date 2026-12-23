@@ -8,8 +8,8 @@ fails until the orchestrator regenerates the shared table (expected). Nothing wa
 
 | Guide | Scope | Terms (en and zh-CN each) | Files | Commit |
 |---|---|---|---|---|
-| `lenormand-glossary` 1.0.0 | `lenormand` | 12 | `guide.yaml`, `terms/en.yaml`, `terms/zh-CN.yaml`, `ATTRIBUTION.md` | `e675964` |
-| `playing-cards-glossary` 1.0.0 | `playing-cards` | 6 | the same four | `a2bcdd3` |
+| `lenormand-glossary` 1.0.0 | `lenormand` | 12 | `guide.yaml`, `terms/en.yaml`, `terms/zh-CN.yaml`, `ATTRIBUTION.md` | `c8dd189` |
+| `playing-cards-glossary` 1.0.0 | `playing-cards` | 6 | the same four | `e60deff` |
 
 - 18 terms, 36 items. Each item has `review: { status: draft, drafted_by: agent, date: "2026-11-08" }` and 2 to 6 sources (all `accessed: "2026-11-08"`); no `quote` is used, so there was no quotation to check by script.
   Every phrase that a `cite` puts in quotation marks (for example "reflect 1+5 and 2+4", "a card landing in its own house", "materials on other cartomancy decks") was checked by script against the fetched text.

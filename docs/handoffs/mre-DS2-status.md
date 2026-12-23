@@ -8,7 +8,7 @@ Date: 2026-11-12. Brief DS2, docs only. Edited: `docs/handoffs/mre-contracts.md`
 - Section 2.2: `swiss-backend.ts` (R2a). Section 2.3: `worker-handler.ts` (R1); area `rectifyCompare` (C1). Section 9: the `rectifyCompare` row and a note that there are ten areas.
 - Section 2.4 seams: `apps/web/vite.config.ts` worker format `es` (R1); `lib/i18n/catalogs.ts` for the tenth area (C1).
 - Section 10 briefs: E3 and E2b name `planQuestions` (the E2b brief calls it).
-- Section 15: items 8 to 12 (E3, SO3, X1 fixed in 4717e5b, the question-phase cost, the U1 and U8 follow-ups). The intro now says which items came after W3 and which after W7.
+- Section 15: items 8 to 12 (E3, SO3, X1 fixed in cd993d2, the question-phase cost, the U1 and U8 follow-ups). The intro now says which items came after W3 and which after W7.
 
 ## Not applied (not wording, or optional)
 - R1 item 4, a conflict to decide before R2b: R1 asks `tz-segments` for the case range +/- 400 days, and E2b's derive needs zone data over the padded `effectiveRange`. Section 6.1 limits `tz-segments` to the span (else `VALIDATION_FAILED`). Not changed here.

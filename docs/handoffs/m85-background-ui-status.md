@@ -9,9 +9,9 @@ against four fixture guides. M8 as a whole is not done.
 
 ## Commits
 
-- `6b93a28` feat(web): `lib/help/Background.svelte`, its 12 unit tests, the `background.*` strings (en, zh-CN, generated zh-TW, one override), the `entry`/`scopeView` fixture helpers.
-- `291be50` feat(web): the six mounts (card, deck, spread, method pages, `CurrentCard`, `EntityCharts`).
-- `531fb10` test(e2e): `m85-backgrounds.spec.ts`, `harness/m85.ts`, and the `m80`, `m81`, `m83` sweeps count `[data-background]`.
+- `e8ea862` feat(web): `lib/help/Background.svelte`, its 12 unit tests, the `background.*` strings (en, zh-CN, generated zh-TW, one override), the `entry`/`scopeView` fixture helpers.
+- `4e0f662` feat(web): the six mounts (card, deck, spread, method pages, `CurrentCard`, `EntityCharts`).
+- `a72b5e6` test(e2e): `m85-backgrounds.spec.ts`, `harness/m85.ts`, and the `m80`, `m81`, `m83` sweeps count `[data-background]`.
 - docs (this file, ADR-0086, item 38 of `docs/TRYING-IT-OUT.md`): the commit after this one.
 - The zh-TW conversion table (`hant-table.generated.ts`) did not change for these strings, so there is no separate chore commit.
 

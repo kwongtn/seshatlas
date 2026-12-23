@@ -7,7 +7,7 @@ Not started: relation marks (L6c, blocked), the shell (L8), lessons and the sand
 ## ADR-0090 convention 4 is superseded
 
 真太阳时 no longer shifts the as-of 流日 and 流时: `baziFlow` reads them on the civil clock of `as_of_tz`, like `ziweiFlow`, and the option stays natal only (`baziFacts` and the head of the flow still apply it). The change
-is inside `baziFlow` and its tests (commit 8b2fe6f); `baziFacts` is byte-identical and **the differential test against it (2,100 instants, ten people, three with 真太阳时) stayed green and unchanged**. Two tests that
+is inside `baziFlow` and its tests (commit 8f40cea); `baziFacts` is byte-identical and **the differential test against it (2,100 instants, ten people, three with 真太阳时) stayed green and unchanged**. Two tests that
 pinned the old behaviour were replaced by two that pin the new one; the reference helper `bornAt` reads the civil clock. Items lost two optional fields, `true_solar_clock` and `true_solar_shift_seconds` (nothing in the
 web or the server read them). The route and its schema needed no change. Reasons: ADR-0098 section 1. `docs/handoffs/m85-l2a-status.md` still describes the old shape: read it with this note.
 

@@ -762,11 +762,11 @@ Decisions and deviations: `docs/adr/0128-mm3c-numerology-and-gematria.md`. SPEC 
 ### What exists
 | Area | Where |
 |---|---|
-| 3c.1 the entity field | `spellings` on an entity: migration 0017, `domain/entity.ts`, the store, mirror, transfer (leak test), redactor name terms (a Hebrew term matches as a substring with points ignored), the form (commit ebe7e1d) |
-| Core | `packages/core/src/providers/{numerology*.ts, gematria*.ts, chart-data-numerology.ts, chart-data-gematria.ts}`; registration in `registry.ts`, `chart.ts` (`SPELLING_REQUIRED`, `SPELLING_UNSUPPORTED`, `NUMEROLOGY_CHECK`, `GEMATRIA_CHECK`), `types.ts`, `api/views/context.ts`, `packs/*`, `domain/settings.ts` (groups `numerology` and `gematria`) (commits 0f1104c and d8e55d2) |
+| 3c.1 the entity field | `spellings` on an entity: migration 0017, `domain/entity.ts`, the store, mirror, transfer (leak test), redactor name terms (a Hebrew term matches as a substring with points ignored), the form (commit 881497d) |
+| Core | `packages/core/src/providers/{numerology*.ts, gematria*.ts, chart-data-numerology.ts, chart-data-gematria.ts}`; registration in `registry.ts`, `chart.ts` (`SPELLING_REQUIRED`, `SPELLING_UNSUPPORTED`, `NUMEROLOGY_CHECK`, `GEMATRIA_CHECK`), `types.ts`, `api/views/context.ts`, `packs/*`, `domain/settings.ts` (groups `numerology` and `gematria`) (commits 094ca0a and 283547a) |
 | Packs | `packages/packs/methods/numerology-default/` and `gematria-default/` (CC0-1.0), their pack tests |
-| Server | `context/{chart-options,chart-packs,charts}.ts` (the spelling comes from the entity's `spellings` and nowhere else), `packs/chart-choices.ts`, `mirror/import.ts` and `entities/transfer/commit.ts` (a changed spelling refreshes the charts), tests `numerology-*` and `gematria-*` (switch, states, gate, vectors, wiring, leak) (commit 5f5bfee) |
-| Web | `charts/{NumerologyChart,GematriaChart,NumerologyCyclesPanel}.svelte` and the chart registrations, the two Settings groups, the Composer variables, en and zh-CN (commit 1af99d0) |
+| Server | `context/{chart-options,chart-packs,charts}.ts` (the spelling comes from the entity's `spellings` and nowhere else), `packs/chart-choices.ts`, `mirror/import.ts` and `entities/transfer/commit.ts` (a changed spelling refreshes the charts), tests `numerology-*` and `gematria-*` (switch, states, gate, vectors, wiring, leak) (commit c1880d2) |
+| Web | `charts/{NumerologyChart,GematriaChart,NumerologyCyclesPanel}.svelte` and the chart registrations, the two Settings groups, the Composer variables, en and zh-CN (commit 8c61e4a) |
 | E2E and Docker | `e2e/tests/mm-numerology.spec.ts` (14 tests), `scripts/docker-numerology-smoke.mjs`; stale counts in `m61-a11y.spec.ts` (Charts groups 10 to 12, pack list 14 to 16) and `m61-chart-packs.spec.ts` |
 
 ### Proof

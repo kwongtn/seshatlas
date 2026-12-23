@@ -1,6 +1,6 @@
 # M8.3 status: the I Ching glossary
 
-Guide: `packages/packs/guides/iching-glossary/` (id `iching-glossary` 1.0.0, scope `iching`, locales `en` and `zh-CN`, licence CC0-1.0). Commit `c25b217`.
+Guide: `packages/packs/guides/iching-glossary/` (id `iching-glossary` 1.0.0, scope `iching`, locales `en` and `zh-CN`, licence CC0-1.0). Commit `61577e7`.
 Pattern and habits: [ADR-0082](../adr/0082-built-in-guides.md) and `docs/handoffs/m83-pilot-status.md`. Written 2026-11-08. SPEC.md, README.md, `schemas/`, `docs/WORDING-REVIEW.md`,
 `docs/IMPLEMENTATION.md` and the zh-TW conversion table were not touched.
 

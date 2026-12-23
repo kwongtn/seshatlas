@@ -54,7 +54,7 @@ Settings > Packs were not touched (M8.1 owns them). M8 as a whole is NOT done.
 
 ## Findings and decisions for the orchestrator
 
-1. **`IMPLEMENTATION.md`**: I edited the M8 row (M8.2 built) while M8.1a had an edit in the same row; M8.1a's commit `4c17d96` took the file with both, so the row is already committed.
+1. **`IMPLEMENTATION.md`**: I edited the M8 row (M8.2 built) while M8.1a had an edit in the same row; M8.1a's commit `cb57070` took the file with both, so the row is already committed.
 2. **Settings > Help and learning still has the "Try one" line** (M8.0 decision 1): its two (i) are the fixture of the M8.0 browser tests (`beginnerOn`). They take two of the six places Settings has on a
    phone. M8.2 now has real placements, so the line could go; that means moving those tests to the export page, which I did not do (it is the owner's call, and the tests are M8.0's).
 3. **`Hint` loads its Markdown reader lazily** (a dynamic import when "More" opens). Without it, `Field` and `Page` importing `Hint` put the 54 KB Markdown library into the root layout for everyone.

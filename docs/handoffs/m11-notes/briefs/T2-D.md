@@ -6,7 +6,7 @@ Notes file: `docs/handoffs/m11-notes/t2-D.md`.
 
 ## You own (nobody else writes these)
 `apps/server/src/auth/**`, `apps/server/src/people/**`, `apps/server/src/account/**`, `packages/cli/src/users.ts` (only if a CLI flow needs it).
-Tier 1 already changed `people/purge.ts`, `people/routes.ts`, `people/cli.ts`, `account/routes.ts` (last admin, purge: commit 78394c0) and added
+Tier 1 already changed `people/purge.ts`, `people/routes.ts`, `people/cli.ts`, `account/routes.ts` (last admin, purge: commit 3164786) and added
 `people/m11-claims.test.ts`; extend that file, put the auth tests in a new `auth/m11-claims.test.ts`.
 
 ## Flows (all five of the first group PREDATE the conversion and are reachable on SQLite today, because argon2 sits between check and write)
@@ -36,7 +36,7 @@ Sources: `docs/handoffs/m11-notes/review-claims.md` ("RACY details" R4, R8, R11,
    (the fix X proposed: inside the tx, `if (body.role !== undefined && body.role !== u.role && !steppedUp) throw STEP_UP_REQUIRED`). Keep the order of checks and the answers.
 6. **F7 (H-H1-11, LOW)**: a reset link issued for a target that changed (disabled, role) during the step-up; re-check the target inside the issuing transaction.
 7. **F8 (H-H1-12 and H-H1-16, LOW)**: the CLI (`people/cli.ts`, `packages/cli/src/users.ts`) decides on a stale row; decide inside the transaction.
-8. Not yours: F9 (info, `reqTz` fan-out); the last-admin and purge flows (Tier 1, commit 78394c0, do not redo; but if your change interacts with them, say so);
+8. Not yours: F9 (info, `reqTz` fan-out); the last-admin and purge flows (Tier 1, commit 3164786, do not redo; but if your change interacts with them, say so);
    PostgreSQL across processes (the setup claim H-H5-01, the CLI taking the server lock, the last admin across processes): Tier 3, boot wiring, owner decision.
 
 ## Pitfalls specific to this area

@@ -12,7 +12,7 @@ numbers: ADR-0140. Date: 2026-12-09. Nothing in the server was changed except th
 | `apps/server/src/search/fold.diff.test.ts` | FTS5 (the shipped `ftsRowids` on `readings_fts` from the real migrations) against the fold on 554 documents and 2,739 queries; every difference classified and the counts pinned; snippet and relevance comparisons; a PostgreSQL block (skipped without `SESHATLAS_TEST_DATABASE_URL`) |
 | `docs/adr/0140-search-fold-and-pg-search.md` | the contract: fold, tables, index DDL, query shape, NUL rule, relevance, snippets, differences, speed, call sites |
 
-Commits: `311b750` (core), `73f2520` and `d95390e` (differential test), plus the docs commit.
+Commits: `bcffada` (core), `949db19` and `1e02c17` (differential test), plus the docs commit.
 
 ## Run
 - `corepack pnpm exec vitest run packages/core/src/search/fold.test.ts`

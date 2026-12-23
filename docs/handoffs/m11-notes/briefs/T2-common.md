@@ -6,7 +6,7 @@ stretch and now has an `await` between the two (or that was already racy across 
 Accuracy matters more than speed. The owner's usage limit is real: stay in your lane, do not wander.
 
 ## Where you work
-- Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2` (main at bf1a190 plus these briefs).
+- Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2` (main at e06d6fe plus these briefs).
   NOT the owner's tree `/Users/kwongtn/seshatlas` (read only, never edit there). Other agents edit other paths of the same clone at the
   same time: touch only the paths your task file says you own. If a correct fix needs a file you do not own, do not edit it: describe
   the change in your notes and in your report.

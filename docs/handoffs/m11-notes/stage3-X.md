@@ -1,7 +1,7 @@
 # Stage 3, fixer X: last-admin flows and the purge transaction (clone branch m11-integ)
 
-Commit: `78394c0` fix(server): the last-admin check, the disabled precondition and the photo read run inside the purge transaction.
-Base: 542ed6a. Line numbers before the fix are from the clone at 542ed6a.
+Commit: `3164786` fix(server): the last-admin check, the disabled precondition and the photo read run inside the purge transaction.
+Base: 266e3ac. Line numbers before the fix are from the clone at 266e3ac.
 
 ## Shared fix (all flows below)
 `apps/server/src/people/purge.ts` `purgeAccount`: before the fix, the code read the account at :75 (`app.db.row`) and the attachment

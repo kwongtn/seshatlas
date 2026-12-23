@@ -6,8 +6,8 @@ patch against main. Nothing here changes behaviour beyond what `await` requires,
 the open race list (section 9) is the input of the check-then-write audit (section 11, not started).
 
 - Clone: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-async` (frozen copy: `stage1-gate`).
-- Base: main `6d14188` (merged into the branch). Patch: `git diff 6d14188..stage1-gate`, written to
-  `/private/tmp/claude-501/s/361461587217/scratchpad/m11/m11-async.patch` (`git apply --check` clean on 6d14188).
+- Base: main `3328ac2` (merged into the branch). Patch: `git diff 3328ac2..stage1-gate`, written to
+  `/private/tmp/claude-501/s/361461587217/scratchpad/m11/m11-async.patch` (`git apply --check` clean on 3328ac2).
 
 ## 1. Codemod
 
@@ -111,7 +111,7 @@ never from completion; a sequential `for...of` for writes and for anything whose
 
 ## 5b. Test results on SQLite (strict mode, `SESHATLAS_TX_FAIL_MS=10000`)
 
-- Whole server project, once, `--maxWorkers=4`, after the merge of main 223d191: 5162 passed, 3 failed, 28 skipped
+- Whole server project, once, `--maxWorkers=4`, after the merge of main 47a5e17: 5162 passed, 3 failed, 28 skipped
   (286 files). The three: the derive race (5a, fixed), the `mu6-usernames` fake (5, fixed), and `rectify/derive.test.ts`
   "answers a small search inline" (`expected inline, got job`: the search outran the inline threshold on a machine at
   load average 20 to 100; green alone and green in the rerun). Rerun of the three files after the fixes: 34 of 34.
@@ -131,7 +131,7 @@ Mutation proof (`/private/tmp/claude-501/s/361461587217/scratchpad/m11/teeth.sh`
 a second `.exec(` 2 failed; a `rawExec` write, an `.update(`, and `'accepted'` inside the insert 1 failed each; restored
 3 passed.
 
-## 7. Guards (clone after merging main 223d191)
+## 7. Guards (clone after merging main 47a5e17)
 
 - `node scripts/check-db-access.mjs`: `db access guard ok: 526 files, 1 escape(s), 98 sqlite-only marker(s)`; every rule,
   D0 to D11, at zero (the baseline before the conversion was 1446 findings). The one escape is
@@ -160,7 +160,7 @@ re-anchored to the formatted text with the same meaning (`interpretation-accept`
 `eq(readings.user_id, userId)` from the pending-queue lookup). `corepack pnpm mutation:user-scope` (all 16): baseline
 green with 419 tests, **16 of 16 caught**, exit 0; `interpretation-accept` is caught by 4 tests including
 `POST /api/interpretations/:id/accept`. Log: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/mutation.log`.
-That run predates the merge of main 223d191 (the doom rule); after it, `corepack pnpm mutation:user-scope
+That run predates the merge of main 47a5e17 (the doom rule); after it, `corepack pnpm mutation:user-scope
 interpretation-accept` again: baseline green with 419 tests, caught by 4 tests, exit 0 (`mutation2.log`).
 
 ## 9. Where an await now sits between statements that ran in one synchronous stretch

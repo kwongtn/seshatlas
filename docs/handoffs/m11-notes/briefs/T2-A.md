@@ -6,7 +6,7 @@ Model: Sonnet, with the `advisor` tool (at most three calls). Notes file: `docs/
 ## You own (nobody else writes these)
 `apps/server/src/settings/**`, `apps/server/src/jobs/**`, `apps/server/src/oauth/**`. Extend `oauth/m11-claims.test.ts` (it exists, Tier 1); add `settings/m11-claims.test.ts` and `jobs/m11-claims.test.ts`.
 You may NOT edit `mcp/**` (`mcp/architecture.test.ts` P10 pins it), `mirror/**` (T2-E; `mirror/import.ts` also calls `saveInstance`, your fix in `settings/instance.ts` covers it).
-Tier 1 already fixed refresh rotation and the client registration cap (151b98a): do not redo them.
+Tier 1 already fixed refresh rotation and the client registration cap (7a2f465): do not redo them.
 
 ## Flows, in priority order (spend your budget in this order; stop and report when it is used up)
 Sources: `docs/handoffs/m11-notes/review-A.md` (F1 to F3 and N1), `stage3-Y.md` "Found, not fixed", backlog section 3 group A. Proof scripts (run with `corepack pnpm exec tsx <file>` from `apps/server`, they are scratch):

@@ -1,6 +1,6 @@
 # MRE Z3b status: finish and verify Z3 (MRE)
 
-Done 2026-11-12. Z3 died twice on API 502; its uncommitted tree was read, judged, rerun and finished. Commits: `perf(core): MRE estimate retuned to measured numbers (MRE Z3)` (bfb9394) and `docs: MRE measured numbers (MRE Z3)`. No ADR. `types.ts`, `api.ts`, SPEC.md, README.md, TRYING-IT-OUT.md untouched. The summary, findings and the owner pilot are in [mre-Z3-status.md](mre-Z3-status.md); every table is in [mre-Z3-numbers.md](mre-Z3-numbers.md).
+Done 2026-11-12. Z3 died twice on API 502; its uncommitted tree was read, judged, rerun and finished. Commits: `perf(core): MRE estimate retuned to measured numbers (MRE Z3)` (09095c7) and `docs: MRE measured numbers (MRE Z3)`. No ADR. `types.ts`, `api.ts`, SPEC.md, README.md, TRYING-IT-OUT.md untouched. The summary, findings and the owner pilot are in [mre-Z3-status.md](mre-Z3-status.md); every table is in [mre-Z3-numbers.md](mre-Z3-numbers.md).
 
 ## What was judged
 - `estimate/` (4 files): correct and kept. The retune is backed by measurement (the soft unit differs 20 to 1,100 angle solves by technique, so one factor of 50 was 0.3x to 20x off), core tests (estimate folder, 49) and the server derive test pass, Biome and `@seshatlas/core` typecheck clean. Rerun: the weights are inside 2x of the new measurements except two cheap cells, so no second retune.

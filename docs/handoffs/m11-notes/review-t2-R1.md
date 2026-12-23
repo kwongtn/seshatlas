@@ -2,8 +2,8 @@
 
 # R1 review: authorization, revocation and the upload quota (M11 Tier 2)
 
-Reviewer R1 (Opus, read-only), 2026-12-09. Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2`, HEAD 1bf38e9.
-Commits: ed8fb1b, 10d268f, 0b36334, 2a84f69, 91556ef, ac457ba, 0fb7a0e (T2-D); 0cbec96, af0d465 (T2-C2).
+Reviewer R1 (Opus, read-only), 2026-12-09. Clone `/private/tmp/claude-501/s/361461587217/scratchpad/m11/clone`, branch `m11-t2`, HEAD 0305d63.
+Commits: b90b774, ea3b5fe, b0d9686, 868c870, 2567fa0, 923ec7e, 0af212a (T2-D); 624fc37, 6b0eb06 (T2-C2).
 All paths are under `apps/server/src` unless the path says otherwise. Line numbers are at HEAD.
 Proof files are under `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review-t2/`: `cookie-on-error.mjs`, and `copy/`, a `git archive HEAD` of the clone with its `node_modules` symlinked in.
 
@@ -23,8 +23,8 @@ None. No commit regresses a check, an answer, an audit row or P7, and every new 
   - `people/routes.ts:51-57`, `POST /api/people/invites`: step-up at :56.
 - **The gap:**
   - The caller's role and status are read once, by `readSession` in dispatch (`http/dispatch.ts:88-93`), before the argon2 step-up.
-  - The transaction after the step-up re-checks the target. 91556ef and ac457ba added exactly that. It never re-checks the caller.
-  - This is the same class as R4/R8 (a link dies with its maker's authority), which 10d268f closed for links. It is also what ed8fb1b does for the passphrase change: the request's own session is re-read inside the transaction.
+  - The transaction after the step-up re-checks the target. 2567fa0 and 923ec7e added exactly that. It never re-checks the caller.
+  - This is the same class as R4/R8 (a link dies with its maker's authority), which ea3b5fe closed for links. It is also what b90b774 does for the passphrase change: the request's own session is re-read inside the transaction.
 - **Concrete failure:**
   - Admin Bea, whose account is compromised, sends `PATCH /api/people/<tia> {role:'admin', passphrase}`.
   - While its step-up hashes, Ada demotes or disables Bea.
@@ -61,13 +61,13 @@ None. No commit regresses a check, an answer, an audit row or P7, and every new 
 - **Cheap fix if wanted:** do not hold the answer for the cleanup: `void removeUnreferencedFiles(app, [{ sha, ext: row.ext }]).catch(() => undefined);`. The tests that assert the file is gone would then first wait on `withFileLock(sha, async () => {})`.
 - Otherwise record it as an accepted residual next to T14.
 
-### N2. F6 (91556ef) refuses where serial order would have accepted a correct passphrase (read; safe direction)
+### N2. F6 (2567fa0) refuses where serial order would have accepted a correct passphrase (read; safe direction)
 
 - **The case:** a PATCH that carries a passphrase but was not stepped up, because the role was equal at the first read. When another admin changes the target's role meanwhile, it gets 403 `STEP_UP_REQUIRED`.
 - **Serial order** would give 200: either through a step-up, or as a no-op role.
 - **Impact:** nothing is written and the client re-asks. This is not a security or availability problem. Every cheaper alternative changes another serial answer, such as `AUTH_FAILED` for a wrong passphrase on a no-op role. Accept it as documented.
 
-### N3. Login deviations of 0b36334 (read; cosmetic)
+### N3. Login deviations of b0d9686 (read; cosmetic)
 
 - **(a)** The hash comparison includes the salt, so a reset or change to the same passphrase during the verify refuses a login that serial order accepts. It fails in the safe direction and a retry works.
 - **(b)** A disable during the verify counts the failure on `acct:<id>` (and the IP), with no global increment. Serial disable-first counts it on `name:<given>` and the global counter.
@@ -75,7 +75,7 @@ None. No commit regresses a check, an answer, an audit row or P7, and every new 
   - Reaching this path needs the correct passphrase, so it gives an attacker spraying names nothing.
 - **Question 3:** a wrong passphrase or an unknown name never reaches the transaction (`!!user && ok && ...`, `auth/routes.ts:192-196`). Failed logins do not queue on the write gate; only the root `loginAccounts` read does, as before the fix.
 
-### N4. Throttle bucket after a correct verify in R12 (ed8fb1b) and F7 (ac457ba) (read; cosmetic)
+### N4. Throttle bucket after a correct verify in R12 (b90b774) and F7 (923ec7e) (read; cosmetic)
 
 - **What happens:** `throttle.succeed` deletes the IP and account keys outright (`auth/throttle.ts:88-91`). It runs after the correct verify, before the transaction then answers 401 `UNAUTHENTICATED` or 422/404.
 - **Serial order** with the competing write first never touches the throttle.
@@ -96,7 +96,7 @@ None. No commit regresses a check, an answer, an audit row or P7, and every new 
   - So a failed COMMIT answers 500 with no Set-Cookie. The browser keeps its old cookie, and the rollback restored that cookie's session row.
   - The order is already the correct one, and better than before the fix: the old code deleted the session and then could fail.
   - `req.session` is left pointing at the rolled-back session, but nothing reads it after the throw.
-- **ed8fb1b (R12), `auth/routes.ts:218-268`.**
+- **b90b774 (R12), `auth/routes.ts:218-268`.**
   - argon2 stays outside.
   - Inside the transaction, in order:
     - the session-exists check by the request's own token hash (`// scope:` present); every disable or reset path deletes sessions through `revokeAccess` (`people/revoke.ts:20`);
@@ -104,33 +104,33 @@ None. No commit regresses a check, an answer, an audit row or P7, and every new 
     - revoke, end, start and audit, all on `tx`.
   - `session.ts`: the defaults `db = req.app.db` keep every other caller unchanged.
   - Two concurrent changes from one or two sessions resolve to the serial answers (the loser's session is gone, so 401).
-- **10d268f (R4, R8), `auth/invites.ts:78-116`.**
+- **ea3b5fe (R4, R8), `auth/invites.ts:78-116`.**
   - `makerHolds` runs inside `claimLink`, in the claiming transaction.
   - The only callers (`invites.ts:182`, `reset.ts:70`) are both inside the transaction.
   - The refusal is `INVITE_INVALID`, the same answer and order as `openLink`'s, and the throttle is kept.
-- **2a84f69: the accept routes.**
+- **868c870: the accept routes.**
   - `endSession`/`startSession` sit at the end of the existing transaction. The reset path keeps them after `revokeAccess`, so the new session survives.
   - The cookie calls are synchronous header writes; there are no non-statement awaits.
-- **0b36334 (R11): login.**
+- **b0d9686 (R11): login.**
   - A re-read of the hash and status, then `last_login_ms`, end and start, all in one transaction.
   - `throttle.succeed` runs after the commit.
   - Other `startSession` callers: setup is single-account.
-- **91556ef (F6).** `steppedUp` is computed from `before`, and the check inside the transaction comes right after `notFound`, before the last-admin and room checks (the serial order of answers). With binary roles the case "a step-up ran but the role moved" collapses to a no-op.
-- **ac457ba (F7).** `resettable(tx)` is the same predicate as the early check, run as the first statement of the issuing transaction. A removed target now gives 404 instead of an FK 500.
-- **0fb7a0e: the CLI.**
+- **2567fa0 (F6).** `steppedUp` is computed from `before`, and the check inside the transaction comes right after `notFound`, before the last-admin and room checks (the serial order of answers). With binary roles the case "a step-up ran but the role moved" collapses to a no-op.
+- **923ec7e (F7).** `resettable(tx)` is the same predicate as the early check, run as the first statement of the issuing transaction. A removed target now gives 404 instead of an FK 500.
+- **0af212a: the CLI.**
   - `again()` re-reads by id inside the transaction. `enableAccount` decides on that row, and `resetAccount` decides `promote` and the audit's `from` on it and returns it.
   - `packages/cli/src/users.ts:156-161` consumes `{ promoted }` unchanged.
   - The error text matches the existing `named()` text and reaches only the operator's stderr.
-- **0cbec96 (R27, C-6).**
+- **624fc37 (R27, C-6).**
   - **The reading check:** `readingRow(tx)` plus the `user_id` and `deleted_at` compare is exactly `ownReading(…, true)` (`readings/routes.ts:19-24`); P7 holds.
   - **The quota:** `assertQuota(…, tx)` sums by `uid(req)`. `instanceDoc` is one statement through the root handle, which joins the transaction.
-  - **The second caller of `assertQuota`:** `entities/transfer/commit.ts:316` already passes `tx` (6c5a5ad, T2-B2). `plan.ts:685` keeps the early 3-argument call.
+  - **The second caller of `assertQuota`:** `entities/transfer/commit.ts:316` already passes `tx` (c3b7472, T2-B2). `plan.ts:685` keeps the early 3-argument call.
   - **Fixer point 4, the cleanup:** it cannot delete a file another in-process upload just referenced.
     - It re-takes the per-sha lock and re-checks for any row under it.
     - Every in-process writer of a file plus its row holds that lock across the write and the insert: the upload, and the transfer commit's `withLocks` (`entities/transfer/commit.ts:60-63, 300`).
     - Mirror import (`mirror/import.ts:510-520`) writes files without the lock. It is CLI-only and therefore cross-process; see "Could not check".
   - **Deadlock:** none. The order is always file lock, then gate, and no transaction body awaits a file lock (strict mode).
-- **af0d465 (C-3): the personal prompts.**
+- **6b0eb06 (C-3): the personal prompts.**
   - `edit()` is one transaction holding `reqNow`, `loadPersonal(tx)`, the synchronous `change`, the size check, the upsert and `recordAudit`.
   - Fixer point 5:
     - `reqNow` is `reqTz` (a memo plus one statement) plus `serverNow` (`time.ts:34-54`);
@@ -153,13 +153,13 @@ None. No commit regresses a check, an answer, an audit row or P7, and every new 
 
 ## Test strength
 
-- **Spot-check 1, attachments:** I reverted `attachments/routes.ts` and `files.ts` to bf1a190 in `copy/` and ran `attachments/m11-claims.test.ts`.
+- **Spot-check 1, attachments:** I reverted `attachments/routes.ts` and `files.ts` to e06d6fe in `copy/` and ran `attachments/m11-claims.test.ts`.
   - Result: 6 failed, 1 passed, exactly as the fixer's notes say. The one that passes is the reencode-arithmetic guard.
   - Failures:
     - `expected 201 to be '413 QUOTA_EXCEEDED'` (×2);
     - `expected [ 201, 201, 201, 201, 201, 201 ] to have a length of 1 but got 6`;
     - `expected 201 to be '404 NOT_FOUND'` (×3).
-- **Spot-check 2, auth:** I reverted `auth/{routes,session,invites,reset}.ts` to bf1a190 in `copy/` and ran `auth/m11-claims.test.ts`.
+- **Spot-check 2, auth:** I reverted `auth/{routes,session,invites,reset}.ts` to e06d6fe in `copy/` and ran `auth/m11-claims.test.ts`.
   - Result: 9 of 9 failed, including the two `afterNextTx` accept-session tests (`expected [ {…} ] to have a length of +0 but got 1`).
 - **HEAD:** `auth`, `people`, `attachments` and `packs` `m11-claims` tests: 4 files, 29 passed.
 - **Hooks:** every hook asserts that it fired (`held.g.fired`, `fired.yes`, `expect(fired)` inside `before`).

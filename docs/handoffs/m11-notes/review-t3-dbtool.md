@@ -2,7 +2,7 @@
 
 # R-dbtool: independent review of dbtool (copy, source, verify)
 
-Reviewer: R-dbtool (Opus, read-only). Clone `m11-t3` at b87b4bf (with the uncommitted files other agents had in the clone; none under `dbtool/`).
+Reviewer: R-dbtool (Opus, read-only). Clone `m11-t3` at 02209fa (with the uncommitted files other agents had in the clone; none under `dbtool/`).
 Experiments ran in a throwaway APFS copy: `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review-t3/wt`. In that copy, `fixtures-pg.ts` uses the prefix `m11rd_`. Afterwards no `m11rd_` database or role was left on `seshatlas-pg-test`.
 Proof files are in `/private/tmp/claude-501/s/361461587217/scratchpad/m11/review-t3/`:
 - `wt/apps/server/src/dbtool/zz-rd.test.ts` (SQLite) and `zz-pg.test.ts` (PostgreSQL 19)

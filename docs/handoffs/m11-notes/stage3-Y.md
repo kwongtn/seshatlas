@@ -1,8 +1,8 @@
-# Stage 3, fixer Y: oauth/ check-then-write flows (clone m11-integ, base 542ed6a)
+# Stage 3, fixer Y: oauth/ check-then-write flows (clone m11-integ, base 266e3ac)
 
 ## H-H2-01 refreshTokens rotation (oauth/store.ts)
 
-R/W sequence before the fix (all line numbers at 542ed6a):
+R/W sequence before the fix (all line numbers at 266e3ac):
 - routes.ts:430-447 `/oauth/token` grant=refresh_token: `authenticateClient` (routes.ts:136, `usableClient` read, the
   `x.client` snapshot) then `refreshTokens`.
 - store.ts:486-491 R token row by hash (root, outside tx); :492 client/grant id checks.
@@ -29,7 +29,7 @@ R/W sequence before the fix:
 
 Verdict: RACY (count and insert are separate statements; N registrations in one tick all pass the count).
 
-## Tests (red on 542ed6a, before any production change; log c3-stage3-Y-red.log)
+## Tests (red on 266e3ac, before any production change; log c3-stage3-Y-red.log)
 File `apps/server/src/oauth/m11-claims.test.ts`, 5 tests, 5 FAIL:
 - `8 refreshes of one token in one tick: ...` -> statuses already 1x200 + 7x400 and the grant revoked, but
   `expected 7 to be 1` on the 'oauth.refresh_reuse' audit count (each claim loser ran its own reuse(); serial order gives 1).
@@ -42,7 +42,7 @@ File `apps/server/src/oauth/m11-claims.test.ts`, 5 tests, 5 FAIL:
   (cap 20 overshot to 27).
 The interleaving is real on SQLite: the hook asserts it fired, and the one-tick tests show the overshoot.
 
-## Fix H-H2-01 (commit 151b98a)
+## Fix H-H2-01 (commit 7a2f465)
 - store.ts:478-555 `refreshTokens`: before, R token/grant/account at root (:486-500) then tx claim+issue (:530-542) with
   `x.client.scopes` snapshot; reuse in its own tx after. After: ONE `app.db.tx` holds R token, R grant, R account
   (`accountActive(tx, ...)`, now takes an `Exec`; verifyBearer passes `app.db`), R client (current scopes and status),
@@ -53,7 +53,7 @@ The interleaving is real on SQLite: the hook asserts it fired, and the one-tick 
   client were revoked without its grants).
 - The serial outcome of 8 parallel refreshes was already right except the audit: losers each wrote a reuse row (7); now 1.
 
-## Fix H-H2-02 + H-H2-10 (commit 151b98a)
+## Fix H-H2-02 + H-H2-10 (commit 7a2f465)
 - routes.ts:288-313: before, `pendingClientTotal` (:289), `registerClient` (:296), `recordAudit(app.db)` (:298) were three
   autocommit steps. After: `sweepClients` stays outside; ONE `app.db.tx` runs the count, `registerClient` (its `app.db`
   statements join the tx by async context, contract 4.1 rule 3) and the audit (`tx`); `undefined` = full -> the same

@@ -21,11 +21,11 @@ Moves ONE "People and things" entry, with the readings it is in and their photos
 ## Slices
 | Slice | Scope | Commits |
 |---|---|---|
-| ET.1 export | related set, placeholders with derived ids, the shared scrub, the zip, the leak test, the two route specs, cross-user recipes | a0ac99a, 489f367, f95fa16 |
-| ET.2 import | generic zip reader, mirror row writers made functions, options and report types, plan (dry run), merge, commit, `ALREADY_IMPORTED`, counts in "what left the system", cross-account tests | 5d4d556, eb4ea14, c3e74a3, 27150ab, 40d7ca4, 3257718 |
-| ET.3 web and e2e | export dialog, import dialog and cards, issue list, e2e spec, wording notes | e4055f1, 5dc2c54, 6e053bc |
-| Review and its fixes | independent adversarial review of the server half, eight findings (ET4-1 to ET4-8): limits, one instance-wide slot, P10, consent refusal, client sessions, photo pipeline, file lock and timing, `horizon.relative` | 16a239b, 16e5193, 29f053a, 08aea3a |
-| ET.4 docs | ADR-0117, this file, OPEN-QUESTIONS ET-1 to ET-11, the review section, IMPLEMENTATION row, TRYING-IT-OUT how-to, DEPLOY note | 7bbd18e (ADR and this file), d2887ce, 934aa3f, 5414397, f6d4d5a, 3c0df77 |
+| ET.1 export | related set, placeholders with derived ids, the shared scrub, the zip, the leak test, the two route specs, cross-user recipes | 45acde2, d5080f0, e572348 |
+| ET.2 import | generic zip reader, mirror row writers made functions, options and report types, plan (dry run), merge, commit, `ALREADY_IMPORTED`, counts in "what left the system", cross-account tests | 132f2e6, 046c2a6, 82ef60e, ea1bc71, d7582de, 259e209 |
+| ET.3 web and e2e | export dialog, import dialog and cards, issue list, e2e spec, wording notes | e41832e, dea4078, 3028133 |
+| Review and its fixes | independent adversarial review of the server half, eight findings (ET4-1 to ET4-8): limits, one instance-wide slot, P10, consent refusal, client sessions, photo pipeline, file lock and timing, `horizon.relative` | 0983d85, 23445d2, 2133f97, 9378b36 |
+| ET.4 docs | ADR-0117, this file, OPEN-QUESTIONS ET-1 to ET-11, the review section, IMPLEMENTATION row, TRYING-IT-OUT how-to, DEPLOY note | fc67089 (ADR and this file), 35708ac, 182d61e, 066a938, 2238764, 6b94326 |
 
 ## What proves it
 Counts below are read from the test files, not from a run made for this document.
@@ -36,7 +36,7 @@ Counts below are read from the test files, not from a run made for this document
   - `import-hardening.test.ts`: P10, consent refusal, sessions, photos, file cleanup after a failed commit, the nesting cap, the event-loop turn.
   - `zip-read.test.ts`, `merge.test.ts`, `import-merge.test.ts`, `import-again.test.ts`, `left-system.test.ts`, `ids.test.ts`, `placeholders.test.ts`.
 - **Cross-user matrix:** the three routes have recipes in `apps/server/src/test/cross-user/recipes-transfer.ts` and `recipes-transfer-import.ts`; the matrix fails without one.
-- **`corepack pnpm mutation:user-scope`:** 16 of 16 mutations caught on the final tree (log of 01:54 on 2026-11-24, after `08aea3a`; baseline 405 tests green). All 16 are the MU-era mutations. None mutates transfer code, so this shows that nothing in ET weakened the existing scope checks. The ET scope proof is the matrix recipes and `import-xuser.test.ts`.
+- **`corepack pnpm mutation:user-scope`:** 16 of 16 mutations caught on the final tree (log of 01:54 on 2026-11-24, after `9378b36`; baseline 405 tests green). All 16 are the MU-era mutations. None mutates transfer code, so this shows that nothing in ET weakened the existing scope checks. The ET scope proof is the matrix recipes and `import-xuser.test.ts`.
 - **The slot** (`import.test.ts`): holding the slot by hand, a second import from either of two accounts answers 409 `IMPORT_BUSY` before its body is read (a body declared at 400 MiB gets the busy answer, not 413), a dry run included, and the slot is freed after a refused file, an oversized body, a bad form and a failed commit. Two real uploads racing each other were not run.
 - **Web:** component tests for both dialogs and the issue list (24 cases), and the e2e spec: export with one brought and one placeholder entry, import into the same account and read the check (merges for existing ids, a created stub), switch a decision, import, open the imported entry, and the refusal of a subject-access zip; an axe scan of the open check.
 - **`corepack pnpm check`:** result pending (orchestrator). The last finished full run (01:40 to 01:46) had one failure: a timing bound in `zip-read.test.ts` ("refuses by the declared sizes before inflating"), which was changed afterwards (bound now 1500 ms). The final run was still going when this was written. Do not read this file as "green".

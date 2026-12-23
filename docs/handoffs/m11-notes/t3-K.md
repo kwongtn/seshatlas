@@ -9,7 +9,7 @@ PostgreSQL's `jsonb` refuses a JSON document that holds `\u0000` or an unpaired 
 casts one such row. `readingIdsOf` and `readingCounts` (entities/store.ts) had no `user_id` condition (their `// scope:` comment said "readings naming an entity the caller owns"), so
 they cast the `reader` of EVERY reading of EVERY account, and one account's anonymous-reader label (a person's text, up to 100 characters) failed `GET /api/entities`, the entity
 page, the entity export, `DELETE`/restore/`PATCH` of an entity (the reindex), the transfer list and `reindexReadingsOf` for every other account that had an entity. It was also a
-scan of all accounts' readings. T3-J's codec (`5d140aba`) now cleans such strings at write time; this work is the isolation, which holds for a row that is already stored.
+scan of all accounts' readings. T3-J's codec (`8decd4a7`) now cleans such strings at write time; this work is the isolation, which holds for a row that is already stored.
 Second finding (N2): `GET /api/search?q=%00` and `tagCounts(ctx, user, 'b\u0000')` failed on PostgreSQL with 22021 (a NUL in a bound text), where SQLite answered with no rows.
 
 ## What I changed
@@ -96,6 +96,6 @@ corepack pnpm test:pg --maxWorkers=2 json-isolation fragments-sites tag-counts
 `docs/handoffs/m11-notes/t3-K.md` (this file).
 
 ## Commits
-- `4ce4ade1` fix(server): the entity pages read the entity owner's readings only: another account's reader that jsonb refuses no longer fails them on PostgreSQL (M11)
-- `3bcc92cd` fix(server): a NUL in the tag or card search text no longer fails the tag count on PostgreSQL (M11)
+- `be201533` fix(server): the entity pages read the entity owner's readings only: another account's reader that jsonb refuses no longer fails them on PostgreSQL (M11)
+- `ad0414d9` fix(server): a NUL in the tag or card search text no longer fails the tag count on PostgreSQL (M11)
 - the commit of this file (docs).

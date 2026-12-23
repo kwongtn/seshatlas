@@ -2,10 +2,10 @@
 
 # R-facade: review of the `db.tx` options (readOnly, named locks) and their call sites
 
-Reviewer: R-facade (Opus, read-only), 2026-12-10. Judged the committed state of `m11-t3` at `5784fcc` (the facade files and the
-call sites are unchanged since `7cee77b`, which is what I started reading; the two later commits touch `main.ts`, the
-`fragments` work and `entities/store.ts`). T3-F commits reviewed: `a4f66a4` (facade), `ab24c94` (read-only sites),
-`51b9fb8` (`admins`), `542669c` (`setup`). I read whole files at HEAD, not only the hunks. Mutations and proofs ran in a
+Reviewer: R-facade (Opus, read-only), 2026-12-10. Judged the committed state of `m11-t3` at `903d916` (the facade files and the
+call sites are unchanged since `3d11a5b`, which is what I started reading; the two later commits touch `main.ts`, the
+`fragments` work and `entities/store.ts`). T3-F commits reviewed: `abff7df` (facade), `592910d` (read-only sites),
+`e1400fd` (`admins`), `fcd697d` (`setup`). I read whole files at HEAD, not only the hunks. Mutations and proofs ran in a
 throwaway APFS copy, `review-t3/facade-copy` (reset to HEAD, every mutation restored). PostgreSQL 19 is the shared container.
 My scratch databases use the prefix `m11rf_`, except the facade tests, whose `pgScratch` hard-codes `m11f_` and drops its
 databases itself. At the end no `m11rf_` or `m11f_` database was left (checked). Logs are in `review-t3/` as `mut-F*.txt`, `proof-*.txt` and `guards.txt`.
@@ -87,7 +87,7 @@ No run showed two administrators disabled, two first accounts, a deadlock or a b
 - **Where:** `apps/server/src/db/sqlite.ts:180-182`: `checkpoint()` runs `wal_checkpoint(TRUNCATE)` and drops the result row.
   Its contract in `db/exec.ts:91` is "so purged text does not stay in the write-ahead log". Callers: `people/purge.ts:177`,
   `readings/purge.ts:155` (`checkpointWal`), `entities/purge.ts:675` and `rectify/case-trash.ts:127`.
-- **Why it is new:** before `ab24c94` a render held `BEGIN IMMEDIATE`, so another process's purge could not even begin
+- **Why it is new:** before `592910d` a render held `BEGIN IMMEDIATE`, so another process's purge could not even begin
   (`SQLITE_BUSY`). Now the render is a long WAL reader that does not block writers, by design. The purge therefore commits.
   Its `TRUNCATE` checkpoint then runs the busy handler for the whole `busy_timeout`: 5 s, synchronously, which freezes the
   purging process's event loop. It then returns `busy = 1` without an exception, and the purged rows stay readable in the
@@ -155,7 +155,7 @@ No run showed two administrators disabled, two first accounts, a deadlock or a b
   - Its cost: the root gate is held for the whole plan, where before other requests could interleave between its
     statements.
   - The plan is the same work the purge itself already does in one transaction, so the cost is acceptable.
-  - On PostgreSQL the preview and subject-export probe tests now pass at `5784fcc`, after `3a7f04a` ported
+  - On PostgreSQL the preview and subject-export probe tests now pass at `903d916`, after `32a97ef` ported
     `json_extract` (`proof-preview-pg.txt`: 2 passed). The T3-F notes still record them as failing on `server-pg`.
 
 ---

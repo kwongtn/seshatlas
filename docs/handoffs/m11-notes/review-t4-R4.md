@@ -1,7 +1,7 @@
 # Review T4-R4: the facade, locks, COMMIT outcome, boot, TLS and roles (H2, H1a, H1b)
 
-Reviewer R4 (Opus 5.5, read-only), 2026-12-11. Committed state of `m11-t4` at `5005564d` (`git show HEAD:<path>`); HEAD moved to
-`34415958` while I wrote, and those commits touch none of the paths below. Proofs: throwaway tests `zz-r4-*` on the shared container
+Reviewer R4 (Opus 5.5, read-only), 2026-12-11. Committed state of `m11-t4` at `e9077660` (`git show HEAD:<path>`); HEAD moved to
+`f88560d4` while I wrote, and those commits touch none of the paths below. Proofs: throwaway tests `zz-r4-*` on the shared container
 (prefix `m11r4_`, one worker) and my own container `seshatlas-m11-r4` (postgres:19, 127.0.0.1:55464); all deleted, no `m11r4_` database left.
 
 ## Blockers
@@ -60,7 +60,7 @@ Fix: say "its own database" in both places, or add `REVOKE CONNECT, TEMPORARY ON
 - N1. `import mirror --as` holds `room` for its whole import transaction (`mirror/import.ts:848`). Meanwhile the server's invite, accept and
   PATCH-enable answer 503 busy after 5 s, and the accept has already counted a throttle failure. ADR-0155 does not say this, and ADR-0149's
   "the wait is bounded" names only `setup` and `users delete`.
-- N2. `t4-H2.md:15, 62-65` still calls the OAuth and MCP hunks uncommitted. `bfca3fff` carries them.
+- N2. `t4-H2.md:15, 62-65` still calls the OAuth and MCP hunks uncommitted. `25e1a5c2` carries them.
 
 ## Checked and sound
 1. **Locks.** Ran `zz-r4-roomlock` (PostgreSQL). Another session held each advisory key, and I polled `pg_locks` for the waiter:
@@ -76,7 +76,7 @@ Fix: say "its own database" in both places, or add `REVOKE CONNECT, TEMPORARY ON
    - The scheduler makes one attempt per slot.
    - The CLI prints the DbError's message.
    - Boot retries only steps it can repeat.
-   - `ServerLock` is unchanged since `24da079c`; the gap is documented in ADR-0148.
+   - `ServerLock` is unchanged since `7745fa28`; the gap is documented in ADR-0148.
 3. **Audit.** All 14 `audit()` sites read:
    - 4 moved into the transaction;
    - 4 were already inside one (`adopt.ts:158,222`, `case-trash.ts:55`, `store.ts:451`);
@@ -94,7 +94,7 @@ Fix: say "its own database" in both places, or add `REVOKE CONNECT, TEMPORARY ON
    - the job exits non-zero on a missing secret (read).
 6. **Boot.** `localeProblem` requires UTF8 and the builtin `C`, `C.UTF-8` or `PG_UNICODE_FAST` locale, or libc `C`/`POSIX`. The boot waits on `outcome_unknown`, on a codeless `MigrationError`, and on transient codes (`ECONNRESET` via `MigrationError.code`); `42501` refuses at once.
 7. **Redaction.** No log call passes `req`, `app` or a context whole (grep), so the four-level `password` path covers today's calls.
-8. **Rule conflict for main, not Tier 4.** The setup code is printed to the log at boot (`auth/setup.ts:41-44`, ADR-0014, unchanged since `24da079c`), and this brief forbids it.
+8. **Rule conflict for main, not Tier 4.** The setup code is printed to the log at boot (`auth/setup.ts:41-44`, ADR-0014, unchanged since `7745fa28`), and this brief forbids it.
 
 ## Not checked
 H1a's `tls-roles.test.ts` and the compose stack were not re-run. A Linux host process list was not checked: the proof was `docker top` on kiri. Not checked either: a managed PostgreSQL, the lock coverage of `import --as` and CLI enable by a test of mine, real MCP or OAuth clients' retry behaviour, and areas R1, R3 and R5.

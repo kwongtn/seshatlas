@@ -4,18 +4,18 @@ Index only, written 2026-11-19 by the orchestrator. Each slice's facts (what exi
 
 | Slice | Scope | Status file | Commits |
 |---|---|---|---|
-| MU.0a | static user-scope guard (`scripts/check-user-scope.mjs`), `RouteSpec.access`, triage of 134 statements | [mu-0a-status.md](mu-0a-status.md) | 5eb3546, f19de9f, 0dc075d, 3e5c33d |
-| MU.0b | `addUser()` harness, the route-table cross-user matrix, canaries, the mutation proof (`corepack pnpm mutation:user-scope`, now 16 mutations) | [mu-0b-status.md](mu-0b-status.md) | 20f6fff, f6d6fff |
-| MU.1a | migration 0014 (username, role, status, `instance_settings`, `invites`, `identities`), per-request status and role, username login, `reqNow`, no `currentUser()` | [mu-1a-status.md](mu-1a-status.md) | 3195459, 8203988, bab4927 |
-| MU.1b | web login with username, session role, account error codes, service-worker exclusions | [mu-1b-status.md](mu-1b-status.md) | cd891c3, 1182b8b, a3bed02 |
-| MU.2 | invitations, reset links, People routes and screen, accept screens | [mu-2-status.md](mu-2-status.md) | 2f1501a, a96d8a0, d70317e, e4eeecf, c5f4088 |
-| MU.3 | pack replace guard, per-user time zones, settings split, per-user device storage, `user.id` in the session | [mu-3-status.md](mu-3-status.md) | 271d467, 0214071, 8583005, be6b680 |
-| MU.4 | OAuth and MCP bound to one account (migration 0015), the two-level MCP switch, consent banner, per-account cap | [mu-4-status.md](mu-4-status.md) | 0e73ff6, ed6cd3c, 4717729, e1c40f7 |
-| (orchestrator) | sweep: MCP status never cached, member's zone in the account audit, wording and questions merged | | 2c0d992 |
-| MU.5a | per-user mirror, per-user jobs, `import mirror --as`, Download my data | [mu-5a-status.md](mu-5a-status.md) | b7bfc31, e261cf6, 1ca7bfd |
-| MU.5b | reading purge extraction, account deletion, quota and disk guard, `seshatctl users`, Settings > Account, DEPLOY.md | [mu-5b-status.md](mu-5b-status.md) | 8c262b2, cc65284, 9b25e29, fc20ebb, 0e05dcd, f9f36d6, c3958df |
-| MU.6a | two-user e2e journeys and accessibility; reset step-up and the default of 10 in the e2e | [mu-6a-status.md](mu-6a-status.md) | 11b1c4a, 241b080, and the follow-up commits named in its status file |
-| MU.6b | independent review (MU6-1 to MU6-17), purge-completeness guard, timing and race tests, small fixes | [mu-6b-status.md](mu-6b-status.md) | 63351d1 to efdaede |
+| MU.0a | static user-scope guard (`scripts/check-user-scope.mjs`), `RouteSpec.access`, triage of 134 statements | [mu-0a-status.md](mu-0a-status.md) | 4372d0f, 38ddd07, 7100b2c, 92ff633 |
+| MU.0b | `addUser()` harness, the route-table cross-user matrix, canaries, the mutation proof (`corepack pnpm mutation:user-scope`, now 16 mutations) | [mu-0b-status.md](mu-0b-status.md) | 41b0bda, 63cc59d |
+| MU.1a | migration 0014 (username, role, status, `instance_settings`, `invites`, `identities`), per-request status and role, username login, `reqNow`, no `currentUser()` | [mu-1a-status.md](mu-1a-status.md) | 8130bc8, e80d243, 7d136f1 |
+| MU.1b | web login with username, session role, account error codes, service-worker exclusions | [mu-1b-status.md](mu-1b-status.md) | bcb9d4f, b84bdab, d19b9a2 |
+| MU.2 | invitations, reset links, People routes and screen, accept screens | [mu-2-status.md](mu-2-status.md) | 20948e1, 6849dd2, 47c25bc, e02ba16, eef4704 |
+| MU.3 | pack replace guard, per-user time zones, settings split, per-user device storage, `user.id` in the session | [mu-3-status.md](mu-3-status.md) | 5b64645, 87b9384, 501c7ac, 4ff5331 |
+| MU.4 | OAuth and MCP bound to one account (migration 0015), the two-level MCP switch, consent banner, per-account cap | [mu-4-status.md](mu-4-status.md) | 3a72aca, 721770e, be86ba0, 053933f |
+| (orchestrator) | sweep: MCP status never cached, member's zone in the account audit, wording and questions merged | | e796dff |
+| MU.5a | per-user mirror, per-user jobs, `import mirror --as`, Download my data | [mu-5a-status.md](mu-5a-status.md) | 1a254b1, c609836, 6df9647 |
+| MU.5b | reading purge extraction, account deletion, quota and disk guard, `seshatctl users`, Settings > Account, DEPLOY.md | [mu-5b-status.md](mu-5b-status.md) | 897346b, 10aac48, 2b80bca, 7161afd, a01ba6d, 29f477a, 5cb9f32 |
+| MU.6a | two-user e2e journeys and accessibility; reset step-up and the default of 10 in the e2e | [mu-6a-status.md](mu-6a-status.md) | a65d3fa, 73a6599, and the follow-up commits named in its status file |
+| MU.6b | independent review (MU6-1 to MU6-17), purge-completeness guard, timing and race tests, small fixes | [mu-6b-status.md](mu-6b-status.md) | 3fccaa0 to 5adede3 |
 
 ## Not covered (all slices)
 WebKit and Firefox, a real phone, a screen reader, the zh-CN and zh-TW screens by eye (strings are in WORDING-REVIEW), the browser's service worker and cache clearing in a real two-user session beyond the Chromium e2e, a real invite expiry (server tests use the harness clock), the streamed download through a real 1 GiB container, a second process racing the conditional UPDATEs, bm25 timing at scale, Windows reserved names as usernames.

@@ -11,16 +11,16 @@ Updated 2026-12-09 after Tier 2: sections 2 and 3 below are closed (the table in
 
 | Flow (c3 id) | Fix | Commit |
 |---|---|---|
-| H-H1-01, -02, -03, -04, -10 last-admin and purge | `purgeAccount` reads the account, checks `requireDisabled`, runs `assertNotLastAdmin(tx)` and reads the photo files inside its transaction | 78394c0 |
-| H-H2-01 refresh rotation | one transaction re-reads token, grant, account and client; the claim also needs `revoked_ms IS NULL`; reuse revoke and audit commit with it | 151b98a |
-| H-H2-02, H-H2-10 client registration cap | count, insert and audit in one transaction | 151b98a |
-| H-H3-01 `add_interpretation` cap | count, cap check and the one write in one `db.tx` through `atomically(ctx, body)` (P10 test untouched) | 5369656 |
-| H-H5-02 derive quota | the author's fix (conversion doc 5a) confirmed; a test for the daily limit added | 548f59b |
-| H-H4a-06 snapshot writes (B F2, F F4) | alive check and `writeSnapshots(tx)` in one transaction | 1524f64 |
-| C-1 `reindexReading` | the search row is rewritten in one transaction | dbdb1d1 |
-| C-2 personal overlay PUT | one upsert | 0ce01a3 |
-| C-5 pack install after COMMIT | a failure after the COMMIT no longer removes the pack files | 85a5b1e |
-| A F4 `runMirror` | active accounts read once | 31bb337 |
+| H-H1-01, -02, -03, -04, -10 last-admin and purge | `purgeAccount` reads the account, checks `requireDisabled`, runs `assertNotLastAdmin(tx)` and reads the photo files inside its transaction | 3164786 |
+| H-H2-01 refresh rotation | one transaction re-reads token, grant, account and client; the claim also needs `revoked_ms IS NULL`; reuse revoke and audit commit with it | 7a2f465 |
+| H-H2-02, H-H2-10 client registration cap | count, insert and audit in one transaction | 7a2f465 |
+| H-H3-01 `add_interpretation` cap | count, cap check and the one write in one `db.tx` through `atomically(ctx, body)` (P10 test untouched) | bbc03f1 |
+| H-H5-02 derive quota | the author's fix (conversion doc 5a) confirmed; a test for the daily limit added | 25457f3 |
+| H-H4a-06 snapshot writes (B F2, F F4) | alive check and `writeSnapshots(tx)` in one transaction | c19b06e |
+| C-1 `reindexReading` | the search row is rewritten in one transaction | 8b5c3e7 |
+| C-2 personal overlay PUT | one upsert | 0749f00 |
+| C-5 pack install after COMMIT | a failure after the COMMIT no longer removes the pack files | fa1ed9b |
+| A F4 `runMirror` | active accounts read once | 50b5dbe |
 
 ## 1b. Fixed in Tier 2 (2026-12-09, landed on main by fast-forward of the scratch branch `m11-t2`; every fix has a parallel-claim test, red on the old code first, in an `m11-claims.test.ts` beside the code)
 
@@ -28,34 +28,34 @@ Notes of each fixer: `m11-notes/t2-<id>.md`; independent reviews (Opus, read-onl
 
 | Flow (ids) | Fix | Commit |
 |---|---|---|
-| R12 passphrase change against a reset or a second change (H-H1-09) | one tx: the request's own session row, `UPDATE ... WHERE passphrase_hash = <verified>`, revoke, end, start, audit; argon2 stays outside | ed8fb1b |
-| R4, R8 invite and reset accept against a maker who lost authority (H-H1-07) | one rule `makerHolds`, used by `openLink` and inside `claimLink` (the accept transaction) | 10d268f |
-| R11 login against a concurrent change, reset or disable (H-H1-08) | the session opens only while the verified hash and status still stand; refusal is the wrong-passphrase answer | 0b36334 |
-| invite and reset accept start their session inside the claiming tx | no window for a disable between the commit and the session | 2a84f69 |
-| F6 (H-H1-15), F7 (H-H1-11), F8 (H-H1-12, H-H1-16) | step-up, reset-link target and CLI decide on the row read inside the tx | 91556ef, ac457ba, 0fb7a0e |
-| R1 S1: an administrator demoted or disabled during their own step-up still completed the request | `assertStillAdmin` (dispatch's check) is the first statement of the invite, role, reset-link and admin purge transactions | ce7fa2d |
-| entity purge (H-H4a-01, E-5 H-H5-09) | checks, plan and writes in one tx; the entity DELETE is a claim; files from `RETURNING` | 2759364 |
-| `patchEntity` (H-H4a-02), stories (H-H4a-03), links and consent (H-H4a-11, -12, -13), trash and restore (H-H4a-14) | re-read or claim inside the tx; consent stamps taken inside it | 8a9c825, 1ac1b0a, 343f9c1, 050bd24 |
-| R2 S1: an entity purge with scrub rewrote other accounts' link notes and its preview counted them (P7) | the link-note select and its UPDATE require both ends to be the caller's entries | 3561699 |
-| entity transfer import (H-H4a-07) | `planHolds` in the commit tx; a plan that no longer holds answers the existing 422 `TRANSFER_BLOCKED` ("check again"); the story state is read in a fixed order | 6c5a5ad, fffb9f2 |
-| session report (H-H3-10), report delete (H-H3-11), subject export (H-H3-07) | built and inserted in one tx; conditional delete; the export's DB half in one tx | d40d405, 20bb785, f19ea97 |
-| snapshots of a reading purged meanwhile; `chartsAsOf` epoch (F3, F4, F6) | alive check in the tx; epoch read before the first await; the entity path was already closed by 1524f64 | 1181844, 547f87c |
-| R27 attachment quota and live check (H-H4a-04, -08) | reading and quota re-checked inside the insert tx; a refused upload's file removed only if no row holds it | 0cbec96 |
-| R1 N1 (T14): the refused upload's answer waited for the file cleanup | the cleanup no longer holds the answer | 3612442 |
-| personal prompts edit (H-H3-03) | read, change, size check, upsert and audit in one tx | af0d465 |
-| rectify case trash, restore, purge (H-H5-03, H-H5-07) | conditional UPDATE per direction, purge is a claim, audit only for the winner | 6ef1b88 |
-| case person check (H-H5-13), summary settle (H-H5-08) | checked and written in one tx | 15ff3ff, d15b7c1 |
-| mirror render (H-H5-06) | one read-only `db.tx` for the whole render (measured 160 ms for 300 readings, 417 ms for 1,000 on SQLite) | c565402 |
-| user-scope mutations for the case claims | `case-trash-claim`, `case-trash-owner`, `case-purge-owner`, all caught | be4ee9f, f254b6b |
-| predictions and follow-ups PATCH (H-H4b-08, -09) | write only the fields sent, on a live row, `RETURNING` | 5c15ad6 |
-| follow-up and interpretation trash and restore (H-H4b-06, -07) | claim plus the status sync or reindex in one tx | bc597a3 |
-| reading purge (H-H4b-01), `rederivePlacements` (H-H4b-11) | re-check, plan and delete in one tx; the SELECT inside the tx | 9ad47a4, b4e0cc8 |
-| `patchReading` (H-H4b-02, found by the fixer; review C had called it sound) | the tx reloads the reading: a trash is a 404 (it was silently undone), a moved revision a 409, a non-core edit that landed meanwhile a retry from a fresh read (3 tries, then 409) | eeee24b |
-| `POST /api/readings/:id/followups` | the live checks are the first statements of the tx | c8415e6 |
-| `saveInstance` (H-H1-05) | the conflict branch writes only the keys the caller named (it could undo "MCP off") | 1e50621 |
-| PUT /api/settings against PATCH charts (H-H1-06) | one tx each | e5fed50 |
-| connected apps PATCH, revoke, DELETE (H-H2-07, -08, -09); oauth H-H2-03 (revoked half), -04, -05, -06 | the `own` read inside the tx; requests that meet a deleted or revoked app answer what serial order gives | 89ce2e4, 0c435d7, 23aa184 |
-| `Scheduler.start()` and `stop()` (A F3) | a generation counter | 0c7ec13 |
+| R12 passphrase change against a reset or a second change (H-H1-09) | one tx: the request's own session row, `UPDATE ... WHERE passphrase_hash = <verified>`, revoke, end, start, audit; argon2 stays outside | b90b774 |
+| R4, R8 invite and reset accept against a maker who lost authority (H-H1-07) | one rule `makerHolds`, used by `openLink` and inside `claimLink` (the accept transaction) | ea3b5fe |
+| R11 login against a concurrent change, reset or disable (H-H1-08) | the session opens only while the verified hash and status still stand; refusal is the wrong-passphrase answer | b0d9686 |
+| invite and reset accept start their session inside the claiming tx | no window for a disable between the commit and the session | 868c870 |
+| F6 (H-H1-15), F7 (H-H1-11), F8 (H-H1-12, H-H1-16) | step-up, reset-link target and CLI decide on the row read inside the tx | 2567fa0, 923ec7e, 0af212a |
+| R1 S1: an administrator demoted or disabled during their own step-up still completed the request | `assertStillAdmin` (dispatch's check) is the first statement of the invite, role, reset-link and admin purge transactions | 6f87c36 |
+| entity purge (H-H4a-01, E-5 H-H5-09) | checks, plan and writes in one tx; the entity DELETE is a claim; files from `RETURNING` | 635a799 |
+| `patchEntity` (H-H4a-02), stories (H-H4a-03), links and consent (H-H4a-11, -12, -13), trash and restore (H-H4a-14) | re-read or claim inside the tx; consent stamps taken inside it | 3d2b5bf, c59f6fe, 42ceffb, c8ba1a6 |
+| R2 S1: an entity purge with scrub rewrote other accounts' link notes and its preview counted them (P7) | the link-note select and its UPDATE require both ends to be the caller's entries | b4cae06 |
+| entity transfer import (H-H4a-07) | `planHolds` in the commit tx; a plan that no longer holds answers the existing 422 `TRANSFER_BLOCKED` ("check again"); the story state is read in a fixed order | c3b7472, da87407 |
+| session report (H-H3-10), report delete (H-H3-11), subject export (H-H3-07) | built and inserted in one tx; conditional delete; the export's DB half in one tx | 8d57bcd, 1f703fa, b5abd42 |
+| snapshots of a reading purged meanwhile; `chartsAsOf` epoch (F3, F4, F6) | alive check in the tx; epoch read before the first await; the entity path was already closed by c19b06e | 9d0b9e7, 5b7b9b2 |
+| R27 attachment quota and live check (H-H4a-04, -08) | reading and quota re-checked inside the insert tx; a refused upload's file removed only if no row holds it | 624fc37 |
+| R1 N1 (T14): the refused upload's answer waited for the file cleanup | the cleanup no longer holds the answer | 252f515 |
+| personal prompts edit (H-H3-03) | read, change, size check, upsert and audit in one tx | 6b0eb06 |
+| rectify case trash, restore, purge (H-H5-03, H-H5-07) | conditional UPDATE per direction, purge is a claim, audit only for the winner | d37bdfb |
+| case person check (H-H5-13), summary settle (H-H5-08) | checked and written in one tx | 684f2ff, 8d3c8df |
+| mirror render (H-H5-06) | one read-only `db.tx` for the whole render (measured 160 ms for 300 readings, 417 ms for 1,000 on SQLite) | f2e3c26 |
+| user-scope mutations for the case claims | `case-trash-claim`, `case-trash-owner`, `case-purge-owner`, all caught | 115a4e3, cf97df3 |
+| predictions and follow-ups PATCH (H-H4b-08, -09) | write only the fields sent, on a live row, `RETURNING` | 846e727 |
+| follow-up and interpretation trash and restore (H-H4b-06, -07) | claim plus the status sync or reindex in one tx | a6b7419 |
+| reading purge (H-H4b-01), `rederivePlacements` (H-H4b-11) | re-check, plan and delete in one tx; the SELECT inside the tx | 1b57ebc, 49c62e4 |
+| `patchReading` (H-H4b-02, found by the fixer; review C had called it sound) | the tx reloads the reading: a trash is a 404 (it was silently undone), a moved revision a 409, a non-core edit that landed meanwhile a retry from a fresh read (3 tries, then 409) | 416d15f |
+| `POST /api/readings/:id/followups` | the live checks are the first statements of the tx | 00bf0d0 |
+| `saveInstance` (H-H1-05) | the conflict branch writes only the keys the caller named (it could undo "MCP off") | e21b517 |
+| PUT /api/settings against PATCH charts (H-H1-06) | one tx each | b7c39d8 |
+| connected apps PATCH, revoke, DELETE (H-H2-07, -08, -09); oauth H-H2-03 (revoked half), -04, -05, -06 | the `own` read inside the tx; requests that meet a deleted or revoked app answer what serial order gives | 682dd57, 53d44b0, 783511f |
+| `Scheduler.start()` and `stop()` (A F3) | a generation counter | 7fbdc4b |
 
 Decisions of the wave are in [ADR-0147](../adr/0147-claims-after-async-conversion.md).
 
@@ -64,7 +64,7 @@ Decisions of the wave are in [ADR-0147](../adr/0147-claims-after-async-conversio
 Owner's call:
 - Entity import: a plan that no longer holds is refused with the existing 422 `TRANSFER_BLOCKED` (also when a merge target changed in a way the merge would not write from, because `planHolds` compares the whole row and state). The alternative is to recompute the merge in the tx and answer 200. B2 and the orchestrator recommend keeping the refusal. ADR-0117 decision 15 could name this case (not edited: an accepted ADR). **Stands (2026-12-10, Tier 3 kept the default; the owner can still ask for the recompute).**
 - `patchReading`: four or more overlapping non-core patches in one tick answer 409 for the later ones (retry cap 3); the third-try 409 carries no `detail`. **Stands (three retries, then 409).**
-- **Closed in Tier 3:** the mirror render held the SQLite write lock for the whole render, so a second process that wrote during a render longer than the 5 s busy timeout (about 12,000 readings) met `SQLITE_BUSY`. `db.tx(fn, { readOnly: true })` (ADR-0149: a deferred `BEGIN` plus `PRAGMA query_only` on SQLite, `REPEATABLE READ READ ONLY` on PostgreSQL) is used by the mirror render, the account export, the scheduled export, the subject export and the entity purge preview (`ab24c94`). **Still open:** `GET /api/entities/:id/subject-export` has no per-person concurrency cap (`exportMe` has one).
+- **Closed in Tier 3:** the mirror render held the SQLite write lock for the whole render, so a second process that wrote during a render longer than the 5 s busy timeout (about 12,000 readings) met `SQLITE_BUSY`. `db.tx(fn, { readOnly: true })` (ADR-0149: a deferred `BEGIN` plus `PRAGMA query_only` on SQLite, `REPEATABLE READ READ ONLY` on PostgreSQL) is used by the mirror render, the account export, the scheduled export, the subject export and the entity purge preview (`592910d`). **Still open:** `GET /api/entities/:id/subject-export` has no per-person concurrency cap (`exportMe` has one).
 
 Low, not fixed (reason and proposed fix in the notes):
 - `Scheduler`: `stop(); start()` while a tick is in flight leaves two timer chains (`arm()` should re-arm only when the epoch is unchanged); production starts once and stops at shutdown (R3 N1).
@@ -146,8 +146,8 @@ The oauth fixer also lists H-H2-03 to H-H2-09 (`m11-notes/stage3-Y.md`); the peo
 Items already fixed in section 1 appear again in these headlines (B F2 = F F4 = H-H4a-06; C-1; C-2; C-5; A F4).
 
 ## 4. Closed in Tier 3 (they needed the PostgreSQL boot wiring (N2), the PostgreSQL test project (N3) or the facade's transaction options)
-- H-H5-01 (import into an empty instance) and the setup claim: closed by the `setup` lock, `db.tx(fn, { lock: 'setup' })` (ADR-0149). The owner chose it on 2026-12-10 over "the CLI refuses while a server holds the lock" and over a unique "instance claimed" row. Facade `a4f66a4`, call sites `542669c` (`createUser`, the import into an empty instance); two-process tests in `people/m11-claims.test.ts` and `mirror/m11-claims.test.ts` on both backends.
-- Last-admin check across processes on PostgreSQL (H-H1-03, PG part): closed by the `admins` lock, `51b9fb8` (`PATCH /api/people/:id`, `disableAccount`, `purgeAccount`; the check is the first statement after the lock). On SQLite `BEGIN IMMEDIATE` already serialised processes.
+- H-H5-01 (import into an empty instance) and the setup claim: closed by the `setup` lock, `db.tx(fn, { lock: 'setup' })` (ADR-0149). The owner chose it on 2026-12-10 over "the CLI refuses while a server holds the lock" and over a unique "instance claimed" row. Facade `abff7df`, call sites `fcd697d` (`createUser`, the import into an empty instance); two-process tests in `people/m11-claims.test.ts` and `mirror/m11-claims.test.ts` on both backends.
+- Last-admin check across processes on PostgreSQL (H-H1-03, PG part): closed by the `admins` lock, `e1400fd` (`PATCH /api/people/:id`, `disableAccount`, `purgeAccount`; the check is the first statement after the lock). On SQLite `BEGIN IMMEDIATE` already serialised processes.
 - `mcp/m11-claims.test.ts` and its `json_extract`: closed by T3-C's portable fragments (`db/fragments.ts`). Every `m11-claims.test.ts` runs on PostgreSQL: 158 of 168 tests pass, and the 10 that fail need full-text `MATCH` (Tier 4).
 - Still open from this list (all low): refresh, when a CLI revoke races a refresh on PostgreSQL the person's audit page gets a false "refresh token reused" line (the old code issued tokens, so this is the better failure); the derive daily limit on PostgreSQL only (a job leaves `running()` before its audit row commits, so one extra search per day is possible); `writeSnapshots` is still two statements for a caller that passes the root handle, and `ensureSnapshots` has no alive check for readings; `atomically(ctx, body)` is not pinned to one call site by P10, the registration test does not exercise H-H2-10 on its own, and the derive daily-limit test asserts `running() === 2` while real jobs run and may flake.
 
@@ -186,20 +186,20 @@ Limits of the boot work (ADR-0148 "Limits", [t3-N2.md](m11-notes/t3-N2.md), revi
 
 | Item of section 6 | State after Tier 4 |
 |---|---|
-| Saving anything that is indexed fails on PostgreSQL | **Closed.** The search tables (`866fbd28`, ADR-0150) and the adapter and write paths (`142f272a`); the stand-in tables are deleted; the Docker smoke saves and searches a reading on a real database (`1bb05877`). |
-| Full-text search on PostgreSQL: 43 tests at `MATCH` | **Built** (S1, S2, S3: `e89bb767`, `78e20924`, `cdec59eb`, `e6107da2`, `a526e6ce`, `f45dc86d`, `1341bce4`). Whether all 43 pass on the final tree is main's `test:pg` (pending); each track reports its own files green in its notes. |
-| Input rules for NUL and unpaired surrogates | **Closed for new writes on both backends** (ADR-0156; `f6beb5f7`, `7bba403a`, `bfca3fff`; after review R2 the cursors, the transfer zip, the mirror, packs and glyph sets: `887d58e7`, `dd9b15ac`, `4d3c15f7`, `4360fdc9`, `705c3bbf`). A legacy row: the move refuses and names it, `--clean` mends the copy (ADR-0151). Importers clean silently (a decision in `m11-status.md`). |
-| `SESHATLAS_MAX_USERS` across processes | **Closed** by the `room` lock (`2fc8b040`, `9a98e6b3`, ADR-0155). |
-| `bootAccounts` naming race | **Closed** (`770297d8`, under the `setup` lock). |
-| The nightly backup answers `backup.failed`, `seshatctl backup` refuses, `seshatctl db migrate` does not exist | **Closed.** The backup on PostgreSQL is the portable dump of one read-only snapshot (`dad7615c`, ADR-0152), `backup verify` (`af004542`), `seshatctl db export, import, verify and migrate` (`0fb4e908`, ADR-0151). A failed backup's audit row can no longer hide `BACKUP_FAILED` (`706af38f`). |
+| Saving anything that is indexed fails on PostgreSQL | **Closed.** The search tables (`a2192eb3`, ADR-0150) and the adapter and write paths (`d4ffcecf`); the stand-in tables are deleted; the Docker smoke saves and searches a reading on a real database (`32813492`). |
+| Full-text search on PostgreSQL: 43 tests at `MATCH` | **Built** (S1, S2, S3: `b1cce836`, `2b45b563`, `671a59e7`, `980ba6b4`, `35c1de3a`, `1068f8d2`, `4f20818f`). Whether all 43 pass on the final tree is main's `test:pg` (pending); each track reports its own files green in its notes. |
+| Input rules for NUL and unpaired surrogates | **Closed for new writes on both backends** (ADR-0156; `25513bfa`, `9e8cbf90`, `25e1a5c2`; after review R2 the cursors, the transfer zip, the mirror, packs and glyph sets: `44c82ca3`, `63449491`, `ed2f5e7d`, `c4d80c54`, `1e4901cd`). A legacy row: the move refuses and names it, `--clean` mends the copy (ADR-0151). Importers clean silently (a decision in `m11-status.md`). |
+| `SESHATLAS_MAX_USERS` across processes | **Closed** by the `room` lock (`ebd42df8`, `2fceed0c`, ADR-0155). |
+| `bootAccounts` naming race | **Closed** (`243f5046`, under the `setup` lock). |
+| The nightly backup answers `backup.failed`, `seshatctl backup` refuses, `seshatctl db migrate` does not exist | **Closed.** The backup on PostgreSQL is the portable dump of one read-only snapshot (`95a42a56`, ADR-0152), `backup verify` (`6487c6ff`), `seshatctl db export, import, verify and migrate` (`1de4027b`, ADR-0151). A failed backup's audit row can no longer hide `BACKUP_FAILED` (`b2350ae8`). |
 | `mcp/queue.ts` actor-prefix `like` with no `ESCAPE` | **Still open** (the line is `:254` now). |
 | `subject-export` has no per-person cap | **Still open.** |
-| No check of the database's collation or encoding at boot | **Closed.** The boot refuses a database that is not UTF8 or not in byte order, names the `CREATE DATABASE` that makes a right one, and warns when `pg_trgm` makes no trigrams of Chinese (`9b4dbd7a`, ADR-0154). |
+| No check of the database's collation or encoding at boot | **Closed.** The boot refuses a database that is not UTF8 or not in byte order, names the `CREATE DATABASE` that makes a right one, and warns when `pg_trgm` makes no trigrams of Chinese (`b5503b27`, ADR-0154). |
 | Duplicate keys and JSON5 in a stored document | **Still open** (no Tier 4 track touched it; not re-checked). |
 | A legacy row that `jsonb` refuses still fails the queries that cast it | **Decided and built, as far as new rows go:** refuse and name, `--clean`, and the input rule (decision 18 in `m11-status.md`). The app does not make such a row any more (ADR-0156 states its limits); one already in a SQLite file is met at the move. |
-| A connection lost at COMMIT; `audit()` outside the transaction; a login's throttle; the web maps `SERVICE_UNAVAILABLE` to "took too long" | **COMMIT: closed** (`46fd7127`, `a1196c2e`, and a write outside a transaction `4624592b`; MCP `55265e89`, OAuth `7c4dde5d`; ADR-0155). **`audit()`:** the session, consent-text and annotation rows are in the transaction of their change (`27226d62`, `2b37a981`) and the other sites are listed in ADR-0155. **The throttle in an outage:** unchanged (ADR-0155 says so). **The web:** `OUTCOME_UNKNOWN` has its own sentence (`5dd2b804`); the "took too long" mapping of `SERVICE_UNAVAILABLE` was not changed (not re-checked). |
+| A connection lost at COMMIT; `audit()` outside the transaction; a login's throttle; the web maps `SERVICE_UNAVAILABLE` to "took too long" | **COMMIT: closed** (`30898897`, `4d76c045`, and a write outside a transaction `0c1a42a2`; MCP `d0999d56`, OAuth `0616a3d3`; ADR-0155). **`audit()`:** the session, consent-text and annotation rows are in the transaction of their change (`f33bb831`, `c82c137b`) and the other sites are listed in ADR-0155. **The throttle in an outage:** unchanged (ADR-0155 says so). **The web:** `OUTCOME_UNKNOWN` has its own sentence (`e8fd7f4b`); the "took too long" mapping of `SERVICE_UNAVAILABLE` was not changed (not re-checked). |
 | A restart onto its own old lock session | **Still open** (unchanged). |
-| Pino's `err` serializer covers `err` and `error` only | **Unchanged**; the redaction paths were widened (`a48d53f2`) and the leak tests added (`703de203`, `c4320503`). |
+| Pino's `err` serializer covers `err` and `error` only | **Unchanged**; the redaction paths were widened (`2c148b7c`) and the leak tests added (`f1f4a31d`, `d0aa6dc9`). |
 | An MCP tool failing after the stream started; OAuth metadata 503 | **Unchanged.** |
 | A purge's `wal_checkpoint` on SQLite held back by a reader | **Unchanged** (SQLite, not touched). |
-| The compose override connects as a superuser | **Closed.** The app runs as `seshatlas_app`, the owner migrates (`c951c7e8`, `347bc0c5`, ADR-0153); the Docker smoke checks it (`1bb05877`). |
+| The compose override connects as a superuser | **Closed.** The app runs as `seshatlas_app`, the owner migrates (`2d60e961`, `f6a45bcb`, ADR-0153); the Docker smoke checks it (`32813492`). |

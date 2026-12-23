@@ -24,11 +24,11 @@ mutation per piece. N3 is test hygiene: no flow under those spies takes an optio
 code and are recorded under "Found, not fixed".
 | item | what changed | commit |
 |---|---|---|
-| N3 | the five `db.tx` spies and wrappers that dropped the second argument forward `opts` (`professional`, `context`, `oauth`, `auth` `m11-claims`, `dbtool/fixtures-dbtool.ts`) | `d117e1cc` |
-| N1 | `lock` on a nested `tx` is `misuse` `IN_TX`, before any SQL, the parent is not doomed (`TxScope.options`); the two nested-lock tests became the refusal; ADR-0149 and contracts 4.5 say "outermost only" | `019cae02` |
-| S1 | a PostgreSQL lock wait is bounded: the driver sets `lock_timeout` to `lockWaitMs` (default 5000, an `openPgDb` option like `txFailMs`) with `set_config(.., true)`, takes the locks, and puts the previous value back before the body; `55P03` is already `busy` (503). A body does not start on a transaction the watchdog ended during the wait (`this.check(f)` in `entered`). ADR-0149 and contracts 4.5 no longer say the watchdog covers the wait: it reports it, it cannot end it (its `ROLLBACK` queues behind the lock query on the same client) | `6c14bc1b` |
-| S2 | `bothChecked(dbs, lock, capMs = 8000)` ends the hold when `pg_locks` shows a waiter on the key (polled with the held transaction's own `tx.rawRows`, so it joins the frame and does not queue on that process's root gate), records how it ended (`heldUntil()`: `arrived`, `waiter` or `cap`) and offers `raced()`; the four callers assert `raced()`. `lockState` moved to `db/fixtures-tx.ts` (the facade test reaches it through a handle of its own, `Scratch.observer`). A case with the second operator 1.2 s late was added | `e4d19f0f` |
-| S3 | `db.checkpoint()` returns a boolean; SQLite waits 100 ms for a reader, not the handle's 5 s; on `false` the facade retries by itself; PostgreSQL answers `true`; `checkpointWal` (now called by all four purges) warns without a value; second commit: the reader empties the log when its read-only transaction ends | `07e25c7b`, `430affc1` |
+| N3 | the five `db.tx` spies and wrappers that dropped the second argument forward `opts` (`professional`, `context`, `oauth`, `auth` `m11-claims`, `dbtool/fixtures-dbtool.ts`) | `3c3fea10` |
+| N1 | `lock` on a nested `tx` is `misuse` `IN_TX`, before any SQL, the parent is not doomed (`TxScope.options`); the two nested-lock tests became the refusal; ADR-0149 and contracts 4.5 say "outermost only" | `c34b3bbb` |
+| S1 | a PostgreSQL lock wait is bounded: the driver sets `lock_timeout` to `lockWaitMs` (default 5000, an `openPgDb` option like `txFailMs`) with `set_config(.., true)`, takes the locks, and puts the previous value back before the body; `55P03` is already `busy` (503). A body does not start on a transaction the watchdog ended during the wait (`this.check(f)` in `entered`). ADR-0149 and contracts 4.5 no longer say the watchdog covers the wait: it reports it, it cannot end it (its `ROLLBACK` queues behind the lock query on the same client) | `751e4bdb` |
+| S2 | `bothChecked(dbs, lock, capMs = 8000)` ends the hold when `pg_locks` shows a waiter on the key (polled with the held transaction's own `tx.rawRows`, so it joins the frame and does not queue on that process's root gate), records how it ended (`heldUntil()`: `arrived`, `waiter` or `cap`) and offers `raced()`; the four callers assert `raced()`. `lockState` moved to `db/fixtures-tx.ts` (the facade test reaches it through a handle of its own, `Scratch.observer`). A case with the second operator 1.2 s late was added | `c0069d5b` |
+| S3 | `db.checkpoint()` returns a boolean; SQLite waits 100 ms for a reader, not the handle's 5 s; on `false` the facade retries by itself; PostgreSQL answers `true`; `checkpointWal` (now called by all four purges) warns without a value; second commit: the reader empties the log when its read-only transaction ends | `120db755`, `b2690d0a` |
 
 **What I chose for S3, and why.** The facts: a read-only transaction holds no write lock, so a purge in the other process commits during
 a render, and `wal_checkpoint(TRUNCATE)` then returns `busy = 1` with no exception after waiting the whole `busy_timeout`; the purged text
@@ -64,10 +64,10 @@ N-a to N-e done, one commit each; N-f (a second flow later than the 8 s cap fail
 `entities/m11-claims` P7 failure, `entities/list.ts:66`, FTS `MATCH`) need nothing from the facade.
 | note | what changed | commit |
 |---|---|---|
-| N-c | the last two `db.tx` spies that dropped `opts` forward it (`readings/m11-claims.test.ts` `hooked`, the boom wrapper of `entities/transfer/import-merge.test.ts`); `grep "tx = async\|\.tx ="` finds no other that drops it | `87e73c42` |
-| N-e | the comment of `bothChecked` says it is for PostgreSQL tests only (on SQLite the second flow fails busy at `BEGIN IMMEDIATE` and the cap ends the hold) | `9e1d53a8` |
-| N-d | the lock driver reads the operator's `lock_timeout` from `pg_settings` (milliseconds, any unit) and sets the smaller of it (when not 0) and `lockWaitMs` for the lock wait, then puts the operator's value back; the `PgOptions` doc says per lock name. Tests: a database at `300ms` with `lockWaitMs` 3000, and `3s` with 300 | `a433cc98` |
-| N-b | `close()` with a retry chain pending makes one last attempt, as the last thing it does: `driver.checkpoint(true)` waits the handle's whole `busy_timeout` (5 s) instead of 100 ms, and an error in it never fails the close. 11 lines of code (`facade.ts`, `sqlite.ts`); ADR-0149 names the writer and `backupTo` case | `5865b5f0` |
+| N-c | the last two `db.tx` spies that dropped `opts` forward it (`readings/m11-claims.test.ts` `hooked`, the boom wrapper of `entities/transfer/import-merge.test.ts`); `grep "tx = async\|\.tx ="` finds no other that drops it | `8c4a7f33` |
+| N-e | the comment of `bothChecked` says it is for PostgreSQL tests only (on SQLite the second flow fails busy at `BEGIN IMMEDIATE` and the cap ends the hold) | `8231aa95` |
+| N-d | the lock driver reads the operator's `lock_timeout` from `pg_settings` (milliseconds, any unit) and sets the smaller of it (when not 0) and `lockWaitMs` for the lock wait, then puts the operator's value back; the `PgOptions` doc says per lock name. Tests: a database at `300ms` with `lockWaitMs` 3000, and `3s` with 300 | `8423f49e` |
+| N-b | `close()` with a retry chain pending makes one last attempt, as the last thing it does: `driver.checkpoint(true)` waits the handle's whole `busy_timeout` (5 s) instead of 100 ms, and an error in it never fails the close. 11 lines of code (`facade.ts`, `sqlite.ts`); ADR-0149 names the writer and `backupTo` case | `7c4eb285` |
 | N-a, N-b | ADR-0149 decision 2 and "Not done", contracts 4.5 say what the reader-side sweep does (not deferred: with the root gate free it reaches the driver before `Root.tx` resolves, so a read-only call takes up to 100 ms longer while another process reads, the event loop frozen for that time; nothing logged), what the last attempt does and what is still left (a writer or backup that outlasts 5 s; a foreign reader after the purger closed) | the docs commit that holds this section |
 
 Mutations (each restored byte for byte, logs in the scratchpad `m11f/logs4/mut-*.txt`):
@@ -155,7 +155,7 @@ PostgreSQL parts of the facade files ran) and the PostgreSQL project (`vitest.pg
 | `dbtool/copy.test.ts`, `dbtool/pg.copy.test.ts` (use `fixtures-dbtool.ts`) | 19, 18 / 0 | `pg.copy` 18 / 0 |
 | `entities/m11-claims.test.ts` | 25 / 0 | 24 / 0, **1 fails**: `entities/list.ts:66`, an FTS `MATCH` (syntax error 42601), the raw-SQL port that is still to do (not this work) |
 The first pass counted 20 failures of the entities and professional claims on PostgreSQL, all at `entities/store.ts:309` (`json_extract`);
-the port of `3a7f04a` removed them, and the preview and subject-export probe tests pass (the reviewer's `proof-preview-pg.txt`, mine above).
+the port of `32a97ef` removed them, and the preview and subject-export probe tests pass (the reviewer's `proof-preview-pg.txt`, mine above).
 Earlier runs of the first pass (history): `src/db` 346 passed, `mirror professional entities me` 772, `people` 119, `auth mirror account` 284.
 
 ## Found, not fixed
@@ -193,7 +193,7 @@ Earlier runs of the first pass (history): `src/db` 346 passed, `mirror professio
   wrapping a flow with options: `llm/m11-claims.test.ts:330`, `packs/m11-claims.test.ts:86`, `readings/m11-claims.test.ts:~158` (`hooked`),
   `entities/transfer/m11-claims.test.ts:48`. They were outside the review's list and in files that the raw-SQL port also edits, so I left them.
 - **The preview and subject-export probe tests pass on the `server-pg` project.** The first pass recorded them as failing at
-  `entities/store.ts:309` (`json_extract`); `3a7f04a` ported it and the review re-ran them (`proof-preview-pg.txt`, 2 passed), as did I
+  `entities/store.ts:309` (`json_extract`); `32a97ef` ported it and the review re-ran them (`proof-preview-pg.txt`, 2 passed), as did I
   (`professional/m11-claims` 8 passed, `entities/m11-claims` 24 of 25). The one failure left there is `entities/list.ts:66`, an FTS `MATCH`
   (the same port, still to do), in the P7 test, not in the preview.
 - `readings/purge.ts` has no preview, so there was nothing to convert there.
@@ -231,28 +231,28 @@ the five spies of N3;
 `scripts/mutation-user-scope.mjs`: all 19 still match once, none moved.
 
 ## Commits
-1. `a4f66a4` feat(server): db.tx takes readOnly and lock options (facade, drivers, keys, tests)
-2. `ab24c94` feat(server): the mirror render, the subject export and the purge preview are read-only transactions (+ `db/fixtures-tx.ts`)
-3. `51b9fb8` fix(server): the last administrator holds across processes: every transaction that applies the rule takes the admins lock
-4. `542669c` fix(server): the first account is claimed once across processes: setup and the import into an empty instance take the setup lock
+1. `abff7df` feat(server): db.tx takes readOnly and lock options (facade, drivers, keys, tests)
+2. `592910d` feat(server): the mirror render, the subject export and the purge preview are read-only transactions (+ `db/fixtures-tx.ts`)
+3. `e1400fd` fix(server): the last administrator holds across processes: every transaction that applies the rule takes the admins lock
+4. `fcd697d` fix(server): the first account is claimed once across processes: setup and the import into an empty instance take the setup lock
 5. the docs commit that holds this file: ADR-0149, contracts 2/4.5/5/9, the type pin in `db/exec.types.test.ts`, a comment in `entities/purge.ts`
 
 After the review (the same branch, in this order):
-6. `d117e1c` test(server): the five db.tx spies that dropped the options argument forward it (N3)
-7. `019cae0` fix(server): a lock on a nested db.tx is refused (IN_TX): only the outermost transaction takes locks (N1)
-8. `6c14bc1` fix(server): a PostgreSQL lock wait ends at lock_timeout (5 s), as a retryable busy, and the gate is free again (S1)
-9. `e4d19f0` test(server): the two-process lock tests fail when the race was never set up (a late second flow no longer passes) (S2)
-10. `07e25c7` fix(server): a purge's checkpoint that a reader holds back answers false, waits 100 ms not 5 s, retries in the background and warns (S3)
-11. `21f4d82` docs: the notes of T3-F after the facade review
-12. `dba06ba` test(server): type pin: Db.checkpoint() answers a boolean, never void
-13. `430affc` fix(server): a read-only transaction that ends empties the log a reader held back, whichever process purged (S3, the reader's side)
+6. `3c3fea1` test(server): the five db.tx spies that dropped the options argument forward it (N3)
+7. `c34b3bb` fix(server): a lock on a nested db.tx is refused (IN_TX): only the outermost transaction takes locks (N1)
+8. `751e4bd` fix(server): a PostgreSQL lock wait ends at lock_timeout (5 s), as a retryable busy, and the gate is free again (S1)
+9. `c0069d5` test(server): the two-process lock tests fail when the race was never set up (a late second flow no longer passes) (S2)
+10. `120db75` fix(server): a purge's checkpoint that a reader holds back answers false, waits 100 ms not 5 s, retries in the background and warns (S3)
+11. `f6b8de3` docs: the notes of T3-F after the facade review
+12. `206041a` test(server): type pin: Db.checkpoint() answers a boolean, never void
+13. `b2690d0` fix(server): a read-only transaction that ends empties the log a reader held back, whichever process purged (S3, the reader's side)
 14. the docs commit that holds this update (ADR-0149, contracts 4.5, this file)
 
 ## For the orchestrator: what to tick in `m11-stage3-backlog.md`
-- Section 4, "H-H5-01 (import into an empty instance) and the setup claim": closed by the `setup` lock, commit 542669c (facade a4f66a4). The owner's choice was a
+- Section 4, "H-H5-01 (import into an empty instance) and the setup claim": closed by the `setup` lock, commit fcd697d (facade abff7df). The owner's choice was a
   transaction lock; the "CLI refuses when the server lock is held" alternative was not built.
-- Section 4, "Last-admin check across processes on PostgreSQL (H-H1-03, PG part)": closed by the `admins` lock, commit 51b9fb8.
-- Section 1c, "The mirror render holds the SQLite write lock for the whole render": closed by commit ab24c94 (the subject export and the
+- Section 4, "Last-admin check across processes on PostgreSQL (H-H1-03, PG part)": closed by the `admins` lock, commit e1400fd.
+- Section 1c, "The mirror render holds the SQLite write lock for the whole render": closed by commit 592910d (the subject export and the
   entity purge preview are read-only too). The sentence "also: the subject export has no per-person concurrency cap" stays open.
 - Stays open and should be written down: `SESHATLAS_MAX_USERS` across processes (needs a `room` lock); the raw-SQL port that is still to do
   (`entities/list.ts:66` FTS `MATCH`; `entities/store.ts:309` is done); the `bootAccounts` `freeUsername` race on legacy rows (N5, PostgreSQL

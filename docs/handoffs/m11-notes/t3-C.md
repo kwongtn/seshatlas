@@ -56,7 +56,7 @@ Branch `m11-t3` of the scratch clone; nothing was pushed. Brief: [briefs/T3-C.md
 9. **The `NO_SCHEDULER` stub.** `jobs/run.ts` is ported, so the stub only hid work. I removed it when the tree had no uncommitted hunks of T3-N2 in `db/boot-process.test.ts` and no
    T3-N2 run of that file was in flight (the preload file is read when a child is spawned: deleting it mid-run would have broken their run; I waited with `ps` until no
    `boot-process` run was left, then edited, ran the file once with the PostgreSQL URL set, and committed). Only the stub lines changed. T3-N2 then took the stub out of
-   ADR-0148 and `m11-boot.md` (`eda3341`) and says in `t3-N2.md:123,153` that it was deleted; `t3-L4.md:199` still names the file, which is history.
+   ADR-0148 and `m11-boot.md` (`e2c063b`) and says in `t3-N2.md:123,153` that it was deleted; `t3-L4.md:199` still names the file, which is history.
 10. **`pg-probe-shims.sql` is deleted** because the whole `server-pg` run went without it (`SESHATLAS_TEST_PG_TEMPLATE_SQL` unset for that run) and no failure names a missing
     function (42883). The hook stays; its comment in `test/pg-scratch.ts` now says what the probe was.
 
@@ -110,7 +110,7 @@ Commands from the clone root; `export SESHATLAS_TEST_DATABASE_URL=$(corepack pnp
    files (20 files): all clean; 12 runs of 3-file sets that pair `tx-options` with my two files, or with `pg` and `migrate-pg`: all clean. One in five is too few to say that my files
    raise its chance, and they open their database through the product's pool (which ignores the event) and drop only their own; I did not run the loop that would settle it.
    The three `tx-options` failures (T3-F's lock-timeout tests; they expected `55P03` and got `TX_HELD_TOO_LONG`, with that error unhandled as well) came while the tree held other agents'
-   uncommitted edits to `db/tx-options.test.ts` and `db/fixtures-tx.ts`; the same file passed in the other two directory runs and in every small set, and `6c14bc1b` ("a PostgreSQL
+   uncommitted edits to `db/tx-options.test.ts` and `db/fixtures-tx.ts`; the same file passed in the other two directory runs and in every small set, and `751e4bdb` ("a PostgreSQL
    lock wait ends at lock_timeout") landed soon after. I read them as that work in flight, not as mine.
 3. **On PostgreSQL the nightly backup answers every slot as `backup.failed`** (`backupTo()` refuses; M11.3 replaces it with the dump). The scheduler swallows it and the mirror runs. Not
    asserted in `jobs/scheduled-slot.test.ts` on purpose (it would tie the test to M11.3).
@@ -139,14 +139,14 @@ Deleted: `apps/server/src/test/no-scheduler.mjs`, `apps/server/src/test/pg-probe
 
 ## Commits
 In order (`git log` of branch `m11-t3`; the baseline lost 4 entries in the first and 7 in the fifth, and gained its one adapter entry in the first):
-- `3a7f04a1` feat(server): portable JSON and substring fragments (jsonAt, jsonArrayHas, textContains); the four privacy filters use them (M11.2)
-- `7f0f62b1` feat(server): the scheduler's slot lookup reads the audit log through the portable JSON fragment (M11.2)
-- `2b700e9c` feat(server): the entity purge and the entity page read JSON columns through the portable fragments; the export-record rewrite is TypeScript (M11.2)
-- `a5a31a55` feat(server): the three client_id filters on interpretation authors use the portable JSON fragment (M11.2)
-- `348ba98c` feat(server): the tag query runs on PostgreSQL: a literal substring test and a GROUP BY on the whole key (M11.2)
-- `8001b3d7` test(server): the child-process boot tests start the real scheduler on PostgreSQL; the NO_SCHEDULER stub is gone (M11.2)
-- `8a306c8e` test(server): the probe's stand-in functions (json_extract, json_each, instr as PostgreSQL functions) are deleted: no test needs them any more (M11.2)
-- `af2a2b4a` docs(server): fragments.ts says who can make a jsonb cast fail, and that it fails rather than answers NULL (M11.2)
+- `32a97efc` feat(server): portable JSON and substring fragments (jsonAt, jsonArrayHas, textContains); the four privacy filters use them (M11.2)
+- `925d4eb2` feat(server): the scheduler's slot lookup reads the audit log through the portable JSON fragment (M11.2)
+- `4c13149b` feat(server): the entity purge and the entity page read JSON columns through the portable fragments; the export-record rewrite is TypeScript (M11.2)
+- `3ea096e8` feat(server): the three client_id filters on interpretation authors use the portable JSON fragment (M11.2)
+- `3aebe5ae` feat(server): the tag query runs on PostgreSQL: a literal substring test and a GROUP BY on the whole key (M11.2)
+- `57c9639e` test(server): the child-process boot tests start the real scheduler on PostgreSQL; the NO_SCHEDULER stub is gone (M11.2)
+- `72fb9b19` test(server): the probe's stand-in functions (json_extract, json_each, instr as PostgreSQL functions) are deleted: no test needs them any more (M11.2)
+- `a15ac9d6` docs(server): fragments.ts says who can make a jsonb cast fail, and that it fails rather than answers NULL (M11.2)
 - the last one: section 10 of `docs/handoffs/m11-pg-triage.md` and this file (`git log -1 -- docs/handoffs/m11-notes/t3-C.md`)
 
 ## Commands to re-run

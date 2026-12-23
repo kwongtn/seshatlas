@@ -5,8 +5,8 @@ Be kind to the next person (or agent) who reads your work.
 
 ## Files you must not damage
 - `SPEC.md` and `README.md` belong to the owner. Never modify them unless your brief says the owner authorised it.
-  Authorisation is per round and lists the exact edits (2026-11-06, round 1: the build catch-up, commit `3c314b2`; round 2:
-  the edits listed in decision 27; round 3: the edits listed in decision 28; round 4: decision 29; the rules round: decision 32; the original is commit `ebb9cee`). Never run a formatter, linter `--write` or
+  Authorisation is per round and lists the exact edits (2026-11-06, round 1: the build catch-up, commit `f3ef9d3`; round 2:
+  the edits listed in decision 27; round 3: the edits listed in decision 28; round 4: decision 29; the rules round: decision 32; the original is commit `abd80c2`). Never run a formatter, linter `--write` or
   search-and-replace over `*.md` or `*.yaml` outside your own area (Biome skips them on purpose).
 - Commits: work is committed as you go, with the procedure in "Commit as you go" below and nothing else. No other
   state-changing git commands (stash, checkout, reset, rebase, clean, `--amend`), and no push unless the owner asks.

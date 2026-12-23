@@ -1,7 +1,7 @@
 # Core, server and CLI status, M8.1a "The guide pack kind"
 
 Decision record: [ADR-0079](../adr/0079-guide-pack-kind.md). Authors' guide: `docs/GUIDE-PACKS.md`. Plan: `docs/ideas/m8-beginner-mode.md` (sections 4, 5, 7). Contract: SPEC 6.10 and Appendix A.12 to A.14
-(commit `8a67ea0`). Built 2026-11-08. SPEC.md, README.md and `schemas/` were not touched. M8 as a whole is NOT done: this is the first half of the M8.1 row; M8.1b (web) is next.
+(commit `c782dd4`). Built 2026-11-08. SPEC.md, README.md and `schemas/` were not touched. M8 as a whole is NOT done: this is the first half of the M8.1 row; M8.1b (web) is next.
 
 ## What I built
 

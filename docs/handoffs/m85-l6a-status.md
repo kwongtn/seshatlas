@@ -88,7 +88,7 @@ The 四化 names on the arrows and in the table are the chart catalog's own (`ch
 
 ## Open items and questions
 
-1. **The catalog files** (`en`, `zh-CN`, `zh-TW` `learn.ts`) held my finished block and the Western lab's hunks; they were committed together in `ea0d7a2` (rule 7 kept: I did not commit another agent's unfinished hunks). Closed.
+1. **The catalog files** (`en`, `zh-CN`, `zh-TW` `learn.ts`) held my finished block and the Western lab's hunks; they were committed together in `13abc7d` (rule 7 kept: I did not commit another agent's unfinished hunks). Closed.
 2. **Owner: confirm "birth zone" for the as-of selector.** The plan says "the chart's zone"; the route's default is the owner's configured zone, which the lab cannot show or the learner choose, so the selector offers the viewer's zone and the birth's zone.
 3. **Owner: 真太阳时 on the as-of clock** (ADR-0091, question 1, open): 紫微 reads the civil clock, 八字 reads 真太阳时. The slices follow 紫微.
 4. **Limiter.** A held Page Up asks for a month list and its items per step (about 450 ms of the bucket): a learner paging fast through months waits for the bucket (the lab shows the wait in words and retries once). If that bites, the numbers of ADR-0094 section 8 are one constant.
