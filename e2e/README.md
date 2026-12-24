@@ -13,6 +13,7 @@ corepack pnpm e2e -g "round deck"                 # by name
 E2E_SKIP_BUILD=1 corepack pnpm e2e                   # reuse apps/web/build (quick reruns)
 E2E_WEBKIT=1 corepack pnpm e2e --project=webkit   # Safari's engine (install webkit first)
 corepack pnpm e2e --headed --workers=1            # watch it
+corepack pnpm e2e --max-failures=0                # do not stop after 10 failures
 ```
 
 It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Chromium only), and a short list on PostgreSQL in the
@@ -28,6 +29,8 @@ It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Ch
   ADR-0014: the production path, nothing is relaxed for tests). Boot takes about two seconds on a quiet machine, so
   tests are fully isolated and run in parallel (`fullyParallel`, half the CPU cores locally, 2 in CI).
   The data dir is deleted after a passing test and kept (path attached to the report) after a failure.
+  A server never outlives the process that started it (`harness/lifeline.mjs`), also when a test times out while its server is
+  still starting or a worker is killed. Keep the laptop's lid open during a run: test timeouts keep counting while it sleeps.
 - The `diary` fixture runs first-run setup through the API with the page's own cookie jar, so the page
   opens logged in. Tests about setup itself use only `page`. `Diary` also creates readings, uploads
   photos, imports packs and changes settings through the API, always with the CSRF header and Origin
@@ -50,6 +53,7 @@ It is not part of `pnpm check` (about a minute). CI runs it in the `e2e` job (Ch
 | `search.spec.ts` | Latin and Chinese search with highlights, filters, HTML stays text everywhere |
 | `p10.spec.ts` | only human channels; pending/rejected (planted through a mirror) never show |
 | `mirror.spec.ts` | mirror from Settings, wipe, `seshatctl import mirror`, identical readings and bundle hashes; context snapshots keep their ids and times (E2E-016, fixed; entity charts too, ADR-0026) |
+| `harness-lifeline.spec.ts` | the harness itself: a server whose starting process is killed shuts itself down |
 | `speed.spec.ts` | 7-card entry by keyboard paced like a person (< 50 s asserted, about 24 s measured); phone run by touch |
 | `a11y.spec.ts` | axe on every screen, en/zh-CN x light/dark; setup/login; focus returns after dialogs; skip link |
 | `offline.spec.ts` | a recent reading opens offline; logout leaves no cached readings or photos |

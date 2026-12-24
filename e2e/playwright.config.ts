@@ -32,6 +32,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  maxFailures: 10, // a broken run stops early (one went on for 9 hours); `--max-failures=0` runs everything
   workers: process.env.CI ? 2 : '50%',
   timeout: 60_000,
   expect: { timeout: 10_000 },

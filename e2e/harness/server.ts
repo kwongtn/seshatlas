@@ -27,6 +27,7 @@ export interface Server {
 type Storage = { backend?: string; database?: string };
 
 const tsxCli = createRequire(import.meta.url).resolve('tsx/cli');
+const LIFELINE = new URL('./lifeline.mjs', import.meta.url).href;
 
 export async function newDataDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), 'seshatlas-e2e-'));
@@ -58,10 +59,10 @@ export async function startServer(
     ...(database === null ? {} : { SESHATLAS_DATABASE_URL: databaseUrl(dataDir) }),
     ...opts.env,
   };
-  const child = spawn(process.execPath, [tsxCli, 'src/main.ts'], {
+  const child = spawn(process.execPath, [tsxCli, '--import', LIFELINE, 'src/main.ts'], {
     cwd: join(REPO, 'apps/server'),
     env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['pipe', 'pipe', 'pipe'], // stdin is the lifeline: never written to, closed by the system when this process ends
   });
   const logs: string[] = [];
   const seen: { storage: Storage | undefined } = { storage: undefined }; // set from the callback below
