@@ -67,9 +67,10 @@ test('from the top, the other way round, in Fu Xi order: six typed values from t
   const { reading } = await diary.get<{ reading: { cast: { lines: number[] } } }>(
     `/api/readings/${id}`,
   );
-  expect(reading.cast.lines, 'a saved cast always holds the usual values, bottom line first').toEqual([
-    9, 8, 6, 7, 6, 9,
-  ]);
+  expect(
+    reading.cast.lines,
+    'a saved cast always holds the usual values, bottom line first',
+  ).toEqual([9, 8, 6, 7, 6, 9]);
 });
 
 test('when no line changes there are only yin and yang, and a moving line is refused', async ({
@@ -98,18 +99,24 @@ test('the three hexagrams in the order and layout chosen, with a dot at the cent
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await diary.updateSettings({
-    iching: { hexagram_sequence: ['nuclear', 'relating', 'primary'], hexagram_flow: 'row', changing_mark: 'dot' },
+    iching: {
+      hexagram_sequence: ['nuclear', 'relating', 'primary'],
+      hexagram_flow: 'row',
+      changing_mark: 'dot',
+    },
   });
   await openEntry(page);
   const cast = page.getByRole('textbox', { name: 'Your cast' });
   await cast.fill('789867');
   await cast.press('Enter');
   const preview = page.getByRole('group', { name: 'Your hexagram' });
-  const names = await preview.getByRole('group').evaluateAll((els) =>
-    els
-      .map((el) => document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent)
-      .filter(Boolean),
-  );
+  const names = await preview
+    .getByRole('group')
+    .evaluateAll((els) =>
+      els
+        .map((el) => document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent)
+        .filter(Boolean),
+    );
   expect(names).toEqual(['Nuclear hexagram', 'Relating hexagram', 'Primary hexagram']);
   // Side by side: the nuclear and primary summaries share a row.
   const [first, last] = await Promise.all([
